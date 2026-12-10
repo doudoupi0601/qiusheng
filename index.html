@@ -146,9 +146,10 @@ button{font-family:inherit;color:inherit}
 .tide-chip[data-tier="flood"]{color:#d95b48;border-color:rgba(217,91,72,.6);animation:tidePulse 2.4s ease-in-out infinite}
 @keyframes tidePulse{0%,100%{opacity:1}50%{opacity:.5}}
 .mind-chip{
-  font-family:var(--sans);font-size:10px;letter-spacing:.12em;color:#c7a3ee;
+  display:inline-block;margin-left:6px;vertical-align:1px;
+  font-family:var(--sans);font-size:8.5px;letter-spacing:.04em;color:#c7a3ee;
   border:1px solid rgba(160,110,220,.55);background:rgba(78,48,120,.22);
-  padding:5px 9px;border-radius:2px;white-space:nowrap;cursor:pointer;
+  padding:1px 5px;border-radius:2px;white-space:nowrap;cursor:pointer;
   animation:mindChip 3.2s ease-in-out infinite;
 }
 .mind-chip[data-level="2"]{color:#d6b8f7;border-color:rgba(175,125,235,.7);animation-duration:2.4s}
@@ -275,6 +276,11 @@ button{font-family:inherit;color:inherit}
   color:var(--parch-dim);font-family:var(--sans);font-size:11px;letter-spacing:.08em;cursor:pointer;transition:.2s;
 }
 .quick-btn:hover{border-color:var(--gold);color:var(--gold-2)}
+/* 职业专属玩法（神坛/学堂/踩点/伙房/经营）：砖红 */
+.btn.brick{color:#e08a54;border-color:rgba(214,106,72,.55)}
+.btn.brick:hover{color:#f2a473;border-color:#e08a54}
+.quick-btn.brick{color:#e08a54;border-color:rgba(214,106,72,.5)}
+.quick-btn.brick:hover{color:#f2a473;border-color:#e08a54}
 /* 小红点：有可制作 / 背包有新增时提示 */
 .has-dot{position:relative}
 .has-dot::after{content:'';position:absolute;top:5px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--blood-2);box-shadow:0 0 0 2px rgba(18,24,32,.9),0 0 8px rgba(212,106,99,.7);animation:dotPulse 1.6s ease-in-out infinite}
@@ -631,13 +637,14 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   .cc-role{grid-column:1/-1}
   .topbar{padding:8px 12px;flex-wrap:wrap;row-gap:6px}
   .topbar-right{flex:1 1 100%;justify-content:flex-end;gap:6px}
-  .mind-chip,.tide-chip{font-size:9px;letter-spacing:.06em;padding:4px 7px}
+  .tide-chip{font-size:9px;letter-spacing:.06em;padding:4px 7px}
+  .mind-chip{font-size:8px;letter-spacing:.02em;padding:1px 4px;margin-left:4px}
   .day-label{font-size:15px;white-space:nowrap}
   .phase-label{font-size:9px}
   .ap-label{white-space:nowrap;font-size:9px;letter-spacing:.08em}
   .ap-pips{gap:3px}
   .ap-pip{width:3px!important;height:6px}
-  .class-chip{display:inline-block;font-size:9px;letter-spacing:.06em;padding:4px 6px;white-space:nowrap}
+  .class-chip{display:inline-block;max-width:112px;overflow:hidden;text-overflow:ellipsis;font-size:9px;letter-spacing:.06em;padding:4px 6px;white-space:nowrap}
   .stats-bar{flex-wrap:wrap;overflow:visible}
   .stat{flex:1 1 30%;min-width:0;padding:7px 9px;border-radius:0!important}
   .scene-title{font-size:26px}
@@ -693,12 +700,11 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
           <div class="phase-label" id="phase-label">晨</div>
         </div>
       </div>
-      <div class="ap-block">
-        <div class="ap-label">行动</div>
-        <div class="ap-pips" id="ap-pips"></div>
-      </div>
       <div class="topbar-right">
-        <div class="mind-chip" id="mind-chip" data-level="1" onclick="explainMindFx()" title="点开看看这是怎么回事" hidden>精神异常</div>
+        <div class="ap-block">
+          <div class="ap-label">行动</div>
+          <div class="ap-pips" id="ap-pips"></div>
+        </div>
         <div class="tide-chip" id="tide-chip" data-tier="calm" onclick="explainTide()" title="点开看看异潮是什么" hidden>异潮 平静</div>
         <div class="class-chip" id="class-chip">模特</div>
         <button class="icon-btn" id="btn-save" aria-label="存档">存</button>
@@ -737,10 +743,11 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
           <button class="quick-btn" id="btn-explore">探索</button>
           <button class="quick-btn" id="btn-inventory">背包</button>
           <button class="quick-btn" id="btn-craft">制作</button>
-          <button class="quick-btn" id="btn-business" hidden>经营</button>
+          <button class="quick-btn brick" id="btn-business" hidden>经营</button>
           <button class="quick-btn" id="btn-rep">声望</button>
           <button class="quick-btn" id="btn-journal">日志</button>
           <button class="quick-btn" id="btn-history">历程</button>
+          <button class="quick-btn endday-btn" id="btn-endday-desktop">结束今天</button>
         </div>
       </section>
 
@@ -5976,12 +5983,6 @@ function renderTop() {
     tc.title = '点开看看异潮是什么';
     tc.setAttribute('data-tier', tt.key);
   }
-  const mc = $('mind-chip');
-  if (mc) {
-    const lvl = mindFxLevel();
-    mc.hidden = S.ended || lvl < 1;
-    if (lvl >= 1) mc.setAttribute('data-level', String(lvl));
-  }
   maybeTideIntro();
 }
 
@@ -6171,12 +6172,16 @@ function spawnMindPeople(lvl, dur) {
 }
 function renderStats() {
   renderMindFx();
+  const mindLvl = mindFxLevel();
+  const mindChip = S.ended || mindLvl < 1 ? ''
+    : `<span class="mind-chip" id="mind-chip" data-level="${mindLvl}" onclick="event.stopPropagation();explainMindFx()" title="点开看看这是怎么回事">精神异常</span>`;
   let html = '';
   [['stamina', '体力'], ['food', '饱食'], ['injury', '伤病'], ['mind', '精神'], ['stealth', '隐蔽']].forEach(([k, name]) => {
     const v = S.stats[k];
     const warn = (k === 'injury' && v >= 7) || (k !== 'injury' && v <= 2);
+    const label = k === 'mind' ? `<span class="stat-name">${name}${mindChip}</span>` : `<span>${name}</span>`;
     html += `<div class="stat${warn ? ' warn' : ''}" data-stat="${k}" onclick="explainStat('${k}')" title="点击查看">
-      <div class="stat-top"><span>${name}</span><span class="stat-val">${v}</span></div>
+      <div class="stat-top">${label}<span class="stat-val">${v}</span></div>
       <div class="stat-bar"><div class="stat-fill" style="width:${v * 10}%"></div></div>
     </div>`;
   });
@@ -6454,21 +6459,19 @@ function renderRegionScene() {
   const craftLine = craftables.length
     ? `你现在的材料够做：${craftables.join('、')}。点下方【制作】把它们做出来——不少遭遇会因为你有这些东西而完全不同。\n\n`
     : '';
-  $('scene-desc').textContent = `${head}${stressLine}${goalLine}${qLine}${craftLine}这里是「${reg.name}」的地界。点【探索这片区域】会走向新的地点；每个选择消耗 1 行动点，旅行同样消耗 1 行动点。右上角的区域按钮可以随时打开地图。`;
+  $('scene-desc').textContent = `${head}${stressLine}${goalLine}${qLine}${craftLine}这里是「${reg.name}」的地界。点【探索】会走向新的地点；每个选择消耗 1 行动点，旅行同样消耗 1 行动点。场景右上角的区域按钮可以随时打开地图。`;
   $('choice-list').innerHTML = '';
   const wrap = $('scene-actions');
-  const b1 = document.createElement('button'); b1.className = 'btn primary'; b1.textContent = '探索这片区域'; b1.onclick = explore;
-  const b2 = document.createElement('button'); b2.className = 'btn ghost'; b2.textContent = '打开地图'; b2.onclick = openMap;
-  const b3 = document.createElement('button'); b3.className = 'btn ghost endday-btn'; b3.textContent = '结束今天'; b3.onclick = endDay;
+  const b1 = document.createElement('button'); b1.className = 'btn primary'; b1.textContent = '探索'; b1.onclick = explore;
+  const b2 = document.createElement('button'); b2.className = 'btn ghost'; b2.textContent = '地图'; b2.onclick = openMap;
   wrap.append(b1, b2);
   const bizCfg = CLASS_BIZ[S.cls];
   if (bizCfg || S.cls === 'boss') {
-    const bb = document.createElement('button'); bb.className = 'btn ghost';
+    const bb = document.createElement('button'); bb.className = 'btn ghost brick';
     bb.textContent = S.cls === 'boss' ? '经营' : bizCfg.quick;
     bb.onclick = openClassBiz;
     wrap.append(bb);
   }
-  wrap.append(b3);
 }
 
 function renderNodeScene() {
@@ -6769,17 +6772,15 @@ function showOutcome(text, deltas) {
   const wrap = $('scene-actions');
   wrap.innerHTML = '';
   const b1 = document.createElement('button'); b1.className = 'btn primary'; b1.textContent = '继续探索'; b1.onclick = explore;
-  const b2 = document.createElement('button'); b2.className = 'btn ghost'; b2.textContent = '打开地图'; b2.onclick = openMap;
-  const b3 = document.createElement('button'); b3.className = 'btn ghost endday-btn'; b3.textContent = '结束今天'; b3.onclick = endDay;
+  const b2 = document.createElement('button'); b2.className = 'btn ghost'; b2.textContent = '地图'; b2.onclick = openMap;
   wrap.append(b1, b2);
   const bizCfg = CLASS_BIZ[S.cls];
   if (bizCfg || S.cls === 'boss') {
-    const bb = document.createElement('button'); bb.className = 'btn ghost';
+    const bb = document.createElement('button'); bb.className = 'btn ghost brick';
     bb.textContent = S.cls === 'boss' ? '经营' : bizCfg.quick;
     bb.onclick = openClassBiz;
     wrap.append(bb);
   }
-  wrap.append(b3);
 }
 function continueScene() {
   if (!S) return;
@@ -8496,6 +8497,8 @@ function bindUI() {
   $('btn-journal').onclick = openJournal;
   $('btn-history').onclick = openHistory;
   $('btn-explore').onclick = explore;
+  const desktopEnd = $('btn-endday-desktop');
+  if (desktopEnd) desktopEnd.onclick = endDay;
 
   document.querySelectorAll('.bottom-nav [data-nav]').forEach(btn => {
     btn.onclick = () => {
