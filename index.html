@@ -99,6 +99,19 @@ button{font-family:inherit;color:inherit}
 .cc-truth b{color:var(--gold-2);font-weight:600}
 .cc-stats{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
 .cc-stat{font-family:var(--sans);font-size:10px;color:var(--parch-faint);border:1px solid rgba(255,255,255,.07);padding:2px 5px;border-radius:2px}
+/* 职业卡 · 已达成结局 */
+.cc-endings{margin-top:12px;border-top:1px dashed rgba(201,162,39,.22);padding-top:9px}
+.cc-endings-head{font-family:var(--sans);font-size:10px;letter-spacing:.14em;color:var(--gold);opacity:.8;margin-bottom:6px}
+.cc-endings-head.cc-endings-none{color:var(--parch-faint);opacity:.55;letter-spacing:.06em}
+.cc-ending-row{display:flex;flex-wrap:wrap;gap:5px}
+.cc-ending{
+  font-family:var(--sans);font-size:10.5px;letter-spacing:.05em;color:var(--gold-2);
+  background:rgba(201,162,39,.08);border:1px solid rgba(201,162,39,.32);
+  padding:3px 8px;border-radius:2px;cursor:pointer;transition:background .18s,border-color .18s,color .18s;
+}
+.cc-ending:hover{background:rgba(201,162,39,.18);border-color:var(--gold);color:var(--parch)}
+.cc-ending.dead{color:var(--blood-2);border-color:rgba(155,59,55,.42);background:rgba(155,59,55,.08)}
+.cc-ending.dead:hover{background:rgba(155,59,55,.16);border-color:var(--blood-2);color:var(--parch)}
 .start-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .btn{
   border:1px solid var(--line-strong);background:transparent;color:var(--parch);
@@ -671,6 +684,25 @@ body.mind-episode[data-mind-fx="3"] .game-grid{animation:hueDrift 2.4s ease-in-o
 .ending-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:16px}
 .ending-stat{border:1px solid rgba(255,255,255,.07);padding:8px 9px;font-family:var(--sans);font-size:10px;color:var(--parch-faint)}
 .ending-stat b{display:block;font-family:var(--serif);font-size:17px;color:var(--parch);font-weight:400;margin-top:3px}
+/* 结局回顾 · 归档 */
+.arc-block{margin-top:18px;border-top:1px solid rgba(255,255,255,.07);padding-top:14px}
+.arc-kicker{font-family:var(--sans);font-size:10px;letter-spacing:.22em;color:var(--gold);opacity:.85;text-transform:uppercase}
+.arc-tagline{font-family:var(--display);font-size:17px;letter-spacing:.04em;color:var(--parch);margin:7px 0 6px;line-height:1.6}
+.arc-progress{font-family:var(--sans);font-size:11px;color:var(--parch-faint);letter-spacing:.06em;margin-bottom:9px}
+.arc-chapters{display:flex;flex-direction:column;gap:5px}
+.arc-ch{font-size:12.5px;line-height:1.6;color:var(--parch-faint);display:flex;align-items:baseline;gap:8px}
+.arc-ch.done{color:var(--parch-dim)}
+.arc-ch-mark{font-family:var(--sans);color:var(--gold);width:12px;flex:none}
+.arc-ch i{font-family:var(--sans);font-size:10px;font-style:normal;color:var(--parch-faint);letter-spacing:.08em;margin-left:auto;opacity:.75}
+.arc-alts{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.arc-alt{font-size:12px;color:var(--gold-2);border:1px solid rgba(201,162,39,.3);padding:3px 9px;border-radius:2px}
+.arc-dim{color:var(--parch-faint);font-size:12px;font-style:italic}
+.arc-choices{display:flex;flex-direction:column;gap:10px;margin-top:10px;max-height:340px;overflow:auto;padding-right:4px}
+.arc-choice{border-left:2px solid rgba(201,162,39,.3);padding-left:10px}
+.arc-choice-head{font-family:var(--sans);font-size:11px;color:var(--parch-faint);display:flex;flex-wrap:wrap;align-items:baseline;gap:6px}
+.arc-choice-head b{font-family:var(--serif);font-size:13px;color:var(--parch);font-weight:400}
+.arc-choice-head em{font-style:normal;color:var(--gold-2)}
+.arc-choice-text{font-size:12px;line-height:1.8;color:var(--parch-dim);margin-top:3px;white-space:pre-wrap}
 .empty{font-family:var(--sans);font-size:11px;color:var(--parch-faint);padding:10px 0;text-align:center}
 
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -773,6 +805,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   .cc-surface{margin-top:6px}
   .cc-truth{grid-column:1/-1;margin-top:6px;padding-top:6px}
   .cc-hook{grid-column:1/-1;margin-top:6px}
+  .cc-endings{grid-column:1/-1}
   .cc-role{grid-column:1/-1}
   .topbar{padding:8px 10px;flex-wrap:nowrap;gap:8px}
   .topbar-left{gap:6px}
@@ -4928,7 +4961,7 @@ EVENTS.push(...DAILY_EVENTS);
 const STRESS_EVENTS = {
   8: [
     {
-      id: 'vis_stairs', title: '数不完的台阶', sub: '幻境 · 一级一级往上',
+      id: 'vis_stairs', title: '数不完的台阶', sub: '幻境 · 一级一级往上', tone: 'hope',
       desc: '夜里你走着走着，前面多了一段往上的台阶，一级一级，没进黑里。每一级上都放着一件你没做完的事：没回的消息、没交的账单、没说完的那句话。台阶最上面，站着一个背对你的人。',
       choices: [
         { label: '继续往上走', hint: '体力 -1 · 精神 +2 · 也许能拿到点什么', risk: 'cost', cost: { stats: { stamina: 1 } },
@@ -4943,7 +4976,7 @@ const STRESS_EVENTS = {
       ]
     },
     {
-      id: 'vis_pot', title: '锅里的小人', sub: '幻境 · 水开之前',
+      id: 'vis_pot', title: '锅里的小人', sub: '幻境 · 水开之前', tone: 'dark',
       desc: '你蹲在锅边等水开。水面上浮起一圈很小很小的人，不到一根手指高，肩上扛着比他们还大的行李，排着队往锅沿走。你凑近看，那些行李上写的都是你的名字。',
       choices: [
         { label: '往锅里添一把米', hint: '食物 -1 · 精神 +3 · 得到一张小面具', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
@@ -4956,11 +4989,56 @@ const STRESS_EVENTS = {
           fx: fx({ mind: -2, stealth: 1 }, {}, {}, []),
           result: '你的手伸进水里，什么也没捞到，只摸到一片滑腻。小人们一下子散了。你缩回手，发现指甲缝里全是细细的、别人的灰。从那以后，你走路更轻了，轻得像不想被谁记住。' }
       ]
+    },
+    {
+      id: 'vis_bus', title: '末班车', sub: '幻境 · 只载想回去的人', tone: 'hope',
+      desc: '天快亮的时候，路口停着一辆没有线路的公交车。车门开着，司机背对着你，投币箱里插满了干枯的花。车窗上贴着一张纸条：末班车，只载想回去的人。',
+      choices: [
+        { label: '上车，坐到最后一排', hint: '体力 -1 · 精神 +4 · 有人塞给你一件东西', risk: 'cost', cost: { stats: { stamina: 1 } },
+          fx: fx({ mind: 4 }, { charm: 1 }, {}, []),
+          result: '车上坐满了人，没有一个说话。车开了很久，窗外的路你都不认识。最后一排的老人下车前，把一样东西按进你手里：“替我先收着。”是一枚温热的骨符。你醒来时，车不见了，护符攥在手心。' },
+        { label: '站在站台，等它开走', hint: '精神 +2 · 食物 +2', risk: 'safe',
+          fx: fx({ mind: 2, food: 2 }, {}, {}, []),
+          result: '你没有上车。车慢慢开走，尾灯在雾里红了一会儿就没了。站台边的长椅上，不知谁留下一包还热着的干粮。' },
+        { label: '追着车跑，直到它消失', hint: '体力 -2 · 精神 -3 · 但会捡到点什么', risk: 'cost', cost: { stats: { stamina: 2 } },
+          fx: fx({ mind: -3 }, { relic: 1 }, {}, [], 80),
+          result: '你追了很远，鞋底磨得发烫。车拐过最后一个弯就不见了，路上躺着一样从车窗里掉出来的东西——一尊小小的圣物，还有一卷没人要的旧钞。' }
+      ]
+    },
+    {
+      id: 'vis_dog', title: '守着一把钥匙的狗', sub: '幻境 · 它不叫，只是看你', tone: 'hope',
+      desc: '一条很瘦的黄狗跟着你走了很远，脖子上挂着一把锈钥匙。你停下，它也停下；你走，它也走。它不叫，只是看你，好像在看一个终于回来的人。',
+      choices: [
+        { label: '蹲下让它闻你的手', hint: '食物 -1 · 精神 +3 · 它会带你去一个地方', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+          fx: fx({ mind: 3 }, { charm: 1 }, {}, []),
+          result: '狗吃完你手心的干粮，转身往坡上走，走几步回头等你。跟到一间塌了半边的屋子前，它用爪子刨开墙基——下面埋着一枚护符，和一小块刻着字的骨头。它趴下来，像终于交完了差。' },
+        { label: '跟着它走', hint: '体力 -1 · 钱 +70 · 精神 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+          fx: fx({ mind: 1 }, {}, {}, [], 70),
+          result: '狗带你穿过几条没人的巷子，停在一棵枯树下。树洞里塞着一只铁盒，里面是几张还没烂透的票子、一枚磨亮的钥匙。狗叼起钥匙，摇着尾巴走了，再没回头。' },
+        { label: '挥手让它走开', hint: '精神 +1 · 隐蔽 +1', risk: 'safe',
+          fx: fx({ mind: 1, stealth: 1 }, {}, {}, []),
+          result: '你朝它挥了挥手。它看了你一会儿，转身钻进草里，瘦得像一道影子。你忽然发现，自己走路的脚步轻了不少，像学会了不惊动什么。' }
+      ]
+    },
+    {
+      id: 'vis_teeth', title: '墙缝里的牙', sub: '幻境 · 它在数你的名字', tone: 'dark',
+      desc: '夜里你听见墙缝里有细小的声音。凑近去看，是一排很小的牙，在墙里一张一合，把你的名字念得一遍比一遍清楚。你退一步，它们就念快一点。',
+      choices: [
+        { label: '砸开墙，看看里面是什么', hint: '体力 -2 · 健康 -1 · 精神 -3 · 里面藏着东西', risk: 'cost', cost: { stats: { stamina: 2 } },
+          fx: fx({ mind: -3, health: -1 }, { relic: 1 }, {}, [], 60),
+          result: '你抡起石头砸开一道口子。牙和声音一起停了。墙里塞着一尊被咬得坑坑洼洼的圣物，还有一卷发霉的旧钞。你把东西掏出来的时候，自己的牙也跟着酸了一下。' },
+        { label: '塞住耳朵，背过身去', hint: '精神 +1 · 体力 +1', risk: 'safe',
+          fx: fx({ mind: 1, stamina: 1 }, {}, {}, []),
+          result: '你塞住耳朵，背靠着另一面墙坐下。声音闷闷地跟了一会儿，就散了。天亮时你睡了一小觉，醒来时墙还是那面墙。' },
+        { label: '对着墙缝说：我听着', hint: '精神 -2 · 隐蔽 +2', risk: 'safe',
+          fx: fx({ mind: -2, stealth: 2 }, {}, {}, []),
+          result: '你说：“我听着。”墙里的声音忽然低了下去，像有人在确认你还认得自己。它把你的名字念完最后一遍，就再没响过。你走出去，脚步轻得连自己都听不见。' }
+      ]
     }
   ],
   24: [
     {
-      id: 'vis_rent', title: '收租的影子', sub: '幻境 · 这笔“活着”的账',
+      id: 'vis_rent', title: '收租的影子', sub: '幻境 · 这笔“活着”的账', tone: 'dark',
       desc: '太阳落下去的时候，街上的影子没有跟着人走，而是排成一队停在你面前。领头的影子摊开一本没有字的账本。你听见它在说：你住在这里，吃这里的饭，吸这里的气——这笔“活着”的账，该结了。',
       choices: [
         { label: '把身上的钱递过去', hint: '钱 -30 · 精神 +2 · 换回一件东西', risk: 'cost', req: { money: 30 }, cost: { money: 30 },
@@ -4975,7 +5053,7 @@ const STRESS_EVENTS = {
       ]
     },
     {
-      id: 'vis_mirror', title: '水里的另一个人', sub: '幻境 · 你替我活',
+      id: 'vis_mirror', title: '水里的另一个人', sub: '幻境 · 你替我活', tone: 'hope',
       desc: '你在水边洗脸，水面映出的你却没有动。他穿着你从前的衣服，坐在一格一格亮着灯的办公室里，桌上的文件堆到下巴。他抬起头看你：“你替我跑出来了。可我还在里面。”',
       choices: [
         { label: '伸手拉他出来', hint: '精神 -2 · 健康 -1 · 他会留给你一件东西', risk: 'cost',
@@ -4988,11 +5066,56 @@ const STRESS_EVENTS = {
           fx: fx({ mind: 3 }, {}, {}, []),
           result: '你对他说了对不起。他笑了一下，像终于被允许下班。“别替我活，”他说，“替我好好活。”水面一晃，他没了。你站起来，觉得肩膀轻了一点，饿也更明显了。' }
       ]
+    },
+    {
+      id: 'vis_station', title: '没有站名的站台', sub: '幻境 · 广播在念名字', tone: 'hope',
+      desc: '你走进一座车站，所有站牌都是空白的。广播在念一个个你认识的人名，念到谁，谁就拖着行李走上月台，笑着朝你挥手，像只是出趟远门。念到最后，广播停了，月台上只剩下你。',
+      choices: [
+        { label: '一个个送他们上车', hint: '体力 -1 · 精神 +5 · 有人回头塞给你东西', risk: 'cost', cost: { stats: { stamina: 1 } },
+          fx: fx({ mind: 5 }, { charm: 1 }, {}, []),
+          result: '你站在月台上，跟每一个人点头、挥手，直到最后一节车厢开走。有个已经上了车的人又探出半个身子，把一枚护符扔回给你：“拿着，路上冷。”' },
+        { label: '留在站台，等自己的名字', hint: '精神 -4 · 钱 +120 · 得到一尊圣物', risk: 'cost',
+          fx: fx({ mind: -4 }, { relic: 1 }, {}, [], 120),
+          result: '人都走了，广播再没响。你就一直等，等到钟停、灯灭。天亮前，一个穿站台制服的人走过来，把一只无主的箱子放在你脚边：“没人领了。”箱子里有钱，有一尊圣物，没有名字。' },
+        { label: '转身走出车站', hint: '精神 +2 · 食物 +2', risk: 'safe',
+          fx: fx({ mind: 2, food: 2 }, {}, {}, []),
+          result: '你转身往外走。身后广播又开始念名字，念的都是你不认识的人。门口有个卖热食的小摊，摊主多给了你一份，什么也没问。' }
+      ]
+    },
+    {
+      id: 'vis_rice', title: '盛饭的人', sub: '幻境 · 他记得你爱吃什么', tone: 'hope',
+      desc: '一个背对着你的人在小桌前盛饭，一碗一碗，摆了一整桌。你看不清他的脸，可你知道他记得你爱吃什么。门外排着队，都是饿着的人，没人敢先动筷。',
+      choices: [
+        { label: '坐下，先吃一口', hint: '食物 +3 · 健康 +1 · 精神 +4', risk: 'safe',
+          fx: fx({ food: 3, health: 1, mind: 4 }, {}, {}, []),
+          result: '你坐下吃了一碗。饭是热的，菜是咸的，正好是你一直想念的那个味道。盛饭的人始终没回头，只是往你碗里又添了一勺。' },
+        { label: '把饭端出去，分给排队的人', hint: '食物 -2 · 精神 +6 · 本地声望 +5', risk: 'cost', req: { items: { food: 2 } }, cost: { items: { food: 2 } },
+          fx: fx({ mind: 6 }, {}, { here: 5 }, []),
+          result: '你把桌上的饭一碗碗端出去。排队的人接过碗，先是愣着，然后一个个低下头吃。盛饭的人终于回过头，朝你笑了笑——那张脸很普通，普通得像每个记得你的人。' },
+        { label: '问他：你叫什么', hint: '精神 -2 · 得到一尊圣物', risk: 'safe',
+          fx: fx({ mind: -2 }, { relic: 1 }, {}, []),
+          result: '他回过头。你看清那张脸的瞬间，梦里的灯全灭了。醒来时，枕边放着一尊圣物，凉得像一整个没人说话的房间。' }
+      ]
+    },
+    {
+      id: 'vis_lottery', title: '抓阄的坛子', sub: '幻境 · 拿一年的运气去赌', tone: 'dark',
+      desc: '集市上有个蒙眼的人摆着一只坛子。他说：往里摸，摸到什么就是什么，只收你一年的运气。你把耳朵凑近，坛子里一半是笑声，一半是哭声。',
+      choices: [
+        { label: '伸手进去，赌一把', hint: '精神 -4 · 健康 -1 · 摸到的东西很重', risk: 'cost',
+          fx: fx({ mind: -4, health: -1 }, { relic: 2 }, {}, [], 100),
+          result: '你把手伸进去。指尖先碰到凉的东西，再往下，是很多很多温的、跳动的、不属于你的心跳。你抽出手时，带出两尊圣物和一卷沉甸甸的钱。蒙眼的人笑了：“运气抽走了，手还热着呢，算你命硬。”' },
+        { label: '往坛子里丢一枚钱，替他叹口气', hint: '钱 -20 · 精神 +3', risk: 'cost', req: { money: 20 }, cost: { money: 20 },
+          fx: fx({ mind: 3 }, {}, {}, []),
+          result: '你丢了一枚钱进去，说：“不用找我。”坛子安静了一瞬，笑声和哭声都低了下去。蒙眼的人朝你点点头，像很多年没人跟他这样说过话。' },
+        { label: '走开，不碰它', hint: '精神 +1 · 体力 +1', risk: 'safe',
+          fx: fx({ mind: 1, stamina: 1 }, {}, {}, []),
+          result: '你绕开坛子走。身后那个声音追了一句：“不赌也是赌，赌你不缺。”你没回头，只是把脚步放稳了些。' }
+      ]
     }
   ],
   48: [
     {
-      id: 'vis_ledger', title: '月亮上的账房', sub: '幻境 · 该来的都会来',
+      id: 'vis_ledger', title: '月亮上的账房', sub: '幻境 · 该来的都会来', tone: 'dark',
       desc: '你坐在一弯月亮上，脚垂在云里。一个穿旧长衫的人坐在旁边，翻一本厚账本，一页一页念名字——都是你欠过的人：借了没还的、答应了没做到的、来不及告别的。念到你自己的名字时，他停了一下。',
       choices: [
         { label: '把名字一个个认下来', hint: '健康 -1 · 精神 +4 · 圣物 ×2 · 钱 +120', risk: 'cost',
@@ -5007,7 +5130,7 @@ const STRESS_EVENTS = {
       ]
     },
     {
-      id: 'vis_house', title: '五彩的房子', sub: '幻境 · 家里的灯还亮着',
+      id: 'vis_house', title: '五彩的房子', sub: '幻境 · 家里的灯还亮着', tone: 'hope',
       desc: '梦里有一座用五彩纸糊的房子，灯很亮。屋里坐满了小人，桌上摆着你小时候最爱吃的那几样菜，热气腾腾。他们拍着凳子招呼你：“进来坐，等你很久了。”门外的风，全是咸的。',
       choices: [
         { label: '进去坐下吃饭', hint: '健康 -1 · 精神 +3 · 饱食 +3 · 得到一把三色伞', risk: 'cost',
@@ -5019,6 +5142,66 @@ const STRESS_EVENTS = {
         { label: '把房子点着', hint: '精神 -4 · 体力 -2 · 灰里有一件东西', risk: 'cost', cost: { stats: { stamina: 2 } },
           fx: fx({ mind: -4 }, { relic: 1 }, {}, []),
           result: '你点了火。纸房子烧得又快又亮，小人们在火里还是笑着的。等火灭了，灰里埋着一件东西——你不记得它是什么时候放进去的，只知道它一直属于你。你捡起来，转身走进冷风里。' }
+      ]
+    },
+    {
+      id: 'vis_tide', title: '潮里的人', sub: '幻境 · 他们都在往高处走', tone: 'dark',
+      desc: '水已经漫到你脚边。水里站着很多人，全低着头，往同一个方向慢慢走。队伍里有一个背影很像你认识的人——他回过头，嘴唇动了动，没有声音。',
+      choices: [
+        { label: '下水，把他拉出来', hint: '健康 -2 · 精神 -4 · 但他会还你一份大礼', risk: 'cost', cost: { stats: { health: 2 } },
+          fx: fx({ mind: -4 }, { relic: 2 }, {}, [], 150),
+          result: '你涉水过去，抓住他的手腕往回拽。水很冷，拽上岸的时候你几乎站不住。他往你怀里塞了两尊湿透的圣物和一卷钱，然后重新走回水里——他本来就不该上来，只是想把东西交给你。' },
+        { label: '站在岸上，陪他们走一段', hint: '精神 +3 · 异潮 -3', risk: 'safe',
+          fx: fx({ mind: 3 }, {}, {}, [], 0, -3),
+          result: '你没有下水，只是顺着岸，跟那支队伍走了很长一段。走到水线退下去，他们一个个散进雾里。你忽然明白潮水怕什么——怕有人记得那些被它带走的人。' },
+        { label: '转身离开，不再看水面', hint: '精神 -3 · 体力 +2', risk: 'safe',
+          fx: fx({ mind: -3, stamina: 2 }, {}, {}, []),
+          result: '你背过身往回走。身后的水声跟了很久，像有人一直在叫你的名字。你没有回头，脚步却越走越快，好像只要不回头，那些就都还没有发生。' }
+      ]
+    },
+    {
+      id: 'vis_memory_market', title: '卖记忆的摊子', sub: '幻境 · 快乐的也不便宜', tone: 'dark',
+      desc: '一个摊子只收一种货：记忆。摊主说，痛苦的记忆最值钱，快乐的也不便宜。他掀开布，底下摆着的全是你丢过的东西——第一份工资、一把旧钥匙、某个人的笑。',
+      choices: [
+        { label: '卖掉一段最疼的记忆', hint: '精神 -5 · 钱 +180 · 一尊圣物', risk: 'cost',
+          fx: fx({ mind: -5 }, { relic: 1 }, {}, [], 180),
+          result: '你挑了一段最疼的。摊主掂了掂，满意地点头。钱和圣物递过来的时候，你忽然想不起自己刚刚卖的是什么了——只知道心口轻了一块，轻得有点空。' },
+        { label: '花钱赎回一段', hint: '钱 -80 · 精神 +5 · 得到一枚护符', risk: 'cost', req: { money: 80 }, cost: { money: 80 },
+          fx: fx({ mind: 5 }, { charm: 1 }, {}, []),
+          result: '你数了八十块，换回一段你以为早就丢了的记忆。摊主把它包好递给你，还搭了一枚护符：“肯往回买的，不多了。”你攥着那点温热，走出去很远才敢打开看。' },
+        { label: '什么也不换，看一会儿就走', hint: '精神 +1 · 隐蔽 +1', risk: 'safe',
+          fx: fx({ mind: 1, stealth: 1 }, {}, {}, []),
+          result: '你一件件看过去，认出几样，又不敢认。摊主也不催你。最后你什么也没拿，转身走了。他忽然说：“你的东西，替你留着。”你脚步顿了一下，没有回头。' }
+      ]
+    },
+    {
+      id: 'vis_sunrise', title: '天亮前的一小时', sub: '幻境 · 有人提着灯等你', tone: 'hope',
+      desc: '你在一片很大的黑里走了很久，前面忽然有个人提着一盏灯等你。他说：天快亮了，走不走？灯很旧，提灯的人却笑得很年轻，像你还没来得及成为的那个人。',
+      choices: [
+        { label: '跟着他走', hint: '健康 -1 · 精神 +6 · 食物 +3 · 钱 +60', risk: 'cost',
+          fx: fx({ mind: 6, health: -1, food: 3 }, {}, {}, [], 60),
+          result: '你跟着他走了一整夜。他把灯举得很低，刚好照亮你脚下的路。走到天边发白的时候，他把灯和一个小包袱留给你：“剩下的路你自己走，天亮了我就不方便陪了。”' },
+        { label: '接过灯，让他先走', hint: '精神 +4 · 体力 +2', risk: 'safe',
+          fx: fx({ mind: 4, stamina: 2 }, {}, {}, []),
+          result: '你接过灯。他朝你摆摆手，往黑里走，越走越远，背影像一点点融进天色。灯芯很稳，你举着它，忽然不怕黑了。' },
+        { label: '坐下，等天亮，不跟谁走', hint: '精神 +2 · 健康 +1', risk: 'safe',
+          fx: fx({ mind: 2, health: 1 }, {}, {}, []),
+          result: '你在路边坐下，把灯放在脚边。提灯的人也不催，陪你坐到东方发白，然后不知道什么时候就不见了。天亮得很慢，但确实亮了。' }
+      ]
+    },
+    {
+      id: 'vis_feast', title: '吃到一半的饭', sub: '幻境 · 饿了就吃，别等我们', tone: 'hope',
+      desc: '一间很暖的屋子里摆着一桌吃到一半的饭，碗筷还热着，人却都不在了。桌角压着一张字条：饿了就吃，别等我们。',
+      choices: [
+        { label: '坐下来，把饭吃完', hint: '精神 +5 · 食物 +4 · 健康 +1', risk: 'safe',
+          fx: fx({ mind: 5, food: 4, health: 1 }, {}, {}, []),
+          result: '你坐下来，一口一口把饭吃完。菜是热的，好像人只是临时走开，随时会回来。吃完的时候，屋里还是很暖，你靠着椅背睡了一会儿，睡得比很多天都沉。' },
+        { label: '把碗筷收拾好再走', hint: '精神 +3 · 本地声望 +4 · 得到布料', risk: 'safe',
+          fx: fx({ mind: 3 }, { cloth: 1 }, { here: 4 }, []),
+          result: '你把碗一只只摞好，把桌子擦干净，像小时候被教的那样。走的时候，门口挂着的一件旧衣服口袋里，还有一块叠得整整齐齐的布。你带上了它。' },
+        { label: '掀翻桌子，冲出去', hint: '精神 -4 · 体力 +2 · 灰里有一柄骨刀', risk: 'cost',
+          fx: fx({ mind: -4, stamina: 2 }, { bone_knife: 1 }, {}, []),
+          result: '你一掀，桌子翻了，碗碎了满地。暖意一下子散了，屋里冷得像外面。灰里躺着一柄骨刀，你捡起来冲出门，再没回头。醒了很久，手还是抖的。' }
       ]
     }
   ]
@@ -6597,6 +6780,7 @@ let pendingCosts = [];
 /* ---------------- 基础工具 ---------------- */
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+function htmlEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function roll6() { return Math.floor(Math.random() * 6) + 1; }
 
 function hasFlag(f) { return !!(S && S.flags.includes(f)); }
@@ -7103,6 +7287,8 @@ function makeState(clsId, subject) {
     stress: cls.startStress || 0,
     tide: 6,
     tideDrop: 0,
+    visionDay: 0,
+    visionRecent: [],
     bizUsed: {},
     shopStock: {},
     ended: false,
@@ -7143,6 +7329,8 @@ function continueGame() {
     if (typeof S.stress !== 'number') S.stress = 0;
     if (typeof S.tide !== 'number') S.tide = 0;
     if (typeof S.tideDrop !== 'number') S.tideDrop = 0;
+    if (typeof S.visionDay !== 'number') S.visionDay = 0;
+    if (!Array.isArray(S.visionRecent)) S.visionRecent = [];
     if (!S.bizUsed) S.bizUsed = {};
     if (!S.shopStock) S.shopStock = {};
     if (!Array.isArray(S.history)) S.history = [];
@@ -7171,18 +7359,33 @@ function renderStart() {
   const grid = $('class-grid');
   if (!grid) return;
   grid.innerHTML = '';
+  const archive = loadEndingArchive();
   Object.values(CLASSES).forEach(c => {
-    const card = document.createElement('button');
-    card.type = 'button';
+    const recs = archive[c.id] || [];
+    const total = endingTotal(c.id);
+    const card = document.createElement('div');
     card.className = 'class-card' + (selectedClass === c.id ? ' selected' : '');
+    card.setAttribute('role', 'button');
+    card.tabIndex = 0;
+    card.setAttribute('aria-label', `选择${c.person}·${c.name}`);
+    const endings = recs.length
+      ? `<div class="cc-endings"><div class="cc-endings-head">已达成结局 ${recs.length}/${total}</div><div class="cc-ending-row">${recs.map(r => `<button type="button" class="cc-ending${r.key === 'dead' ? ' dead' : ''}" data-key="${htmlEsc(r.key)}">${r.key === 'dead' ? '✕' : '✓'} ${htmlEsc(r.title)}</button>`).join('')}</div></div>`
+      : `<div class="cc-endings"><div class="cc-endings-head cc-endings-none">结局 0/${total} · 还没有走到头</div></div>`;
     card.innerHTML =
       `<div class="cc-tag">${c.tag}</div>` +
       `<div class="cc-name">${c.person}</div>` +
       `<div class="cc-role">${c.name}</div>` +
       `<div class="cc-surface">${c.surface}</div>` +
       `<div class="cc-hook">“${c.hook}”</div>` +
-      `<div class="cc-stats">${Object.entries(c.stats).map(([k, v]) => `<span class="cc-stat">${STAT_NAMES[k]} ${v}</span>`).join('')}</div>`;
+      `<div class="cc-stats">${Object.entries(c.stats).map(([k, v]) => `<span class="cc-stat">${STAT_NAMES[k]} ${v}</span>`).join('')}</div>` +
+      endings;
     card.onclick = () => { selectedClass = c.id; renderStart(); };
+    card.onkeydown = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectedClass = c.id; renderStart(); }
+    };
+    card.querySelectorAll('.cc-ending').forEach(chip => {
+      chip.onclick = (e) => { e.stopPropagation(); openEndingArchive(c.id, chip.dataset.key); };
+    });
     grid.appendChild(card);
   });
   const btn = $('btn-start-selected');
@@ -9625,34 +9828,76 @@ function advanceDay() {
 
 /* ---------------- 幻境 · 隐藏精神压力 ---------------- */
 let pendingStress = null;
-function unseenStress(tier) {
-  return (STRESS_EVENTS[tier] || []).filter(ev => !hasFlag('stress_seen_' + ev.id));
+/* 幻境触发只看精神：精神越低，越容易在探索/收工时被拖进梦里；一天最多一场，好梦坏梦轮着来。 */
+function visionChance() {
+  const m = S.stats.mind;
+  if (m <= -50) return 0.5;
+  if (m <= -20) return 0.36;
+  if (m <= 0) return 0.2;
+  if (m <= 3) return 0.09;
+  if (m <= 6) return 0.035;
+  return 0;
+}
+function visionDepth() {
+  const m = S.stats.mind;
+  return m <= -20 ? 48 : m <= 0 ? 24 : 8;
+}
+function visionPool(depth) {
+  const rec = S.visionRecent || [];
+  const fresh = list => list.filter(ev => !rec.includes(ev.id));
+  const own = STRESS_EVENTS[depth] || [];
+  const primary = fresh(own);
+  // 深梦优先，但偶尔也会被一个更浅的梦打断，保持梦的不可预测
+  if (primary.length && (depth <= 8 || Math.random() < 0.72)) return primary;
+  const lower = depth >= 48
+    ? (STRESS_EVENTS[24] || []).concat(STRESS_EVENTS[8] || [])
+    : depth >= 24 ? (STRESS_EVENTS[8] || []) : [];
+  const freshLower = fresh(lower);
+  if (freshLower.length) return freshLower;
+  // 全部做过也不往更深的梦里跳：浅梦只在浅池里循环
+  const matching = own.concat(lower);
+  const freshMatching = fresh(matching);
+  return freshMatching.length ? freshMatching : matching;
 }
 function checkStress() {
   if (!S || S.ended || S.combat) return false;
-  for (const t of [8, 24, 48]) {
-    if ((S.stress || 0) >= t && unseenStress(t).length) {
-      openStress(t);
-      return true;
-    }
+  if (S.visionDay === S.day) return false;   // 一天最多一场梦
+  // 第一场幻境保底：第 2 天起，精神踩到 3 及以下时一定会做一个梦
+  const first = !hasFlag('vision_intro') && S.day >= 2 && S.stats.mind <= 3;
+  if (!first) {
+    const chance = visionChance();
+    if (chance <= 0 || Math.random() >= chance) return false;
   }
-  return false;
+  const depth = first ? 8 : visionDepth();
+  const pool = visionPool(depth);
+  if (!pool.length) return false;
+  if (first) addFlag('vision_intro');
+  openStress(depth, pool);
+  return true;
 }
-function openStress(tier) {
-  const list = unseenStress(tier);
-  if (!list.length) return;
+function openStress(depth, list) {
+  if (!list || !list.length) return;
   const ev = pick(list);
-  // 幻境的随机性：四成的梦会“陷得更深”，无论怎么选都会再被啃掉一大口精神
-  const deepPenalty = Math.random() < 0.4 ? 3 + Math.floor(Math.random() * 3) : 0;
-  pendingStress = { tier, ev, deepPenalty };
+  S.visionDay = S.day;
+  const rec = (S.visionRecent || []).filter(id => id !== ev.id);
+  S.visionRecent = [ev.id, ...rec].slice(0, 5);
+  // 梦会“陷得更深”：精神越沉，被拖着走的风险越大，醒来还会少一截精神
+  const deepBase = depth >= 48 ? 0.55 : depth >= 24 ? 0.4 : 0.22;
+  const deepPenalty = Math.random() < deepBase
+    ? (depth >= 48 ? 4 : depth >= 24 ? 3 : 2) + Math.floor(Math.random() * 3)
+    : 0;
+  pendingStress = { tier: depth, ev, deepPenalty };
+  const toneLine = ev.tone === 'dark'
+    ? '这个梦是灰的。醒来时，手里也许会多点什么，心里会少点什么。'
+    : '这个梦是暖的。醒过来的时候，身上还留着一点热。';
   const choices = ev.choices.map((c, i) => {
     const av = choiceAvail(c);
     const deep = deepPenalty ? ` · 深陷：精神 -${deepPenalty}` : '';
     const hint = (c.hint || '') + deep + (!av.ok && av.why ? ' · ' + av.why : '');
-    return `<button class="choice risk-${c.risk || 'safe'}" ${av.ok ? '' : 'disabled'} onclick="stressChoose(${tier},${i})"><span class="choice-label">${c.label}</span><span class="choice-hint">${hint}</span><span class="risk-tag">幻境</span></button>`;
+    return `<button class="choice risk-${c.risk || 'safe'}" ${av.ok ? '' : 'disabled'} onclick="stressChoose(${depth},${i})"><span class="choice-label">${c.label}</span><span class="choice-hint">${hint}</span><span class="risk-tag">幻境</span></button>`;
   }).join('');
   const deepLine = deepPenalty ? `<p class="modal-sub">这一次陷得更深：无论怎么选，精神都会再被啃掉 ${deepPenalty} 点。</p>` : '';
-  const body = `<p>${ev.desc.replace(/\n/g, '<br>')}</p>${deepLine}<div class="choice-list">${choices}</div>`;
+  const body = `<p>${ev.desc.replace(/\n/g, '<br>')}</p><p class="modal-sub">${toneLine}</p>${deepLine}<div class="choice-list">${choices}</div>`;
   openModal(modalHead('幻境', ev.title, ev.sub) + body, { wide: true, noClose: true, cls: 'modal-vision' });
 }
 function stressChoose(tier, i) {
@@ -9675,6 +9920,7 @@ function stressChoose(tier, i) {
     deltas.push(...applyFx({ stats: { mind: -pendingStress.deepPenalty } }));
   }
   addFlag('stress_seen_' + ev.id);
+  addHistory(ev.title, c.label, result, 'story');
   addLog(`幻境：${ev.title}。`);
   openModal(modalHead('幻境', ev.title, ev.sub) + `<p>${result.replace(/\n/g, '<br>')}</p>${deltaLineHTML(deltas)}<div class="modal-actions"><button class="btn primary" onclick="closeModal()">醒来</button></div>`, { wide: true, noClose: true, cls: 'modal-vision' });
   renderPanels();
@@ -9875,12 +10121,84 @@ function handleFinaleChoice(c) {
 }
 
 /* ---------------- 结局 ---------------- */
+/* ---------------- 结局档案 · 跨周目保存 ---------------- */
+const ENDING_ARCHIVE_KEY = 'survival_endings_v1';
+function loadEndingArchive() {
+  try { return JSON.parse(localStorage.getItem(ENDING_ARCHIVE_KEY)) || {}; } catch (e) { return {}; }
+}
+function saveEndingArchive(arch) {
+  try { localStorage.setItem(ENDING_ARCHIVE_KEY, JSON.stringify(arch)); } catch (e) { /* ignore */ }
+}
+function endingTotal(cls) {
+  return ENDINGS[cls] ? Object.keys(ENDINGS[cls]).length : 0;
+}
+function recordEndingArchive() {
+  if (!S || !S.endingKey) return;
+  const cls = S.cls, key = S.endingKey;
+  const e = (ENDINGS[cls] || {})[key];
+  if (!e) return;
+  const line = STORY_LINES[cls];
+  const chapters = (line ? line.chapters.filter(ch => !ch.final) : []).map(ch => ({
+    label: ch.label,
+    region: REGIONS[ch.region] ? REGIONS[ch.region].name : '',
+    done: hasFlag('story_ch_' + ch.event)
+  }));
+  const alts = (line ? line.alts : []).filter(a => hasFlag('story_alt_' + a.key))
+    .map(a => ({ key: a.key, title: a.endingTitle || a.title }));
+  const keyChoices = (S.history || [])
+    .filter(h => h && ['story', 'decision', 'milestone'].includes(historyEntryTier(h)))
+    .slice(0, 18)
+    .map(h => ({
+      day: h.day, title: h.title, choice: h.choice || '',
+      text: String(h.text || '').slice(0, 180),
+      tier: historyEntryTier(h)
+    }));
+  const rec = {
+    key, title: e.title, text: e.text, day: S.day,
+    date: new Date().toISOString().slice(0, 10),
+    cls, clsName: CLASSES[cls].name, person: CLASSES[cls].person,
+    mainName: line ? line.name : '', mainTagline: line ? line.tagline : '',
+    mainDone: storyDoneCount(), mainTotal: chapters.length, mainComplete: storyMainDone(),
+    chapters, alts, keyChoices
+  };
+  const arch = loadEndingArchive();
+  if (!Array.isArray(arch[cls])) arch[cls] = [];
+  const idx = arch[cls].findIndex(r => r.key === key);
+  if (idx >= 0) arch[cls][idx] = rec; else arch[cls].push(rec);
+  saveEndingArchive(arch);
+}
+function openEndingArchive(cls, key) {
+  const rec = (loadEndingArchive()[cls] || []).find(r => r.key === key);
+  if (!rec) { toast('没有找到这段结局的记录。'); return; }
+  const c = CLASSES[cls];
+  const chapters = (rec.chapters || []).map(ch =>
+    `<div class="arc-ch${ch.done ? ' done' : ''}"><span class="arc-ch-mark">${ch.done ? '✓' : '·'}</span>${htmlEsc(ch.label)}${ch.region ? `<i>${htmlEsc(ch.region)}</i>` : ''}</div>`
+  ).join('');
+  const alts = (rec.alts || []).length
+    ? rec.alts.map(a => `<span class="arc-alt">${htmlEsc(a.title)}</span>`).join('')
+    : '<span class="arc-dim">没有走完的支线</span>';
+  const choices = (rec.keyChoices || []).slice().reverse().map(h =>
+    `<div class="arc-choice"><div class="arc-choice-head"><span>第 ${h.day} 天</span><b>${htmlEsc(h.title)}</b>${h.choice ? `<em>你选择了「${htmlEsc(h.choice)}」</em>` : ''}</div>${h.text ? `<div class="arc-choice-text">${htmlEsc(h.text)}</div>` : ''}</div>`
+  ).join('');
+  const body = `<div class="ending-text">${String(rec.text || '').replace(/\n/g, '<br>')}</div>
+    <div class="arc-block"><div class="arc-kicker">命线 · ${htmlEsc(rec.mainName || '')}</div>
+      <div class="arc-tagline">${htmlEsc(rec.mainTagline || '')}</div>
+      <div class="arc-progress">主线 ${rec.mainDone}/${rec.mainTotal}${rec.mainComplete ? ' · 全部走完' : ' · 没有走完'}</div>
+      <div class="arc-chapters">${chapters}</div></div>
+    <div class="arc-block"><div class="arc-kicker">支线</div><div class="arc-alts">${alts}</div></div>
+    <div class="arc-block"><div class="arc-kicker">关键选择</div>
+      ${choices ? `<div class="arc-choices">${choices}</div>` : '<div class="arc-dim">这一程没有留下值得记的事。</div>'}</div>
+    <div class="modal-actions"><button class="btn primary" onclick="closeModal()">合上</button></div>`;
+  openModal(modalHead('结局回顾', rec.title, `${c.person} · ${c.name} · 第 ${rec.day} 天${rec.date ? ' · ' + rec.date : ''}`) + body, { wide: true });
+}
+
 function showEnding(key) {
   if (!S || S.endingKey) return;
   S.ended = true;
   S.endingKey = key;
   S.combat = null;
   busy = false;
+  recordEndingArchive();
   const cls = CLASSES[S.cls];
   const e = (ENDINGS[S.cls] && ENDINGS[S.cls][key]) || ENDINGS[S.cls].dead;
   const home = cls.startRegion;
