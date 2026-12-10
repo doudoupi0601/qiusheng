@@ -320,6 +320,17 @@ button{font-family:inherit;color:inherit}
 .modal p{font-size:13.5px;line-height:1.9;color:var(--parch-dim);margin:8px 0}
 .modal h3{font-family:var(--display);font-weight:400;font-size:19px;letter-spacing:.05em;margin:18px 0 8px;color:var(--parch)}
 .modal-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}
+/* 幻境弹窗：边框用五彩小人的颜色，呼应精神异常 */
+.modal.modal-vision{
+  border:3px solid transparent;
+  border-image:linear-gradient(120deg,#ff5f9e,#ffd166,#7ad17a,#6fb3ff,#b07cff,#ff5f9e) 1;
+  box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 40px rgba(176,124,255,.32),0 0 88px rgba(255,95,158,.18);
+  animation:modalIn .3s cubic-bezier(.22,.8,.25,1) both,visionGlow 4.2s ease-in-out infinite;
+}
+@keyframes visionGlow{
+  0%,100%{box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 40px rgba(176,124,255,.32),0 0 88px rgba(255,95,158,.18)}
+  50%{box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 52px rgba(111,179,255,.38),0 0 100px rgba(255,209,102,.22)}
+}
 
 /* map */
 .map-wrap{position:relative;border:1px solid rgba(255,255,255,.06);background:radial-gradient(600px 400px at 50% 45%,rgba(33,57,55,.25),rgba(9,13,17,.5));padding:6px}
@@ -5613,7 +5624,7 @@ function applyFx(f) {
       }
     }
     const before = S.stats[k];
-    S.stats[k] = clamp(before + d, 0, 10);
+    S.stats[k] = k === 'mind' ? clampMind(before + d) : clamp(before + d, 0, 10);
     const diff = S.stats[k] - before;
     if (!diff) continue;
     if (k === 'mind' && diff < 0) S.stress = clamp((S.stress || 0) + Math.abs(diff) * 10, 0, 100);
@@ -6021,27 +6032,30 @@ function explainTide() {
      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
 }
 
+/* 精神异常只看精神值本身：精神 ≤0 即异常，跌得越深越重。压力只负责推高幻境出现的频率。 */
 function mindFxLevel() {
   if (!S) return 0;
   const mind = S.stats.mind;
-  const stress = S.stress || 0;
-  if (mind <= 2) return 3;
-  if (mind <= 4) return 2;
-  if ((mind <= 6 && stress >= 24) || stress >= 48) return 1;
+  if (mind <= -50) return 3;   // 几近崩溃
+  if (mind <= -20) return 2;   // 持续下沉
+  if (mind <= 0) return 1;     // 已经踩线
   return 0;
 }
+const MIND_MIN = -99, MIND_MAX = 10;
+function clampMind(v) { return clamp(v, MIND_MIN, MIND_MAX); }
 function explainMindFx() {
   if (!S) return;
   const lvl = mindFxLevel();
   const state = lvl >= 3
-    ? '你的精神已经贴到底了。画面会忽然一晃，字会抖，一个浑身淌着五彩光的小人从屏幕边探进来扭几下，又跳着穿过去——那不是你的手机坏了，是你快撑不住了。'
+    ? '你的精神已经沉到很深的地方。画面几乎一直在晃，字在抖，一个浑身淌着五彩光的小人反复从屏幕边探进来、又跳着穿过去——那不是你的手机坏了，是你快撑不住了。'
     : lvl === 2
-      ? '你的精神在往下滑。字会轻轻跳，时不时有个带着流动彩光的小人从屏幕边缘露半个身子，或者从眼前跳过去。别人看不见，只有你自己知道。'
-      : '你心里那根弦绷得太久，偶尔会走一下音：画面忽然轻轻一颤，很快又恢复。';
-  openModal(modalHead('精神异常', '画面为什么会抖', `精神 ${S.stats.mind}/10 · 压力 ${S.stress || 0}/100`) +
+      ? '你的精神沉到了负数。字会明显发抖，时不时有个带着流动彩光的小人从屏幕边缘露半个身子，或者从眼前跳过去。别人看不见，只有你自己知道。'
+      : '精神已经踩到 0 或以下。你心里那根弦绷得太久，画面会一阵一阵地颤，字会轻轻跳，偶尔还有彩光小人掠过。';
+  openModal(modalHead('精神异常', '画面为什么会抖', `精神 ${S.stats.mind} · 压力 ${S.stress || 0}/100`) +
     `<p>${state}</p>
-     <p>「精神」不是一条普通的血条。它低到某个位置，眼前的一切就会一阵一阵地失真：画面突然轻颤、文字发抖、几个彩色小人穿过屏幕，过几秒又恢复，然后过一会儿再来——这些都是在替你看不清状态的身体说话，不是设备故障。</p>
-     <p class="recipe-hint">想让它停下来：回营地过夜、生一堆火、找人说话、读一本旧书。别硬扛——硬扛下去，会走进「幻境」。</p>
+     <p>「精神」是一条会跌成负数的命脉：上限 10，最低 -99。它跌到 <b>0 及以下</b>，就会进入精神异常——画面轻颤、文字发抖、五彩小人穿过屏幕，过几秒恢复，然后过一会儿再来。这不是设备故障，是身体在替你说话。</p>
+     <p>受伤、挨饿、受挫、噩梦、异潮，都会把精神往下压；营地、火堆、有人说话、读一本旧书，能把它慢慢找回来。精神陷得越深，越容易被拖进「幻境」。</p>
+     <p class="recipe-hint">精神 ≤0 轻度异常，≤-20 中度，≤-50 重度。别硬扛——硬扛下去，会走进「幻境」。</p>
      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
 }
 /* 精神异象按「发作—恢复—间隔」循环：每次发作一两秒，恢复后随机等 5–15 秒再来。 */
@@ -6185,7 +6199,7 @@ function renderStats() {
     const label = k === 'mind' ? `<span class="stat-name">${name}${mindChip}</span>` : `<span>${name}</span>`;
     html += `<div class="stat${warn ? ' warn' : ''}" data-stat="${k}" onclick="explainStat('${k}')" title="点击查看">
       <div class="stat-top">${label}<span class="stat-val">${v}</span></div>
-      <div class="stat-bar"><div class="stat-fill" style="width:${v * 10}%"></div></div>
+      <div class="stat-bar"><div class="stat-fill" style="width:${Math.max(0, v * 10)}%"></div></div>
     </div>`;
   });
   html += `<div class="stat money-stat" data-stat="money" onclick="explainStat('money')" title="点击查看">
@@ -6220,8 +6234,10 @@ function explainStat(key) {
     },
     mind: {
       name: '精神',
-      meaning: '0–10 的心理状态：营地、火堆、有人说话能回升；孤独、创伤、异潮会把它压低。',
-      bad: v <= 2 ? '精神见底——每晚会继续滑向「幻境」，越陷越深。尽量在营地过夜、找人说说话。' : ''
+      meaning: '10 到 -99 的心理状态：营地、火堆、有人说话能回升；受伤、挨饿、创伤、异潮都会把它往下压。',
+      bad: v <= 0
+        ? '精神见底——已经进入精神异常状态，画面会颤、字会抖、彩光小人会跑过屏幕。每晚会继续滑向「幻境」，越陷越深。尽量在营地过夜、找人说说话。'
+        : (v <= 2 ? '精神危险——再往下就会跌进精神异常。先找地方歇一歇、说说话。' : '')
     },
     stealth: {
       name: '隐蔽',
@@ -7381,7 +7397,7 @@ function modalHead(kicker, title, sub) {
 function openModal(html, opts) {
   opts = opts || {};
   const backdropClick = opts.noClose ? '' : ' onclick="if(event.target===this)closeModal()"';
-  $('modal-root').innerHTML = `<div class="modal-backdrop"${backdropClick}><div class="modal${opts.wide ? ' wide' : ''}" onclick="event.stopPropagation()">${html}</div></div>`;
+  $('modal-root').innerHTML = `<div class="modal-backdrop"${backdropClick}><div class="modal${opts.wide ? ' wide' : ''}${opts.cls ? ' ' + opts.cls : ''}" onclick="event.stopPropagation()">${html}</div></div>`;
 }
 function closeModal() { $('modal-root').innerHTML = ''; }
 
@@ -8066,13 +8082,16 @@ function advanceDay() {
 
   let drain = cls.foodDrain || 0;
   if (tide >= 30) drain += 1;                 // 上涨：潮抽走热量，更饿
-  if (drain) {
-    S.stats.food = clamp(S.stats.food - drain, 0, 10);
-    if (S.stats.food <= 0) {
-      S.stats.stamina = clamp(S.stats.stamina - 2, 0, 10);
-      S.stats.injury = clamp(S.stats.injury + 1, 0, 10);
-      addLog('饥饿了一夜：体力 -2，伤病 +1。');
-    }
+  if (drain) S.stats.food = clamp(S.stats.food - drain, 0, 10);
+  if (S.stats.food <= 0) {
+    S.stats.stamina = clamp(S.stats.stamina - 2, 0, 10);
+    S.stats.injury = clamp(S.stats.injury + 1, 0, 10);
+    S.stats.mind = clampMind(S.stats.mind - 1);
+    addLog('饿了一夜，连心气都掉了：体力 -2，伤病 +1，精神 -1。');
+  }
+  if (S.stats.injury >= 7) {
+    S.stats.mind = clampMind(S.stats.mind - 1);
+    addLog('身上的伤磨了一夜，精神 -1。');
   }
   const hasCamp = hasFlag('camp') || hasFlag('shelter') || hasFlag('campfire');
   let nightMind = 0;
@@ -8081,17 +8100,17 @@ function advanceDay() {
   if (hasFlag('campfire') && (S.stress || 0) < 20 && S.stats.mind < 8) nightMind += 1;
   if (tide >= 30) { nightMind -= 1; addLog('异潮上涨，夜里睡不踏实：精神 -1。'); }
   if (tide >= 75) { nightMind -= 1; addLog('异潮吞到了脚边，压得你喘不过气：精神 -1。'); }
-  if (nightMind) S.stats.mind = clamp(S.stats.mind + nightMind, 0, 10);
+  if (nightMind) S.stats.mind = clampMind(S.stats.mind + nightMind);
   // 压力积得越深，夜里的梦越磨人：精神按压力档位往下掉
   const stressNow = S.stress || 0;
   if (stressNow >= 48) {
-    S.stats.mind = clamp(S.stats.mind - 3, 0, 10);
+    S.stats.mind = clampMind(S.stats.mind - 3);
     addLog('噩梦一夜没停，你几乎没合眼：精神 -3。');
   } else if (stressNow >= 24) {
-    S.stats.mind = clamp(S.stats.mind - 2, 0, 10);
+    S.stats.mind = clampMind(S.stats.mind - 2);
     addLog('梦里一直有滴水声：精神 -2。');
   } else if (stressNow >= 8) {
-    S.stats.mind = clamp(S.stats.mind - 1, 0, 10);
+    S.stats.mind = clampMind(S.stats.mind - 1);
     addLog('接连的噩梦磨薄了精神：精神 -1。');
   }
   let rest = 3;
@@ -8101,7 +8120,7 @@ function advanceDay() {
   S.stats.stamina = clamp(S.stats.stamina + rest, 0, 10);
   addLog(`睡了一夜，体力 +${rest}。`);
   if (hasItem('three_color_umbrella') && S.stats.mind <= 4) {
-    S.stats.mind = clamp(S.stats.mind + 1, 0, 10);
+    S.stats.mind = clampMind(S.stats.mind + 1);
     addLog('三色伞替你挡了一部分夜。精神 +1。');
   }
   // 精神压力：每天都在往身上积，越没依靠、精神越差积得越快
@@ -8179,14 +8198,18 @@ function openStress(tier) {
   const list = unseenStress(tier);
   if (!list.length) return;
   const ev = pick(list);
-  pendingStress = { tier, ev };
+  // 幻境的随机性：四成的梦会“陷得更深”，无论怎么选都会再被啃掉一大口精神
+  const deepPenalty = Math.random() < 0.4 ? 3 + Math.floor(Math.random() * 3) : 0;
+  pendingStress = { tier, ev, deepPenalty };
   const choices = ev.choices.map((c, i) => {
     const av = choiceAvail(c);
-    const hint = (c.hint || '') + (!av.ok && av.why ? ' · ' + av.why : '');
+    const deep = deepPenalty ? ` · 深陷：精神 -${deepPenalty}` : '';
+    const hint = (c.hint || '') + deep + (!av.ok && av.why ? ' · ' + av.why : '');
     return `<button class="choice risk-${c.risk || 'safe'}" ${av.ok ? '' : 'disabled'} onclick="stressChoose(${tier},${i})"><span class="choice-label">${c.label}</span><span class="choice-hint">${hint}</span><span class="risk-tag">幻境</span></button>`;
   }).join('');
-  const body = `<p>${ev.desc.replace(/\n/g, '<br>')}</p><div class="choice-list">${choices}</div>`;
-  openModal(modalHead('幻境', ev.title, ev.sub) + body, { wide: true, noClose: true });
+  const deepLine = deepPenalty ? `<p class="modal-sub">这一次陷得更深：无论怎么选，精神都会再被啃掉 ${deepPenalty} 点。</p>` : '';
+  const body = `<p>${ev.desc.replace(/\n/g, '<br>')}</p>${deepLine}<div class="choice-list">${choices}</div>`;
+  openModal(modalHead('幻境', ev.title, ev.sub) + body, { wide: true, noClose: true, cls: 'modal-vision' });
 }
 function stressChoose(tier, i) {
   const ev = pendingStress && pendingStress.tier === tier ? pendingStress.ev : null;
@@ -8204,9 +8227,12 @@ function stressChoose(tier, i) {
     result = br.text || '';
   }
   const deltas = applyFx(br.fx);
+  if (pendingStress && pendingStress.deepPenalty) {
+    deltas.push(...applyFx({ stats: { mind: -pendingStress.deepPenalty } }));
+  }
   addFlag('stress_seen_' + ev.id);
   addLog(`幻境：${ev.title}。`);
-  openModal(modalHead('幻境', ev.title, ev.sub) + `<p>${result.replace(/\n/g, '<br>')}</p>${deltaLineHTML(deltas)}<div class="modal-actions"><button class="btn primary" onclick="closeModal()">醒来</button></div>`, { wide: true, noClose: true });
+  openModal(modalHead('幻境', ev.title, ev.sub) + `<p>${result.replace(/\n/g, '<br>')}</p>${deltaLineHTML(deltas)}<div class="modal-actions"><button class="btn primary" onclick="closeModal()">醒来</button></div>`, { wide: true, noClose: true, cls: 'modal-vision' });
   renderPanels();
   syncDailyQuest(true);
   autosave();
