@@ -153,10 +153,6 @@ button{font-family:inherit;color:inherit}
 .ap-pip{width:14px;height:7px;border:1px solid rgba(201,162,39,.42);border-radius:1px;background:transparent;transition:.3s}
 .ap-pip.on{background:var(--gold);box-shadow:0 0 8px rgba(201,162,39,.45)}
 .class-chip{font-family:var(--sans);font-size:10px;letter-spacing:.14em;color:var(--gold);border:1px solid var(--line);padding:5px 9px;border-radius:2px}
-.tide-chip{font-family:var(--sans);font-size:10px;letter-spacing:.12em;color:var(--parch-faint);border:1px solid var(--line);padding:5px 9px;border-radius:2px;white-space:nowrap;transition:.3s;cursor:pointer}
-.tide-chip[data-tier="rise"]{color:var(--amber);border-color:rgba(201,162,39,.5)}
-.tide-chip[data-tier="overflow"]{color:#d98a3d;border-color:rgba(217,138,61,.55)}
-.tide-chip[data-tier="flood"]{color:#d95b48;border-color:rgba(217,91,72,.6);animation:tidePulse 2.4s ease-in-out infinite}
 @keyframes tidePulse{0%,100%{opacity:1}50%{opacity:.5}}
 .mind-chip{
   display:inline-block;margin-left:6px;vertical-align:1px;
@@ -192,7 +188,6 @@ button{font-family:inherit;color:inherit}
 .money-stat .stat-fill{background:var(--gold)}
 
 .tide-strip{display:flex;align-items:center;gap:10px;max-width:1380px;margin:0 auto;padding:0 18px 10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.tide-strip-name{font-family:var(--sans);font-size:9.5px;letter-spacing:.2em;color:var(--parch-faint);white-space:nowrap}
 .tide-strip-track{position:relative;flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}
 .tide-strip-fill{height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,rgba(120,150,160,.45),rgba(120,150,160,.7));transition:width .8s cubic-bezier(.22,.8,.25,1),background .5s}
 .tide-mark{position:absolute;top:-2px;width:1px;height:9px;background:rgba(255,255,255,.16)}
@@ -810,9 +805,8 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   .topbar{padding:8px 10px;flex-wrap:nowrap;gap:8px}
   .topbar-left{gap:6px}
   .topbar-right{flex:1 1 auto;min-width:0;flex-wrap:nowrap;justify-content:flex-end;gap:5px;margin-left:auto}
-  .tide-chip{font-size:8.5px;letter-spacing:.04em;padding:3px 5px}
   .tide-strip{padding:0 12px 8px;gap:7px}
-  .tide-strip-name,.tide-strip-label{font-size:9px;letter-spacing:.06em}
+  .tide-strip-label{font-size:9px;letter-spacing:.06em}
   .mind-chip{font-size:8px;letter-spacing:.02em;padding:1px 4px;margin-left:4px}
   .day-label{font-size:15px;white-space:nowrap}
   .phase-label{font-size:9px}
@@ -887,13 +881,11 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
           <div class="ap-label">行动</div>
           <div class="ap-pips" id="ap-pips"></div>
         </div>
-        <div class="tide-chip" id="tide-chip" data-tier="calm" onclick="explainTide()" title="点开看看异潮是什么" hidden>异潮 平静</div>
         <div class="class-chip" id="class-chip">模特</div>
       </div>
     </header>
     <div class="stats-bar" id="stats-bar"></div>
-    <div class="tide-strip" id="tide-strip" data-tier="calm" onclick="explainTide()" title="点开看看异潮是什么">
-      <span class="tide-strip-name">水线</span>
+    <div class="tide-strip" id="tide-strip" data-tier="calm" onclick="explainTide()" title="点开看看潮位是什么">
       <div class="tide-strip-track"><div class="tide-strip-fill" id="tide-strip-fill"></div><i class="tide-mark m1"></i><i class="tide-mark m2"></i><i class="tide-mark m3"></i></div>
       <span class="tide-strip-label" id="tide-strip-label">平静 6</span>
     </div>
@@ -7500,15 +7492,6 @@ function renderTop() {
     bizBtn.hidden = S.ended || (!cfg && S.cls !== 'boss');
     bizBtn.textContent = S.cls === 'boss' ? '经营' : (cfg ? cfg.quick : '经营');
   }
-  const tc = $('tide-chip');
-  if (tc) {
-    const tv = S.tide || 0;
-    const tt = tideTier(tv);
-    tc.hidden = tv <= 0;
-    tc.textContent = `异潮 · ${tt.label} ${tv}`;
-    tc.title = '点开看看异潮是什么';
-    tc.setAttribute('data-tier', tt.key);
-  }
   renderTide();
   maybeTideIntro();
 }
@@ -7542,10 +7525,10 @@ function maybeTideIntro() {
   const root = $('modal-root');
   if (root && root.innerHTML) return;  // 别在别的弹窗上再叠一层
   addFlag('tide_intro');
-  addLog('你注意到：水线比昨天高了一截。');
+  addLog('你注意到：异潮比昨天高了一截。');
   openModal(modalHead('异潮', '水在涨', `第 ${S.day} 天 · 潮位 ${S.tide}`) +
     `<p>从你醒来那天起，水就一直在涨。不是雨，也不是海，是从地底下、从所有低处一点点渗上来的东西——这里的人叫它「异潮」。</p>
-     <p>潮位越高，日子越紧：它一夜夜抽走你的热量、让存粮发霉，把人和路慢慢往高处赶。没有营地和火堆的人，会先被潮气啃掉健康。右上角的水线就是眼下的潮位，点它随时能看。</p>
+     <p>潮位越高，日子越紧：它一夜夜抽走你的热量、让存粮发霉，把人和路慢慢往高处赶。没有营地和火堆的人，会先被潮气啃掉健康。顶上那条刻度就是它眼下的潮位，点一下随时能看。</p>
      <p class="recipe-hint">别等它漫到脚边才想到抬头。走到高处的人，才活得久。</p>
      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">记住了</button></div>`, { wide: true });
 }
@@ -7560,7 +7543,7 @@ function explainTide() {
     { k: 'overflow', l: '漫溢', n: '58–74', d: '食物再多耗 1 份，存粮会坏；露宿掉健康 -1；夜里体力少恢复 1。' },
     { k: 'flood', l: '吞没', n: '75+', d: '食物再耗 1 份、存粮烂得更快；没有火堆健康 -1；精神再 -1。' }
   ].map(r => `<div class="tide-rule-row${r.k === tt.key ? ' now' : ''}"><span class="tide-rule-tier">${r.l}<i>${r.n}</i></span><span class="tide-rule-desc">${r.d}</span></div>`).join('');
-  openModal(modalHead('异潮', `${tt.label} · ${tv}`, '水线一直在涨') +
+  openModal(modalHead('异潮', `${tt.label} · ${tv}`, '异潮一直在涨') +
     `<p>这里的人叫它「异潮」：从地底和低处渗上来的水，一天比一天高。潮位每天都会涨——头几天 +3，往后涨得更快，压不住就一直往上涨到顶。</p>
      <div class="tide-rule-list">${rows}</div>
      <p class="recipe-hint">遭遇里的选择、帮过的人，都能把潮位压下去一点；但一天最多压下 6 点，涨势永远比退势快。</p>
@@ -8489,7 +8472,7 @@ function openMap() {
     : tideNowT.key === 'overflow' ? ' · 今夜没有营地，健康会被潮气啃掉' : '';
   const body = `${svg}
     <div class="map-legend"><span><i class="lg-route"></i>命线路线</span><span><i class="lg-alt"></i>支线</span><span><i class="lg-done"></i>剧情已走完</span><span><i class="lg-cur"></i>你在这里</span></div>
-    <div class="travel-tide" onclick="explainTide()">异潮 · ${tideNowT.label}（水线 ${tideNow}）${tideWarn}<i>看详情 →</i></div>
+    <div class="travel-tide" onclick="explainTide()">异潮 ${tideNow} · ${tideNowT.label}${tideWarn}<i>看详情 →</i></div>
     ${storyMapPanel()}
     <h3>${REGIONS[cur].name} · 可探索地点</h3>
     <div class="region-nodes">${cards}</div>
@@ -9798,12 +9781,12 @@ function advanceDay() {
     const tt = tideTier(tide);
     addLog(`异潮涨到了「${tt.label}」（${tide}）。`);
     const tideNote = {
-      rise: '水线漫过了你昨夜睡过的地方。低处开始留不住人了。\n从今夜起：一夜多耗一份食物，精神更难安稳。',
+      rise: '异潮漫过了你昨夜睡过的地方。低处开始留不住人了。\n从今夜起：一夜多耗一份食物，精神更难安稳。',
       overflow: '水到了脚踝。夜里睡不安稳，白天走的每一步都更沉。\n从今夜起：食物多耗、存粮会坏；没有营地的人，健康要被潮气一晚一晚啃掉。',
       flood: '水吞到了脚下。能站人的地方越来越小，远处的低地已经看不见了。\n从今夜起：食物耗得更凶、存粮烂得更快；夜里没有火堆把潮气逼开，人撑不了几夜。'
     }[tt.key];
     if (tideNote) {
-      queueRitual({ tone: 'flood', kicker: '异潮', title: `${tt.label} · 水线 ${tide}`, text: tideNote });
+      queueRitual({ tone: 'flood', kicker: '异潮', title: `${tt.label} · 潮位 ${tide}`, text: tideNote });
       addHistory('异潮', tt.label, tideNote.split('\n')[0], 'milestone');
     }
   }
@@ -9823,7 +9806,7 @@ function advanceDay() {
   autosave();
   renderAll();
   const tt = tideTier(S.tide);
-  showDayOverlay(`第 ${S.day} 天 · 晨`, `${getMorning(S.day)}\n\n水线 ${S.tide} · ${tt.label}`, () => flushRitual());
+  showDayOverlay(`第 ${S.day} 天 · 晨`, `${getMorning(S.day)}\n\n异潮 ${S.tide} · ${tt.label}`, () => flushRitual());
 }
 
 /* ---------------- 幻境 · 隐藏精神压力 ---------------- */
@@ -10244,7 +10227,7 @@ function openMenu() {
     <p>每天有 ${S.apMax} 点行动。探索、做出选择、战斗、旅行都会消耗行动点；打开背包、制作、看声望不消耗。行动点用完或你想收工，就点【结束今天】。</p>
     <p>判定为 d6 + 属性修正 ≥ 难度。职业专属行动在每个探索/遭遇里都能看到。</p>
     <p>声望是“一个地方对你的熟悉程度”，分 5 档：陌生 / 初识 / 熟悉 / 熟络 / 自己人。达到 40 解锁该区域的交易，60 之后在该区域探索会额外获得物资。今日主线的声望目标，跟着你“当前所在的区域”走。</p>
-    <p>右上角的「异潮」是水线，一天比一天高。潮位越高，越饿、越睡不安稳、精神越容易崩；有些遭遇只在潮位够高时才会找上你。点它随时能看。</p>
+    <p>「异潮」一天比一天高，顶上那条刻度就是它眼下的潮位。潮位越高，越饿、越睡不安稳、精神越容易崩；有些遭遇只在潮位够高时才会找上你。点一下刻度随时能看。</p>
     <p>每个职业都有一摊自己的事：模特的神坛、教师的学堂、小偷的踩点、炊事兵的伙房、老板的经营。用【经营】那一格打开，投钱把它撑起来，每天自动进账；还有一件每天一次的亲手活儿。</p>
     <p>第 ${TOTAL_DAYS} 天结束时会进入各自职业的终局。活下来，然后选择你要成为的人。</p>
     <h3>操作</h3>
