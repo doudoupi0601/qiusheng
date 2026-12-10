@@ -635,16 +635,18 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   .cc-truth{grid-column:1/-1;margin-top:6px;padding-top:6px}
   .cc-hook{grid-column:1/-1;margin-top:6px}
   .cc-role{grid-column:1/-1}
-  .topbar{padding:8px 12px;flex-wrap:wrap;row-gap:6px}
-  .topbar-right{flex:1 1 100%;justify-content:flex-end;gap:6px}
-  .tide-chip{font-size:9px;letter-spacing:.06em;padding:4px 7px}
+  .topbar{padding:8px 10px;flex-wrap:nowrap;gap:8px}
+  .topbar-left{gap:6px}
+  .topbar-right{flex:1 1 auto;min-width:0;flex-wrap:nowrap;justify-content:flex-end;gap:5px;margin-left:auto}
+  .tide-chip{font-size:8.5px;letter-spacing:.04em;padding:3px 5px}
   .mind-chip{font-size:8px;letter-spacing:.02em;padding:1px 4px;margin-left:4px}
   .day-label{font-size:15px;white-space:nowrap}
   .phase-label{font-size:9px}
+  .ap-block{gap:5px}
   .ap-label{white-space:nowrap;font-size:9px;letter-spacing:.08em}
-  .ap-pips{gap:3px}
-  .ap-pip{width:3px!important;height:6px}
-  .class-chip{display:inline-block;max-width:112px;overflow:hidden;text-overflow:ellipsis;font-size:9px;letter-spacing:.06em;padding:4px 6px;white-space:nowrap}
+  .ap-pips{gap:2px}
+  .ap-pip{width:2.5px!important;height:6px}
+  .class-chip{display:inline-block;max-width:100px;overflow:hidden;text-overflow:ellipsis;font-size:8.5px;letter-spacing:.04em;padding:3px 5px;white-space:nowrap}
   .stats-bar{flex-wrap:wrap;overflow:visible}
   .stat{flex:1 1 30%;min-width:0;padding:7px 9px;border-radius:0!important}
   .scene-title{font-size:26px}
@@ -652,7 +654,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   .choice{padding:14px 14px 14px 15px}
   .choice-label{font-size:15px}
   .choice-hint{font-size:11px}
-  .bottom-nav button{font-size:11px;padding:10px 2px}
+  .bottom-nav button{font-size:10px;letter-spacing:0;padding:10px 1px}
   .quick-btn{padding:11px 4px}
   .quest-title{font-size:18px}
   .recap-where{font-size:14px}
@@ -707,7 +709,6 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
         </div>
         <div class="tide-chip" id="tide-chip" data-tier="calm" onclick="explainTide()" title="点开看看异潮是什么" hidden>异潮 平静</div>
         <div class="class-chip" id="class-chip">模特</div>
-        <button class="icon-btn" id="btn-save" aria-label="存档">存</button>
       </div>
     </header>
     <div class="stats-bar" id="stats-bar"></div>
@@ -748,6 +749,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
           <button class="quick-btn" id="btn-journal">日志</button>
           <button class="quick-btn" id="btn-history">历程</button>
           <button class="quick-btn endday-btn" id="btn-endday-desktop">结束今天</button>
+          <button class="quick-btn" id="btn-save-desktop">保存进度</button>
         </div>
       </section>
 
@@ -772,6 +774,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
       <button data-nav="journal">日志</button>
       <button data-nav="history">历程</button>
       <button data-nav="endday" class="endday">结束今天</button>
+      <button data-nav="save">保存进度</button>
     </nav>
   </section>
 
@@ -8485,7 +8488,8 @@ function bindUI() {
   $('btn-continue').onclick = continueGame;
 
   $('btn-menu').onclick = openMenu;
-  $('btn-save').onclick = saveGame;
+  const saveDesk = $('btn-save-desktop');
+  if (saveDesk) saveDesk.onclick = saveGame;
   const regBtn = $('scene-region-btn');
   if (regBtn) regBtn.onclick = openMap;
   $('btn-inventory').onclick = openInventory;
@@ -8510,6 +8514,7 @@ function bindUI() {
       else if (nav === 'journal') openJournal();
       else if (nav === 'history') openHistory();
       else if (nav === 'endday') endDay();
+      else if (nav === 'save') saveGame();
     };
   });
 }
