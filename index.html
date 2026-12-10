@@ -154,6 +154,7 @@ button{font-family:inherit;color:inherit}
 }
 .mind-chip[data-level="2"]{color:#d6b8f7;border-color:rgba(175,125,235,.7);animation-duration:2.4s}
 .mind-chip[data-level="3"]{color:#e8d2ff;border-color:rgba(195,145,255,.85);background:rgba(96,56,152,.34);animation:mindChip 1.6s ease-in-out infinite,mindChipShake 5s ease-in-out infinite}
+.exhaust-chip{color:#eab3ac;border-color:rgba(190,90,80,.62);background:rgba(120,44,38,.26);animation:mindChip 2.2s ease-in-out infinite}
 @keyframes mindChip{0%,100%{opacity:1}50%{opacity:.55}}
 @keyframes mindChipShake{0%,92%,100%{transform:none}93%{transform:translateX(-1px)}95%{transform:translateX(1px)}97%{transform:translateX(-1px)}}
 
@@ -6941,6 +6942,24 @@ function payCost(cost) {
   return out;
 }
 
+/* 力竭：体力见底后硬撑，每耗一点行动力，健康就被磨损一分。睡回体力即解除。 */
+let exhaustWarned = false;
+function exhaustionTick() {
+  if (!S || S.ended) return true;
+  if (S.stats.stamina > 0) { exhaustWarned = false; return false; }
+  if (!exhaustWarned) {
+    exhaustWarned = true;
+    toastHTML('<b>力竭</b>：体力空了，还能做事，但每耗一点行动力，健康都会被磨掉 1 点。先找地方睡下。', 5600);
+  } else {
+    toast('力竭 · 健康 -1', 2400);
+  }
+  applyFx({ stats: { health: -1 } });
+  addLog('体力见底还硬撑着做事，身子又垮了一分：健康 -1。');
+  renderPanels();
+  autosave();
+  return S.ended;
+}
+
 function reqMet(r) {
   if (!r) return true;
   if (r.flags && !r.flags.every(hasFlag)) return false;
@@ -7303,7 +7322,7 @@ function stopMindLoop() {
   if (layer) layer.innerHTML = '';
   clearSpinText();
 }
-/* 每次发作随机挑 5 个单独的汉字，原地慢慢转一圈。 */
+/* 每次发作随机挑 10–15 个单独的汉字，大小字体一视同仁，原地慢慢转一圈。 */
 let mindSpinEls = [];
 function spinRandomText() {
   clearSpinText();
@@ -7322,7 +7341,8 @@ function spinRandomText() {
     nodes.push(n);
   }
   nodes.sort(() => Math.random() - 0.5);
-  nodes.slice(0, 5).forEach(node => {
+  const pickCount = 10 + Math.floor(Math.random() * 6); // 10–15
+  nodes.slice(0, pickCount).forEach(node => {
     const chars = [...node.nodeValue];
     const idxs = chars.map((c, i) => (/[一-鿿]/.test(c) ? i : -1)).filter(i => i >= 0);
     const at = idxs[Math.floor(Math.random() * idxs.length)];
@@ -7419,7 +7439,13 @@ function renderStats() {
   [['stamina', '体力'], ['food', '饱食'], ['health', '健康'], ['mind', '精神'], ['stealth', '隐蔽']].forEach(([k, name]) => {
     const v = S.stats[k];
     const warn = v <= (k === 'health' ? 3 : 2);
-    const label = k === 'mind' ? `<span class="stat-name">${name}${mindChip}</span>` : `<span>${name}</span>`;
+    const exhaustChip = k === 'stamina' && v <= 0 && !S.ended
+      ? `<span class="mind-chip exhaust-chip" onclick="event.stopPropagation();explainStat('stamina')" title="点开看看这是怎么回事">力竭</span>`
+      : '';
+    let label;
+    if (k === 'mind') label = `<span class="stat-name">${name}${mindChip}</span>`;
+    else if (k === 'stamina') label = `<span class="stat-name">${name}${exhaustChip}</span>`;
+    else label = `<span>${name}</span>`;
     html += `<div class="stat${warn ? ' warn' : ''}" data-stat="${k}" onclick="explainStat('${k}')" title="点击查看">
       <div class="stat-top">${label}<span class="stat-val">${v}</span></div>
       <div class="stat-bar"><div class="stat-fill" style="width:${Math.max(0, v * 10)}%"></div></div>
@@ -7438,9 +7464,9 @@ function explainStat(key) {
   const def = {
     stamina: {
       name: '体力',
-      meaning: '行动与判定的底子：战斗伤害随它提升（每 4 点 +1），奔跑、攀爬、硬扛这类判定每 2 点 +1。行动和战斗都会消耗，睡觉恢复。',
+      meaning: '行动与判定的底子：战斗伤害随它提升（每 4 点 +1），奔跑、攀爬、硬扛这类判定每 2 点 +1。行动和战斗都会消耗，睡觉恢复。体力为 0 时进入「力竭」：还能做事，但每耗一点行动力，健康 -1。',
       bad: v <= 0
-        ? '体力空了——没武器时战斗伤害只剩 2，靠体力的判定也极难过。先睡一晚（+3，有火堆 +5）。'
+        ? '已经力竭——再做事就是拿健康硬换：每花一点行动力，健康 -1，归零就倒下。战斗伤害也只剩 2。立刻睡下（+3，有火堆 +5）。'
         : (v <= 2 ? '体力告急——战斗伤害和体力判定都在吃紧，这时候打起来很吃亏，先睡一觉。' : '')
     },
     food: {
@@ -7908,6 +7934,7 @@ function pickChoice(c, ctx) {
     pendingCosts = [];
     S.ap--;
     markNode(ctx);
+    if (exhaustionTick()) { busy = false; pendingCosts = []; return; }
     addLog(`职业行动：${c.label}。`);
     resolveClassAction(ctx);
     return;
@@ -7920,6 +7947,7 @@ function pickChoice(c, ctx) {
   pendingCosts = c.cost ? payCost(c.cost) : [];
   S.ap--;
   markNode(ctx);
+  if (exhaustionTick()) { busy = false; pendingCosts = []; return; }
   addLog(`在${ctx && ctx.type === 'node' ? NODES[ctx.id].title : '遭遇中'}：${c.label}。`);
   renderPanels();
 
@@ -8197,6 +8225,7 @@ function mapTravel(id) {
   if (S.ap <= 0) { toast('行动点不足，先结束今天。'); return; }
   const from = S.region;
   S.ap--;
+  if (exhaustionTick()) return;
   S.region = id;
   addFlag('visited_' + from);
   const first = !hasFlag('visited_' + id);
@@ -8979,6 +9008,7 @@ function craftForEvent(recipeId, evId) {
   renderAll();
   syncDailyQuest(true);
   autosave();
+  exhaustionTick();
 }
 
 function openRep() {
