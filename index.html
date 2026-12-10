@@ -8004,7 +8004,9 @@ function afterCombatWin() {
 function endDay() {
   if (!S || S.ended || S.combat || busy) return;
   if (hasFlag('trial_done')) return;
-  if (checkStress()) return;
+  // 行动点耗尽时不再插入幻境：幻境掉精神会推高压力、又触发更高档幻境，
+  // 而此刻玩家已无行动可做，只能反复结束今天挨代价，容易一路滚到死。
+  if (S.ap > 0 && checkStress()) return;
   const night = getNight(S.day);
   if (!night) return;
   openModal(nightModalHTML(night), { noClose: true });
