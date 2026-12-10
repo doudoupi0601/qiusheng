@@ -401,45 +401,53 @@ body.mind-episode[data-mind-fx="3"] .game-grid{animation:hueDrift 2.4s ease-in-o
 
 /* 只有一个彩色小人：身上带着流动的五彩光
    要么贴在屏幕边缘露出半个身体扭动，要么跳着舞穿过屏幕。 */
-#mind-people{position:fixed;inset:0;z-index:70;pointer-events:none;overflow:hidden}
+#mind-people{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
 .mind-fig{
-  position:absolute;left:0;top:20vh;width:22px;height:34px;color:#ff5db1;
+  position:absolute;left:0;top:20vh;width:40px;height:60px;
   will-change:transform,filter;
-  filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 12px currentColor) hue-rotate(0deg);
-  animation:figHue 1.4s linear infinite;
+  filter:drop-shadow(0 0 6px rgba(255,255,255,.6)) drop-shadow(0 0 18px rgba(255,255,255,.28)) hue-rotate(0deg);
+  animation:figHue 1.6s linear infinite;
 }
-.mind-fig svg{display:block;width:100%;height:100%;overflow:visible}
+.mind-fig::before{
+  content:"";position:absolute;inset:-42%;border-radius:50%;z-index:0;
+  background:conic-gradient(from 0deg,#ff5d7a,#ffcf4d,#5dffa1,#5db6ff,#c05dff,#ff5d7a);
+  filter:blur(11px);opacity:.55;
+  animation:figAura 2.4s linear infinite;
+}
+.mind-fig svg{position:relative;z-index:1;display:block;width:100%;height:100%;overflow:visible}
+@keyframes figAura{to{transform:rotate(360deg)}}
 @keyframes figHue{
-  from{filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 12px currentColor) hue-rotate(0deg)}
-  to{filter:drop-shadow(0 0 5px currentColor) drop-shadow(0 0 12px currentColor) hue-rotate(360deg)}
+  from{filter:drop-shadow(0 0 6px rgba(255,255,255,.6)) drop-shadow(0 0 18px rgba(255,255,255,.28)) hue-rotate(0deg)}
+  to{filter:drop-shadow(0 0 6px rgba(255,255,255,.6)) drop-shadow(0 0 18px rgba(255,255,255,.28)) hue-rotate(360deg)}
 }
 
 /* 跳舞穿过 */
-.mind-fig.dance{animation:figHue 1.4s linear infinite,mindDance var(--fig-dur,3s) linear forwards}
+.mind-fig.dance{animation:figHue 1.6s linear infinite,mindDance var(--fig-dur,3s) linear forwards}
 .mind-fig.dance.rev{animation-direction:normal,reverse}
-.mind-fig.dance svg{transform-origin:50% 100%;animation:figSway .42s ease-in-out infinite alternate}
-@keyframes figSway{from{transform:rotate(-9deg)}to{transform:rotate(9deg)}}
+.mind-fig.dance svg{transform-origin:50% 100%;animation:figSway .5s ease-in-out infinite alternate}
+@keyframes figSway{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
 @keyframes mindDance{
-  0%{transform:translate(-46px,0) rotate(0) scale(var(--fig-scale,1));opacity:0}
-  6%{opacity:.95}
-  25%{transform:translate(25vw,-20px) rotate(9deg) scale(var(--fig-scale,1))}
-  50%{transform:translate(50vw,8px) rotate(-8deg) scale(var(--fig-scale,1))}
-  75%{transform:translate(75vw,-16px) rotate(9deg) scale(var(--fig-scale,1))}
-  94%{opacity:.95}
-  100%{transform:translate(calc(100vw + 46px),0) rotate(0) scale(var(--fig-scale,1));opacity:0}
+  0%{transform:translate(-76px,0) rotate(-6deg) scale(var(--fig-scale,1));opacity:0}
+  6%{opacity:1}
+  20%{transform:translate(20vw,-36px) rotate(12deg) scale(var(--fig-scale,1))}
+  40%{transform:translate(40vw,14px) rotate(-14deg) scale(var(--fig-scale,1))}
+  60%{transform:translate(60vw,-30px) rotate(12deg) scale(var(--fig-scale,1))}
+  80%{transform:translate(80vw,10px) rotate(-9deg) scale(var(--fig-scale,1))}
+  94%{opacity:1}
+  100%{transform:translate(calc(100vw + 76px),0) rotate(0) scale(var(--fig-scale,1));opacity:0}
 }
 
 /* 从屏幕边缘探出半个身子扭动 */
-.mind-fig.peek{animation:figHue 1.4s linear infinite,mindPeek var(--fig-dur,3s) ease-in-out forwards}
+.mind-fig.peek{animation:figHue 1.6s linear infinite,mindPeek var(--fig-dur,3s) ease-in-out forwards}
 @keyframes mindPeek{
   0%{transform:translateX(0) rotate(0);opacity:0}
-  12%{opacity:.95}
-  22%{transform:translateX(var(--peek-x,8px)) rotate(-12deg)}
-  36%{transform:translateX(var(--peek-x,8px)) rotate(13deg)}
-  50%{transform:translateX(calc(var(--peek-x,8px) * .4)) rotate(-10deg)}
-  64%{transform:translateX(var(--peek-x,8px)) rotate(11deg)}
-  78%{transform:translateX(calc(var(--peek-x,8px) * .55)) rotate(-7deg)}
-  90%{opacity:.9}
+  10%{opacity:1}
+  22%{transform:translateX(var(--peek-x,14px)) translateY(-7px) rotate(-15deg)}
+  36%{transform:translateX(var(--peek-x,14px)) translateY(5px) rotate(17deg)}
+  50%{transform:translateX(calc(var(--peek-x,14px) * .35)) translateY(-3px) rotate(-13deg)}
+  64%{transform:translateX(var(--peek-x,14px)) translateY(7px) rotate(15deg)}
+  78%{transform:translateX(calc(var(--peek-x,14px) * .5)) translateY(0) rotate(-10deg)}
+  90%{opacity:.95}
   100%{transform:translateX(0) rotate(0);opacity:0}
 }
 @media(prefers-reduced-motion:reduce){
@@ -6053,6 +6061,12 @@ function stopMindLoop() {
 function scheduleMindEpisode(delay) {
   mindNextTimer = setTimeout(runMindEpisode, delay);
 }
+/* 切场景 / 关掉全屏遮罩后叫醒循环，避免发作被压在遮罩底下看不到。 */
+function kickMindFx(delay) {
+  if (!S || S.ended || mindFxLevel() < 1) return;
+  stopMindLoop();
+  scheduleMindEpisode(delay == null ? 900 : delay);
+}
 function runMindEpisode() {
   mindNextTimer = null;
   if (!S || S.ended || mindFxLevel() < 1) { stopMindLoop(); return; }
@@ -6076,15 +6090,15 @@ function spawnMindPeople(lvl, dur) {
   // 一半：贴着屏幕边缘露出半个身体扭动；一半：跳着舞从屏幕内穿过。
   const peek = Math.random() < 0.5;
   el.style.setProperty('--fig-dur', ((dur || 2200) / 1000).toFixed(2) + 's');
-  el.style.setProperty('--fig-scale', (1 + (lvl - 1) * 0.12 + Math.random() * 0.3).toFixed(2));
-  el.innerHTML = '<svg viewBox="0 0 20 30" aria-hidden="true"><circle cx="10" cy="5" r="4" fill="currentColor"/><path d="M10 9 L10 19 M10 12 L4 16 M10 12 L16 16 M10 19 L6 27 M10 19 L14 27" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>';
+  el.style.setProperty('--fig-scale', (1 + (lvl - 1) * 0.15 + Math.random() * 0.35).toFixed(2));
+  el.innerHTML = '<svg viewBox="0 0 24 36" aria-hidden="true"><defs><linearGradient id="mindRainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5d7a"/><stop offset=".25" stop-color="#ffcf4d"/><stop offset=".5" stop-color="#5dffa1"/><stop offset=".75" stop-color="#5db6ff"/><stop offset="1" stop-color="#c05dff"/></linearGradient></defs><circle cx="12" cy="6" r="4.6" fill="url(#mindRainbow)"/><path d="M12 11 L12 22 M12 14 L4.5 18 M12 14 L19.5 18 M12 22 L7 32.5 M12 22 L17 32.5" fill="none" stroke="url(#mindRainbow)" stroke-width="3" stroke-linecap="round"/></svg>';
   if (peek) {
     const edge = Math.random() < 0.5 ? 'left' : 'right';
     el.className = 'mind-fig peek';
     el.style.top = (12 + Math.random() * 70) + 'vh';
-    el.style.left = edge === 'left' ? '-16px' : 'auto';
-    if (edge === 'right') el.style.right = '-16px';
-    el.style.setProperty('--peek-x', ((edge === 'left' ? 1 : -1) * (6 + Math.random() * 6)).toFixed(1) + 'px');
+    el.style.left = edge === 'left' ? '-26px' : 'auto';
+    if (edge === 'right') el.style.right = '-26px';
+    el.style.setProperty('--peek-x', ((edge === 'left' ? 1 : -1) * (12 + Math.random() * 6)).toFixed(1) + 'px');
   } else {
     el.className = 'mind-fig dance' + (Math.random() < 0.5 ? ' rev' : '');
     el.style.top = (10 + Math.random() * 74) + 'vh';
@@ -8392,6 +8406,7 @@ function showDayOverlay(label, text, cb) {
     ov.onclick = null;
     if (overlayTimer) { clearTimeout(overlayTimer); overlayTimer = null; }
     if (cb) cb();
+    kickMindFx(700 + Math.random() * 700);
   };
   ov.onclick = finish;
   // 不自动关闭：内容要读完，点击任意处继续
