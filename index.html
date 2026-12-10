@@ -403,7 +403,7 @@ body.mind-episode[data-mind-fx="3"] .game-grid{animation:hueDrift 2.4s ease-in-o
    要么贴在屏幕边缘露出半个身体扭动，要么横向奔跑穿过屏幕。 */
 #mind-people{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
 .mind-fig{
-  position:absolute;left:0;top:20vh;width:40px;height:60px;
+  position:absolute;left:0;top:20vh;width:48px;height:60px;
   will-change:transform,filter;
   filter:hue-rotate(0deg);
   animation:figHue 1.6s linear infinite;
@@ -414,16 +414,11 @@ body.mind-episode[data-mind-fx="3"] .game-grid{animation:hueDrift 2.4s ease-in-o
   to{filter:hue-rotate(360deg)}
 }
 
-/* 横向奔跑穿过：整体转 90° 让头朝行进方向，四肢摆动 */
+/* 横向奔跑穿过：身体直立，关节动画由 SVG 内部的 animateTransform 播放；
+   朝左跑时整体镜像，脸/身体朝向与行进方向一致。 */
 .mind-fig.run{animation:figHue 1.6s linear infinite,mindRun var(--fig-dur,3s) linear forwards}
 .mind-fig.run.rev{animation-direction:normal,reverse}
-.mind-fig.run svg{transform:rotate(90deg);transform-origin:50% 50%}
-.mind-fig.run.rev svg{transform:rotate(-90deg)}
-.mind-fig.run .limb{transform-box:view-box;animation:limbSwing .34s ease-in-out infinite alternate}
-.mind-fig.run .arm{transform-origin:12px 14px}
-.mind-fig.run .leg{transform-origin:12px 22px}
-.mind-fig.run .limbB{animation-delay:-.17s}
-@keyframes limbSwing{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
+.mind-fig.run.rev svg{transform:scaleX(-1)}
 @keyframes mindRun{
   0%{transform:translateX(-84px) translateY(0) scale(var(--fig-scale,1));opacity:0}
   6%{opacity:1}
@@ -6087,15 +6082,30 @@ function spawnMindPeople(lvl, dur) {
   const peek = Math.random() < 0.5;
   el.style.setProperty('--fig-dur', ((dur || 2200) / 1000).toFixed(2) + 's');
   el.style.setProperty('--fig-scale', (1 + (lvl - 1) * 0.15 + Math.random() * 0.35).toFixed(2));
-  const stroke = 'fill="none" stroke="url(#mindRainbow)" stroke-width="2.6" stroke-linecap="round"';
-  el.innerHTML = '<svg viewBox="0 0 24 36" aria-hidden="true"><defs><linearGradient id="mindRainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5d7a"/><stop offset=".25" stop-color="#ffcf4d"/><stop offset=".5" stop-color="#5dffa1"/><stop offset=".75" stop-color="#5db6ff"/><stop offset="1" stop-color="#c05dff"/></linearGradient></defs><circle cx="12" cy="6" r="4.4" fill="url(#mindRainbow)"/><path d="M12 11 L12 22" ' + stroke + '/><g class="limb arm armA"><path d="M12 14 L6 19" ' + stroke + '/></g><g class="limb arm armB limbB"><path d="M12 14 L18 19" ' + stroke + '/></g><g class="limb leg legA limbB"><path d="M12 22 L8 32" ' + stroke + '/></g><g class="limb leg legB"><path d="M12 22 L16 32" ' + stroke + '/></g></svg>';
+  const stroke = 'fill="none" stroke="url(#mindRainbow)" stroke-width="2.8" stroke-linecap="round"';
+  // 跑步循环：直立身体，髋/膝/肩关节交替摆动（Contact→Down→Push→Peak）。
+  const joint = (vals, cx, cy, dur) =>
+    `<animateTransform attributeName="transform" type="rotate" values="${vals.map(v => v + ' ' + cx + ' ' + cy).join(';')}" keyTimes="0;.25;.5;.75;1" dur="${dur}" repeatCount="indefinite"/>`;
+  const leg = (bHip, hip, bKnee, knee) =>
+    `<g transform="rotate(${bHip} 24 30)">${joint(hip, 24, 30, '.9s')}<line x1="24" y1="30" x2="24" y2="39" ${stroke}/><g transform="rotate(${bKnee} 24 39)">${joint(knee, 24, 39, '.9s')}<line x1="24" y1="39" x2="24" y2="48" ${stroke}/><line x1="24" y1="48" x2="27.5" y2="48" ${stroke}/></g></g>`;
+  const arm = (bSwing, swing) =>
+    `<g transform="rotate(${bSwing} 24 18)">${joint(swing, 24, 18, '.9s')}<line x1="24" y1="18" x2="24" y2="24.5" ${stroke}/><g transform="rotate(-78 24 24.5)"><line x1="24" y1="24.5" x2="24" y2="31" ${stroke}/></g></g>`;
+  el.innerHTML = '<svg viewBox="0 0 48 60" aria-hidden="true"><defs><linearGradient id="mindRainbow" gradientUnits="userSpaceOnUse" x1="8" y1="0" x2="40" y2="60"><stop offset="0" stop-color="#ff5d7a"/><stop offset=".25" stop-color="#ffcf4d"/><stop offset=".5" stop-color="#5dffa1"/><stop offset=".75" stop-color="#5db6ff"/><stop offset="1" stop-color="#c05dff"/></linearGradient></defs><g transform="rotate(4 24 30)"><g><animateTransform attributeName="transform" type="translate" values="0 0;0 -2.5;0 0;0 -2.5;0 0" keyTimes="0;.25;.5;.75;1" dur=".45s" repeatCount="indefinite"/>' +
+    leg(-8, [-30, 0, 30, 0, -30], 12, [10, 6, 8, 60, 10]) +
+    leg(8, [30, 0, -30, 0, 30], 12, [20, 60, 8, 6, 20]) +
+    `<line x1="24" y1="15" x2="24" y2="30" ${stroke}/>` +
+    arm(10, [28, 0, -28, 0, 28]) +
+    arm(-10, [-28, 0, 28, 0, -28]) +
+    '<circle cx="24" cy="10" r="5.2" fill="url(#mindRainbow)"/><path d="M29 7.6 L32.4 10 L29 12.4" fill="none" stroke="url(#mindRainbow)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</g></g></svg>';
+  if (peek) el.querySelectorAll('animateTransform').forEach(n => n.remove());
   if (peek) {
     const edge = Math.random() < 0.5 ? 'left' : 'right';
     el.className = 'mind-fig peek';
     el.style.top = (12 + Math.random() * 70) + 'vh';
-    el.style.left = edge === 'left' ? '-26px' : 'auto';
-    if (edge === 'right') el.style.right = '-26px';
-    el.style.setProperty('--peek-x', ((edge === 'left' ? 1 : -1) * (12 + Math.random() * 6)).toFixed(1) + 'px');
+    el.style.left = edge === 'left' ? '-32px' : 'auto';
+    if (edge === 'right') el.style.right = '-32px';
+    el.style.setProperty('--peek-x', ((edge === 'left' ? 1 : -1) * (16 + Math.random() * 6)).toFixed(1) + 'px');
   } else {
     el.className = 'mind-fig run' + (Math.random() < 0.5 ? ' rev' : '');
     el.style.top = (10 + Math.random() * 74) + 'vh';
