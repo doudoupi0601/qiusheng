@@ -76,6 +76,8 @@ button{font-family:inherit;color:inherit}
 }
 .start-title span{color:var(--gold);position:relative;display:inline-block}
 .start-title span::after{content:"";position:absolute;left:4%;right:4%;bottom:-9px;height:1px;background:linear-gradient(90deg,transparent,var(--gold-2),transparent);opacity:.8}
+.start-head{display:flex;align-items:flex-end;justify-content:center;gap:16px;flex-wrap:wrap}
+.start-title-note{font-family:var(--display);font-size:12px;letter-spacing:.14em;color:var(--parch-faint);opacity:.55;margin:0 0 18px;white-space:nowrap}
 .start-sub{color:var(--parch-dim);font-size:15px;line-height:2;margin:22px auto 30px;max-width:620px;letter-spacing:.02em}
 .class-grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;text-align:left;margin:8px 0 24px}
 .class-card{
@@ -854,7 +856,10 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
     <div class="start-grain"></div>
     <div class="start-inner">
       <div class="start-kicker">纯文字生存</div>
-      <h1 class="start-title">21<span>日</span></h1>
+      <div class="start-head">
+        <h1 class="start-title">21<span>日</span></h1>
+        <p class="start-title-note">但波斯国的魔君拦阻我二十一日</p>
+      </div>
       <p class="start-sub">你在一阵陌生的风里醒来。身无长物，四下无人。<br>远处，有东西正在靠近。</p>
       <div class="class-grid" id="class-grid"></div>
       <div class="start-actions">
