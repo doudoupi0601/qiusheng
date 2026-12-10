@@ -386,10 +386,13 @@ body.mind-episode[data-mind-fx="3"] .scene-desc,
 body.mind-episode[data-mind-fx="3"] .scene-title{animation-duration:.7s}
 @keyframes textJitter{
   0%,74%,100%{transform:none;text-shadow:none;filter:none}
-  78%{transform:translate(1px,-1px);text-shadow:1px 0 rgba(255,90,90,.3),-1px 0 rgba(90,170,255,.3)}
-  84%{transform:translate(-1px,1px);filter:blur(.35px)}
-  90%{transform:translate(0,-1px);text-shadow:-1px 0 rgba(255,120,120,.22)}
+  78%{transform:translate(2.5px,-2px) rotate(.7deg);text-shadow:1.5px 0 rgba(255,90,90,.35),-1.5px .5px rgba(90,170,255,.35)}
+  84%{transform:translate(-2.5px,2.5px) rotate(-.8deg);filter:blur(.5px)}
+  90%{transform:translate(0,-2.5px) rotate(.4deg);text-shadow:-1.5px 0 rgba(255,120,120,.28)}
 }
+/* 发作时随机 5 段文字，慢慢原地转一整圈 */
+.mind-spin{animation:mindSpin var(--spin-dur,2.4s) cubic-bezier(.45,.05,.55,.95) both;will-change:transform}
+@keyframes mindSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 body.mind-episode[data-mind-fx="2"] .stat[data-stat="mind"] .stat-fill,
 body.mind-episode[data-mind-fx="3"] .stat[data-stat="mind"] .stat-fill{
   animation:mindPulse 1.1s ease-in-out infinite;
@@ -6048,6 +6051,39 @@ function stopMindLoop() {
   document.body.classList.remove('mind-episode');
   const layer = document.getElementById('mind-people');
   if (layer) layer.innerHTML = '';
+  clearSpinText();
+}
+/* 每次发作随机挑 5 段文字，原地慢慢转一圈。 */
+let mindSpinEls = [];
+function spinRandomText() {
+  clearSpinText();
+  const root = document.getElementById('game-screen');
+  if (!root) return;
+  const pool = [...root.querySelectorAll('*')].filter(el => {
+    if (el.children.length) return false;
+    if (/^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return false;
+    const txt = (el.textContent || '').trim();
+    if (!txt) return false;
+    const cs = getComputedStyle(el);
+    if (cs.display === 'inline' || cs.animationName !== 'none') return false;
+    const r = el.getBoundingClientRect();
+    return r.width > 8 && r.height > 8 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
+  });
+  pool.sort(() => Math.random() - 0.5);
+  pool.slice(0, 5).forEach(el => {
+    el.classList.add('mind-spin');
+    el.style.setProperty('--spin-dur', (2.2 + Math.random() * 0.8).toFixed(2) + 's');
+    el.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's';
+    mindSpinEls.push(el);
+  });
+}
+function clearSpinText() {
+  mindSpinEls.forEach(el => {
+    el.classList.remove('mind-spin');
+    el.style.removeProperty('--spin-dur');
+    el.style.animationDelay = '';
+  });
+  mindSpinEls = [];
 }
 function scheduleMindEpisode(delay) {
   mindNextTimer = setTimeout(runMindEpisode, delay);
@@ -6065,11 +6101,13 @@ function runMindEpisode() {
   const dur = 1500 + lvl * 450 + Math.random() * 600;
   document.body.classList.add('mind-episode');
   spawnMindPeople(lvl, dur);
+  spinRandomText();
   mindEpisodeTimer = setTimeout(() => {
     mindEpisodeTimer = null;
     document.body.classList.remove('mind-episode');
     const layer = document.getElementById('mind-people');
     if (layer) layer.innerHTML = '';
+    clearSpinText();
     scheduleMindEpisode(5000 + Math.random() * 10000);
   }, dur);
 }
