@@ -170,7 +170,7 @@ button{font-family:inherit;color:inherit}
 .stat-fill{height:100%;width:50%;transition:width .45s cubic-bezier(.22,.8,.25,1),background .3s}
 .stat[data-stat="stamina"] .stat-fill{background:var(--jade)}
 .stat[data-stat="food"] .stat-fill{background:var(--amber)}
-.stat[data-stat="injury"] .stat-fill{background:var(--blood)}
+.stat[data-stat="health"] .stat-fill{background:var(--blood)}
 .stat[data-stat="mind"] .stat-fill{background:#7c8fbf}
 .stat[data-stat="stealth"] .stat-fill{background:#8b7fb0}
 .stat.warn .stat-val{color:var(--blood-2)}
@@ -7441,7 +7441,7 @@ function explainStat(key) {
       meaning: '行动与判定的底子：战斗伤害随它提升（每 4 点 +1），奔跑、攀爬、硬扛这类判定每 2 点 +1。行动和战斗都会消耗，睡觉恢复。',
       bad: v <= 0
         ? '体力空了——没武器时战斗伤害只剩 2，靠体力的判定也极难过。先睡一晚（+3，有火堆 +5）。'
-        : (v <= 2 ? '体力告急——战斗伤害和体力判定都在吃紧，再耗下去就动不了了。' : '')
+        : (v <= 2 ? '体力告急——战斗伤害和体力判定都在吃紧，这时候打起来很吃亏，先睡一觉。' : '')
     },
     food: {
       name: '饱食',
@@ -7888,7 +7888,19 @@ function markNode(ctx) {
 function pickChoice(c, ctx) {
   if (!S || busy || S.ended) return;
   if (ctx && ctx.type === 'finale') { return; }
-  if (c.special) { openSpecial(c.special); return; }
+  if (c.special) {
+    // 服务点（祭司 / 集市）也按「每天一次」算，否则同一天可以反复进出
+    if (ctx && ctx.type === 'node') {
+      markNode(ctx);
+      S.scene = { type: 'region' };
+      S.place = null;
+      renderAll();
+      syncDailyQuest(true);
+      autosave();
+    }
+    openSpecial(c.special);
+    return;
+  }
   if (S.ap <= 0) { toast('行动点用完了，点击【结束今天】。'); return; }
 
   if (c.classAction) {
