@@ -178,6 +178,40 @@ button{font-family:inherit;color:inherit}
 .stat.warn{animation:warnPulse 2s ease-in-out infinite}
 .money-stat .stat-fill{background:var(--gold)}
 
+.tide-strip{display:flex;align-items:center;gap:10px;max-width:1380px;margin:0 auto;padding:0 18px 10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tide-strip-name{font-family:var(--sans);font-size:9.5px;letter-spacing:.2em;color:var(--parch-faint);white-space:nowrap}
+.tide-strip-track{position:relative;flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}
+.tide-strip-fill{height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,rgba(120,150,160,.45),rgba(120,150,160,.7));transition:width .8s cubic-bezier(.22,.8,.25,1),background .5s}
+.tide-mark{position:absolute;top:-2px;width:1px;height:9px;background:rgba(255,255,255,.16)}
+.tide-mark.m1{left:30%}.tide-mark.m2{left:58%}.tide-mark.m3{left:75%}
+.tide-strip-label{font-family:var(--sans);font-size:10px;letter-spacing:.06em;color:var(--parch-faint);white-space:nowrap}
+.tide-strip[data-tier="rise"] .tide-strip-fill{background:linear-gradient(90deg,rgba(201,162,39,.5),var(--amber))}
+.tide-strip[data-tier="rise"] .tide-strip-label{color:var(--amber)}
+.tide-strip[data-tier="overflow"] .tide-strip-fill{background:linear-gradient(90deg,rgba(217,138,61,.55),#d98a3d)}
+.tide-strip[data-tier="overflow"] .tide-strip-label{color:#d98a3d}
+.tide-strip[data-tier="flood"] .tide-strip-fill{background:linear-gradient(90deg,rgba(217,91,72,.6),#d95b48)}
+.tide-strip[data-tier="flood"] .tide-strip-label{color:#d95b48;animation:tidePulse 2.4s ease-in-out infinite}
+
+.tide-rule-list{display:flex;flex-direction:column;gap:6px;margin:12px 0 4px}
+.tide-rule-row{display:flex;gap:10px;align-items:baseline;padding:6px 9px;border:1px solid rgba(255,255,255,.06);border-radius:2px;background:rgba(255,255,255,.02)}
+.tide-rule-row.now{border-color:rgba(217,138,61,.45);background:rgba(217,138,61,.08)}
+.tide-rule-tier{flex:0 0 92px;font-family:var(--sans);font-size:11px;letter-spacing:.08em;color:var(--parch)}
+.tide-rule-tier i{font-style:normal;font-size:9px;color:var(--parch-faint);margin-left:5px;letter-spacing:.04em}
+.tide-rule-desc{font-size:12px;line-height:1.55;color:var(--parch-dim)}
+.tide-rule-row.now .tide-rule-tier{color:var(--amber)}
+.travel-tide{margin:10px 0 2px;padding:8px 11px;border:1px solid rgba(110,165,175,.22);border-radius:2px;background:rgba(45,84,96,.12);font-size:11.5px;letter-spacing:.04em;color:var(--parch-dim);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.travel-tide i{font-style:normal;color:var(--parch-faint);margin-left:8px}
+.travel-tide:hover{border-color:rgba(110,165,175,.4)}
+
+.scene-water{position:absolute;left:0;right:0;bottom:0;height:0;z-index:0;pointer-events:none;opacity:0;border-radius:0 0 4px 4px;
+  background:linear-gradient(0deg,rgba(52,96,110,.55),rgba(45,84,96,.16) 62%,rgba(45,84,96,0));
+  border-top:1px solid rgba(120,180,190,.3);
+  transition:height 1.1s cubic-bezier(.22,.8,.25,1),opacity .8s,border-color .8s}
+.scene-water[data-tier="calm"]{opacity:.14}
+.scene-water[data-tier="rise"]{opacity:.5}
+.scene-water[data-tier="overflow"]{opacity:.75}
+.scene-water[data-tier="flood"]{opacity:.95;border-top-color:rgba(205,125,110,.4)}
+
 .game-grid{display:grid;grid-template-columns:244px minmax(0,1fr) 276px;gap:16px;max-width:1380px;margin:0 auto;padding:16px 18px 0;align-items:start}
 .side{display:flex;flex-direction:column;gap:12px;position:sticky;top:78px}
 .panel{border:1px solid var(--line);background:linear-gradient(170deg,rgba(23,30,39,.88),rgba(13,18,24,.92));padding:14px 14px 15px;border-radius:3px}
@@ -625,6 +659,11 @@ body.mind-episode[data-mind-fx="3"] .game-grid{animation:hueDrift 2.4s ease-in-o
 .day-overlay[data-tone="unlock"] .day-overlay-day{color:var(--parch);text-shadow:0 0 40px rgba(201,162,39,.3)}
 .day-overlay[data-tone="biz"] .day-overlay-day{color:var(--amber);text-shadow:0 0 40px rgba(201,138,61,.3)}
 .day-overlay[data-tone="biz"] .do-diamond{background:var(--amber)}
+.day-overlay[data-tone="flood"] .day-overlay-day{color:#d97563;text-shadow:0 0 52px rgba(217,91,72,.34)}
+.day-overlay[data-tone="flood"] .do-diamond{background:#d97563;box-shadow:0 0 14px rgba(217,91,72,.55)}
+.day-overlay[data-tone="flood"] .day-overlay-kicker{color:#d97563}
+.day-overlay[data-tone="flood"] .do-line{background:linear-gradient(90deg,transparent,rgba(217,117,99,.55))}
+.day-overlay[data-tone="flood"] .do-line:last-child{background:linear-gradient(90deg,rgba(217,117,99,.55),transparent)}
 
 /* misc */
 .ending-title{font-family:var(--display);font-size:40px;letter-spacing:.08em;color:var(--gold-2);margin:6px 0 10px}
@@ -739,6 +778,8 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   .topbar-left{gap:6px}
   .topbar-right{flex:1 1 auto;min-width:0;flex-wrap:nowrap;justify-content:flex-end;gap:5px;margin-left:auto}
   .tide-chip{font-size:8.5px;letter-spacing:.04em;padding:3px 5px}
+  .tide-strip{padding:0 12px 8px;gap:7px}
+  .tide-strip-name,.tide-strip-label{font-size:9px;letter-spacing:.06em}
   .mind-chip{font-size:8px;letter-spacing:.02em;padding:1px 4px;margin-left:4px}
   .day-label{font-size:15px;white-space:nowrap}
   .phase-label{font-size:9px}
@@ -818,6 +859,11 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
       </div>
     </header>
     <div class="stats-bar" id="stats-bar"></div>
+    <div class="tide-strip" id="tide-strip" data-tier="calm" onclick="explainTide()" title="点开看看异潮是什么">
+      <span class="tide-strip-name">水线</span>
+      <div class="tide-strip-track"><div class="tide-strip-fill" id="tide-strip-fill"></div><i class="tide-mark m1"></i><i class="tide-mark m2"></i><i class="tide-mark m3"></i></div>
+      <span class="tide-strip-label" id="tide-strip-label">平静 6</span>
+    </div>
     </div>
 
     <main class="game-grid">
@@ -835,6 +881,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
           <div class="scene-loc"><span id="scene-loc">当前位置 · 海滩</span><button class="scene-region-btn" id="scene-region-btn" type="button">孤岛</button></div>
           <div class="scene-corner tl"></div><div class="scene-corner tr"></div>
           <div class="scene-corner bl"></div><div class="scene-corner br"></div>
+          <div class="scene-water" id="scene-water" data-tier="calm" aria-hidden="true"></div>
           <div class="scene-head">
             <div class="scene-tag" id="scene-tag">探索</div>
             <h2 class="scene-title" id="scene-title">海岸</h2>
@@ -6820,6 +6867,18 @@ function deltaLineHTML(deltas) {
 }
 
 /* ---------------- 效果 / 消耗 ---------------- */
+/* 压潮还是能压，但每天有总额度：好心与应对有用，却挡不住大势。 */
+const TIDE_DROP_CAP = 6;
+function tideDrop(n) {
+  if (!S || n <= 0) return 0;
+  const used = S.tideDrop || 0;
+  const d = Math.min(n, Math.max(0, TIDE_DROP_CAP - used));
+  if (!d) return 0;
+  S.tideDrop = used + d;
+  S.tide = clamp((S.tide || 0) - d, 0, 100);
+  return d;
+}
+
 function applyFx(f) {
   const deltas = [];
   if (!S || !f) return deltas;
@@ -6901,14 +6960,20 @@ function applyFx(f) {
   }
 
   if (f.tide) {
-    S.tide = clamp((S.tide || 0) + f.tide, 0, 100);
-    deltas.push({ cls: f.tide < 0 ? 'up' : 'down', label: `异潮 ${f.tide > 0 ? '+' : ''}${f.tide}` });
+    if (f.tide > 0) {
+      S.tide = clamp((S.tide || 0) + f.tide, 0, 100);
+      deltas.push({ cls: 'down', label: `异潮 +${f.tide}` });
+    } else {
+      const d = tideDrop(-f.tide);
+      if (d) deltas.push({ cls: 'up', label: `异潮 -${d}` });
+      else addLog('潮位已经到了今日能压下的底线，再做什么也退不回去了。');
+    }
   }
   // 帮人就是压潮：为本地做出实打实的好事（有效声望 +≥4）会把潮压回去一点
   if (helped >= 4) {
     const t = helped >= 8 ? 2 : 1;
-    S.tide = clamp((S.tide || 0) - t, 0, 100);
-    deltas.push({ cls: 'up', label: `异潮 -${t}` });
+    const d = tideDrop(t);
+    if (d) deltas.push({ cls: 'up', label: `异潮 -${d}` });
   }
 
   if (S.stats.health <= 0 && !S.ended) {
@@ -7037,6 +7102,7 @@ function makeState(clsId, subject) {
     place: START_PLACES[clsId] || null,
     stress: cls.startStress || 0,
     tide: 6,
+    tideDrop: 0,
     bizUsed: {},
     shopStock: {},
     ended: false,
@@ -7076,6 +7142,7 @@ function continueGame() {
     }
     if (typeof S.stress !== 'number') S.stress = 0;
     if (typeof S.tide !== 'number') S.tide = 0;
+    if (typeof S.tideDrop !== 'number') S.tideDrop = 0;
     if (!S.bizUsed) S.bizUsed = {};
     if (!S.shopStock) S.shopStock = {};
     if (!Array.isArray(S.history)) S.history = [];
@@ -7239,7 +7306,30 @@ function renderTop() {
     tc.title = '点开看看异潮是什么';
     tc.setAttribute('data-tier', tt.key);
   }
+  renderTide();
   maybeTideIntro();
+}
+
+function renderTide() {
+  if (!S) return;
+  const tv = S.tide || 0;
+  const tt = tideTier(tv);
+  const strip = $('tide-strip');
+  if (strip) {
+    strip.setAttribute('data-tier', tt.key);
+    const fill = $('tide-strip-fill');
+    if (fill) fill.style.width = `${tv}%`;
+    const label = $('tide-strip-label');
+    if (label) {
+      const next = tt.key === 'calm' ? 30 : tt.key === 'rise' ? 58 : tt.key === 'overflow' ? 75 : 0;
+      label.textContent = next ? `${tt.label} ${tv} · 距下一阶 ${next - tv}` : `${tt.label} ${tv}`;
+    }
+  }
+  const water = $('scene-water');
+  if (water) {
+    water.setAttribute('data-tier', tt.key);
+    water.style.height = `${(tv * 0.26).toFixed(1)}%`;
+  }
 }
 
 function maybeTideIntro() {
@@ -7252,7 +7342,7 @@ function maybeTideIntro() {
   addLog('你注意到：水线比昨天高了一截。');
   openModal(modalHead('异潮', '水在涨', `第 ${S.day} 天 · 潮位 ${S.tide}`) +
     `<p>从你醒来那天起，水就一直在涨。不是雨，也不是海，是从地底下、从所有低处一点点渗上来的东西——这里的人叫它「异潮」。</p>
-     <p>潮位越高，日子越紧：它抽走你身上的热量，夜里让你睡不安稳，把人和路慢慢往高处赶。右上角的「异潮」就是眼下的潮位，点它随时能看。</p>
+     <p>潮位越高，日子越紧：它一夜夜抽走你的热量、让存粮发霉，把人和路慢慢往高处赶。没有营地和火堆的人，会先被潮气啃掉健康。右上角的水线就是眼下的潮位，点它随时能看。</p>
      <p class="recipe-hint">别等它漫到脚边才想到抬头。走到高处的人，才活得久。</p>
      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">记住了</button></div>`, { wide: true });
 }
@@ -7261,16 +7351,16 @@ function explainTide() {
   if (!S) return;
   const tv = S.tide || 0;
   const tt = tideTier(tv);
-  const hint = {
-    calm: '现在还算安分——但它在涨。',
-    rise: '低处开始进水：身上更冷、更饿，一天比一天难熬。',
-    overflow: '水漫过脚踝：夜里睡不安稳，体力恢复变慢，路上的人开始往高处挤。',
-    flood: '水吞到了脚边：精神被压得喘不过气，能站人的地方越来越少。'
-  }[tt.key];
+  const rows = [
+    { k: 'calm', l: '平静', n: '0–29', d: '潮位还压得住，日子照常过。' },
+    { k: 'rise', l: '上涨', n: '30–57', d: '每夜多耗 1 份食物；夜里精神 -1。' },
+    { k: 'overflow', l: '漫溢', n: '58–74', d: '食物再多耗 1 份，存粮会坏；露宿掉健康 -1；夜里体力少恢复 1。' },
+    { k: 'flood', l: '吞没', n: '75+', d: '食物再耗 1 份、存粮烂得更快；没有火堆健康 -1；精神再 -1。' }
+  ].map(r => `<div class="tide-rule-row${r.k === tt.key ? ' now' : ''}"><span class="tide-rule-tier">${r.l}<i>${r.n}</i></span><span class="tide-rule-desc">${r.d}</span></div>`).join('');
   openModal(modalHead('异潮', `${tt.label} · ${tv}`, '水线一直在涨') +
-    `<p>这里的人叫它「异潮」：从地底和低处渗上来的水，一天比一天高。${hint}</p>
-     <p>潮位越高，日常负担越重：饱食消耗更快、夜里恢复更慢、精神更容易崩。有些遭遇，只有在潮位够高时才会找上你。</p>
-     <p class="recipe-hint">你在遭遇里做的选择，有时会把潮位压下去一点。</p>
+    `<p>这里的人叫它「异潮」：从地底和低处渗上来的水，一天比一天高。潮位每天都会涨——头几天 +3，往后涨得更快，压不住就一直往上涨到顶。</p>
+     <div class="tide-rule-list">${rows}</div>
+     <p class="recipe-hint">遭遇里的选择、帮过的人，都能把潮位压下去一点；但一天最多压下 6 点，涨势永远比退势快。</p>
      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
 }
 
@@ -8190,8 +8280,13 @@ function openMap() {
   const storyTravel = nx
     ? `<div class="travel-story">命线下一站「${REGIONS[nx.region].name}」${nxDist === 0 ? ' · 你就在这里，去探索' : nxDist !== null ? ` · 约 ${nxDist} 步` : ''}${S.day >= nx.day ? ' · 现在就能走' : ` · 第 ${nx.day} 天起`}。沿命线走，声望不够时它会替你让路。</div>`
     : '';
+  const tideNow = S.tide || 0, tideNowT = tideTier(tideNow);
+  const tideWarn = tideNowT.key === 'flood'
+    ? ' · 低处已经待不住人了'
+    : tideNowT.key === 'overflow' ? ' · 今夜没有营地，健康会被潮气啃掉' : '';
   const body = `${svg}
     <div class="map-legend"><span><i class="lg-route"></i>命线路线</span><span><i class="lg-alt"></i>支线</span><span><i class="lg-done"></i>剧情已走完</span><span><i class="lg-cur"></i>你在这里</span></div>
+    <div class="travel-tide" onclick="explainTide()">异潮 · ${tideNowT.label}（水线 ${tideNow}）${tideWarn}<i>看详情 →</i></div>
     ${storyMapPanel()}
     <h3>${REGIONS[cur].name} · 可探索地点</h3>
     <div class="region-nodes">${cards}</div>
@@ -9407,18 +9502,37 @@ function advanceDay() {
 
   let drain = cls.foodDrain || 0;
   if (tide >= 30) drain += 1;                 // 上涨：潮抽走热量，更饿
+  if (tide >= 58) drain += 1;                 // 漫溢：潮气蚀得人更虚
+  if (tide >= 75) drain += 1;                 // 吞没：一夜抵两夜
   if (drain) S.stats.food = clamp(S.stats.food - drain, 0, 10);
+  // 存粮变质：潮水漫上来，没吃完的东西先坏
+  if (tide >= 58 && S.stats.food > 0) {
+    const spoil = Math.min(S.stats.food, tide >= 75 ? 2 : 1);
+    S.stats.food = clamp(S.stats.food - spoil, 0, 10);
+    addLog(`潮气浸了存粮，坏了 ${spoil} 份食物。`);
+  }
   if (S.stats.food <= 0) {
+    const starveHurt = tide >= 58 ? 2 : 1;
     S.stats.stamina = clamp(S.stats.stamina - 2, 0, 10);
-    S.stats.health = clamp(S.stats.health - 1, 0, 10);
+    S.stats.health = clamp(S.stats.health - starveHurt, 0, 10);
     S.stats.mind = clampMind(S.stats.mind - 1);
-    addLog('饿了一夜，连心气都掉了：体力 -2，健康 -1，精神 -1。');
+    addLog(starveHurt > 1
+      ? '饿着肚子又泡在潮气里，一夜下来人几乎站不起来：体力 -2，健康 -2，精神 -1。'
+      : '饿了一夜，连心气都掉了：体力 -2，健康 -1，精神 -1。');
   }
   if (S.stats.health <= 3) {
     S.stats.mind = clampMind(S.stats.mind - 1);
     addLog('身上的伤磨了一夜，精神 -1。');
   }
   const hasCamp = hasFlag('camp') || hasFlag('shelter') || hasFlag('campfire');
+  // 露宿：潮气夜里爬上身，没有挡头的地方，健康会被一点点啃掉
+  if (tide >= 58 && !hasCamp) {
+    S.stats.health = clamp(S.stats.health - 1, 0, 10);
+    addLog('潮气夜里爬上身，没有营地挡一挡：健康 -1。');
+  } else if (tide >= 75 && !hasFlag('campfire')) {
+    S.stats.health = clamp(S.stats.health - 1, 0, 10);
+    addLog('水吞到近前，没有火堆把潮气逼开：健康 -1。');
+  }
   let nightMind = 0;
   if (!hasCamp) { nightMind -= 1; addLog('没有像样的营地，精神 -1。'); }
   // 火能暖身子，暖不了那种冷：压力太重时，火堆也压不住精神
@@ -9479,20 +9593,23 @@ function advanceDay() {
 
   if (prevTide < tide && tideTier(prevTide).key !== tideTier(tide).key) {
     const tt = tideTier(tide);
-    toast(`异潮：${tt.label}`);
     addLog(`异潮涨到了「${tt.label}」（${tide}）。`);
     const tideNote = {
-      rise: '水线漫过了你昨夜睡过的地方。低处开始留不住人了。',
-      overflow: '水到了脚踝。夜里睡不安稳，白天走的每一步都更沉。',
-      flood: '水吞到了脚下。能站人的地方越来越小，远处的低地已经看不见了。'
+      rise: '水线漫过了你昨夜睡过的地方。低处开始留不住人了。\n从今夜起：一夜多耗一份食物，精神更难安稳。',
+      overflow: '水到了脚踝。夜里睡不安稳，白天走的每一步都更沉。\n从今夜起：食物多耗、存粮会坏；没有营地的人，健康要被潮气一晚一晚啃掉。',
+      flood: '水吞到了脚下。能站人的地方越来越小，远处的低地已经看不见了。\n从今夜起：食物耗得更凶、存粮烂得更快；夜里没有火堆把潮气逼开，人撑不了几夜。'
     }[tt.key];
-    if (tideNote) addHistory('异潮', tt.label, tideNote, 'milestone');
+    if (tideNote) {
+      queueRitual({ tone: 'flood', kicker: '异潮', title: `${tt.label} · 水线 ${tide}`, text: tideNote });
+      addHistory('异潮', tt.label, tideNote.split('\n')[0], 'milestone');
+    }
   }
 
   if (S.stats.health <= 0) { S.ended = true; showEnding('dead'); return; }
 
   S.day++;
   S.ap = S.apMax;
+  S.tideDrop = 0;
   S.todayNodes = {};
   S.todayEvents = {};
   S.scene = { type: 'region' };
@@ -9502,7 +9619,8 @@ function advanceDay() {
   checkNodeUnlocks();
   autosave();
   renderAll();
-  showDayOverlay(`第 ${S.day} 天 · 晨`, getMorning(S.day), () => flushRitual());
+  const tt = tideTier(S.tide);
+  showDayOverlay(`第 ${S.day} 天 · 晨`, `${getMorning(S.day)}\n\n水线 ${S.tide} · ${tt.label}`, () => flushRitual());
 }
 
 /* ---------------- 幻境 · 隐藏精神压力 ---------------- */
