@@ -400,41 +400,38 @@ body.mind-episode[data-mind-fx="3"] .game-grid{animation:hueDrift 2.4s ease-in-o
 @keyframes hueDrift{0%,100%{filter:none}50%{filter:hue-rotate(-3deg) saturate(1.05)}}
 
 /* 只有一个彩色小人：身上带着流动的五彩光
-   要么贴在屏幕边缘露出半个身体扭动，要么跳着舞穿过屏幕。 */
+   要么贴在屏幕边缘露出半个身体扭动，要么横向奔跑穿过屏幕。 */
 #mind-people{position:fixed;inset:0;z-index:90;pointer-events:none;overflow:hidden}
 .mind-fig{
   position:absolute;left:0;top:20vh;width:40px;height:60px;
   will-change:transform,filter;
-  filter:drop-shadow(0 0 6px rgba(255,255,255,.6)) drop-shadow(0 0 18px rgba(255,255,255,.28)) hue-rotate(0deg);
+  filter:hue-rotate(0deg);
   animation:figHue 1.6s linear infinite;
 }
-.mind-fig::before{
-  content:"";position:absolute;inset:-42%;border-radius:50%;z-index:0;
-  background:conic-gradient(from 0deg,#ff5d7a,#ffcf4d,#5dffa1,#5db6ff,#c05dff,#ff5d7a);
-  filter:blur(11px);opacity:.55;
-  animation:figAura 2.4s linear infinite;
-}
-.mind-fig svg{position:relative;z-index:1;display:block;width:100%;height:100%;overflow:visible}
-@keyframes figAura{to{transform:rotate(360deg)}}
+.mind-fig svg{position:relative;display:block;width:100%;height:100%;overflow:visible}
 @keyframes figHue{
-  from{filter:drop-shadow(0 0 6px rgba(255,255,255,.6)) drop-shadow(0 0 18px rgba(255,255,255,.28)) hue-rotate(0deg)}
-  to{filter:drop-shadow(0 0 6px rgba(255,255,255,.6)) drop-shadow(0 0 18px rgba(255,255,255,.28)) hue-rotate(360deg)}
+  from{filter:hue-rotate(0deg)}
+  to{filter:hue-rotate(360deg)}
 }
 
-/* 跳舞穿过 */
-.mind-fig.dance{animation:figHue 1.6s linear infinite,mindDance var(--fig-dur,3s) linear forwards}
-.mind-fig.dance.rev{animation-direction:normal,reverse}
-.mind-fig.dance svg{transform-origin:50% 100%;animation:figSway .5s ease-in-out infinite alternate}
-@keyframes figSway{from{transform:rotate(-12deg)}to{transform:rotate(12deg)}}
-@keyframes mindDance{
-  0%{transform:translate(-76px,0) rotate(-6deg) scale(var(--fig-scale,1));opacity:0}
+/* 横向奔跑穿过：整体转 90° 让头朝行进方向，四肢摆动 */
+.mind-fig.run{animation:figHue 1.6s linear infinite,mindRun var(--fig-dur,3s) linear forwards}
+.mind-fig.run.rev{animation-direction:normal,reverse}
+.mind-fig.run svg{transform:rotate(90deg);transform-origin:50% 50%}
+.mind-fig.run.rev svg{transform:rotate(-90deg)}
+.mind-fig.run .limb{transform-box:view-box;animation:limbSwing .34s ease-in-out infinite alternate}
+.mind-fig.run .arm{transform-origin:12px 14px}
+.mind-fig.run .leg{transform-origin:12px 22px}
+.mind-fig.run .limbB{animation-delay:-.17s}
+@keyframes limbSwing{from{transform:rotate(-32deg)}to{transform:rotate(32deg)}}
+@keyframes mindRun{
+  0%{transform:translateX(-84px) translateY(0) scale(var(--fig-scale,1));opacity:0}
   6%{opacity:1}
-  20%{transform:translate(20vw,-36px) rotate(12deg) scale(var(--fig-scale,1))}
-  40%{transform:translate(40vw,14px) rotate(-14deg) scale(var(--fig-scale,1))}
-  60%{transform:translate(60vw,-30px) rotate(12deg) scale(var(--fig-scale,1))}
-  80%{transform:translate(80vw,10px) rotate(-9deg) scale(var(--fig-scale,1))}
+  24%{transform:translateX(24vw) translateY(-6px) scale(var(--fig-scale,1))}
+  50%{transform:translateX(50vw) translateY(1px) scale(var(--fig-scale,1))}
+  76%{transform:translateX(76vw) translateY(-6px) scale(var(--fig-scale,1))}
   94%{opacity:1}
-  100%{transform:translate(calc(100vw + 76px),0) rotate(0) scale(var(--fig-scale,1));opacity:0}
+  100%{transform:translateX(calc(100vw + 84px)) translateY(0) scale(var(--fig-scale,1));opacity:0}
 }
 
 /* 从屏幕边缘探出半个身子扭动 */
@@ -6086,11 +6083,12 @@ function spawnMindPeople(lvl, dur) {
   if (!layer) return;
   layer.innerHTML = '';
   const el = document.createElement('div');
-  // 一半：贴着屏幕边缘露出半个身体扭动；一半：跳着舞从屏幕内穿过。
+  // 一半：贴着屏幕边缘露出半个身体扭动；一半：横向奔跑穿过屏幕。
   const peek = Math.random() < 0.5;
   el.style.setProperty('--fig-dur', ((dur || 2200) / 1000).toFixed(2) + 's');
   el.style.setProperty('--fig-scale', (1 + (lvl - 1) * 0.15 + Math.random() * 0.35).toFixed(2));
-  el.innerHTML = '<svg viewBox="0 0 24 36" aria-hidden="true"><defs><linearGradient id="mindRainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5d7a"/><stop offset=".25" stop-color="#ffcf4d"/><stop offset=".5" stop-color="#5dffa1"/><stop offset=".75" stop-color="#5db6ff"/><stop offset="1" stop-color="#c05dff"/></linearGradient></defs><circle cx="12" cy="6" r="4.6" fill="url(#mindRainbow)"/><path d="M12 11 L12 22 M12 14 L4.5 18 M12 14 L19.5 18 M12 22 L7 32.5 M12 22 L17 32.5" fill="none" stroke="url(#mindRainbow)" stroke-width="3" stroke-linecap="round"/></svg>';
+  const stroke = 'fill="none" stroke="url(#mindRainbow)" stroke-width="2.6" stroke-linecap="round"';
+  el.innerHTML = '<svg viewBox="0 0 24 36" aria-hidden="true"><defs><linearGradient id="mindRainbow" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff5d7a"/><stop offset=".25" stop-color="#ffcf4d"/><stop offset=".5" stop-color="#5dffa1"/><stop offset=".75" stop-color="#5db6ff"/><stop offset="1" stop-color="#c05dff"/></linearGradient></defs><circle cx="12" cy="6" r="4.4" fill="url(#mindRainbow)"/><path d="M12 11 L12 22" ' + stroke + '/><g class="limb arm armA"><path d="M12 14 L6 19" ' + stroke + '/></g><g class="limb arm armB limbB"><path d="M12 14 L18 19" ' + stroke + '/></g><g class="limb leg legA limbB"><path d="M12 22 L8 32" ' + stroke + '/></g><g class="limb leg legB"><path d="M12 22 L16 32" ' + stroke + '/></g></svg>';
   if (peek) {
     const edge = Math.random() < 0.5 ? 'left' : 'right';
     el.className = 'mind-fig peek';
@@ -6099,7 +6097,7 @@ function spawnMindPeople(lvl, dur) {
     if (edge === 'right') el.style.right = '-26px';
     el.style.setProperty('--peek-x', ((edge === 'left' ? 1 : -1) * (12 + Math.random() * 6)).toFixed(1) + 'px');
   } else {
-    el.className = 'mind-fig dance' + (Math.random() < 0.5 ? ' rev' : '');
+    el.className = 'mind-fig run' + (Math.random() < 0.5 ? ' rev' : '');
     el.style.top = (10 + Math.random() * 74) + 'vh';
   }
   layer.appendChild(el);
