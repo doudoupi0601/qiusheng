@@ -879,7 +879,7 @@ const CLASSES = {
     truth: '降临第一天就断了一条腿，只剩一件单薄衬衣。疼得整夜睡不着——她漂亮得不像话，也碎得不像话。',
     passive: '低耗：每日饱食消耗 -1。楚楚可怜：精神的回涨额外 +1，但精神本就比别人脆弱。',
     action: { name: '就地躲避', stat: 'stealth', bonus: 2, desc: '借助掩体脱身，隐蔽判定 +2。' },
-    stats: { stamina: 4, food: 6, injury: 3, mind: 0, stealth: 6 },
+    stats: { stamina: 4, food: 6, health: 7, mind: 0, stealth: 6 },
     money: 0, foodDrain: 0, startRegion: 'island',
     startItems: { cloth: 1 },
     blueprints: ['campfire', 'cane'],
@@ -894,7 +894,7 @@ const CLASSES = {
     truth: '在这座城里你最没用；但你是唯一能读懂异世界文字的人，也是心里最稳的那个。',
     passive: '阅读：书籍类节点额外获得 1 本旧书。心定：精神偏高，但不善潜行。',
     action: { name: '逃跑', stat: 'stamina', bonus: 2, desc: '转身就跑，别回头。体力判定 +2。' },
-    stats: { stamina: 4, food: 5, injury: 2, mind: 7, stealth: 3 },
+    stats: { stamina: 4, food: 5, health: 8, mind: 7, stealth: 3 },
     money: 0, foodDrain: 1, startRegion: 'city',
     startItems: { cloth: 1 },
     blueprints: ['campfire', 'purifier'],
@@ -909,7 +909,7 @@ const CLASSES = {
     truth: '他确实有钱，也确实画得一手好画——可画画只是他情绪的出口，不是身份。',
     passive: '钞能力：进项 +20%，可用钱解决部分遭遇；每日饱食消耗 +1。情绪大起大落：大悲时精神跌得更狠，大喜时涨得更猛。',
     action: { name: '闭眼碰运气', stat: 'mind', bonus: 0, desc: '先砸钱，再赌命。花费 20 钱可直接脱身；没钱则精神判定。' },
-    stats: { stamina: 3, food: 6, injury: 2, mind: 6, stealth: 4 },
+    stats: { stamina: 3, food: 6, health: 8, mind: 6, stealth: 4 },
     startStress: 5,
     money: 120, foodDrain: 2, startRegion: 'sea',
     startItems: { medicine: 1, food: 2 },
@@ -925,7 +925,7 @@ const CLASSES = {
     truth: '二十年的老偷，开锁、扒窃、潜行样样精通；胜利条件却是被人信任。',
     passive: '潜行本能：隐蔽的提升额外 +1；洞穴声望起始为陌生。',
     action: { name: '潜行', stat: 'stealth', bonus: 2, desc: '把自己变成墙的一部分。隐蔽判定 +2。' },
-    stats: { stamina: 4, food: 5, injury: 2, mind: 5, stealth: 7 },
+    stats: { stamina: 4, food: 5, health: 8, mind: 5, stealth: 7 },
     money: 0, foodDrain: 1, startRegion: 'cave',
     startItems: { lockpick: 1, food: 1 },
     blueprints: ['campfire', 'trap'],
@@ -940,7 +940,7 @@ const CLASSES = {
     truth: '炊事班的，没上过前线；脸上的疤是厨房事故。会做饭比会打架更能救命。',
     passive: '炊事：食物类节点额外 +1 食物；可用食材制作安全餐食。体力雄厚，但不擅潜行。',
     action: { name: '硬扛', stat: 'stamina', bonus: 2, desc: '不躲了，扛过去。体力判定 +2，失败伤害 -1。' },
-    stats: { stamina: 7, food: 6, injury: 3, mind: 6, stealth: 2 },
+    stats: { stamina: 7, food: 6, health: 7, mind: 6, stealth: 2 },
     money: 0, foodDrain: 1, startRegion: 'wilderness',
     startItems: { knife: 1, food: 2 },
     blueprints: ['campfire', 'herb_medicine'],
@@ -964,9 +964,9 @@ const ITEMS = {
   cloth:    { name: '布料', icon: '布', desc: '制作材料。', material: true },
   wood:     { name: '木料', icon: '木', desc: '制作材料。', material: true },
   metal:    { name: '铁片', icon: '铁', desc: '制作材料。', material: true },
-  herb:     { name: '草药', icon: '草', desc: '使用后伤病 -1。', use: { stats: { injury: -1 } } },
-  medicine: { name: '药品', icon: '药', desc: '伤病 -3。', use: { stats: { injury: -3 } } },
-  bandage:  { name: '绷带', icon: '绷', desc: '伤病 -2。', use: { stats: { injury: -2 } } },
+  herb:     { name: '草药', icon: '草', desc: '使用后健康 +1。', use: { stats: { health: 1 } } },
+  medicine: { name: '药品', icon: '药', desc: '健康 +3。', use: { stats: { health: 3 } } },
+  bandage:  { name: '绷带', icon: '绷', desc: '健康 +2。', use: { stats: { health: 2 } } },
   fire:     { name: '火种', icon: '火', desc: '制作/煮水用。', material: true },
   rope:     { name: '绳子', icon: '绳', desc: '制作材料。', material: true },
   relic:    { name: '圣物', icon: '圣', desc: '部落的圣物。可用于仪式、交易或结局。', quest: true },
@@ -976,7 +976,7 @@ const ITEMS = {
   book:     { name: '旧书', icon: '书', desc: '使用后精神 +2。', use: { stats: { mind: 2 } } },
   ruler:    { name: '尺规', icon: '尺', desc: '使用后精神 +1。', use: { stats: { mind: 1 } } },
   harmonica:{ name: '口琴', icon: '琴', desc: '使用后精神 +2。', use: { stats: { mind: 2 } } },
-  testtube: { name: '试管', icon: '管', desc: '使用后伤病 -1。', use: { stats: { injury: -1 } } },
+  testtube: { name: '试管', icon: '管', desc: '使用后健康 +1。', use: { stats: { health: 1 } } },
   whistle:  { name: '哨子', icon: '哨', desc: '使用后体力 +2。', use: { stats: { stamina: 2 } } },
   spear:    { name: '鱼叉', icon: '叉', desc: '战斗伤害 +2。', tool: true },
   trap:     { name: '陷阱', icon: '陷', desc: '探索食物类节点额外 +1 食物。', tool: true },
@@ -990,13 +990,13 @@ const ITEMS = {
 
 const RECIPES = [
   { id: 'cane', name: '拐杖', cost: { wood: 1, cloth: 1 }, desc: '移动与探索的体力消耗 -1（最低 1）。', fx: fx({}, {}, {}, ['cane']) },
-  { id: 'bandage', name: '绷带', cost: { cloth: 1, herb: 1 }, desc: '得到 1 份绷带，使用后伤病 -2。', fx: fx({}, { bandage: 1 }) },
+  { id: 'bandage', name: '绷带', cost: { cloth: 1, herb: 1 }, desc: '得到 1 份绷带，使用后健康 +2。', fx: fx({}, { bandage: 1 }) },
   { id: 'purifier', name: '简易净水器', cost: { metal: 1, wood: 1, cloth: 1 }, desc: '饮水不再感染，可直接处理淡水。', fx: fx({}, {}, {}, ['purifier']) },
   { id: 'campfire', name: '火堆', camp: true, cost: { wood: 2, fire: 1 }, desc: '这就是任务里的“营地”：生起火堆，就算有了落脚处。夜间精神 +1，可煮水、烤食物。', fx: fx({}, {}, {}, ['campfire']) },
   { id: 'spear', name: '鱼叉', cost: { wood: 1, metal: 1 }, desc: '得到 1 把鱼叉，战斗伤害 +2。', fx: fx({}, { spear: 1 }) },
   { id: 'trap', name: '简易陷阱', cost: { wood: 1, rope: 1 }, desc: '得到 1 个陷阱，探索食物节点额外 +1 食物。', fx: fx({}, { trap: 1 }) },
   { id: 'pigment', name: '调制颜料', cost: { herb: 2, cloth: 1 }, desc: '得到 1 罐颜料，可用于伪装或部落仪式。', fx: fx({}, { pigment: 1 }) },
-  { id: 'herb_medicine', name: '草药膏', cost: { herb: 2, fire: 1 }, desc: '得到 1 份药品，使用后伤病 -3。', fx: fx({}, { medicine: 1 }) },
+  { id: 'herb_medicine', name: '草药膏', cost: { herb: 2, fire: 1 }, desc: '得到 1 份药品，使用后健康 +3。', fx: fx({}, { medicine: 1 }) },
   { id: 'prosthetic', name: '木铁假肢', cost: { wood: 2, metal: 1, cloth: 1, rope: 1 }, desc: '制作一副能走路的假肢。这是模特线的核心目标。', fx: fx({}, {}, {}, ['prosthetic']) }
 ];
 
@@ -1130,7 +1130,7 @@ const NODES = {
         success: { text: '舱门发出很长的呻吟。里面是散落的货箱、泡烂的绳子，还有一股煤油味。', fx: fx({}, { cloth: 1, wood: 1, metal: 1 }, {}, ['bp_bandage']) } },
       { label: '从破洞爬进去', hint: '隐蔽判定 · 铁片/布料', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'stealth', dc: 6 },
         success: { text: '你从破洞滑进船舱，脚下踩到一块硬东西。是铁片，还有一卷没湿透的布。', fx: fx({}, { metal: 2, cloth: 1 }) },
-        fail: { text: '破洞边缘的锈铁划开你的小腿。你抓着一卷布退了出来。', fx: fx({ injury: 1 }, { cloth: 1 }) } },
+        fail: { text: '破洞边缘的锈铁划开你的小腿。你抓着一卷布退了出来。', fx: fx({ health: -1 }, { cloth: 1 }) } },
       { label: '翻找船长室', hint: '精神判定 · 颜料/旧书/钱', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'mind', dc: 6 },
         success: { text: '船长室的抽屉里有一罐没干的颜料、一本泡胀的旧书，还有一小袋硬币。', fx: fx({}, { paint: 1, book: 1 }, {}, ['bp_purifier'], 20) },
         fail: { text: '你被一张挂在墙上的旧照片吓了一跳。抽屉是空的。', fx: fx({ mind: -1 }, {}, {}, []) } },
@@ -1154,7 +1154,7 @@ const NODES = {
         success: { text: '你挑了两颗最大的。椰汁顺着指缝流下来，你差点哭出来。', fx: fx({}, { food: 2 }) } },
       { label: '摇树', hint: '可能被砸 · 食物 +3', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'stamina', dc: 6 },
         success: { text: '树晃了一下，三颗椰子掉下来。你躲开了其中两颗。', fx: fx({}, { food: 3 }) },
-        fail: { text: '一颗椰子砸在你肩上。你捡起掉在地上的那颗，疼得说不出话。', fx: fx({ injury: 1 }, { food: 1 }) } },
+        fail: { text: '一颗椰子砸在你肩上。你捡起掉在地上的那颗，疼得说不出话。', fx: fx({ health: -1 }, { food: 1 }) } },
       { label: '只捡落果', hint: '安全 · 食物 +1', risk: 'safe',
         success: { text: '你捡了一颗被鸟啄过的落果。削掉坏的部分，还能吃。', fx: fx({}, { food: 1 }) } }
     ]
@@ -1166,7 +1166,7 @@ const NODES = {
     desc: '水从石缝里出来，清得能看见底。上游的灌木丛里，有什么东西在发臭。',
     choices: [
       { label: '直接喝', hint: '淡水 +2 · 可能感染', risk: 'cost', safeWith: ['purifier', 'campfire'],
-        success: { text: '水很凉。你喝到一半才想起，自己不知道上游有什么。', fx: fx({ injury: 1 }, { water: 2 }, {}, ['water']) } },
+        success: { text: '水很凉。你喝到一半才想起，自己不知道上游有什么。', fx: fx({ health: -1 }, { water: 2 }, {}, ['water']) } },
       { label: '用火煮水', hint: '需要火堆 · 淡水 +2（安全）', risk: 'safe', req: { flags: ['campfire'] },
         success: { text: '你把水烧开，等它凉。这是你三天里做过最文明的一件事。', fx: fx({}, { water: 2 }, {}, ['water']) } },
       { label: '用净水器过滤', hint: '需要净水器 · 淡水 +2（安全）', risk: 'safe', req: { flags: ['purifier'] },
@@ -1185,7 +1185,7 @@ const NODES = {
     choices: [
       { label: '直接穿过去', hint: '体力 -2 · 可能陷进去', risk: 'deadly', cost: { stats: { stamina: 2 } }, check: { stat: 'stamina', dc: 6 },
         success: { text: '你踩着露出的树根，一步步挪到对岸。泥没到膝盖，但你过来了。', fx: fx({}, {}, {}, ['shortcut']) },
-        fail: { text: '你的脚陷进泥里，越挣越深。你抓住一根藤，把自己拖了出来，腿上全是血口子。', fx: fx({ injury: 2, stamina: 1 }, {}, {}, []) } },
+        fail: { text: '你的脚陷进泥里，越挣越深。你抓住一根藤，把自己拖了出来，腿上全是血口子。', fx: fx({ health: -2, stamina: 1 }, {}, {}, []) } },
       { label: '绕路', hint: '体力 -1 · 安全', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你沿着泥沼边缘绕了一大圈。路远了，但鞋还在脚上。', fx: fx({}, {}, {}, ['long_way']) } },
       { label: '垫木板过去', hint: '木料 -1 · 安全', risk: 'safe', req: { items: { wood: 1 } }, cost: { items: { wood: 1 } },
@@ -1200,7 +1200,7 @@ const NODES = {
     choices: [
       { label: '深入探查', hint: '体力 -1 · 铁片/火种', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'stealth', dc: 5 },
         success: { text: '你在洞壁的裂缝里找到几片铁矿石，还有一块被水冲来的火种石。', fx: fx({}, { metal: 2, fire: 1 }) },
-        fail: { text: '一只蝙蝠擦着你的脸飞过去。你撞在石壁上，手肘破了。', fx: fx({ injury: 1, mind: -1 }, {}, {}, []) } },
+        fail: { text: '一只蝙蝠擦着你的脸飞过去。你撞在石壁上，手肘破了。', fx: fx({ health: -1, mind: -1 }, {}, {}, []) } },
       { label: '占窝过夜', hint: '建立营地 · 精神 +1', risk: 'safe',
         success: { text: '你把洞口的兽骨踢开，铺上一层干草。这里至少不会涨潮。', fx: fx({ mind: 1 }, {}, {}, ['shelter', 'camp']) } },
       { label: '在洞口生火', hint: '火种 -1 / 木料 -1 · 营地 + 火堆', risk: 'safe', req: { items: { fire: 1, wood: 1 } }, cost: { items: { fire: 1, wood: 1 } },
@@ -1217,10 +1217,10 @@ const NODES = {
         success: { text: '船上的人赤着上身，脸上涂着白泥。他们没有发现你。', fx: fx({ mind: 1 }, {}, { island: 1 }, ['saw_tribe']) } },
       { label: '挥手', hint: '声望 ± · 可能受伤', risk: 'deadly', check: { stat: 'stealth', dc: 7 },
         success: { text: '你举起手。船上的人看了你很久，其中一个也举起了手。', fx: fx({}, {}, { island: 3 }, ['saw_tribe']) },
-        fail: { text: '一支箭钉在你脚边的礁石上。你滚进水里，膝盖磕破了。', fx: fx({ injury: 1 }, {}, { island: -2 }, ['saw_tribe']) } },
+        fail: { text: '一支箭钉在你脚边的礁石上。你滚进水里，膝盖磕破了。', fx: fx({ health: -1 }, {}, { island: -2 }, ['saw_tribe']) } },
       { label: '躲进礁石', hint: '隐蔽判定 · 隐蔽 +1', risk: 'cost', check: { stat: 'stealth', dc: 5 },
         success: { text: '你把自己塞进礁石缝里，等独木舟划远。你学会了怎么让身体变小。', fx: fx({ stealth: 1 }, {}, {}, ['saw_tribe']) },
-        fail: { text: '你踩到一块松动的石头。船上的人朝这边看了一会儿，又转开了。', fx: fx({ injury: 1 }, {}, {}, ['saw_tribe']) } }
+        fail: { text: '你踩到一块松动的石头。船上的人朝这边看了一会儿，又转开了。', fx: fx({ health: -1 }, {}, {}, ['saw_tribe']) } }
     ]
   },
 
@@ -1242,12 +1242,12 @@ const NODES = {
         success: { text: '你把硬币放在兽骨下。白泥人不懂钱，但他懂“你愿意给”。', fx: fx({}, {}, { island: 4 }, ['met_tribe', 'tribe_contact']) } },
       { label: '偷圣物', hint: '小偷专属 · 隐蔽判定 · 声望 -3', risk: 'deadly', classes: ['thief'], check: { stat: 'stealth', dc: 7 },
         success: { text: '你从祭坛边摸走一件用布包着的东西。白泥人还在看别处。', fx: fx({}, { relic: 1 }, { island: -3 }, ['stole_relic', 'met_tribe']) },
-        fail: { text: '你的脚踩断了一根树枝。白泥人回过头，你只能跑。', fx: fx({ injury: 2 }, {}, { island: -5 }, []) } },
+        fail: { text: '你的脚踩断了一根树枝。白泥人回过头，你只能跑。', fx: fx({ health: -2 }, {}, { island: -5 }, []) } },
       { label: '分饭', hint: '炊事兵专属 · 食物 -2 · 声望 +7', risk: 'cost', classes: ['cook'], req: { items: { food: 2 } }, cost: { items: { food: 2 } },
         success: { text: '你把食物分成小份，先递给最小的孩子。白泥人看着你的手，放下了骨杖。', fx: fx({}, {}, { island: 7 }, ['met_tribe', 'tribe_contact']) } },
       { label: '逃跑', hint: '体力判定 · 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你转身就跑。身后没有脚步声。', fx: fx({}, {}, {}, []) },
-        fail: { text: '你被树根绊倒。白泥人没有追，只是把你的鞋捡走了。', fx: fx({ injury: 1 }, {}, { island: -1 }, []) } }
+        fail: { text: '你被树根绊倒。白泥人没有追，只是把你的鞋捡走了。', fx: fx({ health: -1 }, {}, { island: -1 }, []) } }
     ]
   },
 
@@ -1291,7 +1291,7 @@ const NODES = {
         success: { text: '蒙脸人收了钱，低声说：“岛上的部落，只认断腿的人。”', fx: fx({ mind: 1 }, {}, {}, ['market_info']) } },
       { label: '顺手牵羊', hint: '小偷专属 · 隐蔽判定', risk: 'deadly', classes: ['thief'], check: { stat: 'stealth', dc: 6 },
         success: { text: '你从防水布下摸走一盒药。蒙脸人正在和另一个人讨价还价。', fx: fx({}, { medicine: 1 }, {}, []) },
-        fail: { text: '一只手抓住了你的手腕。你挣脱时撞翻了半张摊子。', fx: fx({ injury: 1 }, {}, { city: -3 }, []) } }
+        fail: { text: '一只手抓住了你的手腕。你挣脱时撞翻了半张摊子。', fx: fx({ health: -1 }, {}, { city: -3 }, []) } }
     ]
   },
 
@@ -1321,7 +1321,7 @@ const NODES = {
         fail: { text: '他什么都不说，只盯着你的鞋。你走了。', fx: fx({}, {}, {}, []) } },
       { label: '偷他的东西', hint: '小偷专属 · 隐蔽判定', risk: 'deadly', classes: ['thief'], check: { stat: 'stealth', dc: 5 },
         success: { text: '你从他怀里摸出半块干粮。他没有醒。你突然觉得自己很脏。', fx: fx({ mind: -1 }, { food: 1 }, { city: -1 }, []) },
-        fail: { text: '他抓住你的手，咬了一口。你甩开他，跑了。', fx: fx({ injury: 1 }, {}, { city: -2 }, []) } }
+        fail: { text: '他抓住你的手，咬了一口。你甩开他，跑了。', fx: fx({ health: -1 }, {}, { city: -2 }, []) } }
     ]
   },
 
@@ -1330,8 +1330,8 @@ const NODES = {
     tag: '交易', repeatable: true, daily: true,
     desc: '诊所的玻璃碎了一半，消毒水味还在。一个穿白大褂的人坐在药柜前，柜子是空的。',
     choices: [
-      { label: '治疗伤病', hint: '钱 -30 · 伤病 -3', risk: 'cost', req: { money: 30 }, cost: { money: 30 },
-        success: { text: '他用酒精洗了手，动作很稳。你疼得咬住袖子，但伤口终于干净了。', fx: fx({ injury: -3 }, {}, { city: 1 }, ['wounded_treated']) } },
+      { label: '处理伤势', hint: '钱 -30 · 健康 +3', risk: 'cost', req: { money: 30 }, cost: { money: 30 },
+        success: { text: '他用酒精洗了手，动作很稳。你疼得咬住袖子，但伤口终于干净了。', fx: fx({ health: 3 }, {}, { city: 1 }, ['wounded_treated']) } },
       { label: '买药', hint: '钱 -25 · 药品 +1', risk: 'cost', req: { money: 25 }, cost: { money: 25 },
         success: { text: '他从抽屉最里面摸出一盒药，像摸出一件违禁品。', fx: fx({}, { medicine: 1 }, {}, []) } },
       { label: '帮忙整理药品', hint: '精神 +1 · 城市声望 +2', risk: 'safe',
@@ -1348,7 +1348,7 @@ const NODES = {
         success: { text: '你踩着断桥爬上渔船，割下两截还结实的绳子。', fx: fx({}, { rope: 2 }) } },
       { label: '钓鱼', hint: '食物 +2 · 可能落水', risk: 'cost', check: { stat: 'stamina', dc: 5 },
         success: { text: '你用钉子弯了一个钩，钓上来一条不大的鱼。', fx: fx({}, { food: 2 }) },
-        fail: { text: '鱼没钓到，你差点滑进海里。膝盖磕在栈桥上。', fx: fx({ injury: 1, stamina: -1 }, {}, {}, []) } },
+        fail: { text: '鱼没钓到，你差点滑进海里。膝盖磕在栈桥上。', fx: fx({ health: -1, stamina: -1 }, {}, {}, []) } },
       { label: '望向海面', hint: '精神 +1 · 记住航向', risk: 'safe',
         success: { text: '海平线上什么都没有。但你记住了太阳落下去的方向。', fx: fx({ mind: 1 }, {}, {}, ['sea_route']) } }
     ]
@@ -1378,7 +1378,7 @@ const NODES = {
         success: { text: '你用石头砸断两根枯枝，手被磨出了泡。', fx: fx({}, { wood: 2 }, {}, ['bp_cane']) } },
       { label: '采浆果', hint: '食物 +1 · 可能中毒', risk: 'cost', check: { stat: 'mind', dc: 5 },
         success: { text: '你只摘认识的几种，装了半捧。', fx: fx({}, { food: 1 }) },
-        fail: { text: '你吃了一颗不该吃的。舌头麻了一下午。', fx: fx({ injury: 1 }, {}, {}, []) } },
+        fail: { text: '你吃了一颗不该吃的。舌头麻了一下午。', fx: fx({ health: -1 }, {}, {}, []) } },
       { label: '设陷阱', hint: '需要陷阱 · 食物 +2', risk: 'safe', req: { items: { trap: 1 } },
         success: { text: '你把陷阱布在兽径上。第二天来看，里面有一只兔子。', fx: fx({}, { food: 2 }) } }
     ]
@@ -1453,7 +1453,7 @@ const NODES = {
         success: { text: '你用石头砸下两块锈铁。声音在海面上传得很远。', fx: fx({}, { metal: 2 }) } },
       { label: '潜进船舱', hint: '隐蔽/体力判定 · 高价值物资', risk: 'deadly', check: { stat: 'stamina', dc: 7 },
         success: { text: '你憋着气钻进船舱，摸到一只防水袋。里面有火种和绳子。', fx: fx({}, { fire: 1, rope: 1, cloth: 1 }) },
-        fail: { text: '你在黑水里撞到船梁，呛了一口水，挣扎着爬出来。', fx: fx({ injury: 2, stamina: -1 }, {}, {}, []) } },
+        fail: { text: '你在黑水里撞到船梁，呛了一口水，挣扎着爬出来。', fx: fx({ health: -2, stamina: -1 }, {}, {}, []) } },
       { label: '离开', hint: '安全 · 什么也不拿', risk: 'safe',
         success: { text: '你看了它一会儿，转身走了。海风把你的衣服吹干。', fx: fx({ mind: 1 }, {}, {}, []) } }
     ]
@@ -1494,7 +1494,7 @@ const NODES = {
     choices: [
       { label: '攀爬取矿', hint: '体力判定 · 铁片 +2', risk: 'deadly', check: { stat: 'stamina', dc: 7 },
         success: { text: '你抓住岩缝，一点点挪过去。手里多了两块沉甸甸的矿石。', fx: fx({}, { metal: 2 }) },
-        fail: { text: '一块石头在你脚下松开。你滑了下来，手掌全是血。', fx: fx({ injury: 2 }, {}, {}, []) } },
+        fail: { text: '一块石头在你脚下松开。你滑了下来，手掌全是血。', fx: fx({ health: -2 }, {}, {}, []) } },
       { label: '在崖下捡碎石', hint: '安全 · 铁片 +1', risk: 'safe',
         success: { text: '你在碎石堆里挑了一块含铁的石头。', fx: fx({}, { metal: 1 }) } },
       { label: '用绳子下降', hint: '需要绳子 · 安全取矿', risk: 'safe', req: { items: { rope: 1 } },
@@ -1507,8 +1507,8 @@ const NODES = {
     tag: '探索', repeatable: true, daily: true,
     desc: '泉水从石缝里冒出来，周围长着厚厚的苔藓。这里安静得让人不敢大声呼吸。',
     choices: [
-      { label: '喝水', hint: '淡水 +2 · 伤病 -1', risk: 'safe',
-        success: { text: '水很甜。你喝饱了，又把容器灌满。', fx: fx({ injury: -1 }, { water: 2 }, {}, ['water']) } },
+      { label: '喝水', hint: '淡水 +2 · 健康 +1', risk: 'safe',
+        success: { text: '水很甜。你喝饱了，又把容器灌满。', fx: fx({ health: 1 }, { water: 2 }, {}, ['water']) } },
       { label: '采苔藓/草药', hint: '草药 +2', risk: 'safe',
         success: { text: '你采了两把苔藓和几株草药。', fx: fx({}, { herb: 2 }, {}, ['bp_herb_medicine']) } },
       { label: '捡一捆干柴', hint: '木料 +2 · 体力 -1', risk: 'cost', cost: { stats: { stamina: 1 } },
@@ -1523,9 +1523,9 @@ const NODES = {
     tag: '遭遇', once: true,
     desc: '泥石流把半面山坡推了下来。一棵断树下压着一只包，包旁边有一只手。',
     choices: [
-      { label: '救人', hint: '体力判定 · 声望 + · 伤病风险', risk: 'deadly', check: { stat: 'stamina', dc: 7 },
+      { label: '救人', hint: '体力判定 · 声望 + · 失败受伤风险', risk: 'deadly', check: { stat: 'stamina', dc: 7 },
         success: { text: '你把断树推开，把那个人拖了出来。他还有气。', fx: fx({ stamina: -1 }, {}, { mountain: 5 }, ['rescued']) },
-        fail: { text: '断树又滑了一下。你把自己的手压在了下面。', fx: fx({ injury: 2 }, {}, { mountain: 1 }, []) } },
+        fail: { text: '断树又滑了一下。你把自己的手压在了下面。', fx: fx({ health: -2 }, {}, { mountain: 1 }, []) } },
       { label: '拿包就走', hint: '物资 + · 精神 -1', risk: 'cost',
         success: { text: '你从树下拽出包，里面有一盒药和一块火种。你没有回头看那只手。', fx: fx({ mind: -1 }, { medicine: 1, fire: 1 }, {}, ['ignored']) } },
       { label: '呼救', hint: '精神判定 · 引来援手', risk: 'cost', check: { stat: 'mind', dc: 6 },
@@ -1558,7 +1558,7 @@ const NODES = {
     choices: [
       { label: '进入遗迹', hint: '精神判定 · 圣物/钱', risk: 'deadly', check: { stat: 'mind', dc: 7 },
         success: { text: '你避开地上的翻板，走到最里面。石台上放着一件用布包着的圣物，旁边还有一袋金币。', fx: fx({}, { relic: 1 }, {}, [], 60) },
-        fail: { text: '你踩中了翻板。沙子从头顶灌下来，你连滚带爬逃了出去。', fx: fx({ injury: 2, stamina: -1 }, {}, {}, []) } },
+        fail: { text: '你踩中了翻板。沙子从头顶灌下来，你连滚带爬逃了出去。', fx: fx({ health: -2, stamina: -1 }, {}, {}, []) } },
       { label: '只搜外围', hint: '钱 +20 · 安全', risk: 'safe',
         success: { text: '你在入口的碎石里捡到几枚旧硬币。', fx: fx({}, {}, {}, [], 20) } }
     ]
@@ -1572,7 +1572,7 @@ const NODES = {
     choices: [
       { label: '摘果子', hint: '食物 +2 · 可能中毒', risk: 'cost', check: { stat: 'mind', dc: 5 },
         success: { text: '你挑了颜色最正常的一种。味道很酸，但能吃。', fx: fx({}, { food: 2 }) },
-        fail: { text: '你咬了一口，嘴唇立刻肿了。', fx: fx({ injury: 1 }, {}, {}, []) } },
+        fail: { text: '你咬了一口，嘴唇立刻肿了。', fx: fx({ health: -1 }, {}, {}, []) } },
       { label: '割藤蔓', hint: '绳子 +2 · 体力 -1', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你用石片割下两截粗藤，搓成绳子。', fx: fx({}, { rope: 2 }, {}, ['bp_pigment']) } },
       { label: '劈一段枯树', hint: '体力 -1 · 木料 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
@@ -1589,7 +1589,7 @@ const NODES = {
     choices: [
       { label: '采白花', hint: '草药 +2 · 可能中毒', risk: 'cost', check: { stat: 'mind', dc: 6 },
         success: { text: '你屏住呼吸，采了两株白花。根茎有很浓的药味。', fx: fx({}, { herb: 2 }) },
-        fail: { text: '沼气冲上来，你眼前一黑，跪进了泥里。', fx: fx({ injury: 1, mind: -1 }, {}, {}, []) } },
+        fail: { text: '沼气冲上来，你眼前一黑，跪进了泥里。', fx: fx({ health: -1, mind: -1 }, {}, {}, []) } },
       { label: '绕过沼泽', hint: '体力 -1 · 安全', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你沿着高地绕过去。虽然远，但脚还是干净的。', fx: fx({}, {}, {}, []) } },
       { label: '取骨制刀', hint: '骨刀 +1', risk: 'safe',
@@ -1604,7 +1604,7 @@ const NODES = {
     choices: [
       { label: '进入神庙', hint: '精神判定 · 圣物', risk: 'deadly', check: { stat: 'mind', dc: 7 },
         success: { text: '你穿过黑暗的大殿，在神像脚下拿到一件圣物。', fx: fx({}, { relic: 1 }, {}, []) },
-        fail: { text: '你踩空了台阶，从神像前滚了下去。', fx: fx({ injury: 2, mind: -1 }, {}, {}, []) } },
+        fail: { text: '你踩空了台阶，从神像前滚了下去。', fx: fx({ health: -2, mind: -1 }, {}, {}, []) } },
       { label: '在门口祈祷', hint: '精神 +2 · 部落声望 +2', risk: 'safe',
         success: { text: '你在门口跪下。风穿过神庙，像有人在里面走动。', fx: fx({ mind: 2 }, {}, { island: 2 }, []) } }
     ]
@@ -1618,7 +1618,7 @@ const NODES = {
     choices: [
       { label: '采蘑菇', hint: '食物 +2 · 可能中毒', risk: 'cost', check: { stat: 'mind', dc: 5 },
         success: { text: '你只采伞盖背面是白色的。', fx: fx({}, { food: 2 }) },
-        fail: { text: '你采了一朵颜色太艳的。晚上肚子会替你记住。', fx: fx({ injury: 1 }, {}, {}, []) } },
+        fail: { text: '你采了一朵颜色太艳的。晚上肚子会替你记住。', fx: fx({ health: -1 }, {}, {}, []) } },
       { label: '听洞里的声音', hint: '精神 +1 · 发现深处', risk: 'safe',
         success: { text: '水滴声后面，有很轻的风声。深处应该有另一个出口。', fx: fx({ mind: 1 }, {}, {}, ['cave_wind']) } },
       { label: '收洞口堆着的旧木板', hint: '体力 -1 · 木料 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
@@ -1739,7 +1739,7 @@ const NODES = {
         success: { text: '你走出一段，回来告诉他们哪边是实地、哪边是流沙。路上你顺手拾了一捆干透的骆驼刺。商人给了你一壶水和一点钱。', fx: fx({}, { water: 1, wood: 1 }, { here: 8 }, [], 15) } },
       { label: '带一条绕远的路', hint: '精神判定 · 声望 +4 · 钱 +30', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'mind', dc: 6 },
         success: { text: '你领着商队多绕了半天，路上顺手捡了个掉队的货袋。商人没发觉，还多给了赏钱。', fx: fx({}, {}, { here: 4 }, ['caravan_detour'], 30) },
-        fail: { text: '你绕错了方向，商队开始怀疑你。领头的商人收回了说好的水。', fx: fx({ injury: 1 }, {}, { here: 2 }) } },
+        fail: { text: '你绕错了方向，商队开始怀疑你。领头的商人收回了说好的水。', fx: fx({ health: -1 }, {}, { here: 2 }) } },
       { label: '不接这趟活', hint: '沙漠声望 -2', risk: 'safe',
         success: { text: '你摇摇头。商队牵着骆驼走了，沙上留下一串慢慢被填平的脚印。', fx: fx({}, {}, { here: -2 }) } }
     ]
@@ -1788,7 +1788,7 @@ const EVENTS = [
       { label: '迎面战斗', hint: '进入战斗 · 野猪', risk: 'deadly', combat: 'boar' },
       { label: '爬上树', hint: '体力判定 · 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你抱住树干往上爬。野猪在下面撞了两下，走了。', fx: fx({ stamina: -1 }, {}, {}, []) },
-        fail: { text: '树枝断了。你摔在地上，野猪从你身边冲过去，獠牙划开了你的腿。', fx: fx({ injury: 2, stamina: -1 }, {}, {}, []) } },
+        fail: { text: '树枝断了。你摔在地上，野猪从你身边冲过去，獠牙划开了你的腿。', fx: fx({ health: -2, stamina: -1 }, {}, {}, []) } },
       { label: '慢慢后退', hint: '隐蔽判定 · 失败进入战斗', risk: 'cost', check: { stat: 'stealth', dc: 5 },
         success: { text: '你一步、一步往后挪，直到它重新低下头。你转身走开。', fx: fx({}, {}, {}, []) },
         fail: { text: '你踩断一根枯枝。野猪抬起头，朝你冲过来。', fx: fx({}, {}, {}, []), combat: 'boar' } }
@@ -1804,7 +1804,7 @@ const EVENTS = [
         success: { text: '你用树枝把它挑到一边。它顺着草滑走了，没有回头。', fx: fx({}, {}, {}, []) } },
       { label: '绕过去', hint: '隐蔽判定 · 失败被咬', risk: 'cost', check: { stat: 'stealth', dc: 5 },
         success: { text: '你贴着另一边慢慢挪过去。蛇一直没动。', fx: fx({}, {}, {}, []) },
-        fail: { text: '你的脚踝一热。蛇咬完就钻进了石头缝。', fx: fx({ injury: 2 }, {}, {}, []) } }
+        fail: { text: '你的脚踝一热。蛇咬完就钻进了石头缝。', fx: fx({ health: -2 }, {}, {}, []) } }
     ]
   },
   {
@@ -1818,10 +1818,10 @@ const EVENTS = [
         success: { text: '你把食物放在他们脚边。其中一个弯腰捡起来，朝你点了点头。', fx: fx({}, {}, { island: 4 }, ['saw_tribe']) } },
       { label: '低头让路', hint: '精神判定 · 失败挨一下', risk: 'cost', check: { stat: 'mind', dc: 5 },
         success: { text: '你低着头退到路边。他们过去了。', fx: fx({}, {}, { island: 1 }, ['saw_tribe']) },
-        fail: { text: '你退得慢了。骨杖敲在你背上，不重，但很疼。', fx: fx({ injury: 1 }, {}, {}, ['saw_tribe']) } },
+        fail: { text: '你退得慢了。骨杖敲在你背上，不重，但很疼。', fx: fx({ health: -1 }, {}, {}, ['saw_tribe']) } },
       { label: '转身就跑', hint: '体力判定 · 失败受伤', risk:'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你跑得很快，身后的鼓声没有追上来。', fx: fx({}, {}, {}, []) },
-        fail: { text: '你跑进一片带刺的灌木，手臂被划了好几道口子。', fx: fx({ injury: 1 }, {}, {}, []) } }
+        fail: { text: '你跑进一片带刺的灌木，手臂被划了好几道口子。', fx: fx({ health: -1 }, {}, {}, []) } }
     ]
   },
   {
@@ -1870,9 +1870,9 @@ const EVENTS = [
         success: { text: '水是温的，但你一口气喝掉了。', fx: fx({ food: 1, mind: 1 }, {}, {}, []) } },
       { label: '挖沙找阴凉', hint: '体力判定 · 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你在背风处挖出一个浅坑，把身体埋进凉沙里，等到傍晚。', fx: fx({ stamina: 1 }, {}, {}, ['shelter']) },
-        fail: { text: '你挖到手指出血，也没挖到凉的地方。太阳落山时，你已经站不稳了。', fx: fx({ injury: 1, stamina: -1 }, {}, {}, []) } },
-      { label: '硬撑', hint: '伤病 +1', risk: 'cost',
-        success: { text: '你一直走，直到太阳偏西。你没倒下，但眼前黑了好几次。', fx: fx({ injury: 1, stamina: -1 }, {}, {}, []) } }
+        fail: { text: '你挖到手指出血，也没挖到凉的地方。太阳落山时，你已经站不稳了。', fx: fx({ health: -1, stamina: -1 }, {}, {}, []) } },
+      { label: '硬撑', hint: '健康 -1', risk: 'cost',
+        success: { text: '你一直走，直到太阳偏西。你没倒下，但眼前黑了好几次。', fx: fx({ health: -1, stamina: -1 }, {}, {}, []) } }
     ]
   },
   {
@@ -2011,7 +2011,7 @@ const TIME_EVENTS = [
     choices: [
       { label: '下礁盘捡东西', hint: '体力判定 · 失败被划伤', risk: 'cost', check: { stat: 'stamina', dc: 5 },
         success: { text: '你踩在湿滑的礁石上，捡了半兜东西，还摸到一块铁片。', fx: fx({}, { food: 1, metal: 1 }, {}, []) },
-        fail: { text: '一块礁石割开了你的脚心。血混进水里，散得很快。', fx: fx({ injury: 1 }, {}, {}, []) } },
+        fail: { text: '一块礁石割开了你的脚心。血混进水里，散得很快。', fx: fx({ health: -1 }, {}, {}, []) } },
       { label: '只抓水洼里的鱼', hint: '食物 +2', risk: 'safe',
         success: { text: '你徒手按住两条鱼。它们太小，但够一顿。', fx: fx({}, { food: 2 }, {}, []) } },
       { label: '看着，不下水', hint: '精神 +1', risk: 'safe',
@@ -2052,7 +2052,7 @@ const TIME_EVENTS = [
         success: { text: '你把钱塞过去。领头的掂了掂，用下巴指了指旁边的路。', fx: fx({}, {}, { here: 1 }, []) } },
       { label: '钻进阴影里', hint: '隐蔽判定 · 失败挨打', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '你贴着墙根屏住呼吸，他们从三步外走过去。', fx: fx({}, {}, {}, []) },
-        fail: { text: '一根长家伙横在你胸口。你被推倒在地，脸上挨了一脚。', fx: fx({ injury: 2 }, {}, {}, []) } }
+        fail: { text: '一根长家伙横在你胸口。你被推倒在地，脸上挨了一脚。', fx: fx({ health: -2 }, {}, {}, []) } }
     ]
   },
   {
@@ -2061,8 +2061,8 @@ const TIME_EVENTS = [
     choices: [
       { label: '找块阴凉歇到过午', hint: '体力 +1 · 建个临时阴凉', risk: 'safe',
         success: { text: '你缩进岩缝的阴影里，睡了一小觉。醒来时太阳偏了。', fx: fx({ stamina: 1 }, {}, {}, ['shelter']) } },
-      { label: '硬走', hint: '伤病 +1', risk: 'cost',
-        success: { text: '你继续走。皮肤火辣辣的，后来就不疼了——那不是好事。', fx: fx({ injury: 1, stamina: -1 }, {}, {}, []) } },
+      { label: '硬走', hint: '健康 -1', risk: 'cost',
+        success: { text: '你继续走。皮肤火辣辣的，后来就不疼了——那不是好事。', fx: fx({ health: -1, stamina: -1 }, {}, {}, []) } },
       { label: '撕块布蒙住头脸', hint: '布料 -1 · 避免晒伤', risk: 'safe', req: { items: { cloth: 1 } }, cost: { items: { cloth: 1 } },
         success: { text: '你撕下一块布蒙在头上。闷，但晒不到了。', fx: fx({}, {}, {}, []) } }
     ]
@@ -2073,7 +2073,7 @@ const TIME_EVENTS = [
     choices: [
       { label: '割点还能吃的', hint: '食物 +2 · 可能生病', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你挑着割了几块没那么糟的，用布包起来。今晚有肉了。', fx: fx({}, { food: 2 }, {}, []) },
-        fail: { text: '你刚吃两口，胃就翻了起来，蹲在沟边吐得直不起腰。', fx: fx({ injury: 1, food: -1 }, {}, {}, []) } },
+        fail: { text: '你刚吃两口，胃就翻了起来，蹲在沟边吐得直不起腰。', fx: fx({ health: -1, food: -1 }, {}, {}, []) } },
       { label: '只取骨头来磨刀', hint: '骨刀 +1', risk: 'safe',
         success: { text: '你挑了根最直的骨头，在石头上磨出刃来。', fx: fx({}, { bone_knife: 1 }, {}, []) } },
       { label: '捂着鼻子走开', hint: '安全', risk: 'safe',
@@ -2124,7 +2124,7 @@ const TIME_EVENTS = [
     choices: [
       { label: '现在冲过去', hint: '体力判定 · 礁上有东西', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你踩着湿礁跑过去，在尽头的石龛里摸到一样硬东西——是部落的圣物。', fx: fx({}, { relic: 1 }, { island: 2 }, []) },
-        fail: { text: '潮水比你想的快。你被冲下礁面，呛了好几口水才爬回来。', fx: fx({ stamina: -2, injury: 1 }, {}, {}, []) } },
+        fail: { text: '潮水比你想的快。你被冲下礁面，呛了好几口水才爬回来。', fx: fx({ stamina: -2, health: -1 }, {}, {}, []) } },
       { label: '不冒险', hint: '安全', risk: 'safe',
         success: { text: '你看着礁脊一点点沉进水里。有些东西，错过就错过。', fx: fx({ mind: 1 }, {}, {}, []) } }
     ]
@@ -2147,7 +2147,7 @@ const TIME_EVENTS = [
     choices: [
       { label: '猛地转身', hint: '隐蔽判定 · 弄清是什么', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '是一头跟在后面的兽，被你转身吓退了。你握着刀，慢慢退开。', fx: fx({ mind: -1 }, {}, {}, []) },
-        fail: { text: '你转得太急，脚下一滑摔倒了。爬起来时，影子又只有一个头了。', fx: fx({ injury: 1 }, {}, {}, []) } },
+        fail: { text: '你转得太急，脚下一滑摔倒了。爬起来时，影子又只有一个头了。', fx: fx({ health: -1 }, {}, {}, []) } },
       { label: '加快脚步，别回头', hint: '体力 -1 · 甩掉它', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你一直走到天黑透，才敢停。回头，路上空的。', fx: fx({}, {}, {}, []) } },
       { label: '吹口哨给自己壮胆', hint: '精神 +1', risk: 'safe',
@@ -2165,10 +2165,10 @@ const TIME_EVENTS = [
         success: { text: '火一亮，数数的声音停了。它站在光照不到的地方看了你一会儿，转身走了。', fx: fx({ mind: 2 }, {}, {}, ['braved_night']) } },
       { label: '屏住呼吸，一动不动', hint: '隐蔽判定 · 失败精神受创', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '你把自己变成一块石头。数数的声音绕过你，去别处了。', fx: fx({ mind: 1 }, {}, {}, ['braved_night']) },
-        fail: { text: '你憋不住，喘了一口。那声音停了一下，然后开始从一数起。', fx: fx({ mind: -2, injury: 1 }, {}, {}, []) } },
+        fail: { text: '你憋不住，喘了一口。那声音停了一下，然后开始从一数起。', fx: fx({ mind: -2, health: -1 }, {}, {}, []) } },
       { label: '朝声音冲过去', hint: '疯狂之举 · 高风险', risk: 'deadly', check: { stat: 'mind', dc: 6 },
         success: { text: '你冲过去，那里只有一个醉汉，在数自己的钱。他比你更怕。', fx: fx({ mind: 1 }, {}, {}, ['braved_night']) },
-        fail: { text: '你撞上一个冰冷的东西。等醒来，天快亮了。', fx: fx({ injury: 3, mind: -2 }, {}, {}, []) } }
+        fail: { text: '你撞上一个冰冷的东西。等醒来，天快亮了。', fx: fx({ health: -3, mind: -2 }, {}, {}, []) } }
     ]
   },
   {
@@ -2178,7 +2178,7 @@ const TIME_EVENTS = [
       { label: '举起武器迎上去', hint: '进入战斗 · 野猪', risk: 'deadly', combat: 'boar' },
       { label: '慢慢后退', hint: '隐蔽判定 · 失败被扑', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '你退到一棵树后，绿光晃了晃，隐进了黑暗。', fx: fx({}, {}, {}, []) },
-        fail: { text: '它比你想的快。你被撞倒在地，爪子擦过肩膀。', fx: fx({ injury: 2 }, {}, {}, []) } },
+        fail: { text: '它比你想的快。你被撞倒在地，爪子擦过肩膀。', fx: fx({ health: -2 }, {}, {}, []) } },
       { label: '扔点吃的过去', hint: '食物 -1 · 安全脱身', risk: 'safe', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
         success: { text: '你把食物扔过去。绿光低了下去。你退着离开时，听见咀嚼声。', fx: fx({ mind: -1 }, {}, {}, []) } }
     ]
@@ -2231,12 +2231,12 @@ const STORY_EVENTS = [
     cond: () => S && S.day >= 1,
     desc: '断口又开始渗东西，混着血，也混着别的颜色。这条腿是在降临的那一下没的，没人替你包过。潮气一上来，它比你先醒。',
     choices: [
-      { label: '撕下衬衣，把断口重新包紧', hint: '精神 +1 · 伤病 -1', risk: 'safe',
-        success: { text: '你把布条一圈圈缠上去，勒得很紧。疼过去了，反而踏实。', fx: fx({ mind: 1, injury: -1 }, {}, {}, ['leg_bound']) } },
+      { label: '撕下衬衣，把断口重新包紧', hint: '精神 +1 · 健康 +1', risk: 'safe',
+        success: { text: '你把布条一圈圈缠上去，勒得很紧。疼过去了，反而踏实。', fx: fx({ mind: 1, health: 1 }, {}, {}, ['leg_bound']) } },
       { label: '抓一把湿泥糊上去', hint: '部落声望 +2 · 会疼一阵', risk: 'cost',
-        success: { text: '泥糊上去的一瞬，疼得你眼前发白。可它止住了那股味道——你在哪儿见过，部落的人也是这样处理伤口的。', fx: fx({ injury: 1 }, {}, { island: 2 }, ['white_clay']) } },
-      { label: '不管它，先走', hint: '伤病 +2 · 精神 -1', risk: 'cost',
-        success: { text: '你站起来接着走。每一步都在提醒你：少了一条腿，你反而要更用力地活着。', fx: fx({ injury: 2, mind: -1 }, {}, {}, []) } }
+        success: { text: '泥糊上去的一瞬，疼得你眼前发白。可它止住了那股味道——你在哪儿见过，部落的人也是这样处理伤口的。', fx: fx({ health: -1 }, {}, { island: 2 }, ['white_clay']) } },
+      { label: '不管它，先走', hint: '健康 -2 · 精神 -1', risk: 'cost',
+        success: { text: '你站起来接着走。每一步都在提醒你：少了一条腿，你反而要更用力地活着。', fx: fx({ health: -2, mind: -1 }, {}, {}, []) } }
     ]
   },
   {
@@ -2272,8 +2272,8 @@ const STORY_EVENTS = [
     choices: [
       { label: '咬着牙忍到天亮', hint: '体力 -1 · 精神 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你盯着火，一夜没合眼。到天亮时，那股疼退了，像潮水一样。你忽然觉得，少了一条腿，也能熬过很多东西。', fx: fx({ mind: 2 }, {}, {}, ['endured_pain']) } },
-      { label: '用草药敷在断口上', hint: '草药 -1 · 伤病 -1 · 精神 +1', risk: 'cost', req: { items: { herb: 1 } }, cost: { items: { herb: 1 } },
-        success: { text: '你把草药嚼烂敷上去，凉意把那股火压了下去。疼还在，但至少你能睡了。', fx: fx({ injury: -1, mind: 1 }, {}, {}, []) } },
+      { label: '用草药敷在断口上', hint: '草药 -1 · 健康 +1 · 精神 +1', risk: 'cost', req: { items: { herb: 1 } }, cost: { items: { herb: 1 } },
+        success: { text: '你把草药嚼烂敷上去，凉意把那股火压了下去。疼还在，但至少你能睡了。', fx: fx({ health: 1, mind: 1 }, {}, {}, []) } },
       { label: '爬起来去火边坐着', hint: '精神 +1 · 也许遇见人', risk: 'safe',
         success: { text: '你挪到火边。守夜的人没问，只是往边上挪了挪，给你腾了个位置。', fx: fx({ mind: 1 }, {}, {}, []) } }
     ]
@@ -2465,7 +2465,7 @@ const STORY_EVENTS = [
         success: { text: '锁“咔”地一声开了。你把里面的东西一件件递出去，最后轮到自己，只剩一点。有人拍你的肩：“你手真巧。”你笑了笑，没说自己这双手干过什么。', fx: fx({ mind: 2 }, {}, { cave: 5 }, ['opened_shared']) } },
       { label: '开锁，先摸走最值钱的', hint: '隐蔽判定 · 独占', risk: 'cost', check: { stat: 'stealth', dc: 5 },
         success: { text: '你背过身，把最沉的一件塞进怀里，再把剩下的分出去。没人发现。你心里那点说不清的东西，比箱子还沉。', fx: fx({ mind: -1 }, { relic: 1 }, { cave: -2 }, ['stole_again']) },
-        fail: { text: '你的手刚从箱子里抽出来，就被一只手按住了。“原来是你。”洞里安静下来。', fx: fx({ injury: 1, mind: -1 }, {}, { cave: -3 }, []) } },
+        fail: { text: '你的手刚从箱子里抽出来，就被一只手按住了。“原来是你。”洞里安静下来。', fx: fx({ health: -1, mind: -1 }, {}, { cave: -3 }, []) } },
       { label: '假装打不开，走开', hint: '精神 -1', risk: 'safe',
         success: { text: '你摇摇头，说锁太旧了。你走开时，能感觉到那双手在口袋里越攥越紧。', fx: fx({ mind: -1 }, {}, {}, []) } }
     ]
@@ -2492,7 +2492,7 @@ const STORY_EVENTS = [
         success: { text: '你把手慢慢收回，插进袖子里，像按住一头要窜出去的兽。你站了很久，直到火又矮下去。偷了二十年，你第一次空着手离开一个能偷的地方。', fx: fx({ mind: 3 }, {}, { cave: 5 }, ['resisted']) } },
       { label: '伸手，再偷一次', hint: '隐蔽判定 · 偷了就走', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '你的手比脑子快。圣物进了怀里，你退进黑暗里。心跳得很稳——稳得让你有点恶心。', fx: fx({ mind: -2 }, { relic: 1 }, { cave: -4 }, ['stole_relic']) },
-        fail: { text: '一只手从黑暗里扣住你的手腕。是守夜的老头，一直没睡。', fx: fx({ injury: 2, mind: -1 }, {}, { cave: -5 }, []) } },
+        fail: { text: '一只手从黑暗里扣住你的手腕。是守夜的老头，一直没睡。', fx: fx({ health: -2, mind: -1 }, {}, { cave: -5 }, []) } },
       { label: '守在石台边，替他们守一夜', hint: '体力 -1 · 精神 +2 · 洞穴声望 +3', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你在石台边坐下，替不存在的人守了一夜。天快亮时，守夜的老头走过来，在你身边也坐下了。你们谁都没提昨晚。', fx: fx({ mind: 2 }, {}, { cave: 3 }, ['guarded_altar']) } }
     ]
@@ -2521,7 +2521,7 @@ const STORY_EVENTS = [
         success: { text: '“炊事兵，”你说，“这疤是炒菜溅的。”人群安静了一下，然后有人笑出声。那个横肉大汉也笑了，拍了拍你的肩：“炊事兵，管饱就行。”', fx: fx({ mind: 2 }, {}, { wilderness: 2 }, ['honest_cook']) } },
       { label: '干脆装一回将军', hint: '精神判定 · 蒙混过关', risk: 'cost', check: { stat: 'mind', dc: 6 },
         success: { text: '你压低嗓子，点了两个根本不存在的番号。他们竟听得频频点头。你心里发笑：原来带兵和做饭，都要让人服气。', fx: fx({ mind: 1 }, {}, { wilderness: 4 }, ['fake_general']) },
-        fail: { text: '“您那两个番号，早撤编了。”有人拆穿你。哄笑声里，你挨了一记闷拳。', fx: fx({ injury: 1 }, {}, { wilderness: -2 }, []) } },
+        fail: { text: '“您那两个番号，早撤编了。”有人拆穿你。哄笑声里，你挨了一记闷拳。', fx: fx({ health: -1 }, {}, { wilderness: -2 }, []) } },
       { label: '岔开话头，请他们吃饭', hint: '食物 -1 · 荒野声望 +3', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
         success: { text: '你没接话，只是把锅往中间一推。“先吃。”筷子一响，什么将军、什么疤，都没人再问了。', fx: fx({ mind: 1 }, {}, { wilderness: 3 }, ['fed_people']) } }
     ]
@@ -2671,7 +2671,7 @@ const STORY_EVENTS = [
         success: { text: '老人没问你偷过什么，只提了一盏灯走在前面。他说：“路我熟，手你得自己管住。”你跟在他身后，第一次觉得这洞里有一点暖。', fx: fx({ mind: 1 }, {}, { cave: 7 }, ['has_guide']) } },
       { label: '自己摸黑走', hint: '隐蔽判定 · 洞穴声望 +5', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '你贴着石壁一步步往里走，靠听回声认路。走到石台前，你的手比你以为的更稳。', fx: fx({}, {}, { cave: 5 }, ['walked_alone']) },
-        fail: { text: '你走错了三条岔道，膝盖撞在石头上。退回来时，那只握着圣物的手一直在抖。', fx: fx({ injury: 1 }, {}, { cave: -1 }, []) } },
+        fail: { text: '你走错了三条岔道，膝盖撞在石头上。退回来时，那只握着圣物的手一直在抖。', fx: fx({ health: -1 }, {}, { cave: -1 }, []) } },
       { label: '先把圣物藏起来，再想', hint: '精神 -1', risk: 'safe',
         success: { text: '你把它塞进洞壁一个只有你知道的缝里。藏好那一刻，你没有松一口气，反而更沉了。', fx: fx({ mind: -1 }, {}, {}, ['hid_relic']) } }
     ]
@@ -2713,7 +2713,7 @@ const STORY_EVENTS = [
         success: { text: '你在浅水里站到脚发麻，最后还是转身往回走。火光里有人替你留了位置。你坐下时，听见有人轻轻“嗐”了一声，像松了口气。', fx: fx({ mind: 1 }, {}, { island: 7 }, ['md_stayed']) } },
       { label: '走到水没到腰，再回头', hint: '体力判定 · 冷', risk: 'cost', check: { stat: 'stamina', dc: 5 },
         success: { text: '海水冷得像刀。你走到水没到腰的地方，忽然想起你还有一条腿能感觉到冷。你笑起来，转身走回去。', fx: fx({ mind: 1 }, {}, { island: 4 }, ['md_walked_sea']) },
-        fail: { text: '你走得太远，一个浪把你掀翻。你呛着水爬回岸上，膝盖磕出了血。', fx: fx({ injury: 1 }, {}, {}, []) } },
+        fail: { text: '你走得太远，一个浪把你掀翻。你呛着水爬回岸上，膝盖磕出了血。', fx: fx({ health: -1 }, {}, {}, []) } },
       { label: '让海把你带走', hint: '孤岛声望 -3 · 精神 +2', risk: 'cost',
         success: { text: '你朝着黑黢黢的海面走，水漫过腰、漫过胸口。最后一刻你还是停住了——不是为了部落，是忽然想看看明天早上是什么样。你退回来，浑身发抖，可你回来了。', fx: fx({ mind: 2 }, {}, { island: -3 }, ['md_escaped_sea']) } }
     ]
@@ -3281,7 +3281,7 @@ const BRANCH_B_TEACHER = [
         success: { text: '你把名字一一省去，只留下弯弯曲曲的路和标记。图干净了很多，也冷了很多。', fx: fx({ mind: -1 }, {}, {}, []) } },
       { label: '提议照着图，把车队带到有水的地方', hint: '体力判定 · 本地声望 +5', risk: 'cost', check: { stat: 'stamina', dc: 5 },
         success: { text: '你照着图领路，走了一天一夜，真的摸到了那眼泉。全车的人都蹲下来捧水喝。领队第一次正眼看你：“读书人，原来真能带路。”', fx: fx({ mind: 1 }, {}, { here: 5 }, ['tcb_led_water']) },
-        fail: { text: '你带错了道，车队在干沟里绕了大半天。有人开始嘀咕。你攥着那张报纸，第一次觉得字和图，原来是两回事。', fx: fx({ injury: 1 }, {}, { here: -1 }, []) } }
+        fail: { text: '你带错了道，车队在干沟里绕了大半天。有人开始嘀咕。你攥着那张报纸，第一次觉得字和图，原来是两回事。', fx: fx({ health: -1 }, {}, { here: -1 }, []) } }
     ]
   },
   {
@@ -3421,7 +3421,7 @@ const BRANCH_B_THIEF = [
         success: { text: '你把钱推回去。“我不干这个了。”他笑得僵在脸上。临走他回头：“洗白的人，我见多了，最后都回来了。”你说：“那我做第一个没回来的。”', fx: fx({ mind: 2 }, {}, { here: 4 }, ['thb_refused']) } },
       { label: '答应，可只开锁不拿货', hint: '隐蔽判定 · 钱 +80', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '你只开了锁，一样东西没碰。出了巷子，你把分到的钱数了一遍，手心是干的。你想，这样大概不算偷。可夜里醒来，你还是听见了银楼的铃声。', fx: fx({}, {}, {}, ['thb_heist'], 80) },
-        fail: { text: '锁开到一半，里头的人惊醒了。你翻窗逃走，摔破了手肘。那袋钱没拿到，倒是把老同行也连累了。', fx: fx({ injury: 1 }, {}, { here: -4 }, []) } },
+        fail: { text: '锁开到一半，里头的人惊醒了。你翻窗逃走，摔破了手肘。那袋钱没拿到，倒是把老同行也连累了。', fx: fx({ health: -1 }, {}, { here: -4 }, []) } },
       { label: '直接接活，重操旧业', hint: '钱 +100 · 精神 -2', risk: 'cost',
         success: { text: '你接下了那袋钱。那一夜你的手比任何时候都稳。回来后，你把钱压在枕头底下，第一次觉得它硌人。', fx: fx({ mind: -2 }, {}, {}, ['thb_heist'], 100) } }
     ]
@@ -3437,7 +3437,7 @@ const BRANCH_B_THIEF = [
         success: { text: '你拉下卷帘门。门缝里，你看见他还站在对门，一直没动。你把门拴上，又觉得门拴得不够严。', fx: fx({ mind: -1 }, {}, {}, []) } },
       { label: '再把他的镜子铺“摸”一遍', hint: '隐蔽判定 · 钱 +60', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '你把他的银柜开得干净利落，像在证明自己宝刀未老。出来时路过那面镜子，你看见自己的脸，忽然认不出那是谁。', fx: fx({ mind: -1 }, {}, {}, ['thb_pickpocket'], 60) },
-        fail: { text: '你刚摸进柜台，账房的灯就亮了。他站在门口，举着一盏灯，看着你的手。你把手抽回来，什么也说不出来。', fx: fx({ injury: 1 }, {}, { here: -5 }, []) } }
+        fail: { text: '你刚摸进柜台，账房的灯就亮了。他站在门口，举着一盏灯，看着你的手。你把手抽回来，什么也说不出来。', fx: fx({ health: -1 }, {}, { here: -5 }, []) } }
     ]
   },
   {
@@ -3481,7 +3481,7 @@ const BRANCH_B_COOK = [
         success: { text: '你把锅支在关卡前，排队的人一人一碗。守卫起初要拦，后来也端起了碗。那天关卡开得很晚，可谁都没抱怨——大家都在喝粥。', fx: fx({ mind: 2 }, {}, { here: 5 }, ['ckb_shared_pass']) } },
       { label: '不做，硬闯', hint: '体力判定 · 冲过去', risk: 'cost', check: { stat: 'stamina', dc: 5 },
         success: { text: '你趁守卫低头，扛着锅从人缝里挤了过去。背后有人喊，你没回头。锅在背上颠了一下，汤洒了一半。', fx: fx({ stamina: -1 }, {}, {}, ['ckb_slipped_in']) },
-        fail: { text: '你没冲过去，被按在了地上。锅翻了，汤洒了一地。守卫看着那片汤，反倒骂不出声了。', fx: fx({ injury: 1 }, {}, { here: -3 }, []) } }
+        fail: { text: '你没冲过去，被按在了地上。锅翻了，汤洒了一地。守卫看着那片汤，反倒骂不出声了。', fx: fx({ health: -1 }, {}, { here: -3 }, []) } }
     ]
   },
   {
@@ -3506,7 +3506,7 @@ const BRANCH_B_COOK = [
         success: { text: '你把锅交了出去，换回一张盖了章的路条。路条很轻。排队的人慢慢散了。你捏着那张纸，觉得它比锅还压在手上。', fx: fx({ mind: -1 }, {}, {}, ['ckb_gave_pot']) } },
       { label: '挡在锅前，说这锅是给这条街的', hint: '体力判定 · 本地声望 +5', risk: 'cost', check: { stat: 'stamina', dc: 5 },
         success: { text: '你挡在锅前，一字一句地说：“这锅，是给这条街的。”巡城的人看了看你身后那一排人，没再动手。走的时候，他丢下一句：“明天，记得把路条补上。”', fx: fx({ mind: 2 }, {}, { here: 5 }, ['ckb_kept_pot']) },
-        fail: { text: '你被推倒了。锅虽没被收走，锅盖却摔瘪了一块。你爬起来，先把锅扶正，才去看自己蹭破的手。', fx: fx({ injury: 1 }, {}, { here: -2 }, []) } },
+        fail: { text: '你被推倒了。锅虽没被收走，锅盖却摔瘪了一块。你爬起来，先把锅扶正，才去看自己蹭破的手。', fx: fx({ health: -1 }, {}, { here: -2 }, []) } },
       { label: '提议给巡城的人做一顿，把事化了', hint: '食物 -1 · 本地声望 +3', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
         success: { text: '你盛了一碗，递给领头的。他犹豫了一下，还是接了。一碗下肚，规矩的话就说不出口了。他抹了抹嘴：“明天别让我看见。”', fx: fx({ mind: 1 }, {}, { here: 3 }, ['ckb_bribed_belly']) } }
     ]
@@ -3536,8 +3536,8 @@ const REGION_EVENTS = [
     desc: '货架倒了一地，应急灯每隔几秒闪一下。冷柜早就化了，可最里面那排罐头被铁栅门锁着，栅门上挂着一把很旧的锁。',
     choices: [
       { label: '撬铁栅门', hint: '体力 -1 · 食物 +2 · 可能受伤', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'stamina', dc: 6 },
-        success: { text: '铁栅门被你掰开一条缝。你挤出两罐没胀的罐头，手背蹭掉一块皮。', fx: fx({ injury: 1 }, { food: 2 }, {}, []) },
-        fail: { text: '铁栅门纹丝不动，你的掌心被划出一道口子。', fx: fx({ injury: 1 }, {}, {}, []) } },
+        success: { text: '铁栅门被你掰开一条缝。你挤出两罐没胀的罐头，手背蹭掉一块皮。', fx: fx({ health: -1 }, { food: 2 }, {}, []) },
+        fail: { text: '铁栅门纹丝不动，你的掌心被划出一道口子。', fx: fx({ health: -1 }, {}, {}, []) } },
       { label: '开锁', hint: '小偷专属 · 食物 +3', risk: 'safe', classes: ['thief'],
         success: { text: '你听了几秒锁芯的声音，两下就开了。锁比人心好懂。', fx: fx({}, { food: 3, cloth: 1 }, {}, []) } },
       { label: '翻外面的散货', hint: '安全 · 布料/铁片', risk: 'safe',
@@ -3564,7 +3564,7 @@ const REGION_EVENTS = [
     choices: [
       { label: '撞开小门', hint: '体力判定 · 药品/受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '门框裂开，里间的抽屉里躺着两盒没过期的药。', fx: fx({}, { medicine: 2 }, {}, []) },
-        fail: { text: '门没开，你的肩膀先响了。你捂着胳膊退了出来。', fx: fx({ injury: 1 }, {}, {}, []) } },
+        fail: { text: '门没开，你的肩膀先响了。你捂着胳膊退了出来。', fx: fx({ health: -1 }, {}, {}, []) } },
       { label: '读门上的说明和标签', hint: '教师专属 · 药品 +1 · 精神 +2', risk: 'safe', classes: ['teacher'],
         success: { text: '你辨认出里头的药名和剂量，从破损的传递窗伸手够到一盒对症的药。字，第一次换来了命。', fx: fx({ mind: 2 }, { medicine: 1 }, {}, []) } },
       { label: '开锁', hint: '小偷专属 · 药品 +1', risk: 'safe', classes: ['thief'],
@@ -3589,7 +3589,7 @@ const REGION_EVENTS = [
     desc: '一座高压电塔歪倒在草丛里，塔身上的零件被雨泡得发黑。塔顶的绝缘子还挂着一截断线，风一吹，线就在草上刮出声音。',
     choices: [
       { label: '拆塔上的零件', hint: '体力 -1 · 铁片/绳子', risk: 'cost', cost: { stats: { stamina: 1 } },
-        success: { text: '你拧下几块还能用的铁件，又割下一段断线。手被锈蹭得发红。', fx: fx({ injury: 1 }, { metal: 2, rope: 1 }, {}, []) } },
+        success: { text: '你拧下几块还能用的铁件，又割下一段断线。手被锈蹭得发红。', fx: fx({ health: -1 }, { metal: 2, rope: 1 }, {}, []) } },
       { label: '顺着线找另一头', hint: '精神判定 · 发现路线', risk: 'safe', check: { stat: 'mind', dc: 5 },
         success: { text: '断线一直延伸到一道山脊。山脊后面有烟，很淡，但一直在。', fx: fx({ mind: 1 }, {}, {}, ['smoke_ridge']) },
         fail: { text: '线在灌木里断了。你在草里转了很久，天就暗了。', fx: fx({ stamina: -1 }, {}, {}, []) } },
@@ -3616,12 +3616,12 @@ const REGION_EVENTS = [
     choices: [
       { label: '蹲下装死', hint: '隐蔽判定 · 也许它走了', risk: 'deadly', check: { stat: 'stealth', dc: 6 },
         success: { text: '你一动不动。爪子在离你半臂的地方停下，嗅了嗅，又走开了。你听见自己的心跳。', fx: fx({ mind: 1 }, {}, {}, []) },
-        fail: { text: '它咬住你的袖口。你连滚带爬地挣脱，袖子留在了它嘴里。', fx: fx({ injury: 2 }, {}, {}, []) } },
+        fail: { text: '它咬住你的袖口。你连滚带爬地挣脱，袖子留在了它嘴里。', fx: fx({ health: -2 }, {}, {}, []) } },
       { label: '点火把', hint: '火种 -1 · 安全', risk: 'safe', req: { items: { fire: 1 } }, cost: { items: { fire: 1 } },
         success: { text: '火一起，狗叫就远了下去。你举着火走了很久，直到雾散。', fx: fx({}, {}, {}, []) } },
       { label: '慢慢后退', hint: '体力判定 · 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你一步一步退开，始终没转身。狗叫声停了，你才敢跑。', fx: fx({ stamina: -1 }, {}, {}, []) },
-        fail: { text: '你被树根绊倒，爬起来时腿上一阵火辣。', fx: fx({ injury: 1, stamina: -1 }, {}, {}, []) } }
+        fail: { text: '你被树根绊倒，爬起来时腿上一阵火辣。', fx: fx({ health: -1, stamina: -1 }, {}, {}, []) } }
     ]
   },
   {
@@ -3632,7 +3632,7 @@ const REGION_EVENTS = [
         success: { text: '烧透的木头一点就着。你抱了一捆，手上全是黑灰。', fx: fx({}, { wood: 2, fire: 1 }, {}, []) } },
       { label: '采地上的菌子', hint: '精神判定 · 食物 +2 · 可能中毒', risk: 'cost', check: { stat: 'mind', dc: 6 },
         success: { text: '你只采在焦土里长得最正的几种。回去烤了，很香。', fx: fx({}, { food: 2 }, {}, []) },
-        fail: { text: '有一个味道不对劲。你吐了出来，还是难受了一下午。', fx: fx({ injury: 1 }, {}, {}, []) } },
+        fail: { text: '有一个味道不对劲。你吐了出来，还是难受了一下午。', fx: fx({ health: -1 }, {}, {}, []) } },
       { label: '指挥他们怎么烧', hint: '炊事兵专属 · 食物 +3', risk: 'safe', classes: ['cook'],
         success: { text: '你认出焦土下埋着的一窝块茎，刨出来能吃。跟着你的人都看傻了：“这也能吃？”', fx: fx({}, { food: 3 }, {}, ['burnt_food']) } }
     ]
@@ -3645,7 +3645,7 @@ const REGION_EVENTS = [
     choices: [
       { label: '下水拽上来', hint: '体力判定 · 布料/铁片/绳子', risk: 'cost', check: { stat: 'stamina', dc: 5 },
         success: { text: '你把它拖上岸，撬开。里面是一卷防雨布、几块铁件和一截好绳。', fx: fx({}, { cloth: 1, metal: 1, rope: 1 }, { sea: 1 }, []) },
-        fail: { text: '浪把你拍在礁石上。箱子漂走了，你只抓回一截断绳。', fx: fx({ injury: 1 }, { rope: 1 }, {}, []) } },
+        fail: { text: '浪把你拍在礁石上。箱子漂走了，你只抓回一截断绳。', fx: fx({ health: -1 }, { rope: 1 }, {}, []) } },
       { label: '撬开锁扣再捞', hint: '小偷专属 · 食物/药品', risk: 'safe', classes: ['thief'],
         success: { text: '你在水里就摸开了箱扣，先把值钱的塞进衣襟，箱子沉了也没人知道。', fx: fx({}, { medicine: 1, food: 1 }, {}, []) } },
       { label: '让它漂走', hint: '安全 · 精神 +1', risk: 'safe',
@@ -3695,8 +3695,8 @@ const REGION_EVENTS = [
     id: 'v_glow', title: '发光的菌', tag: '探索', weight: 2, regions: ['cave'],
     desc: '洞顶垂下一片淡蓝色的菌，光很弱，却足够照亮脚下的路。菌丛最里面最大的一朵，伞盖上有三道细细的裂纹，颜色发青。',
     choices: [
-      { label: '摘下那朵菌，当场吃下去', hint: '伤病 +1 · 精神 +3 · 也许能看见点什么', risk: 'cost',
-        success: { text: '你把它摘下来，凑近闻了闻，像雨后的铁。你咬了一口，先是苦，接着整个世界开始出声——洞壁开始流开五颜六色的光，像被雨泡开的画。光里站着一排不到指节高的小人，扛着行李，排着队朝你走来，其中一个抬头冲你招了招手。你想走过去，腿却像灌了铅；等你能站起来时，洞里只剩下你一个人，掌心里多了一枚温热的骨制护符。', fx: fx({ mind: 3, injury: 1 }, { charm: 1 }, {}, ['ate_blue_mushroom']) } },
+      { label: '摘下那朵菌，当场吃下去', hint: '健康 -1 · 精神 +3 · 也许能看见点什么', risk: 'cost',
+        success: { text: '你把它摘下来，凑近闻了闻，像雨后的铁。你咬了一口，先是苦，接着整个世界开始出声——洞壁开始流开五颜六色的光，像被雨泡开的画。光里站着一排不到指节高的小人，扛着行李，排着队朝你走来，其中一个抬头冲你招了招手。你想走过去，腿却像灌了铅；等你能站起来时，洞里只剩下你一个人，掌心里多了一枚温热的骨制护符。', fx: fx({ mind: 3, health: -1 }, { charm: 1 }, {}, ['ate_blue_mushroom']) } },
       { label: '采普通药菌', hint: '草药 +2', risk: 'safe',
         success: { text: '你只采认识的那些，用布包好。发青的那朵你没碰，它在黑暗里一直亮着。', fx: fx({}, { herb: 2 }, {}, []) } },
       { label: '跟着光往深处走', hint: '精神判定 · 发现藏物', risk: 'cost', check: { stat: 'mind', dc: 6 },
@@ -3737,7 +3737,7 @@ const REGION_EVENTS = [
     choices: [
       { label: '循着沉默去找', hint: '体力判定 · 靠近部落', risk: 'deadly', check: { stat: 'stamina', dc: 6 },
         success: { text: '你摸黑穿过林子，看见一圈火，围火的人低着头，谁也没敲鼓。有人在等一个人来敲。', fx: fx({ mind: 1 }, {}, { island: 4 }, ['met_tribe']) },
-        fail: { text: '你在黑暗里撞进一片棘丛，走出来时满身是伤，鼓声还是没响。', fx: fx({ injury: 2 }, {}, {}, []) } },
+        fail: { text: '你在黑暗里撞进一片棘丛，走出来时满身是伤，鼓声还是没响。', fx: fx({ health: -2 }, {}, {}, []) } },
       { label: '点起自己的火', hint: '需要火种 · 精神 +2', risk: 'safe', req: { items: { fire: 1 } }, cost: { items: { fire: 1 } },
         success: { text: '你的火在沙滩上烧起来。远远的地方，也慢慢亮起一小团火，像有人回应了你。', fx: fx({ mind: 2 }, {}, { island: 2 }, ['answered_drum']) } },
       { label: '蒙头睡过去', hint: '体力 +1 · 精神 -1', risk: 'safe',
@@ -3790,7 +3790,7 @@ const REGION_EVENTS = [
     choices: [
       { label: '爬上塔吊够集装箱', hint: '体力判定 · 物资 / 摔伤', risk: 'deadly', check: { stat: 'stamina', dc: 7 },
         success: { text: '你顺着钢架爬到吊臂尽头，把箱子门撬开一条缝，翻出一盒药和几块铁件。下塔时腿一直在抖。', fx: fx({}, { medicine: 1, metal: 1 }, { city: 2 }) },
-        fail: { text: '一根锈断的横杆在你脚下让了位。你抓住安全绳吊在半空，落到地面时脚踝已经肿了。', fx: fx({ injury: 2 }, {}, {}, []) } },
+        fail: { text: '一根锈断的横杆在你脚下让了位。你抓住安全绳吊在半空，落到地面时脚踝已经肿了。', fx: fx({ health: -2 }, {}, {}, []) } },
       { label: '开锁试试', hint: '小偷专属 · 物资', risk: 'safe', classes: ['thief'],
         success: { text: '你三下两下开了塔吊操作间的门，下面还存着半箱润滑油和工具。', fx: fx({}, { metal: 2, fire: 1 }, { city: 1 }) } },
       { label: '在下面等它掉下来', hint: '安全 · 也许有收获', risk: 'safe',
@@ -3805,7 +3805,7 @@ const REGION_EVENTS = [
         success: { text: '你随口念了墙上残留的部门编号。机器“叮”了一声，掉出一包饼干和一瓶水。', fx: fx({}, { food: 1, water: 1 }, {}, []) },
         fail: { text: '你说一个，它回一句“密码错误”，说一个，回一句。你说了很久，它最后黑了屏。', fx: fx({ mind: -1 }, {}, {}, []) } },
       { label: '砸玻璃', hint: '体力 -1 · 食物 +2 · 受伤', risk: 'cost', cost: { stats: { stamina: 1 } },
-        success: { text: '玻璃碎了一地。你抓出两包饼干，手背被划了一道。', fx: fx({ injury: 1 }, { food: 2 }, {}, []) } },
+        success: { text: '玻璃碎了一地。你抓出两包饼干，手背被划了一道。', fx: fx({ health: -1 }, { food: 2 }, {}, []) } },
       { label: '记下密码就走', hint: '精神 +1', risk: 'safe',
         success: { text: '你把那行字记在心里。有些门，今天不进，明天也许就进得去。', fx: fx({ mind: 1 }, {}, {}, ['vending_pw']) } }
     ]
@@ -3945,7 +3945,7 @@ const REGION_EVENTS = [
     choices: [
       { label: '划过去看看', hint: '体力判定 · 也许有物资', risk: 'deadly', check: { stat: 'stamina', dc: 6 },
         success: { text: '你划到歌声最响处，只看见几块浮木上挂着布条和钱袋。歌声在你脚边散开了。', fx: fx({}, { cloth: 1 }, { sea: 2 }, [], 25) },
-        fail: { text: '浪把小船掀翻了。你抱着船板漂了很久，喝了好几口咸水。', fx: fx({ injury: 2, stamina: -1 }, {}, {}, []) } },
+        fail: { text: '浪把小船掀翻了。你抱着船板漂了很久，喝了好几口咸水。', fx: fx({ health: -2, stamina: -1 }, {}, {}, []) } },
       { label: '在岸上应和', hint: '精神 -2', risk: 'cost',
         success: { text: '你跟着哼了两句。歌声停了，又响起来，比刚才近了一点。你不再哼了。', fx: fx({ mind: -2 }, {}, {}, []) } },
       { label: '捂住耳朵', hint: '精神 +1', risk: 'safe',
@@ -4010,7 +4010,7 @@ const REGION_EVENTS = [
     choices: [
       { label: '爬上去', hint: '体力判定 · 铁片', risk: 'deadly', check: { stat: 'stamina', dc: 7 },
         success: { text: '你贴着崖壁一点点挪。羊看着你，没走。你够到那些发亮的石头，敲下两块。', fx: fx({}, { metal: 2 }, { mountain: 2 }) },
-        fail: { text: '一块石头松了手。你滑下来，在碎石坡上滚了好几圈。', fx: fx({ injury: 2, stamina: -1 }, {}, {}, []) } },
+        fail: { text: '一块石头松了手。你滑下来，在碎石坡上滚了好几圈。', fx: fx({ health: -2, stamina: -1 }, {}, {}, []) } },
       { label: '在下面等它下来', hint: '精神 +1', risk: 'safe',
         success: { text: '你仰头看了它很久。它一直没下来，你也一直没走。最后它先移开了视线。', fx: fx({ mind: 1 }, {}, {}, []) } },
       { label: '扔石头轰它', hint: '山川声望 -2 · 精神 -1', risk: 'cost',
@@ -4051,7 +4051,7 @@ const REGION_EVENTS = [
     choices: [
       { label: '一直追', hint: '体力判定 · 也许有东西', risk: 'deadly', check: { stat: 'stamina', dc: 6 },
         success: { text: '你追到太阳偏西。城在你走近时散了，沙里露出一截铁件和一个干瘪的钱袋。', fx: fx({}, { metal: 1 }, { desert: 2 }, [], 20) },
-        fail: { text: '你追得太久，开始脱水。城还在前面，你的腿已经不是自己的了。', fx: fx({ injury: 2, stamina: -1 }, {}, {}, []) } },
+        fail: { text: '你追得太久，开始脱水。城还在前面，你的腿已经不是自己的了。', fx: fx({ health: -2, stamina: -1 }, {}, {}, []) } },
       { label: '坐下来等它落下来', hint: '精神 +2', risk: 'safe',
         success: { text: '你坐着看那座城在热浪里晃。看着看着，你分不清是城在动，还是你在动。', fx: fx({ mind: 2 }, {}, { desert: 1 }, ['mirage']) } },
       { label: '转身走开', hint: '安全 · 什么也不做', risk: 'safe',
@@ -4141,7 +4141,7 @@ const REGION_EVENTS = [
         success: { text: '你割断那根藤，它渗出一股清亮的汁水。你把断下来的藤绕成两段，结实得像绳子。', fx: fx({}, { rope: 2 }, {}, []) } },
       { label: '站着别动', hint: '隐蔽判定 · 也许它自己松开', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '你强迫自己不动。藤在你脚踝上绕了两圈，慢慢收紧，又慢慢松开了。', fx: fx({ mind: 1 }, {}, { jungle: 1 }, []) },
-        fail: { text: '藤突然收紧，你被拽倒在地。挣脱后，脚踝肿了一圈。', fx: fx({ injury: 1, stamina: -1 }, {}, {}, []) } },
+        fail: { text: '藤突然收紧，你被拽倒在地。挣脱后，脚踝肿了一圈。', fx: fx({ health: -1, stamina: -1 }, {}, {}, []) } },
       { label: '往回跑', hint: '体力 -1', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你连跑带跳冲出那丛藤。回头看时，藤叶在风里轻轻摆，像什么也没发生。', fx: fx({}, {}, {}, []) } }
     ]
@@ -4152,9 +4152,9 @@ const REGION_EVENTS = [
     choices: [
       { label: '下水抓鱼', hint: '体力判定 · 食物', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你摸到一条滑溜溜的鱼，抱上岸时它还在甩尾。别的鱼在潭里绕了一圈，散了。', fx: fx({}, { food: 2 }, {}, []) },
-        fail: { text: '有什么东西从脚边滑过去，力道大得吓人。你连滚带爬上岸，什么也没抓到。', fx: fx({ injury: 1 }, {}, {}, []) } },
+        fail: { text: '有什么东西从脚边滑过去，力道大得吓人。你连滚带爬上岸，什么也没抓到。', fx: fx({ health: -1 }, {}, {}, []) } },
       { label: '打水', hint: '淡水 +2 · 也许不干净', risk: 'cost',
-        success: { text: '水绿得发浑。你灌了两瓶，想着回去一定要烧开了再喝。', fx: fx({ injury: 1 }, { water: 2 }, {}, ['water']) } },
+        success: { text: '水绿得发浑。你灌了两瓶，想着回去一定要烧开了再喝。', fx: fx({ health: -1 }, { water: 2 }, {}, ['water']) } },
       { label: '看潭水', hint: '精神 -1', risk: 'cost',
         success: { text: '你盯着水面看。那只旧鞋慢慢转过头来，鞋口朝上，像在等你把脚伸进去。', fx: fx({ mind: -1 }, {}, {}, []) } }
     ]
@@ -4192,11 +4192,11 @@ const REGION_EVENTS = [
     choices: [
       { label: '蹲下别动', hint: '隐蔽判定 · 也许安全', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '你抱住头蹲下。翅膀擦着你的背过去，风里全是他们的味道。过了一阵，洞里又安静了。', fx: fx({ mind: 1 }, {}, { cave: 1 }, []) },
-        fail: { text: '一只蝙蝠撞在你脸上，爪子划过额头。你被它们卷着撞在石壁上。', fx: fx({ injury: 2 }, {}, {}, []) } },
+        fail: { text: '一只蝙蝠撞在你脸上，爪子划过额头。你被它们卷着撞在石壁上。', fx: fx({ health: -2 }, {}, {}, []) } },
       { label: '点火', hint: '需要火种 · 安全', risk: 'safe', req: { items: { fire: 1 } }, cost: { items: { fire: 1 } },
         success: { text: '火把一亮，蝙蝠群像被劈开的水一样往两边散。洞里重新安静下来，火苗一直在抖。', fx: fx({ mind: 1 }, {}, { cave: 2 }, []) } },
       { label: '往里跑', hint: '体力 -2', risk: 'cost', cost: { stats: { stamina: 2 } },
-        success: { text: '你低头冲过去，一路撞了好几下。等停下时，已经跑进了更深的地方。', fx: fx({ injury: 1 }, {}, {}, []) } }
+        success: { text: '你低头冲过去，一路撞了好几下。等停下时，已经跑进了更深的地方。', fx: fx({ health: -1 }, {}, {}, []) } }
     ]
   },
   {
@@ -4204,8 +4204,8 @@ const REGION_EVENTS = [
     desc: '潭水黑得像墨，你把手伸进去，看不见自己的手。水面偶尔鼓起一个泡。',
     choices: [
       { label: '潜进去', hint: '体力判定 · 潭底有东西', risk: 'deadly', check: { stat: 'stamina', dc: 7 },
-        success: { text: '你一口气潜到潭底，摸到一只沉甸甸的石头匣子。拉上岸费了你半条命，里面有一件裹着布的东西。', fx: fx({ injury: 1 }, { relic: 1 }, { cave: 3 }, ['deep_relic']) },
-        fail: { text: '水比你想象的深，也比你想象的冷。你抓着一块石头浮上来，肺像要炸开。', fx: fx({ injury: 2, stamina: -1 }, {}, {}, []) } },
+        success: { text: '你一口气潜到潭底，摸到一只沉甸甸的石头匣子。拉上岸费了你半条命，里面有一件裹着布的东西。', fx: fx({ health: -1 }, { relic: 1 }, { cave: 3 }, ['deep_relic']) },
+        fail: { text: '水比你想象的深，也比你想象的冷。你抓着一块石头浮上来，肺像要炸开。', fx: fx({ health: -2, stamina: -1 }, {}, {}, []) } },
       { label: '舀水喝', hint: '淡水 +2 · 精神 -1', risk: 'cost',
         success: { text: '水不苦，也不甜，什么味道都没有。你喝下去，觉得自己也黑了一点。', fx: fx({ mind: -1 }, { water: 2 }, {}, ['water']) } },
       { label: '离开', hint: '安全 · 什么也不做', risk: 'safe',
@@ -4221,7 +4221,7 @@ const REGION_EVENTS = [
         fail: { text: '你刚走近，那团阴影动了一下。你整个人僵在原地，直到呼吸声重新慢下来，才敢退。', fx: fx({ mind: -3 }, {}, {}, []) } },
       { label: '悄悄退出洞口', hint: '隐蔽判定 · 安全离开', risk: 'cost', check: { stat: 'stealth', dc: 5 },
         success: { text: '你一步一步退出去，没敢转身。到了洞外，才发现后背全湿了。', fx: fx({ mind: 1 }, {}, { cave: 3 }, ['left_sleeper']) },
-        fail: { text: '你踩响了一块碎石。呼吸声停了。过了很久很久，它才重新响起来，比之前慢。', fx: fx({ mind: -1, injury: 1 }, {}, {}, []) } },
+        fail: { text: '你踩响了一块碎石。呼吸声停了。过了很久很久，它才重新响起来，比之前慢。', fx: fx({ mind: -1, health: -1 }, {}, {}, []) } },
       { label: '扔块石头', hint: '精神 -2', risk: 'cost',
         success: { text: '石头砸进去，没有回声。呼吸声停了一下，然后像什么都没发生一样继续。', fx: fx({ mind: -2 }, {}, {}, []) } }
     ]
@@ -4232,7 +4232,7 @@ const REGION_EVENTS = [
     choices: [
       { label: '敲几块下来', hint: '体力判定 · 铁片 · 钱', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你挑粗的敲下两块，碎末闪着光落了一地。揣着它们，你觉得自己富了一点。', fx: fx({}, { metal: 1 }, { cave: 1 }, [], 15) },
-        fail: { text: '你用力过猛，整片水晶塌下来，碎片溅了你一脸。', fx: fx({ injury: 1 }, {}, {}, []) } },
+        fail: { text: '你用力过猛，整片水晶塌下来，碎片溅了你一脸。', fx: fx({ health: -1 }, {}, {}, []) } },
       { label: '只捡地上的碎晶', hint: '铁片 +1 · 洞穴声望 +1', risk: 'safe',
         success: { text: '你蹲下捡了几块碎晶。地上到处都是，像谁在这里打碎过一个夜晚。', fx: fx({}, { metal: 1 }, { cave: 1 }, []) } },
       { label: '不打它', hint: '精神 +1', risk: 'safe',
@@ -4427,7 +4427,7 @@ const PRODUCT_EVENTS = [
         success: { text: '你握紧鱼叉，等它再一次摆尾的间隙扎下去。鱼猛地一挣，你死死压住，把它拖上了岸。今晚，你终于能吃饱一次。', fx: fx({}, { food: 3 }, { here: 3 }, ['speared_fish']) } },
       { label: '徒手扑上去抱住它', hint: '体力判定 · 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你整个人压在鱼身上，被它甩得满身是水，到底还是按住了。你抱着它喘气，胳膊一直在抖。', fx: fx({ stamina: -1 }, { food: 1 }, {}, []) },
-        fail: { text: '鱼尾重重抽在你脸上，你滑进石缝，膝盖磕出一道口子。它趁乱钻回了深水里。', fx: fx({ injury: 2, stamina: -1 }, {}, {}, []) } },
+        fail: { text: '鱼尾重重抽在你脸上，你滑进石缝，膝盖磕出一道口子。它趁乱钻回了深水里。', fx: fx({ health: -2, stamina: -1 }, {}, {}, []) } },
       { label: '找根木棍撬石缝引它出来', hint: '安全 · 什么也没捞到', risk: 'safe',
         success: { text: '你找了根木棍撬石缝，撬到一半礁石松了，鱼一扭身滑进海里。你看着那条白浪，没再追。', fx: fx({}, {}, {}, []) } }
     ]
@@ -4443,7 +4443,7 @@ const PRODUCT_EVENTS = [
         success: { text: '你把陷阱仔细埋好，用土盖平。第二天回来，里面躺着一只肥硕的野兔。你拆了陷阱，把兔子和一半肉分给了路过的老人。', fx: fx({}, { food: 3 }, { here: 3 }, ['trap_set']) } },
       { label: '伸手进洞去掏', hint: '体力判定 · 失败被咬', risk: 'cost', check: { stat: 'stamina', dc: 5 },
         success: { text: '你半个胳膊探进去，摸到一团温热的毛，猛地攥住拖了出来——是一只小兽。它在你手里发抖，你放了它。', fx: fx({}, { food: 1 }, {}, []) },
-        fail: { text: '指尖一麻，有东西狠狠咬住了你。你抽出手，血珠顺着指缝往下滴。洞口里，一双小眼睛盯着你。', fx: fx({ injury: 2 }, {}, {}, []) } },
+        fail: { text: '指尖一麻，有东西狠狠咬住了你。你抽出手，血珠顺着指缝往下滴。洞口里，一双小眼睛盯着你。', fx: fx({ health: -2 }, {}, {}, []) } },
       { label: '在洞口守着等它出来', hint: '安全 · 什么也没有', risk: 'safe',
         success: { text: '你蹲到腿麻，天都暗了，洞里一点动静也没有。你拍拍土站起来，决定今晚算了。', fx: fx({}, {}, {}, []) } }
     ]
@@ -4459,7 +4459,7 @@ const PRODUCT_EVENTS = [
         success: { text: '你摸着记忆往回走，火堆还在。重新添了柴，火苗窜起来的一刻，你几乎想哭。你烤干了衣服，守着火睡了一会儿，天亮时人是暖的。', fx: fx({ mind: 2, stamina: 1 }, {}, {}, ['warm_night']) } },
       { label: '找个背风的岩缝硬熬', hint: '体力判定 · 失败失温', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你把自己缩成一团，用落叶盖住，熬到了天亮。浑身发僵，但还活着。', fx: fx({ stamina: -1, mind: -1 }, {}, {}, []) },
-        fail: { text: '夜里你开始发抖，抖到停不下来。天亮时你是被冷醒的，手指好一会儿才恢复知觉。', fx: fx({ stamina: -2, injury: 1, mind: -1 }, {}, {}, []) } },
+        fail: { text: '夜里你开始发抖，抖到停不下来。天亮时你是被冷醒的，手指好一会儿才恢复知觉。', fx: fx({ stamina: -2, health: -1, mind: -1 }, {}, {}, []) } },
       { label: '靠不停走动取暖', hint: '体力 -1 · 精神 -1', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你在雨里来回走了一整夜，腿酸得不像自己的。至少没冻僵。', fx: fx({ mind: -1 }, {}, {}, []) } }
     ]
@@ -4475,7 +4475,7 @@ const PRODUCT_EVENTS = [
         success: { text: '你架起净水器，一滴一滴接了小半壶。水入喉的那一刻，你几乎能感觉到它把什么挡在了外面。你灌满水壶，继续上路。', fx: fx({ food: 2 }, { water: 1 }, {}, ['clean_water']) } },
       { label: '趴下去直接喝', hint: '体力判定 · 失败坏肚子', risk: 'cost', check: { stat: 'stamina', dc: 5 },
         success: { text: '你顾不上许多，趴下就喝。水有股土腥味，但你没出事。', fx: fx({ food: 2 }, {}, {}, []) },
-        fail: { text: '喝下去半个时辰后，你开始上吐下泻。这一天算是废了。', fx: fx({ injury: 1, stamina: -1 }, {}, {}, []) } },
+        fail: { text: '喝下去半个时辰后，你开始上吐下泻。这一天算是废了。', fx: fx({ health: -1, stamina: -1 }, {}, {}, []) } },
       { label: '忍住，去更远的地方找', hint: '饱食 -1 · 精神 -1', risk: 'cost', cost: { stats: { food: 1, mind: 1 } },
         success: { text: '你咽了口唾沫，转身走开。干渴一路跟着你，直到天黑。', fx: fx({}, {}, {}, []) } }
     ]
@@ -4491,7 +4491,7 @@ const PRODUCT_EVENTS = [
         success: { text: '你把拐杖先扎实地钉进碎石，再挪动另一只脚。三步一停，你硬是从塌坡上爬了上去。顶上的人看见了，替你让开了路。', fx: fx({ stamina: -1 }, {}, { here: 3 }, ['crossed_slope']) } },
       { label: '手脚并用硬爬', hint: '体力判定 · 失败摔伤', risk: 'cost', check: { stat: 'stamina', dc: 7 },
         success: { text: '你抓住草根往上蹭，好几次脚下打滑，到底还是爬上去了。', fx: fx({ stamina: -1 }, {}, {}, []) },
-        fail: { text: '一块石头松了，你连人带土滚下去半截，肋下蹭掉一大片皮。', fx: fx({ injury: 2, stamina: -1 }, {}, {}, []) } },
+        fail: { text: '一块石头松了，你连人带土滚下去半截，肋下蹭掉一大片皮。', fx: fx({ health: -2, stamina: -1 }, {}, {}, []) } },
       { label: '绕远路', hint: '体力 -2 · 安全', risk: 'cost', cost: { stats: { stamina: 2 } },
         success: { text: '你选了那条绕行的路，多走了大半天。到地方时天快黑了，但人是完整的。', fx: fx({}, {}, {}, []) } }
     ]
@@ -4507,7 +4507,7 @@ const PRODUCT_EVENTS = [
         success: { text: '你学着他们的样子，在颧骨和额头抹上几道颜色。领头的凑近看了很久，忽然咧嘴笑了，抬手让你过去。', fx: fx({}, {}, { here: 8 }, ['painted_mark']) } },
       { label: '比划着求他们放你过', hint: '精神判定 · 失败挨一下', risk: 'cost', check: { stat: 'mind', dc: 6 },
         success: { text: '你摊开双手，慢慢地、一笔一笔比划自己是过路的。他们看懂了，让开半步。', fx: fx({}, {}, { here: 1 }, []) },
-        fail: { text: '你的手势被当成了挑衅。颜料罐砸在你肩上，他们把你推下了土坡。', fx: fx({ injury: 1 }, {}, { here: -1 }, []) } },
+        fail: { text: '你的手势被当成了挑衅。颜料罐砸在你肩上，他们把你推下了土坡。', fx: fx({ health: -1 }, {}, { here: -1 }, []) } },
       { label: '转身绕开', hint: '安全 · 什么也没有', risk: 'safe',
         success: { text: '你退回去，从林子边上绕了很远。回头时，那几个还站在路口。', fx: fx({}, {}, {}, []) } }
     ]
@@ -4533,14 +4533,14 @@ const PRODUCT_EVENTS = [
     product: { kind: 'item', id: 'bandage', recipe: 'bandage', name: '绷带' },
     desc: '一根倒下的枯木上翘着半截锈铁片。你迈过去时没看见，小腿被划开一道口子，血顺着脚踝往下淌。',
     choices: [
-      { label: '用绷带扎紧', hint: '需要绷带 · 消耗 1 份 · 伤病 -2', risk: 'safe',
+      { label: '用绷带扎紧', hint: '需要绷带 · 消耗 1 份 · 健康 +2', risk: 'safe',
         req: { product: { kind: 'item', id: 'bandage', name: '绷带' } }, cost: { items: { bandage: 1 } },
-        success: { text: '你把绷带缠了一圈又一圈，系紧。血很快止住了。你站起来走了几步，伤口在紧实的包扎里稳稳的。', fx: fx({ injury: -2, stamina: 1 }, {}, {}, ['bound_wound']) } },
-      { label: '撕下一块衣服随便缠一下', hint: '伤病 +1 · 体力 -1', risk: 'cost',
-        success: { text: '你从衣摆上撕了条布，胡乱缠上。布很快被血浸透了，你只能一瘸一拐地继续走。', fx: fx({ injury: 1, stamina: -1 }, {}, {}, []) } },
+        success: { text: '你把绷带缠了一圈又一圈，系紧。血很快止住了。你站起来走了几步，伤口在紧实的包扎里稳稳的。', fx: fx({ health: 2, stamina: 1 }, {}, {}, ['bound_wound']) } },
+      { label: '撕下一块衣服随便缠一下', hint: '健康 -1 · 体力 -1', risk: 'cost',
+        success: { text: '你从衣摆上撕了条布，胡乱缠上。布很快被血浸透了，你只能一瘸一拐地继续走。', fx: fx({ health: -1, stamina: -1 }, {}, {}, []) } },
       { label: '咬牙按住，等血自己停', hint: '体力判定 · 失败伤口恶化', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你死死按住伤口，直到血慢慢缓下来。腿还在抖，但能走。', fx: fx({ stamina: -1 }, {}, {}, []) },
-        fail: { text: '血一直没停。等你找到水洗的时候，伤口边缘已经肿了起来。', fx: fx({ injury: 2 }, {}, {}, []) } }
+        fail: { text: '血一直没停。等你找到水洗的时候，伤口边缘已经肿了起来。', fx: fx({ health: -2 }, {}, {}, []) } }
     ]
   }
 ];
@@ -4846,8 +4846,8 @@ const STRESS_EVENTS = {
         { label: '坐下，数到十', hint: '精神 +2 · 体力 +1', risk: 'safe',
           fx: fx({ mind: 2, stamina: 1 }, {}, {}, []),
           result: '你坐在台阶上，从一数到十。数到十的时候，台阶不见了，你坐在一块普通的石头上，天快亮了。有些事数着数着，就没那么重了。' },
-        { label: '转身往下走', hint: '精神 -1 · 伤病 -1', risk: 'safe',
-          fx: fx({ mind: -1, injury: -1 }, {}, {}, []),
+        { label: '转身往下走', hint: '精神 -1 · 健康 +1', risk: 'safe',
+          fx: fx({ mind: -1, health: 1 }, {}, {}, []),
           result: '你不看了，转身往下走。台阶在身后一级一级消失。走回自己的路上，脚底是实的，只是心里空了一小块——空着，也就没那么疼了。' }
       ]
     },
@@ -4858,8 +4858,8 @@ const STRESS_EVENTS = {
         { label: '往锅里添一把米', hint: '食物 -1 · 精神 +3 · 得到一张小面具', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
           fx: fx({ mind: 3 }, { mask: 1 }, {}, []),
           result: '你把仅剩的一把米撒进锅里。小人们停下来，卸下行李，分着那点米吃。吃完，他们朝你鞠了一躬，一个个沉进水里。锅底留下半张很小的面具，你捏起来，正好盖住自己的眼睛。' },
-        { label: '盖上锅盖', hint: '精神 +1 · 伤病 -1', risk: 'safe',
-          fx: fx({ mind: 1, injury: -1 }, {}, {}, []),
+        { label: '盖上锅盖', hint: '精神 +1 · 健康 +1', risk: 'safe',
+          fx: fx({ mind: 1, health: 1 }, {}, {}, []),
           result: '你把锅盖扣上。锅里的声音闷闷地响了一会儿，就没了。水开了，你端起锅喝了一口——是普通的水，热的，把你从很冷的地方拉回来。' },
         { label: '伸手去捞一个', hint: '精神 -2 · 隐蔽 +1', risk: 'cost',
           fx: fx({ mind: -2, stealth: 1 }, {}, {}, []),
@@ -4875,8 +4875,8 @@ const STRESS_EVENTS = {
         { label: '把身上的钱递过去', hint: '钱 -30 · 精神 +2 · 换回一件东西', risk: 'cost', req: { money: 30 }, cost: { money: 30 },
           fx: fx({ mind: 2 }, { relic: 1 }, {}, []),
           result: '你把钱数出来递过去。影子们凑在一起看了很久，像在算一笔连它们也不懂的账。领头的影子把账本撕下一页给你，上面画着一件用布包着的东西。第二天，你在那块砖下真的挖到了它。' },
-        { label: '说：这笔账我不认', hint: '精神 -2 · 伤病 +1 · 体力 +1', risk: 'cost',
-          fx: fx({ mind: -2, injury: 1, stamina: 1 }, {}, {}, []),
+        { label: '说：这笔账我不认', hint: '精神 -2 · 健康 -1 · 体力 +1', risk: 'cost',
+          fx: fx({ mind: -2, health: -1, stamina: 1 }, {}, {}, []),
           result: '你说“我不欠”。影子们安静了一下，一块一块塌回地上，跟别人的影子没了分别。你转身走，膝盖忽然一软，磕在台阶上——像有什么东西，提前扣走了一小块。' },
         { label: '蹲下去，摸摸领头的影子', hint: '精神 +1 · 得到一件骨器', risk: 'safe',
           fx: fx({ mind: 1 }, { bone_knife: 1 }, {}, []),
@@ -4887,8 +4887,8 @@ const STRESS_EVENTS = {
       id: 'vis_mirror', title: '水里的另一个人', sub: '幻境 · 你替我活',
       desc: '你在水边洗脸，水面映出的你却没有动。他穿着你从前的衣服，坐在一格一格亮着灯的办公室里，桌上的文件堆到下巴。他抬起头看你：“你替我跑出来了。可我还在里面。”',
       choices: [
-        { label: '伸手拉他出来', hint: '精神 -2 · 伤病 +1 · 他会留给你一件东西', risk: 'cost',
-          fx: fx({ mind: -2, injury: 1 }, { relic: 1 }, {}, []),
+        { label: '伸手拉他出来', hint: '精神 -2 · 健康 -1 · 他会留给你一件东西', risk: 'cost',
+          fx: fx({ mind: -2, health: -1 }, { relic: 1 }, {}, []),
           result: '你把手伸进水里，抓住他的手腕。水冷得像一整段你不愿再回去的日子。他被拽出来的时候，塞给你一件用湿布裹着的东西，然后化成水。你摊开布，里面是一件旧圣物，还带着他手心的温度。' },
         { label: '把水搅碎', hint: '精神 +1 · 体力 -1', risk: 'cost',
           fx: fx({ mind: 1, stamina: -1 }, {}, {}, []),
@@ -4904,8 +4904,8 @@ const STRESS_EVENTS = {
       id: 'vis_ledger', title: '月亮上的账房', sub: '幻境 · 该来的都会来',
       desc: '你坐在一弯月亮上，脚垂在云里。一个穿旧长衫的人坐在旁边，翻一本厚账本，一页一页念名字——都是你欠过的人：借了没还的、答应了没做到的、来不及告别的。念到你自己的名字时，他停了一下。',
       choices: [
-        { label: '把名字一个个认下来', hint: '伤病 +1 · 精神 +4 · 圣物 ×2 · 钱 +120', risk: 'cost',
-          fx: fx({ mind: 4, injury: 1 }, { relic: 2 }, {}, [], 120),
+        { label: '把名字一个个认下来', hint: '健康 -1 · 精神 +4 · 圣物 ×2 · 钱 +120', risk: 'cost',
+          fx: fx({ mind: 4, health: -1 }, { relic: 2 }, {}, [], 120),
           result: '你一个一个点头，说“是我”。账本越来越薄，最后只剩一页。他撕下来递给你，背面写着一个数字。醒来时，身边多了一叠钱和两件圣物——像有人替你把这一辈子的债，先结了一部分。' },
         { label: '抢过账本撕了', hint: '精神 -3 · 隐蔽 +1 · 得到一柄骨刀', risk: 'cost',
           fx: fx({ mind: -3, stealth: 1 }, { bone_knife: 1 }, {}, []),
@@ -4919,8 +4919,8 @@ const STRESS_EVENTS = {
       id: 'vis_house', title: '五彩的房子', sub: '幻境 · 家里的灯还亮着',
       desc: '梦里有一座用五彩纸糊的房子，灯很亮。屋里坐满了小人，桌上摆着你小时候最爱吃的那几样菜，热气腾腾。他们拍着凳子招呼你：“进来坐，等你很久了。”门外的风，全是咸的。',
       choices: [
-        { label: '进去坐下吃饭', hint: '伤病 +1 · 精神 +3 · 饱食 +3 · 得到一把三色伞', risk: 'cost',
-          fx: fx({ food: 3, mind: 3, injury: 1 }, { three_color_umbrella: 1 }, {}, []),
+        { label: '进去坐下吃饭', hint: '健康 -1 · 精神 +3 · 饱食 +3 · 得到一把三色伞', risk: 'cost',
+          fx: fx({ food: 3, mind: 3, health: -1 }, { three_color_umbrella: 1 }, {}, []),
           result: '你坐下来吃了。菜是小时候的味道。吃到一半你忽然明白这里是哪儿——是你心里一直想回去、却回不去的那间屋子。临走时，小人们递给你一把三色伞：“外面下雨的时候，记得给自己撑着。”' },
         { label: '站在门口，说声谢谢', hint: '精神 +2 · 体力 +1', risk: 'safe',
           fx: fx({ mind: 2, stamina: 1 }, {}, {}, []),
@@ -4944,7 +4944,7 @@ const TRAVEL_EVENTS = [
         success: { text: '你把钱扔过去。他们没数，追着钱跑了。', fx: fx({}, {}, {}, []) } },
       { label: '跑', hint: '体力判定 · 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 5 },
         success: { text: '你跑得比他们快。身后传来骂声，越来越远。', fx: fx({ stamina: -1 }, {}, {}, []) },
-        fail: { text: '你被绳子绊倒。他们抢走了你的东西才走。', fx: fx({ injury: 1 }, {}, {}, []) } }
+        fail: { text: '你被绳子绊倒。他们抢走了你的东西才走。', fx: fx({ health: -1 }, {}, {}, []) } }
     ]
   },
   {
@@ -5114,12 +5114,12 @@ const NIGHTS = {
     title: '第九夜',
     text: '伤口开始发烫。你低头看，边上红了，按下去一阵钻心的疼。夜还很长。',
     choices: [
-      { label: '用草药敷上', hint: '草药 -1 · 伤病 -2', risk: 'safe', req: { items: { herb: 1 } }, cost: { items: { herb: 1 } },
-        fx: fx({ injury: -2 }, {}, {}, []), result: '你把草药嚼烂敷上去，凉得你打了个哆嗦。疼，但疼得干净。' },
-      { label: '找水冲洗', hint: '淡水 -1 · 伤病 -1 · 精神 +1', risk: 'safe', req: { items: { water: 1 } }, cost: { items: { water: 1 } },
-        fx: fx({ injury: -1, mind: 1 }, {}, {}, []), result: '你用淡水冲了伤口，烧退了一点。至少今晚不用怕它。' },
-      { label: '硬扛过去', hint: '伤病 +1 · 体力 -1 · 精神 +1', risk: 'cost',
-        fx: fx({ injury: 1, stamina: -1, mind: 1 }, {}, {}, ['hardened']), result: '你什么也没做，攥着牙熬了一夜。天亮时，你觉得自己比铁还硬，也比铁还锈。' }
+      { label: '用草药敷上', hint: '草药 -1 · 健康 +2', risk: 'safe', req: { items: { herb: 1 } }, cost: { items: { herb: 1 } },
+        fx: fx({ health: 2 }, {}, {}, []), result: '你把草药嚼烂敷上去，凉得你打了个哆嗦。疼，但疼得干净。' },
+      { label: '找水冲洗', hint: '淡水 -1 · 健康 +1 · 精神 +1', risk: 'safe', req: { items: { water: 1 } }, cost: { items: { water: 1 } },
+        fx: fx({ health: 1, mind: 1 }, {}, {}, []), result: '你用淡水冲了伤口，烧退了一点。至少今晚不用怕它。' },
+      { label: '硬扛过去', hint: '健康 -1 · 体力 -1 · 精神 +1', risk: 'cost',
+        fx: fx({ health: -1, stamina: -1, mind: 1 }, {}, {}, ['hardened']), result: '你什么也没做，攥着牙熬了一夜。天亮时，你觉得自己比铁还硬，也比铁还锈。' }
     ]
   }
 };
@@ -5145,7 +5145,7 @@ const LATE_NIGHTS = [
         fail: { text: '门外的东西忽然贴上来，顺着门缝往里看。你死死抵住门，天亮它才走。', fx: fx({ stamina: -1, mind: -1 }, {}, {}, []) } },
       { label: '迎上去，看它是什么', hint: '体力判定 · 硬碰硬', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你推开门。门外什么也没有，只有一串很浅的脚印，通向远处。', fx: fx({ stamina: -1 }, {}, { here: 2 }, ['faced_it']) },
-        fail: { text: '门外的东西比你快。你被撞翻在地，爬起来时，它已经不见了，留下一身擦伤。', fx: fx({ injury: 1 }, {}, {}, []) } },
+        fail: { text: '门外的东西比你快。你被撞翻在地，爬起来时，它已经不见了，留下一身擦伤。', fx: fx({ health: -1 }, {}, {}, []) } },
       { label: '假装不在，装睡', hint: '体力 +1 · 精神 -1', fx: fx({ stamina: 1, mind: -1 }, {}, {}, []), result: '你闭上眼，把呼吸放平。脚步在门外待到天快亮才走。' }
     ] },
   { title: '下雨了', text: '雨毫无预兆地砸下来，火苗一下就灭了，四周只剩雨声。',
@@ -5154,8 +5154,8 @@ const LATE_NIGHTS = [
         fx: fx({ mind: 2 }, {}, {}, []), result: '你把布料支起来，缩在下面。雨敲在布上，反而让你睡得很沉。' },
       { label: '找岩缝躲一躲', hint: '体力判定 · 也许能避过这场雨', risk: 'cost', check: { stat: 'stamina', dc: 5 },
         success: { text: '你在附近摸到一处凹进去的岩缝，勉强钻进去，雨声被隔在外面。', fx: fx({ mind: 1 }, {}, {}, []) },
-        fail: { text: '你摸黑找了一圈，什么也没找到。等你回来，浑身已经湿透了。', fx: fx({ injury: 1, stamina: -1 }, {}, {}, []) } },
-      { label: '就淋着睡', hint: '精神 +1 · 伤病 +1', fx: fx({ mind: 1, injury: 1 }, {}, {}, []), result: '雨水冲掉了身上的脏东西，也带走了一点体温。你缩着睡了过去。' }
+        fail: { text: '你摸黑找了一圈，什么也没找到。等你回来，浑身已经湿透了。', fx: fx({ health: -1, stamina: -1 }, {}, {}, []) } },
+      { label: '就淋着睡', hint: '精神 +1 · 健康 -1', fx: fx({ mind: 1, health: -1 }, {}, {}, []), result: '雨水冲掉了身上的脏东西，也带走了一点体温。你缩着睡了过去。' }
     ] },
   { title: '家的味道', text: '你闻到一种味道，像是很多年前某个傍晚。可四下里没有火，也没有人做饭。',
     choices: [
@@ -5171,7 +5171,7 @@ const LATE_NIGHTS = [
         fx: fx({ stamina: 2, mind: 1 }, {}, {}, []), result: '你煮了很小的一锅，很淡，可喝下去整个人都热了。' },
       { label: '喝口水顶着', hint: '淡水 -1 · 精神 +1', risk: 'cost', req: { items: { water: 1 } }, cost: { items: { water: 1 } },
         fx: fx({ mind: 1 }, {}, {}, []), result: '你灌了点水，把饿压下去。胃还是空的，但至少不叫了。' },
-      { label: '饿着睡过去', hint: '伤病 +1 · 精神 +1 · 磨硬了骨头', risk: 'cost', fx: fx({ injury: 1, mind: 1 }, {}, {}, ['hardened']), result: '你把自己蜷起来，饿得睡不着，就数着房顶的裂纹，数到天亮。' }
+      { label: '饿着睡过去', hint: '健康 -1 · 精神 +1 · 磨硬了骨头', risk: 'cost', fx: fx({ health: -1, mind: 1 }, {}, {}, ['hardened']), result: '你把自己蜷起来，饿得睡不着，就数着房顶的裂纹，数到天亮。' }
     ] },
   { title: '多了一个呼吸', text: '你听见身边多了一个人的呼吸。他睡得很沉，像是终于找到了能睡的地方。',
     choices: [
@@ -5245,8 +5245,8 @@ const SHOPS = {
     currency: 'money',
     always: ['medicine', 'bandage', 'food', 'water'], vary: 4,
     items: [
-      { id: 'medicine', price: 25, desc: '伤病 -3' },
-      { id: 'bandage',  price: 15, desc: '伤病 -2' },
+      { id: 'medicine', price: 25, desc: '健康 +3' },
+      { id: 'bandage',  price: 15, desc: '健康 +2' },
       { id: 'food',     price: 12, desc: '饱食 +2' },
       { id: 'water',    price: 8,  desc: '饱食 +1' },
       { id: 'cloth',    price: 10, desc: '制作材料' },
@@ -5264,8 +5264,8 @@ const SHOPS = {
     currency: 'money',
     always: ['medicine', 'bandage', 'food', 'water'], vary: 4,
     items: [
-      { id: 'medicine', price: 28, desc: '伤病 -3' },
-      { id: 'bandage',  price: 16, desc: '伤病 -2' },
+      { id: 'medicine', price: 28, desc: '健康 +3' },
+      { id: 'bandage',  price: 16, desc: '健康 +2' },
       { id: 'food',     price: 11, desc: '饱食 +2' },
       { id: 'water',    price: 7,  desc: '饱食 +1' },
       { id: 'cloth',    price: 9,  desc: '制作材料' },
@@ -5273,7 +5273,7 @@ const SHOPS = {
       { id: 'metal',    price: 14, desc: '制作材料' },
       { id: 'rope',     price: 11, desc: '制作材料' },
       { id: 'fire',     price: 11, desc: '制作材料' },
-      { id: 'herb',     price: 12, desc: '伤病 -1' },
+      { id: 'herb',     price: 12, desc: '健康 +1' },
       { id: 'pigment',  price: 45, desc: '颜料罐：调色与终局用' },
       { id: 'knife',    price: 38, desc: '战斗伤害 +1' }
     ]
@@ -5284,7 +5284,7 @@ const SHOPS = {
     currency: 'money',
     always: ['food', 'water'], vary: 3,
     items: [
-      { id: 'medicine', price: 30, desc: '伤病 -3' },
+      { id: 'medicine', price: 30, desc: '健康 +3' },
       { id: 'food',     price: 10, desc: '饱食 +2' },
       { id: 'water',    price: 6,  desc: '饱食 +1' },
       { id: 'fire',     price: 15, desc: '制作材料' },
@@ -5299,7 +5299,7 @@ const SHOPS = {
     currency: 'food',
     always: ['herb', 'fire', 'wood'], vary: 3,
     items: [
-      { id: 'herb',   price: 1, desc: '伤病 -1', minRep: 0 },
+      { id: 'herb',   price: 1, desc: '健康 +1', minRep: 0 },
       { id: 'fire',   price: 1, desc: '制作材料', minRep: 0 },
       { id: 'wood',   price: 1, desc: '制作材料', minRep: 0 },
       { id: 'cloth',  price: 2, desc: '制作材料', minRep: 0 },
@@ -5601,7 +5601,7 @@ const FATE_EVENTS = [
         fail: { text: '锁比看上去难缠，铁丝断在里头。你退开时，火把底下有人笑了一声。潮水已经漫到脚边。', fx: fx({ mind: -1 }, {}, {}, []) } },
       { label: '开锁，把货全分给围观的人', hint: '隐蔽判定 · 精神 +2 · 大海声望 +5', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '锁一开，你侧身让开。人群愣了一瞬，才哄地涌上去。你站在旁边，什么也没拿。有个孩子分到半袋粮，回头冲你笑。潮水上来时，船身空了。', fx: fx({ mind: 2 }, {}, { here: 5 }, []) },
-        fail: { text: '锁开了，人群却乱了，推搡中你被挤下船，半身泡在冷水里。货被抢光了，没人记得是谁开的锁。', fx: fx({ injury: 1, mind: -1 }, {}, {}, []) } },
+        fail: { text: '锁开了，人群却乱了，推搡中你被挤下船，半身泡在冷水里。货被抢光了，没人记得是谁开的锁。', fx: fx({ health: -1, mind: -1 }, {}, {}, []) } },
       { label: '不开锁，教大家怎么把船拖上滩', hint: '体力 -1 · 精神 +2 · 大海声望 +4', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你喊起号子，几十个人一起拽缆绳。船一寸寸离开淤泥，停在干滩上。天亮时，船主回来，看见的是没被撬开的锁，和一群坐在船边等他的人。', fx: fx({ mind: 2 }, {}, { here: 4 }, []) } }
     ]
@@ -5613,7 +5613,7 @@ const FATE_EVENTS = [
     choices: [
       { label: '开锁进去看看', hint: '隐蔽判定 · 食物 +2 · 精神 -1', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '三层锁开了两层，最后一层你磨断了一根铁丝才弄开。门后是窖藏，也是几具风干的商队。你拿了两袋没坏的粮，替他们合上了眼。', fx: fx({ mind: -1 }, { food: 2 }, {}, []) },
-        fail: { text: '最后一层锁卡死，你用力一撬，铜门发出一声闷响。门里的刮擦声忽然停了。你后退时，沙子灌进了鞋里。', fx: fx({ mind: -1, injury: 1 }, {}, {}, []) } },
+        fail: { text: '最后一层锁卡死，你用力一撬，铜门发出一声闷响。门里的刮擦声忽然停了。你后退时，沙子灌进了鞋里。', fx: fx({ mind: -1, health: -1 }, {}, {}, []) } },
       { label: '只开最外一层，把水递进去', hint: '淡水 -1 · 精神 +2 · 沙漠声望 +5', risk: 'cost', req: { items: { water: 1 } }, cost: { items: { water: 1 } },
         success: { text: '最外一层开了，里面伸出一只干裂的手。你把水袋塞进去，听见有人哑着嗓子道谢。你没有开第二层——有些门，开了就收不回来了。', fx: fx({ mind: 2 }, {}, { here: 5 }, []) } },
       { label: '重新把沙推回去，让门继续埋着', hint: '体力 -1 · 精神 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
@@ -5842,8 +5842,8 @@ const FATE_EVENTS = [
     choices: [
       { label: '不卖', hint: '精神 +2', risk: 'safe',
         success: { text: '你把钱袋推回去。他没再劝。潮水退下去的时候，你摸了摸自己的骨头，一根不少。', fx: fx({ mind: 2 }, {}, {}, []) } },
-      { label: '卖一根旧伤骨，换粮给全村', hint: '伤病 +1 · 钱 +80 · 精神 +1 · 孤岛声望 +3', risk: 'cost',
-        success: { text: '你知道哪根骨头早就不顶用了。卖完，全村多了三天粮。伤口又疼了一阵，可孩子们吃饱了。你想，这根骨头总算没白长。', fx: fx({ injury: 1, mind: 1 }, {}, { here: 3 }, [], 80) } },
+      { label: '卖一根旧伤骨，换粮给全村', hint: '健康 -1 · 钱 +80 · 精神 +1 · 孤岛声望 +3', risk: 'cost',
+        success: { text: '你知道哪根骨头早就不顶用了。卖完，全村多了三天粮。伤口又疼了一阵，可孩子们吃饱了。你想，这根骨头总算没白长。', fx: fx({ health: -1, mind: 1 }, {}, { here: 3 }, [], 80) } },
       { label: '把整袋骨币撒进海里', hint: '精神 +2 · 孤岛声望 +3', risk: 'safe',
         success: { text: '你提起钱袋，一把一把撒进接近的潮水。骨币浮了一下，沉下去。部落的人看着，没有一个人去捞。涨潮了，海把那些价都收走了。', fx: fx({ mind: 2 }, {}, { here: 3 }, []) } }
     ]
@@ -5892,8 +5892,8 @@ const FATE_EVENTS = [
         success: { text: '你站着没动，看火把册子一页页吞掉。有人哭，有人骂你。火灭时，谁也说不清谁欠谁了。你走出洞口，第一次觉得身上轻，轻得有点不习惯。', fx: fx({ mind: 2 }, {}, {}, []) } },
       { label: '抢出自己那一页', hint: '钱 +30 · 精神 -1', risk: 'safe',
         success: { text: '你冲进去，撕下自己那一页，揣进怀里。纸边烧焦了，字还在。你数了数上面记的数，觉得这一页比它看上去重得多。', fx: fx({ mind: -1 }, {}, {}, [], 30) } },
-      { label: '抢出所有人的，重新记', hint: '体力 -1 · 伤病 +1 · 精神 +2 · 洞穴声望 +5', risk: 'cost', cost: { stats: { stamina: 1 } },
-        success: { text: '你冲进火里，一页页往外抢。抢到最后，你满手是泡。重新记的时候，你把所有欠命的地方，都改成了「互相照应」。先生看着你笑，什么也没说。', fx: fx({ injury: 1, mind: 2 }, {}, { here: 5 }, []) } }
+      { label: '抢出所有人的，重新记', hint: '体力 -1 · 健康 -1 · 精神 +2 · 洞穴声望 +5', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你冲进火里，一页页往外抢。抢到最后，你满手是泡。重新记的时候，你把所有欠命的地方，都改成了「互相照应」。先生看着你笑，什么也没说。', fx: fx({ health: -1, mind: 2 }, {}, { here: 5 }, []) } }
     ]
   },
 
@@ -5914,13 +5914,13 @@ const FATE_EVENTS = [
     id: 's_thief_alt_wild_2', title: '换人守', tag: '支线', weight: 1, regions: ['wilderness'], classes: ['thief'], storyOnly: true,
     desc: '守到后半夜，劫匪来了。领队被惊醒，抓起刀，回头朝你喊：“你跑！把路带走！”\n火把在风里晃，商队的马惊了。',
     choices: [
-      { label: '吹哨把全队叫醒，自己留下断后', hint: '伤病 +1 · 精神 +3 · 荒野声望 +4', risk: 'cost',
-        success: { text: '哨声一响，睡的人全醒了，刀也抄起来了。你挡在最前面，被刀背扫中肩膀。劫匪退了。天亮时，商队的人围着你，谁也不知道该叫你什么。', fx: fx({ injury: 1, mind: 3 }, {}, { here: 4 }, []) } },
+      { label: '吹哨把全队叫醒，自己留下断后', hint: '健康 -1 · 精神 +3 · 荒野声望 +4', risk: 'cost',
+        success: { text: '哨声一响，睡的人全醒了，刀也抄起来了。你挡在最前面，被刀背扫中肩膀。劫匪退了。天亮时，商队的人围着你，谁也不知道该叫你什么。', fx: fx({ health: -1, mind: 3 }, {}, { here: 4 }, []) } },
       { label: '悄悄跑，命要紧', hint: '钱 +20 · 精神 -1', risk: 'safe',
         success: { text: '你钻进草里，跑了很远。第二天在路边捡到商队散落的一点钱。你把钱数了，又把通缉令从脸上揭下来，盖在了钱上。', fx: fx({ mind: -1 }, {}, {}, [], 20) } },
       { label: '把劫匪引去空营，再回来报信', hint: '隐蔽判定 · 精神 +2 · 荒野声望 +5', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '你故意弄响马棚，把劫匪引向空营，又绕回来叫醒商队。等劫匪发现上当，商队已经拔营。领队拍着你的背，说这活儿比守夜难。', fx: fx({ mind: 2 }, {}, { here: 5 }, []) },
-        fail: { text: '你引错了方向，和劫匪撞了个满怀。你拼命跑回营地，商队才醒。混乱中，你的胳膊挨了一下。', fx: fx({ injury: 1 }, {}, { here: -1 }, []) } }
+        fail: { text: '你引错了方向，和劫匪撞了个满怀。你拼命跑回营地，商队才醒。混乱中，你的胳膊挨了一下。', fx: fx({ health: -1 }, {}, { here: -1 }, []) } }
     ]
   },
   {
@@ -6071,8 +6071,8 @@ if (_bonesEv) {
     { label: '装上铜轴硬木，让他做成一条新腿', hint: '铜轴 -1 · 硬木 -1 · 体力 -1 · 装上假肢', risk: 'cost',
       req: { items: { copper_axle: 1, darkwood: 1 } }, cost: { items: { copper_axle: 1, darkwood: 1 }, stats: { stamina: 1 } },
       success: { text: '老先生把铜轴嵌进硬木的腿骨，一凿一拧，量到天黑，锤子敲了一整夜。天快亮时，一条能自己走路的腿立在了墙角。他退后一步看了很久：“这条腿不是我给的，是你自己走来的。”', fx: fx({ mind: 2 }, {}, {}, ['prosthetic', 'got_plan', 'md_made_leg']) } },
-    { label: '先请他看看断口，别急着做腿', hint: '伤病 -1 · 精神 +1', risk: 'safe',
-      success: { text: '他解开你的布条，看了很久，给你换了一种药。“骨头是接不回去了，”他说，“但疼可以先接上。”那股烧着的疼退下去时，你睡了一个多月来最沉的一觉。', fx: fx({ injury: -1, mind: 1 }, {}, {}, []) } },
+    { label: '先请他看看断口，别急着做腿', hint: '健康 +1 · 精神 +1', risk: 'safe',
+      success: { text: '他解开你的布条，看了很久，给你换了一种药。“骨头是接不回去了，”他说，“但疼可以先接上。”那股烧着的疼退下去时，你睡了一个多月来最沉的一觉。', fx: fx({ health: 1, mind: 1 }, {}, {}, []) } },
     { label: '摇头离开，这条腿是自己的', hint: '精神 +2 · 城市声望 -1', risk: 'safe',
       success: { text: '你说暂时不做了。老先生也不留，把铜轴和硬木替你包好：“想清楚了再来。腿是你的，路也是。”', fx: fx({ mind: 2 }, {}, { here: -1 }, []) } }
   ];
@@ -6383,7 +6383,7 @@ function storySceneHint() {
 const $ = (id) => document.getElementById(id);
 const AP_MAX = 15;            // 每天基础行动点。预留扩容：addApCap(n) 可提高上限
 const SAVE_KEY = 'survival_demo_save_v4';
-const STAT_NAMES = { stamina: '体力', food: '饱食', injury: '伤病', mind: '精神', stealth: '隐蔽' };
+const STAT_NAMES = { stamina: '体力', food: '饱食', health: '健康', mind: '精神', stealth: '隐蔽' };
 const REGION_IDS = ['island', 'city', 'wilderness', 'sea', 'mountain', 'desert', 'jungle', 'cave'];
 const RISK_NAME = { safe: '安全', cost: '有代价', deadly: '危险' };
 
@@ -6683,7 +6683,7 @@ function applyFx(f) {
     const diff = S.stats[k] - before;
     if (!diff) continue;
     if (k === 'mind' && diff < 0) S.stress = clamp((S.stress || 0) + Math.abs(diff) * 10, 0, 100);
-    const good = (k === 'injury') ? diff < 0 : diff > 0;
+    const good = diff > 0;
     deltas.push({ cls: good ? 'up' : 'down', label: `${STAT_NAMES[k]} ${diff > 0 ? '+' : ''}${diff}` });
   }
 
@@ -6749,7 +6749,7 @@ function applyFx(f) {
     deltas.push({ cls: 'up', label: `异潮 -${t}` });
   }
 
-  if (S.stats.injury >= 10 && !S.ended) {
+  if (S.stats.health <= 0 && !S.ended) {
     S.ended = true;
     setTimeout(() => { if (!S.endingKey) showEnding('dead'); }, 300);
   }
@@ -6888,6 +6888,11 @@ function continueGame() {
     if (!raw) { toast('没有找到存档。'); return; }
     S = JSON.parse(raw);
     if (!S || !S.cls) throw new Error('bad save');
+    if (S.stats && typeof S.stats.injury === 'number') {
+      // 旧档迁移：伤病（0 好·10 死）→ 健康（10 好·0 死）
+      if (typeof S.stats.health !== 'number') S.stats.health = clamp(10 - S.stats.injury, 0, 10);
+      delete S.stats.injury;
+    }
     if (typeof S.stress !== 'number') S.stress = 0;
     if (typeof S.tide !== 'number') S.tide = 0;
     if (!S.bizUsed) S.bizUsed = {};
@@ -7248,9 +7253,9 @@ function renderStats() {
   const mindChip = S.ended || mindLvl < 1 ? ''
     : `<span class="mind-chip" id="mind-chip" data-level="${mindLvl}" onclick="event.stopPropagation();explainMindFx()" title="点开看看这是怎么回事">精神异常</span>`;
   let html = '';
-  [['stamina', '体力'], ['food', '饱食'], ['injury', '伤病'], ['mind', '精神'], ['stealth', '隐蔽']].forEach(([k, name]) => {
+  [['stamina', '体力'], ['food', '饱食'], ['health', '健康'], ['mind', '精神'], ['stealth', '隐蔽']].forEach(([k, name]) => {
     const v = S.stats[k];
-    const warn = (k === 'injury' && v >= 7) || (k !== 'injury' && v <= 2);
+    const warn = v <= (k === 'health' ? 3 : 2);
     const label = k === 'mind' ? `<span class="stat-name">${name}${mindChip}</span>` : `<span>${name}</span>`;
     html += `<div class="stat${warn ? ' warn' : ''}" data-stat="${k}" onclick="explainStat('${k}')" title="点击查看">
       <div class="stat-top">${label}<span class="stat-val">${v}</span></div>
@@ -7279,13 +7284,13 @@ function explainStat(key) {
       name: '饱食',
       meaning: '每天的热量：每过一夜按职业消耗（模特几乎不耗，老板 2，其余 1；异潮变强后额外 +1），靠进食补充。',
       bad: v <= 0
-        ? '饱食见底——每过一夜体力 -2、伤病 +1，撑不住就会倒下。赶紧吃东西。'
+        ? '饱食见底——每过一夜体力 -2、健康 -1，撑不住就会倒下。赶紧吃东西。'
         : (v <= 2 ? '饱食将尽——随时可能挨饿，先找点吃的。' : '')
     },
-    injury: {
-      name: '伤病',
-      meaning: '从 0 累积到 10：战斗和事故会加重它，满 10 就倒下（终局）。治疗和休息能降。',
-      bad: v >= 7 ? '伤病沉重——战斗中再挨一下就危险，满 10 直接终局。先治伤再说。' : ''
+    health: {
+      name: '健康',
+      meaning: '从 10 往下掉：战斗和事故会损伤它，归零就倒下（终局）。药品、包扎、找人处理、休息都能补回来。',
+      bad: v <= 3 ? '健康见底——战斗中再挨一下就危险，归零直接终局。先治伤再说。' : ''
     },
     mind: {
       name: '精神',
@@ -7811,9 +7816,9 @@ function resolveBranch(br, ctx, c, ok) {
 
   // 职业系被动 / 装备 / 声望加成
   if (ok === false && S.cls === 'cook' && c && c.check && c.check.stat === 'stamina' &&
-      br.fx && br.fx.stats && br.fx.stats.injury > 0) {
-    S.stats.injury = clamp(S.stats.injury - 1, 0, 10);
-    deltas.push({ cls: 'up', label: '炊事兵·硬抗：伤病 -1' });
+      br.fx && br.fx.stats && br.fx.stats.health < 0) {
+    S.stats.health = clamp(S.stats.health + 1, 0, 10);
+    deltas.push({ cls: 'up', label: '炊事兵·硬抗：健康 +1' });
   }
   if (c && c.scavenge) {
     let extra = 0;
@@ -7907,7 +7912,7 @@ function resolveClassAction(ctx) {
     } else {
       const inj = S.cls === 'cook' ? 0 : 1;
       text = t.no;
-      deltas = applyFx(fx({ injury: inj, stamina: -1 }, {}, {}, []));
+      deltas = applyFx(fx({ health: -inj, stamina: -1 }, {}, {}, []));
     }
     addLog(text.split('\n')[0]);
     showOutcome(text, deltas);
@@ -8154,7 +8159,7 @@ const CLASS_BIZ = {
       ok: '你贴着墙根走了一圈，把门锁的声响记在心里。夜里进出自如，顺手带出来几样。',
       fail: '巷口有人多看了你两眼。你装作找路，可背后已经有人跟上来了。',
       reward: t => fx({}, {}, { here: 2 }, [], 8 + t * 5),
-      penalty: fx({ injury: 1 }, {}, { here: -2 }),
+      penalty: fx({ health: -1 }, {}, { here: -2 }),
       randomLoot: ['cloth', 'herb', 'metal', 'rope', 'food']
     }
   },
@@ -8493,7 +8498,7 @@ function priestModal() {
     actions.push(`<button class="btn" onclick="priestRelic()">献上一件圣物（声望 +15）</button>`);
   }
   if (itemCount('food') >= 2) {
-    actions.push(`<button class="btn" onclick="priestHeal()">请他处理伤口（食物 -2 · 伤病 -3）</button>`);
+    actions.push(`<button class="btn" onclick="priestHeal()">请他处理伤口（食物 -2 · 健康 +3）</button>`);
   }
   if (S.cls === 'model' && !hasFlag('got_plan') && rep >= 40) {
     actions.push(`<button class="btn primary" onclick="priestPlan()">求一副能走路的腿</button>`);
@@ -8524,7 +8529,7 @@ function priestRelic() {
 function priestHeal() {
   if (itemCount('food') < 2) return;
   removeItem('food', 2);
-  applyFx(fx({ injury: -3 }, {}, { island: 1 }, ['wound_treated']));
+  applyFx(fx({ health: 3 }, {}, { island: 1 }, ['wound_treated']));
   addLog('祭司用草药处理了你的伤口。');
   renderPanels(); autosave(); priestModal();
 }
@@ -8663,7 +8668,7 @@ function useItem(id) {
   if (!it || !it.use || itemCount(id) < 1) return;
   removeItem(id, 1);
   const deltas = applyFx(fx(it.use.stats || {}, {}, {}, []));
-  if (it.use.stats && it.use.stats.injury < 0) addFlag('wound_treated');
+  if (it.use.stats && it.use.stats.health > 0) addFlag('wound_treated');
   addLog(`使用 1 份${it.name}。`);
   toast(`使用 ${it.name}`);
   renderPanels();
@@ -8956,12 +8961,12 @@ function renderCombat() {
   if (!S || !S.combat) return;
   const e = ENEMIES[S.combat.id];
   const hpPct = Math.max(0, S.combat.hp) / S.combat.max * 100;
-  const playerHp = clamp(10 - S.stats.injury, 0, 10);
+  const playerHp = clamp(S.stats.health, 0, 10);
   const body = `<div class="modal-head"><div><div class="modal-kicker">战斗</div><div class="modal-title">${e.name}</div><div class="modal-sub">${e.desc}</div></div></div>
     <div class="combat-wrap">
       <div class="combat-side"><div class="combat-name">你</div>
         <div class="combat-hp"><div class="combat-hp-fill" style="width:${playerHp * 10}%;background:var(--jade)"></div></div>
-        <div class="combat-num">伤病 ${S.stats.injury} / 10（满了就倒下）</div></div>
+        <div class="combat-num">健康 ${S.stats.health} / 10（归零就倒下）</div></div>
       <div class="combat-side"><div class="combat-name">${e.name}</div>
         <div class="combat-hp"><div class="combat-hp-fill" style="width:${hpPct}%"></div></div>
         <div class="combat-num">生命 ${Math.max(0, S.combat.hp)} / ${S.combat.max}</div></div>
@@ -8983,12 +8988,12 @@ function enemyTurn() {
   let dmg = Math.max(0, e.atk + (Math.random() < 0.25 ? 1 : 0) - (c.defending || 0));
   c.defending = 0;
   if (dmg > 0) {
-    S.stats.injury = clamp(S.stats.injury + dmg, 0, 10);
-    c.log.push(`${e.name}反击，你的伤病 +${dmg}。`);
+    S.stats.health = clamp(S.stats.health - dmg, 0, 10);
+    c.log.push(`${e.name}反击，你的健康 -${dmg}。`);
   } else {
     c.log.push('你挡住了这一下。');
   }
-  if (S.stats.injury >= 10) {
+  if (S.stats.health <= 0) {
     c.log.push('你倒了下去。');
     S.ended = true;
     renderCombat();
@@ -9032,7 +9037,7 @@ function combatUseItem() {
   removeItem(id, 1);
   const stats = (ITEMS[id].use && ITEMS[id].use.stats) || {};
   for (const k in stats) S.stats[k] = clamp(S.stats[k] + stats[k], 0, 10);
-  if (stats.injury < 0) addFlag('wound_treated');
+  if (stats.health > 0) addFlag('wound_treated');
   c.log.push(`你用了 1 份${ITEMS[id].name}。`);
   enemyTurn();
   busy = false;
@@ -9169,11 +9174,11 @@ function advanceDay() {
   if (drain) S.stats.food = clamp(S.stats.food - drain, 0, 10);
   if (S.stats.food <= 0) {
     S.stats.stamina = clamp(S.stats.stamina - 2, 0, 10);
-    S.stats.injury = clamp(S.stats.injury + 1, 0, 10);
+    S.stats.health = clamp(S.stats.health - 1, 0, 10);
     S.stats.mind = clampMind(S.stats.mind - 1);
-    addLog('饿了一夜，连心气都掉了：体力 -2，伤病 +1，精神 -1。');
+    addLog('饿了一夜，连心气都掉了：体力 -2，健康 -1，精神 -1。');
   }
-  if (S.stats.injury >= 7) {
+  if (S.stats.health <= 3) {
     S.stats.mind = clampMind(S.stats.mind - 1);
     addLog('身上的伤磨了一夜，精神 -1。');
   }
@@ -9248,7 +9253,7 @@ function advanceDay() {
     if (tideNote) addHistory('异潮', tt.label, tideNote, 'milestone');
   }
 
-  if (S.stats.injury >= 10) { S.ended = true; showEnding('dead'); return; }
+  if (S.stats.health <= 0) { S.ended = true; showEnding('dead'); return; }
 
   S.day++;
   S.ap = S.apMax;
