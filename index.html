@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b0e12">
-<title>求生 · 纯文字生存（单文件）</title>
+<title>20 日 · 纯文字生存（单文件）</title>
 <link rel="icon" href="favicon.ico">
 <style>
 :root{
@@ -854,7 +854,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
     <div class="start-grain"></div>
     <div class="start-inner">
       <div class="start-kicker">纯文字生存</div>
-      <h1 class="start-title">求<span>生</span></h1>
+      <h1 class="start-title">20<span>日</span></h1>
       <p class="start-sub">你在一阵陌生的风里醒来。身无长物，四下无人。<br>远处，有东西正在靠近。</p>
       <div class="class-grid" id="class-grid"></div>
       <div class="start-actions">
@@ -862,7 +862,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
         <button class="btn ghost" id="btn-start-random">随机开局</button>
         <button class="btn ghost" id="btn-continue" hidden>继续上次</button>
       </div>
-      <p class="start-note">20 日 · 5 位角色 · 探索 / 选择 / 行动 / 制作 / 战斗 / 声望</p>
+      <p class="start-note">5 位角色 · 20 天 · 探索 / 选择 / 行动 / 制作 / 战斗 / 声望</p>
     </div>
   </section>
 
@@ -7422,7 +7422,7 @@ function showRecap() {
     ${tideLine}
     ${questBlock}
     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">接着活下去</button></div>`;
-  openModal(modalHead('继续求生', `第 ${S.day} 天`, `${cls.name}${S.subjectName ? ' · ' + S.subjectName : ''}`) + body);
+  openModal(modalHead('继续这 20 日', `第 ${S.day} 天`, `${cls.name}${S.subjectName ? ' · ' + S.subjectName : ''}`) + body);
 }
 
 /* ---------------- 渲染 ---------------- */
@@ -9429,7 +9429,7 @@ function openJournal() {
   const body = `<h3>今日主线</h3><ul class="quest-list">${questHTML}</ul>
     <h3>已知线索</h3><div class="cc-stats">${flagHTML}</div>
     <h3>行迹</h3><div class="log-list" style="max-height:300px">${logHTML}</div>`;
-  openModal(modalHead('日志', '求生记录', `${CLASSES[S.cls].name}${S.subjectName ? '·' + S.subjectName : ''} · 第 ${S.day} 天 · 剩余行动 ${S.ap}`) + body, { wide: true });
+  openModal(modalHead('日志', '20 日记录', `${CLASSES[S.cls].name}${S.subjectName ? '·' + S.subjectName : ''} · 第 ${S.day} 天 · 剩余行动 ${S.ap}`) + body, { wide: true });
 }
 
 function openHistory() {
@@ -10372,7 +10372,7 @@ function init() {
   const kicker = document.querySelector('.start-kicker');
   const note = document.querySelector('.start-note');
   if (kicker) kicker.textContent = '纯文字生存';
-  if (note) note.textContent = `${TOTAL_DAYS} 日 · 5 位角色 · 探索 / 选择 / 行动 / 制作 / 战斗 / 声望`;
+  if (note) note.textContent = `5 位角色 · ${TOTAL_DAYS} 天 · 探索 / 选择 / 行动 / 制作 / 战斗 / 声望`;
 }
 if (document.readyState === 'loading') {
   document.addEventListener('DOMContentLoaded', init);
