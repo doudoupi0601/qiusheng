@@ -388,6 +388,9 @@ button{font-family:inherit;color:inherit}
 .recipe-cost.no{color:var(--blood-2)}
 .recipe.done{opacity:.55}
 .recipe-alias{font-family:var(--sans);font-size:9px;letter-spacing:.1em;color:var(--gold);border:1px solid rgba(201,162,39,.35);border-radius:2px;padding:1px 5px;margin-left:7px;vertical-align:2px}
+.recipe-owned{font-family:var(--sans);font-size:9.5px;letter-spacing:.04em;border:1px solid;border-radius:2px;padding:1px 6px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.recipe-owned.yes{color:var(--jade-2);border-color:rgba(122,209,122,.4);background:rgba(122,209,122,.08)}
+.recipe-owned.no{color:var(--parch-faint);border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.02)}
 .recipe-hint{font-family:var(--sans);font-size:11px;line-height:1.7;color:var(--parch-faint);border-left:2px solid rgba(201,162,39,.4);padding-left:9px;margin:0 0 12px}
 .recipe-locked-note{font-family:var(--sans);font-size:10.5px;line-height:1.8;color:var(--parch-faint);opacity:.8;border-top:1px dashed rgba(255,255,255,.1);padding-top:10px;margin-top:12px}
 
@@ -7603,11 +7606,14 @@ function openCraft() {
     const doneFlag = r.camp || ['cane', 'purifier', 'prosthetic'].includes(r.id) ? hasFlag(r.id) : false;
     const parts = Object.entries(r.cost).map(([id, n]) => `${ITEMS[id] ? ITEMS[id].name : id}×${n}`).join('、');
     const ok = Object.entries(r.cost).every(([id, n]) => itemCount(id) >= n);
+    const owned = itemCount(r.id);
+    const ownedLabel = owned > 0 ? `已有 ×${owned}` : (doneFlag ? '已有' : '还没有');
+    const ownedCls = owned > 0 || doneFlag ? 'yes' : 'no';
     const btn = doneFlag
       ? '<button class="btn" disabled>已完成</button>'
       : `<button class="btn" ${ok ? '' : 'disabled'} onclick="craft('${r.id}')">制作</button>`;
     return `<div class="recipe${doneFlag ? ' done' : ''}">
-      <div><div class="recipe-name">${r.name}${r.camp ? '<span class="recipe-alias">＝营地</span>' : ''}</div><div class="recipe-desc">${r.desc}</div>
+      <div><div class="recipe-name">${r.name}${r.camp ? '<span class="recipe-alias">＝营地</span>' : ''}<span class="recipe-owned ${ownedCls}">${ownedLabel}</span></div><div class="recipe-desc">${r.desc}</div>
       <div class="recipe-cost ${ok ? 'ok' : 'no'}">${parts}</div></div>
       ${btn}
     </div>`;
