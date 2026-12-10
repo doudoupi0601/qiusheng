@@ -390,8 +390,8 @@ body.mind-episode[data-mind-fx="3"] .scene-title{animation-duration:.7s}
   84%{transform:translate(-2.5px,2.5px) rotate(-.8deg);filter:blur(.5px)}
   90%{transform:translate(0,-2.5px) rotate(.4deg);text-shadow:-1.5px 0 rgba(255,120,120,.28)}
 }
-/* 发作时随机 5 段文字，慢慢原地转一整圈 */
-.mind-spin{animation:mindSpin var(--spin-dur,2.4s) cubic-bezier(.45,.05,.55,.95) both;will-change:transform}
+/* 发作时随机 5 个单独的汉字，慢慢原地转一整圈 */
+.mind-spin{display:inline-block;animation:mindSpin var(--spin-dur,2.4s) cubic-bezier(.45,.05,.55,.95) both;will-change:transform}
 @keyframes mindSpin{from{transform:rotate(0)}to{transform:rotate(360deg)}}
 body.mind-episode[data-mind-fx="2"] .stat[data-stat="mind"] .stat-fill,
 body.mind-episode[data-mind-fx="3"] .stat[data-stat="mind"] .stat-fill{
@@ -5593,6 +5593,15 @@ function applyFx(f) {
     if (k === 'mind' && d > 0 && S.cls === 'model') d += 1;              // 楚楚可怜：被善待时回得更快
     if (k === 'mind' && Math.abs(d) >= 2 && S.cls === 'boss') d += d < 0 ? -1 : 2; // 大起大落：大悲更狠，大喜更猛
     if (k === 'stealth' && d > 0 && S.cls === 'thief') d += 1;           // 潜行本能：隐蔽长得更快
+    // 精神值整体校准：正向回涨约 +30%（整数化）；负向更常跌到 -2、-3
+    if (k === 'mind') {
+      if (d > 0) {
+        const grow = d * 0.3;
+        d += Math.floor(grow) + (Math.random() < grow % 1 ? 1 : 0);
+      } else if (d > -3 && Math.random() < 0.5) {
+        d -= 1;
+      }
+    }
     const before = S.stats[k];
     S.stats[k] = clamp(before + d, 0, 10);
     const diff = S.stats[k] - before;
@@ -6053,35 +6062,45 @@ function stopMindLoop() {
   if (layer) layer.innerHTML = '';
   clearSpinText();
 }
-/* 每次发作随机挑 5 段文字，原地慢慢转一圈。 */
+/* 每次发作随机挑 5 个单独的汉字，原地慢慢转一圈。 */
 let mindSpinEls = [];
 function spinRandomText() {
   clearSpinText();
   const root = document.getElementById('game-screen');
   if (!root) return;
-  const pool = [...root.querySelectorAll('*')].filter(el => {
-    if (el.children.length) return false;
-    if (/^(BUTTON|A|INPUT|TEXTAREA|SELECT)$/.test(el.tagName)) return false;
-    const txt = (el.textContent || '').trim();
-    if (!txt) return false;
-    const cs = getComputedStyle(el);
-    if (cs.display === 'inline' || cs.animationName !== 'none') return false;
-    const r = el.getBoundingClientRect();
-    return r.width > 8 && r.height > 8 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth;
-  });
-  pool.sort(() => Math.random() - 0.5);
-  pool.slice(0, 5).forEach(el => {
-    el.classList.add('mind-spin');
-    el.style.setProperty('--spin-dur', (2.2 + Math.random() * 0.8).toFixed(2) + 's');
-    el.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's';
-    mindSpinEls.push(el);
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  const nodes = [];
+  while (walker.nextNode()) {
+    const n = walker.currentNode;
+    const p = n.parentElement;
+    if (!p || !/[一-鿿]/.test(n.nodeValue)) continue;
+    const cs = getComputedStyle(p);
+    if (cs.display === 'none' || cs.visibility === 'hidden') continue;
+    const r = p.getBoundingClientRect();
+    if (!(r.width > 0 && r.height > 0 && r.bottom > 0 && r.top < innerHeight && r.right > 0 && r.left < innerWidth)) continue;
+    nodes.push(n);
+  }
+  nodes.sort(() => Math.random() - 0.5);
+  nodes.slice(0, 5).forEach(node => {
+    const chars = [...node.nodeValue];
+    const idxs = chars.map((c, i) => (/[一-鿿]/.test(c) ? i : -1)).filter(i => i >= 0);
+    const at = idxs[Math.floor(Math.random() * idxs.length)];
+    const span = document.createElement('span');
+    span.className = 'mind-spin';
+    span.textContent = chars[at];
+    span.style.setProperty('--spin-dur', (2.2 + Math.random() * 0.8).toFixed(2) + 's');
+    span.style.animationDelay = (Math.random() * 0.5).toFixed(2) + 's';
+    const frag = document.createDocumentFragment();
+    if (at > 0) frag.appendChild(document.createTextNode(chars.slice(0, at).join('')));
+    frag.appendChild(span);
+    if (at < chars.length - 1) frag.appendChild(document.createTextNode(chars.slice(at + 1).join('')));
+    node.parentNode.replaceChild(frag, node);
+    mindSpinEls.push(span);
   });
 }
 function clearSpinText() {
   mindSpinEls.forEach(el => {
-    el.classList.remove('mind-spin');
-    el.style.removeProperty('--spin-dur');
-    el.style.animationDelay = '';
+    if (el.parentNode) el.replaceWith(document.createTextNode(el.textContent));
   });
   mindSpinEls = [];
 }
