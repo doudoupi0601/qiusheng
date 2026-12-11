@@ -339,24 +339,8 @@ button{font-family:inherit;color:inherit}
 .choice.letter-choice{background:linear-gradient(90deg,rgba(201,162,39,.13),rgba(201,162,39,.035));border-color:rgba(201,162,39,.24);border-left-color:var(--gold)}
 .choice.letter-choice:hover:not(:disabled){background:linear-gradient(90deg,rgba(201,162,39,.22),rgba(201,162,39,.07));border-color:rgba(201,162,39,.45)}
 .choice.letter-choice .choice-label{color:var(--gold-2)}
-/* 「替所有人守这一夜」：全幻境的那一个选项，只用五彩标它 */
-.choice.choice-vision{
-  border:1px solid transparent;
-  border-image:linear-gradient(120deg,#ff5f9e,#ffd166,#7ad17a,#6fb3ff,#b07cff,#ff5f9e) 1;
-  background:linear-gradient(120deg,rgba(255,95,158,.10),rgba(255,209,102,.07),rgba(122,209,122,.07),rgba(111,179,255,.09),rgba(176,124,255,.13));
-  background-size:220% 100%;
-  box-shadow:0 0 18px rgba(176,124,255,.20);
-  animation:fadeUp .45s both,visionChoiceFlow 9s linear infinite;
-}
-.choice.choice-vision:hover:not(:disabled){
-  background:linear-gradient(120deg,rgba(255,95,158,.20),rgba(255,209,102,.14),rgba(122,209,122,.14),rgba(111,179,255,.17),rgba(176,124,255,.24));
-  background-size:220% 100%;
-  box-shadow:0 0 26px rgba(176,124,255,.36),0 0 46px rgba(255,95,158,.16);
-}
-@keyframes visionChoiceFlow{0%{background-position:0% 50%}100%{background-position:220% 50%}}
-.choice.choice-vision .choice-label{color:#f3e3ff}
-.choice.choice-vision .choice-hint{color:#cfc0e0}
-.choice.choice-vision .risk-tag{color:#d8a6ff;border-color:rgba(216,166,255,.45)}
+/* 见过的结局：贴在选项提示后面，提醒换一条路 */
+.choice-seen{display:inline-block;margin-left:6px;padding:1px 6px;border:1px solid rgba(143,196,171,.42);border-radius:1px;font-family:var(--sans);font-size:9.5px;letter-spacing:.06em;color:var(--jade-2);white-space:nowrap;vertical-align:1px}
 .choice-label{grid-area:label;font-size:15px;letter-spacing:.02em;color:var(--parch)}
 .choice-hint{grid-area:hint;font-family:var(--sans);font-size:11px;line-height:1.5;color:var(--parch-faint)}
 .risk-tag{grid-area:tag;align-self:center;font-family:var(--sans);font-size:9px;letter-spacing:.12em;padding:3px 6px;border:1px solid;border-radius:1px;white-space:nowrap}
@@ -991,9 +975,16 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
 .link-btn:hover::after{opacity:.5}
 .link-btn.hard{color:var(--amber)}
 .link-btn.hard::after{opacity:.4}
-/* 封底显影后，标题页直接露出第二十二天的门 */
-.link-btn.d22-entry{color:var(--gold-2)}
-.link-btn.d22-entry::after{opacity:.4}
+/* 封底显影后，标题页直接露出第二十二天的门：五彩，跟幻境同一套记号 */
+.link-btn.d22-entry{
+  color:transparent;
+  background:linear-gradient(120deg,#ff5f9e,#ffd166,#7ad17a,#6fb3ff,#b07cff,#ff5f9e);
+  background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;
+  -webkit-text-fill-color:transparent;
+  animation:visionChoiceFlow 7s linear infinite;
+}
+.link-btn.d22-entry::after{opacity:.55;background:linear-gradient(120deg,#ff5f9e,#ffd166,#7ad17a,#6fb3ff,#b07cff)}
 .mode-hint{
   display:block;text-align:center;margin:8px auto 24px;max-width:560px;
   font-family:var(--sans);font-size:10.5px;letter-spacing:.05em;
@@ -1084,16 +1075,28 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   margin:7px 0 0;font-family:var(--display);font-size:14.5px;line-height:1.95;letter-spacing:.03em;
   color:var(--parch);
 }
-/* 结局页 · 封底显影：第二十二天的门放在正文之后，不再缩在页脚 */
+/* 结局页 · 封底显影：这是通往第二十二天（幻境）的门，所以用五彩标它 */
 .ending-d22{
-  margin-top:18px;padding:15px 16px;border:1px solid rgba(201,162,39,.4);border-radius:3px;
-  background:linear-gradient(165deg,rgba(201,162,39,.12),rgba(20,26,34,.5));
-  animation:fadeUp .9s .55s both;
+  margin-top:18px;padding:15px 16px;border:1px solid transparent;border-radius:3px;
+  border-image:linear-gradient(120deg,#ff5f9e,#ffd166,#7ad17a,#6fb3ff,#b07cff,#ff5f9e) 1;
+  background:linear-gradient(120deg,rgba(255,95,158,.09),rgba(255,209,102,.06),rgba(122,209,122,.06),rgba(111,179,255,.08),rgba(176,124,255,.12));
+  background-size:220% 100%;
+  box-shadow:0 0 20px rgba(176,124,255,.18);
+  animation:fadeUp .9s .55s both,visionChoiceFlow 9s linear infinite;
 }
-.ending-d22 .ed-kicker{font-family:var(--sans);font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);opacity:.9}
-.ending-d22 .ed-title{margin:5px 0 8px;font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:.08em;color:var(--parch)}
-.ending-d22 .ed-text{margin:0 0 12px;font-size:13.5px;line-height:1.95;letter-spacing:.02em;color:var(--parch-dim)}
-.ending-d22 .d22-start{margin-top:2px}
+@keyframes visionChoiceFlow{0%{background-position:0% 50%}100%{background-position:220% 50%}}
+.ending-d22 .ed-kicker{font-family:var(--sans);font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:#d8a6ff;opacity:.95}
+.ending-d22 .ed-title{margin:5px 0 8px;font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:.08em;color:#f3e3ff}
+.ending-d22 .ed-text{margin:0 0 12px;font-size:13.5px;line-height:1.95;letter-spacing:.02em;color:#e0d6ea}
+.ending-d22 .d22-start{
+  margin-top:2px;border:1px solid transparent;
+  border-image:linear-gradient(120deg,#ff5f9e,#ffd166,#7ad17a,#6fb3ff,#b07cff) 1;
+  background:linear-gradient(120deg,rgba(255,95,158,.26),rgba(255,209,102,.18),rgba(122,209,122,.18),rgba(111,179,255,.22),rgba(176,124,255,.28));
+  color:#fff;text-shadow:0 1px 6px rgba(0,0,0,.35);
+}
+.ending-d22 .d22-start:hover{
+  background:linear-gradient(120deg,rgba(255,95,158,.38),rgba(255,209,102,.28),rgba(122,209,122,.28),rgba(111,179,255,.34),rgba(176,124,255,.42));
+}
 /* 结局标题与正文的入场：只用在结局这一屏 */
 .modal .ending-title{animation:endingTitleIn .85s cubic-bezier(.22,.8,.25,1) both}
 .modal .ending-text{animation:fadeUp .9s .12s both}
@@ -1236,7 +1239,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
 @media(prefers-reduced-motion:reduce){
   .modal.modal-ending-fake,
   .modal.modal-ending-fake .ending-title,
-  .modal .ending-title,.modal .ending-text,.modal .ending-stats,.ending-reveal,.ending-d22,
+  .modal .ending-title,.modal .ending-text,.modal .ending-stats,.ending-reveal,.ending-d22,.link-btn.d22-entry,
   .do-line,.do-diamond,.cc-ending.fake,.book-slot.fake .book-title{animation:none!important}
 }
 
@@ -1400,7 +1403,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
         <h1 class="start-title">21<span>日</span></h1>
         <p class="start-title-note">但波斯国的魔君拦阻我二十一日</p>
       </div>
-      <p class="start-sub">你在一阵陌生的风里醒来。身无长物，四下无人。<br>远处，有东西正在靠近。</p>
+      <p class="start-sub">你在一阵陌生的风里醒来。身无长物，四下无人。<br>远处，异潮正在靠近。</p>
       <div class="mode-switch" id="mode-switch" role="group" aria-label="选择模式">
         <button class="mode-opt" id="btn-mode-standard" type="button" data-mode="standard">标准模式</button>
         <button class="mode-opt" id="btn-mode-hard" type="button" data-mode="hard">苦行模式</button>
@@ -8439,7 +8442,6 @@ const M_TIDE_NIGHTS = [5, 10, 15, 20];
 // 在捕获原函数之前就把全局绑定盖掉，导致无限递归。
 const META_BASE_GET_NIGHT = getNight;
 getNight = function (day) {
-  if (typeof m_tideAbolished === 'function' && m_tideAbolished()) return META_BASE_GET_NIGHT(day);
   if (typeof S !== 'undefined' && S && M_TIDE_NIGHTS.includes(day) && !hasFlag('tidenight_' + day)) {
     return m_tideNight(day);
   }
@@ -8500,9 +8502,8 @@ function m_advanceHooks() {
   if (!S) return;
   // 特质：第 5 / 10 / 15 天早晨，篝火边选一个
   if ([5, 10, 15].includes(S.day)) S.pendingTrait = true;
-  // 潮汛预告：当天入夜是潮汛夜（异潮退去之后，不再有潮汛夜）
-  if (!(typeof m_tideAbolished === 'function' && m_tideAbolished()) &&
-      M_TIDE_NIGHTS.includes(S.day) && !hasFlag('tidenight_' + S.day)) {
+  // 潮汛预告：当天入夜是潮汛夜
+  if (M_TIDE_NIGHTS.includes(S.day) && !hasFlag('tidenight_' + S.day)) {
     queueRitual({
       tone: 'flood', kicker: '潮汛', title: '今晚，潮会来',
       text: '潮位比昨天又高了一点。今晚这道潮会涨到最凶——天黑前，把能守的准备做好。'
@@ -8846,13 +8847,10 @@ function m_day22State() {
 function m_day22Save(st) {
   try { localStorage.setItem(DAY22_KEY, JSON.stringify(st)); } catch (e) { /* ignore */ }
 }
-/* 只要走通过一次，潮就永远退了；重走幻境中途退出也不会让它涨回来 */
+/* 走过一次幻境就记一笔，用来在标题页/档案里说「潮已退」；这只是叙事包装，新开一局照样有异潮。 */
 function m_day22EverCleared(st) {
   st = st || m_day22State();
   return st.clears > 0 || st.cleared === true;
-}
-function m_tideAbolished() {
-  return m_day22EverCleared();
 }
 let m_day22JustCrossed = false;
 
@@ -9778,7 +9776,7 @@ function makeState(clsId, subject) {
     place: START_PLACES[clsId] || null,
     stress: cls.startStress || 0,
     mindBroken: cls.stats.mind <= 0,
-    tide: (typeof m_tideAbolished === 'function' && m_tideAbolished()) ? 0 : 6,
+    tide: 6,
     tideDrop: 0,
     visionDay: 0,
     visionRecent: [],
@@ -9836,7 +9834,6 @@ function continueGame() {
     if (typeof S.mindBroken !== 'boolean') S.mindBroken = !!(S.stats && S.stats.mind <= 0);
     if (typeof S.tide !== 'number') S.tide = 0;
     if (typeof S.tideDrop !== 'number') S.tideDrop = 0;
-    if (typeof m_tideAbolished === 'function' && m_tideAbolished()) { S.tide = 0; S.tideDrop = 0; }
     if (typeof S.visionDay !== 'number') S.visionDay = 0;
     if (!Array.isArray(S.visionRecent)) S.visionRecent = [];
     if (!S.bizUsed) S.bizUsed = {};
@@ -10054,14 +10051,8 @@ function renderTop() {
 
 function renderTide() {
   if (!S) return;
-  const abolished = (typeof m_tideAbolished === 'function' && m_tideAbolished());
   const strip = $('tide-strip');
   const water = $('scene-water');
-  if (abolished) {
-    if (strip) strip.hidden = true;
-    if (water) { water.setAttribute('data-tier', 'calm'); water.style.height = '0%'; }
-    return;
-  }
   if (strip) strip.hidden = false;
   const tv = S.tide || 0;
   const tt = tideTier(tv);
@@ -12370,9 +12361,8 @@ function advanceDay() {
   const prevTide = S.tide || 0;
   const beforeStats = Object.assign({}, S.stats);
   const beforeMoney = S.money;
-  // 异潮：每天上涨，越往后涨得越快；第二十二天的幻境走完之后，它再也不涨了
-  if (typeof m_tideAbolished === 'function' && m_tideAbolished()) S.tide = 0;
-  else S.tide = clamp(prevTide + 3 + Math.floor(S.day / 3), 0, 100);
+  // 异潮：每天上涨，越往后涨得越快。第二十二天的「潮退」只是那一段故事的收尾，新的一局照样涨。
+  S.tide = clamp(prevTide + 3 + Math.floor(S.day / 3), 0, 100);
   const tide = S.tide;
 
   let drain = cls.foodDrain || 0;
@@ -12537,9 +12527,7 @@ function advanceDay() {
   }
   const nightLine = nightDeltas.length ? `\n\n昨夜结算：${nightDeltas.map(d => d.label).join(' · ')}` : '';
   const tt = tideTier(S.tide);
-  const tideLine = (typeof m_tideAbolished === 'function' && m_tideAbolished())
-    ? '潮没有来。'
-    : `异潮 ${S.tide} · ${tt.label}`;
+  const tideLine = `异潮 ${S.tide} · ${tt.label}`;
   showDayOverlay(`第 ${S.day} 天 · 晨`, `${getMorning(S.day)}\n\n${tideLine}${nightLine}`, () => flushRitual(() => m_afterMorning()));
   toastDeltas(nightDeltas, '昨夜结算');
 }
@@ -12723,12 +12711,12 @@ function finaleDataBase() {
       tag: '终局 · 部落审判', title: '骨椅', sub: sub(),
       desc: '三尊只有一条腿的石像围着一堆火。祭司把用布包着的圣物举起来，等你走上前。\n你听见自己的拐杖戳在石头上，一下，一下。所有人都看着你的断腿。',
       choices: [
-        { label: '呈上三件圣物，坐上骨椅', hint: '权力 · 认下神职、声望够、走完命线，才是女王', risk: 'cost',
+        { label: '呈上三件圣物，坐上骨椅', hint: '权力 · 认下神职、声望够、走完命线，才是女王', risk: 'cost', ends: ['queen', 'survivor'],
           req: { items: { relic: 3 } }, cost: { items: { relic: 3 } }, fx: fx({ mind: 1 }, {}, { island: 12 }, []),
           end: () => (S.rep.island >= 60 && modelEmbraced() && storyMainDone()) ? 'queen' : 'survivor' },
-        { label: '不交圣物，只求留下', hint: '归属 · 需要孤岛声望 ≥ 40', risk: 'cost', req: { rep: { island: 40 } },
+        { label: '不交圣物，只求留下', hint: '归属 · 需要孤岛声望 ≥ 40', risk: 'cost', ends: ['survivor'], req: { rep: { island: 40 } },
           fx: fx({ mind: 1 }, {}, { island: 4 }, []), end: () => 'survivor' },
-        { label: '转身离开', hint: '放弃女王的位置', risk: 'safe', fx: fx({}, {}, {}, []), end: () => 'survivor' }
+        { label: '转身离开', hint: '放弃女王的位置', risk: 'safe', ends: ['survivor'], fx: fx({}, {}, {}, []), end: () => 'survivor' }
       ]
     };
   }
@@ -12737,11 +12725,11 @@ function finaleDataBase() {
       tag: '终局 · 最后一课', title: '最后一课', sub: sub(),
       desc: '废弃学校的教室里坐满了人，大人孩子都有，等你说点什么。黑板擦干净了，粉笔只剩最后一小截。\n外面再没有人管这座城市，可他们还想听你讲完。',
       choices: [
-        { label: '把最后一课讲完', hint: '传承 · 真正结过课、声望够、走完命线，才是火种', risk: 'cost',
+        { label: '把最后一课讲完', hint: '传承 · 真正结过课、声望够、走完命线，才是火种', risk: 'cost', ends: ['fire', 'honest'],
           fx: fx({ mind: 1 }, {}, { city: 6 }, []),
           end: () => (teacherClosed() && S.rep.city >= 45 && storyMainDone()) ? 'fire' : 'honest' },
-        { label: '承认自己只是普通老师', hint: '谦卑 · 一个普通人的结局', risk: 'safe', fx: fx({ mind: 1 }, {}, { city: 2 }, []), end: () => 'honest' },
-        { label: '让他们把自己的名字写下来', hint: '旧书 -1 · 声望大涨', risk: 'cost',
+        { label: '承认自己只是普通老师', hint: '谦卑 · 一个普通人的结局', risk: 'safe', ends: ['honest'], fx: fx({ mind: 1 }, {}, { city: 2 }, []), end: () => 'honest' },
+        { label: '让他们把自己的名字写下来', hint: '旧书 -1 · 声望大涨', risk: 'cost', ends: ['fire', 'honest'],
           req: { items: { book: 1 } }, cost: { items: { book: 1 } }, fx: fx({ mind: 2 }, {}, { city: 8 }, []),
           end: () => (teacherClosed() && S.rep.city >= 45 && storyMainDone()) ? 'fire' : 'honest' }
       ]
@@ -12752,13 +12740,13 @@ function finaleDataBase() {
       tag: '终局 · 最后一笔账', title: '最后一笔买卖', sub: sub(` · 钱 ${S.money}`),
       desc: '走私船停在浅滩，船主把一张写满数的货单摊在甲板上：这支船队还剩多少水、多少粮、多少条命，都标着价。\n“老板，”他终于抬了头，“海上的账，就差最后一笔。你打算怎么算？”',
       choices: [
-        { label: '用钱买下整支船队的粮', hint: '权力 · 声望够、真帮过人、走完命线，才是城主', risk: 'cost',
+        { label: '用钱买下整支船队的粮', hint: '权力 · 声望够、真帮过人、走完命线，才是城主', risk: 'cost', ends: ['lord', 'rich'],
           req: { money: 150 }, cost: { money: 150 }, fx: fx({ mind: -1 }, {}, { sea: 10 }, []),
           end: () => (S.rep.sea >= 50 && bossGave() && storyMainDone()) ? 'lord' : 'rich' },
-        { label: '画下他们靠岸的样子', hint: '温情 · 用一幅画换一场停战', risk: 'cost',
+        { label: '画下他们靠岸的样子', hint: '温情 · 用一幅画换一场停战', risk: 'cost', ends: ['rich'],
           req: { items: { pigment: 1 } }, cost: { items: { pigment: 1 } }, fx: fx({ mind: 2 }, {}, { sea: 12 }, []),
           end: () => 'rich' },
-        { label: '收起货单，数着钱离开', hint: '保住你的钱和你的命', risk: 'safe', fx: fx({}, {}, {}, []), end: () => 'rich' }
+        { label: '收起货单，数着钱离开', hint: '保住你的钱和你的命', risk: 'safe', ends: ['rich'], fx: fx({}, {}, {}, []), end: () => 'rich' }
       ]
     };
   }
@@ -12767,12 +12755,12 @@ function finaleDataBase() {
       tag: '终局 · 归还', title: '归还', sub: sub(),
       desc: '收圣物的人把你带进洞穴最深处。火把照亮石台上的一个空位，形状正好。\n“你是唯一一个偷了，还肯自己走回来的人。”他说，“现在，把它放回去。”你自己的手，也有点抖。',
       choices: [
-        { label: '把圣物放回去', hint: '赎 · 声望、良知，与整条命线都在，才是义贼', risk: 'cost',
+        { label: '把圣物放回去', hint: '赎 · 声望、良知，与整条命线都在，才是义贼', risk: 'cost', ends: ['righteous', 'shadow'],
           req: { items: { relic: 1 } }, cost: { items: { relic: 1 } }, fx: fx({ mind: 2 }, {}, { cave: 10 }, []),
           end: () => (S.rep.cave >= 30 && thiefConscience() && !thiefTainted() && storyMainDone()) ? 'righteous' : 'shadow' },
-        { label: '把圣物卖给出价最高的人', hint: '圣物 -1 · 钱 +70', risk: 'cost',
+        { label: '把圣物卖给出价最高的人', hint: '圣物 -1 · 钱 +70', risk: 'cost', ends: ['shadow'],
           req: { items: { relic: 1 } }, cost: { items: { relic: 1 } }, fx: fx({ mind: -1 }, {}, {}, ['sold_relic'], 70), end: () => 'shadow' },
-        { label: '谁都不信，走进黑影里', hint: '像一道影子一样活下来', risk: 'safe', fx: fx({}, {}, {}, []), end: () => 'shadow' }
+        { label: '谁都不信，走进黑影里', hint: '像一道影子一样活下来', risk: 'safe', ends: ['shadow'], fx: fx({}, {}, {}, []), end: () => 'shadow' }
       ]
     };
   }
@@ -12780,12 +12768,12 @@ function finaleDataBase() {
     tag: '终局 · 最后一锅', title: '最后的灶', sub: sub(),
     desc: '最后三袋粮，营地里的几十口人。锅还在火上，水已经开了。\n所有人都看着你，等你决定先盛给谁。',
     choices: [
-      { label: '把粮分成每一份', hint: '牺牲 · 真分过饭、没独吞、走完命线，才配得上这锅', risk: 'cost',
+      { label: '把粮分成每一份', hint: '牺牲 · 真分过饭、没独吞、走完命线，才配得上这锅', risk: 'cost', ends: ['lastmeal', 'alone'],
         req: { items: { food: 3 } }, cost: { items: { food: 3 } }, fx: fx({ mind: 2 }, {}, { wilderness: 12 }, []),
         end: () => (S.rep.wilderness >= 40 && cookFed() && !hasFlag('ate_alone') && storyMainDone()) ? 'lastmeal' : 'alone' },
-      { label: '带他们去河边找吃的', hint: '带领 · 不靠分粮，靠活路', risk: 'safe',
+      { label: '带他们去河边找吃的', hint: '带领 · 不靠分粮，靠活路', risk: 'safe', ends: ['alone'],
         fx: fx({ stamina: -1 }, {}, { wilderness: 6 }, []), end: () => 'alone' },
-      { label: '给自己煮最后一碗', hint: '你已经太累了', risk: 'safe', fx: fx({ mind: -1 }, {}, {}, []), end: () => 'alone' }
+      { label: '给自己煮最后一碗', hint: '你已经太累了', risk: 'safe', ends: ['alone'], fx: fx({ mind: -1 }, {}, {}, []), end: () => 'alone' }
     ]
   };
 }
@@ -12809,7 +12797,7 @@ function finaleData() {
       label: '替所有人守这一夜',
       hint: '隐藏结局 · 五页名册都在你手里，你终于看懂了写的是什么',
       risk: 'safe',
-      vision: true,
+      ends: ['nightwatchman'],
       fx: fx({ mind: 2 }, {}, {}, ['nightwatch']),
       end: 'nightwatchman'
     });
@@ -12821,6 +12809,7 @@ function finaleData() {
       label: '跟着那个声音走',
       hint: '它一直在很远的地方，叫你的名字',
       risk: 'safe',
+      ends: ['dream'],
       fx: fx({ mind: 1 }, {}, {}, ['dream_walk']),
       end: () => 'dream'
     });
@@ -12847,15 +12836,30 @@ function renderFinale() {
     }
     const av = choiceAvail(c);
     const b = document.createElement('button');
-    b.className = 'choice risk-' + (c.risk || 'cost') + (c.vision ? ' choice-vision' : '');
+    b.className = 'choice risk-' + (c.risk || 'cost');
     b.disabled = !av.ok || busy || S.ended;
     let hint = c.hint || '';
     if (!av.ok && av.why) hint += ' · ' + av.why;
-    b.innerHTML = `<span class="choice-label">${c.label}</span><span class="choice-hint">${hint}</span><span class="risk-tag">抉择</span>`;
+    b.innerHTML = `<span class="choice-label">${c.label}</span><span class="choice-hint">${hint}${m_finaleSeenNote(c)}</span><span class="risk-tag">抉择</span>`;
     b.onclick = () => handleFinaleChoice(c);
     list.appendChild(b);
   });
   $('scene-actions').innerHTML = '';
+}
+/* 终局选项上标出「这个选择可能通向的结局里，已经见过的那些」——方便换一条路，不要重复。
+   只显示已见到的结局名，没见过的仍然藏着。 */
+function m_finaleSeenNote(c) {
+  if (!S || !Array.isArray(c.ends) || !c.ends.length) return '';
+  const arch = loadEndingArchive()[S.cls] || [];
+  const seen = new Set(arch.filter(r => r && r.key && r.key !== 'dead').map(r => r.key));
+  const got = c.ends.filter(k => seen.has(k));
+  if (!got.length) return '';
+  if (got.length === c.ends.length) return '<span class="choice-seen">已达成 · 全部</span>';
+  const names = got
+    .map(k => ((ENDINGS[S.cls] || {})[k] || {}).title)
+    .filter(Boolean)
+    .map(htmlEsc);
+  return names.length ? `<span class="choice-seen">已达成 · ${names.join(' / ')}</span>` : '';
 }
 function handleFinaleChoice(c) {
   if (!S || S.ended) return;
