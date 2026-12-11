@@ -145,6 +145,21 @@ button{font-family:inherit;color:inherit}
 .cc-ending.fake{border-color:rgba(176,124,255,.45)}
 .cc-ending.fake:hover{border-color:rgba(255,209,102,.6)}
 .start-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+/* 继续上次：有存档时始终吸附在屏幕底部，不随职业列表滚动 */
+#start-screen.has-save .start-inner{padding-bottom:96px}
+#btn-continue{
+  position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));
+  transform:translateX(-50%);z-index:60;
+  padding:13px 30px;font-size:13px;letter-spacing:.1em;
+  background:rgba(14,19,25,.95);backdrop-filter:blur(14px);
+  border-color:var(--line-strong);
+  box-shadow:0 16px 44px rgba(0,0,0,.6),0 0 0 1px rgba(201,162,39,.16);
+  max-width:calc(100vw - 32px);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+#btn-continue:hover,#btn-continue:focus-visible{
+  transform:translateX(-50%) translateY(-1px);
+  border-color:var(--gold);color:var(--gold-2);
+}
 .btn{
   border:1px solid var(--line-strong);background:transparent;color:var(--parch);
   padding:12px 26px;border-radius:2px;font-family:var(--sans);font-size:13px;letter-spacing:.12em;
@@ -1424,7 +1439,6 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
       <p class="mode-hint" id="mode-hint">标准：随时存档，死亡可读档重来。</p>
       <div class="class-grid" id="class-grid"></div>
       <div class="start-actions">
-        <button class="btn ghost" id="btn-continue" hidden>继续上次</button>
         <button class="btn ghost" id="btn-rules" type="button">玩法手册</button>
         <button class="btn ghost" id="btn-worldarch" type="button">世界档案</button>
       </div>
@@ -1433,6 +1447,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
       </div>
       <p class="start-note">5 位角色 · 21 天 · 探索 / 选择 / 行动 / 制作 / 战斗 / 声望</p>
     </div>
+    <button class="btn ghost" id="btn-continue" hidden>继续上次</button>
   </section>
 
   <section id="game-screen" class="screen hidden">
@@ -9941,6 +9956,7 @@ function renderStart() {
   try { const raw = localStorage.getItem(SAVE_KEY); if (raw) save = JSON.parse(raw); } catch (e) { save = null; }
   const hasSave = !!(save && save.cls && CLASSES[save.cls]);
   cont.hidden = !hasSave;
+  $('start-screen').classList.toggle('has-save', hasSave);
   if (hasSave) {
     const regName = REGIONS[save.region] ? REGIONS[save.region].name : '';
     cont.textContent = `继续 · 第 ${save.day} 天 · ${CLASSES[save.cls].name}${regName ? ' · ' + regName : ''}${save.hard ? ' · 苦行' : ''}`;
