@@ -9122,6 +9122,8 @@ function applyFx(f) {
       if (d > 0) {
         const grow = d * 0.3;
         d += Math.floor(grow) + (Math.random() < grow % 1 ? 1 : 0);
+        // 潮气压心：漫溢之后，从人或事里找回的那点精神会被潮气吃掉
+        d = Math.max(0, d - tideMindPress());
       } else if (d > -3 && Math.random() < 0.5) {
         d -= 1;
       }
@@ -9682,6 +9684,7 @@ function explainTide() {
     `<p>没人说得清它是什么，大家只肯叫它「异潮」。它不像水，却守着水的规矩：每天多一点，退得永远比涨得慢。你能看见的东西越来越少，替你拿主意的、看不见的东西越来越多——这就是它涨的意思。</p>
      <div class="tide-rule-list">${rows}</div>
      <p class="recipe-hint">涨势也吃人力：每完成一次探索都要实实在在耗掉饱食——第 6 天前每趟 1 点，第 6 天起每趟 2 点；潮到「漫溢」（58）之后，每趟还要再多 1 点。</p>
+     <p class="recipe-hint">潮不只吃身子，也吃心：上涨（30）起夜里精神 -1，漫溢（58）再 -1，吞没（75）再 -1；漫溢之后，你从人或事里找回的那点精神，也会被潮气压下一截；越往后，越容易被拖进「幻境」。</p>
      <p class="recipe-hint">遭遇里的选择、帮过的人，能让它一时退一点；但一天最多压下 6 点，涨势永远比退势快。</p>
      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
 }
@@ -9694,6 +9697,11 @@ function mindFxLevel() {
   if (mind <= -20) return 2;   // 持续下沉
   if (mind <= 0) return 1;     // 已经踩线
   return 0;
+}
+// 异潮对精神的压制：漫溢起吞掉回涨，吞没起吞掉更多
+function tideMindPress() {
+  const t = (S && S.tide) || 0;
+  return t >= 75 ? 2 : t >= 58 ? 1 : 0;
 }
 const MIND_MIN = -99, MIND_MAX = 10;
 function clampMind(v) { return clamp(v, MIND_MIN, MIND_MAX); }
@@ -9708,7 +9716,7 @@ function explainMindFx() {
   openModal(modalHead('精神异常', '画面为什么会抖', `精神 ${S.stats.mind} · 压力 ${S.stress || 0}/100`) +
     `<p>${state}</p>
      <p>「精神」是一条会跌成负数的命脉：上限 10，最低 -99。它跌到 <b>0 及以下</b>，就会进入精神异常——画面轻颤、文字发抖、五彩小人穿过屏幕，过几秒恢复，然后过一会儿再来。这不是设备故障，是身体在替你说话。</p>
-     <p>受伤、挨饿、受挫、噩梦、异潮，都会把精神往下压；营地、火堆、有人说话、读一本旧书，能把它慢慢找回来。精神陷得越深，越容易被拖进「幻境」。</p>
+     <p>受伤、挨饿、受挫、噩梦、异潮，都会把精神往下压；营地、火堆、有人说话、读一本旧书，能把它慢慢找回来——但潮越大，夜里精神掉得越快，找回来的也会被潮气压掉一部分。精神陷得越深，越容易被拖进「幻境」；潮到漫溢之后，就算精神还撑着，也随时可能被拖进去。</p>
      <p class="recipe-hint">精神 ≤0 轻度异常，≤-20 中度，≤-50 重度。别硬扛——硬扛下去，会走进「幻境」。</p>
      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
 }
@@ -9895,7 +9903,7 @@ function explainStat(key) {
     },
     mind: {
       name: '精神',
-      meaning: '10 到 -99 的心理状态：营地、火堆、有人说话能回升；受伤、挨饿、创伤、异潮都会把它往下压。',
+      meaning: '10 到 -99 的心理状态：营地、火堆、有人说话能回升；受伤、挨饿、创伤、异潮都会把它往下压。潮越长压得越狠：上涨起夜里 -1，漫溢（58）再 -1，吞没（75）再 -1；漫溢之后，从人或事里找回的精神也会被潮气吃掉一截。',
       bad: v <= 0
         ? '精神见底——已经进入精神异常状态，画面会颤、字会抖、彩光小人会跑过屏幕。每晚会继续滑向「幻境」，越陷越深。尽量在营地过夜、找人说说话。'
         : (v <= 2 ? '精神危险——再往下就会跌进精神异常。先找地方歇一歇、说说话。' : '')
@@ -11962,6 +11970,7 @@ function advanceDay() {
   // 火能暖身子，暖不了那种冷：压力太重时，火堆也压不住精神
   if (hasFlag('campfire') && (S.stress || 0) < 20 && S.stats.mind < 8) nightMind += 1;
   if (tide >= 30) { nightMind -= 1; addLog('异潮上涨，夜里睡不踏实：精神 -1。'); }
+  if (tide >= 58) { nightMind -= 1; addLog('潮漫到近处，脑子里一直嗡嗡响，睡不沉：精神 -1。'); }
   if (tide >= 75) { nightMind -= 1; addLog('异潮吞到了脚边，压得你喘不过气：精神 -1。'); }
   if (m_hasTrait('fear_water')) { nightMind -= 1; addLog('怕水的毛病犯了，潮声一整夜没停：精神 -1。'); }
   if (nightMind) S.stats.mind = clampMind(S.stats.mind + nightMind);
@@ -12095,6 +12104,11 @@ function visionChance() {
   else if (m <= 0) p = 0.2;
   else if (m <= 3) p = 0.09;
   else if (m <= 6) p = 0.035;
+  // 异潮越涨，人越容易被拖进幻境——哪怕精神还撑着
+  const tide = (S && S.tide) || 0;
+  if (tide >= 75) p += 0.10;
+  else if (tide >= 58) p += 0.06;
+  else if (tide >= 30) p += 0.03;
   if (p > 0 && m_hasTrait('believer')) p = Math.min(0.6, p * 1.5);   // 特质·信：更容易被梦找上
   return p;
 }
