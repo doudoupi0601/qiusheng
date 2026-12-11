@@ -1084,6 +1084,16 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   margin:7px 0 0;font-family:var(--display);font-size:14.5px;line-height:1.95;letter-spacing:.03em;
   color:var(--parch);
 }
+/* 结局页 · 封底显影：第二十二天的门放在正文之后，不再缩在页脚 */
+.ending-d22{
+  margin-top:18px;padding:15px 16px;border:1px solid rgba(201,162,39,.4);border-radius:3px;
+  background:linear-gradient(165deg,rgba(201,162,39,.12),rgba(20,26,34,.5));
+  animation:fadeUp .9s .55s both;
+}
+.ending-d22 .ed-kicker{font-family:var(--sans);font-size:9.5px;letter-spacing:.24em;text-transform:uppercase;color:var(--gold);opacity:.9}
+.ending-d22 .ed-title{margin:5px 0 8px;font-family:var(--display);font-weight:400;font-size:20px;letter-spacing:.08em;color:var(--parch)}
+.ending-d22 .ed-text{margin:0 0 12px;font-size:13.5px;line-height:1.95;letter-spacing:.02em;color:var(--parch-dim)}
+.ending-d22 .d22-start{margin-top:2px}
 /* 结局标题与正文的入场：只用在结局这一屏 */
 .modal .ending-title{animation:endingTitleIn .85s cubic-bezier(.22,.8,.25,1) both}
 .modal .ending-text{animation:fadeUp .9s .12s both}
@@ -1197,6 +1207,12 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
 .fcheck-v{font-size:13px;line-height:1.6;color:var(--parch-dim);text-align:right}
 .fcheck-row.ok .fcheck-v{color:var(--jade-2)}
 .fcheck-row.warn .fcheck-v{color:var(--amber)}
+/* 五封信齐了：终局前的一句提醒 */
+.fcheck-callout{
+  margin:12px 0 2px;padding:11px 13px;border:1px solid rgba(201,162,39,.34);border-radius:3px;
+  background:linear-gradient(160deg,rgba(201,162,39,.09),rgba(20,26,34,.35));
+  font-family:var(--display);font-size:13.5px;line-height:1.85;letter-spacing:.03em;color:var(--gold-2);
+}
 
 @media(max-width:640px){
   .start-links{justify-content:flex-start;gap:7px 14px}
@@ -1220,7 +1236,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
 @media(prefers-reduced-motion:reduce){
   .modal.modal-ending-fake,
   .modal.modal-ending-fake .ending-title,
-  .modal .ending-title,.modal .ending-text,.modal .ending-stats,.ending-reveal,
+  .modal .ending-title,.modal .ending-text,.modal .ending-stats,.ending-reveal,.ending-d22,
   .do-line,.do-diamond,.cc-ending.fake,.book-slot.fake .book-title{animation:none!important}
 }
 
@@ -8000,7 +8016,7 @@ Object.keys(M_MAIN_KEYS).forEach(cls => {
 const M_META_ENDING = {
   title: '第二十二天',
   text: '五页最好的结局都齐了：留人的、记名的、结账的、还物的、分饭的。\n把它们叠在一起，最上面会浮出第六页——不是谁的结局，是这一轮名册的封底。\n封底上写着：第二十二天。潮已经二十一日没有来了。\n整理这几页的人，终于可以睡一个，不会在夜里数名字的觉。',
-  textLetters: '五封信都收齐了——孤岛、城市、大海、荒野、洞穴，一封没漏。\n你也真的活到了第二十一天，走完了一整轮；五封信一直陪在你手里。\n不用等别人的结局来拼：封底自己显了出来，最上面一行写着：第二十二天。潮已经二十一日没有来了。\n整理这一叠信的人，终于可以睡一个，不会在夜里数名字的觉。'
+  textLetters: '五封信都收齐了——孤岛、城市、大海、荒野、洞穴，一封没漏。\n你也真的走到了第二十一天，走完了一整轮；五封信到底还是跟着你到了这里。\n不用等别人的结局来拼：封底自己显了出来，最上面一行写着：第二十二天。潮已经二十一日没有来了。\n整理这一叠信的人，终于可以睡一个，不会在夜里数名字的觉。'
 };
 function m_allBest() { return M_RING.every(c => m_has(c, M_BEST_KEY[c])); }
 /* 凭信解锁：五封信都曾收齐，且至少有一局活到了第 21 天（跨周目都算数）。
@@ -8723,18 +8739,25 @@ function m_showFinaleChecklist(cb) {
   const done = storyDoneCount();
   const alts = storyAltArcs().filter(storyAltDone).map(a => a.endingTitle || a.title);
   const traitNames = (S.traits || []).map(id => (m_traitById(id) || {}).name).filter(Boolean);
+  const letterCount = M_FRAGMENTS.filter(f => itemCount(f.id) >= 1).length;
+  const allLetters = m_hasAllPages();
   const row = (k, v, cls) => `<div class="fcheck-row ${cls || ''}"><span class="fcheck-k">${k}</span><span class="fcheck-v">${v}</span></div>`;
   const rows = [
     row('声望', `${REGIONS[home].name} · ${repTier(rep)}（${rep}）`),
     row('命线', `${done}/${total}${done >= total ? ' · 已走完' : ' · 还没走完'}`, done >= total ? 'ok' : 'warn'),
+    row('未寄出的信', `${letterCount}/5${allLetters ? ' · 都齐了' : ' · 还没收齐'}`, allLetters ? 'ok' : 'warn'),
     row('你做过的事', m_moralSummary()),
     row('支线了断', alts.length ? alts.join('、') : '没有一条支线走到头'),
     row('因果', m_causalSummary()),
     row('异潮', `${tideTier(S.tide || 0).label}（${S.tide || 0}）`),
     row('特质', traitNames.length ? traitNames.join('、') : '没有')
   ].join('');
+  // 五封信都在手里：走到终局前就给一句提醒，别让人带着它们白走一遭
+  const letterCallout = allLetters
+    ? `<div class="fcheck-callout">五封信都齐了。带着它们走到最后——名册的封底会替你翻开一页。</div>`
+    : '';
   openModal(modalHead('终局之前', '你走到今天', `第 ${S.day} 天 · 最后一步`) +
-    `<p class="recipe-hint">这些是你带到终局的全部。看一眼，再往里走。</p><div class="finale-check">${rows}</div>
+    `<p class="recipe-hint">这些是你带到终局的全部。看一眼，再往里走。</p><div class="finale-check">${rows}</div>${letterCallout}
      <div class="modal-actions"><button class="btn primary" onclick="m_beginFinaleNow()">走进终局</button></div>`, { wide: true, noClose: true });
 }
 function m_beginFinaleNow() {
@@ -9180,6 +9203,14 @@ function addItem(id, n) {
     // 信：拾到就记进跨周目档案，关掉游戏再看世界档案也还在
     if (typeof m_isLetter === 'function' && m_isLetter(id) && typeof m_progAddLetter === 'function') {
       m_progAddLetter(id);
+      // 刚凑齐第五封：当场说一声，别让玩家带着五封信走到终局还以为它们只是摆设
+      if (!S.lettersAllNotified && typeof m_hasAllPages === 'function' && m_hasAllPages()) {
+        S.lettersAllNotified = true;
+        if (typeof toastHTML === 'function') {
+          toastHTML('<b>五封信都齐了</b><br>孤岛、城市、大海、荒野、洞穴。带着它们走到最后一天——名册的封底会替你翻开一页。', 5200);
+        }
+        if (typeof addLog === 'function') addLog('五封没寄出的信，终于凑齐了。');
+      }
     }
   }
 }
@@ -12773,6 +12804,7 @@ function finaleData() {
   // 五封没寄出的信集齐：多出一个不属于任何人的终局
   const hiddenChoices = [];
   if (m_hasAllPages()) {
+    f.desc += '\n\n你怀里的五封信贴着胸口，像五页还没翻过去的东西。';
     hiddenChoices.push({
       label: '替所有人守这一夜',
       hint: '隐藏结局 · 五页名册都在你手里，你终于看懂了写的是什么',
@@ -13042,19 +13074,27 @@ function showEnding(key) {
     : '';
   const revealBlock = (!fake && key !== 'dead' && typeof m_revealHTML === 'function') ? m_revealHTML(S.cls, key) : '';
   const hardNote = S.hard ? `<p class="ending-hard">苦行 · 这一局只有一条命，潮水不会再把它翻回去。</p>` : '';
-  // 走到这里，五封信 + 主线（或五份最好结局）都齐了：结局页直接给出第二十二天的门
-  const d22Btn = (key !== 'dead' && typeof m_d22Unlocked === 'function' && m_d22Unlocked())
-    ? `<button class="btn d22-start" onclick="m_startDay22()">走进第二十二天 →</button>` : '';
+  // 走到这里，五封信 + 主线（或五份最好结局）都齐了：结局正文之后直接翻开名册的封底
+  const d22Open = key !== 'dead' && typeof m_d22Unlocked === 'function' && m_d22Unlocked();
+  const viaLetters = d22Open && typeof m_progAllLetters === 'function' && m_progAllLetters();
+  const d22Panel = d22Open
+    ? `<div class="ending-d22">
+        <div class="ed-kicker">名册的封底</div>
+        <div class="ed-title">第二十二天</div>
+        <p class="ed-text">${(viaLetters ? M_META_ENDING.textLetters : M_META_ENDING.text).replace(/\n/g, '<br>')}</p>
+        <button class="btn primary d22-start" onclick="m_startDay22()">翻开封底 · 走进第二十二天 →</button>
+      </div>`
+    : '';
   const html = `<div class="modal-head"><div><div class="modal-kicker">结局</div><div class="ending-title">${e.title}</div></div></div>
     <div class="ending-text">${e.text.replace(/\n/g, '<br>')}</div>
     ${hook ? `<p class="ending-hook">${htmlEsc(hook)}</p>` : ''}
     ${revealBlock}
+    ${d22Panel}
     ${extraBlock}
     ${annBlock}
     ${hardNote}
     <div class="ending-stats">${stats}</div>
     <div class="modal-actions">
-      ${d22Btn}
       <button class="btn primary" onclick="restartGame()">再来一局</button>
       <button class="btn ghost" onclick="backToTitle()">回到标题</button>
     </div>`;
