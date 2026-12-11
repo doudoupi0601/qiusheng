@@ -7802,7 +7802,7 @@ const M_NPC_EVENTS = {};
 
 /* —— 老秤 · 摆渡的商人 —— */
 EVENTS.push({
-  id: 'npc_laoch_meet', title: '摆渡的老秤', tag: '际遇', weight: 1,
+  id: 'npc_laoch_meet', title: '摆渡的老秤', tag: '际遇', weight: 1, pityDay: 4,
   cond: () => S.day >= 2 && !hasFlag('met_laoch'),
   desc: '滩头蹲着个瘦老头，船搁在泥里，货一股脑堆在跳板上。他抬头看你一眼：“搭把手？我这儿有口吃的。”\n他自称老秤，走这条水路几十年了，谁的账都记得清。',
   choices: [
@@ -7817,7 +7817,7 @@ EVENTS.push({
 
 /* —— 小满 · 被卡住的孩子 —— */
 EVENTS.push({
-  id: 'npc_xiaoman_meet', title: '卡在缝里的孩子', tag: '际遇', weight: 1, regions: ['wilderness', 'city'],
+  id: 'npc_xiaoman_meet', title: '卡在缝里的孩子', tag: '际遇', weight: 1, pityDay: 5, regions: ['wilderness', 'city'],
   cond: () => S.day >= 3 && !hasFlag('met_xiaoman'),
   desc: '塌了一半的墙缝里卡着个孩子，瘦得只剩眼睛亮。他不喊救命，只死死盯着你腰间的东西。\n“我叫小满。”他说，“你要是救我，我以后还你。”',
   choices: [
@@ -9226,6 +9226,26 @@ function payCost(cost) {
   return out;
 }
 
+/* 探索耗力：每完成一次探索结算，按天数与潮位扣饱食。潮越高、日子越往后，跑一趟越饿。 */
+let exploreFoodPaid = false;
+function exploreFoodCost() {
+  if (!S) return 0;
+  let cost = (S.day || 1) >= 6 ? 2 : 1;
+  if ((S.tide || 0) >= 58) cost += 1; // 潮漫溢之后，再重一分
+  return cost;
+}
+function chargeExploreFood() {
+  if (!S || S.ended || exploreFoodPaid) return [];
+  exploreFoodPaid = true;
+  const cost = exploreFoodCost();
+  const before = S.stats.food;
+  S.stats.food = clamp(before - cost, 0, 10);
+  const took = before - S.stats.food;
+  if (took <= 0) return [];
+  addLog(`这一趟走下来，肚子又空了些：饱食 -${took}。`);
+  return [{ cls: 'down', label: `探索耗力 · 饱食 -${took}` }];
+}
+
 /* 力竭：体力见底后硬撑，每耗一点行动力，健康就被磨损一分。睡回体力即解除。 */
 let exhaustWarned = false;
 function exhaustionTick() {
@@ -9650,6 +9670,7 @@ function explainTide() {
   openModal(modalHead('异潮', `${tt.label} · ${tv}`, '它一直在涨') +
     `<p>没人说得清它是什么，大家只肯叫它「异潮」。它不像水，却守着水的规矩：每天多一点，退得永远比涨得慢。你能看见的东西越来越少，替你拿主意的、看不见的东西越来越多——这就是它涨的意思。</p>
      <div class="tide-rule-list">${rows}</div>
+     <p class="recipe-hint">涨势也吃人力：每完成一次探索都要实实在在耗掉饱食——第 6 天前每趟 1 点，第 6 天起每趟 2 点；潮到「漫溢」（58）之后，每趟还要再多 1 点。</p>
      <p class="recipe-hint">遭遇里的选择、帮过的人，能让它一时退一点；但一天最多压下 6 点，涨势永远比退势快。</p>
      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
 }
@@ -9851,7 +9872,7 @@ function explainStat(key) {
     },
     food: {
       name: '饱食',
-      meaning: '每天的热量：每过一夜按职业消耗（模特几乎不耗，老板 2，其余 1；异潮变强后额外 +1），靠进食补充。',
+      meaning: '每天的热量：每过一夜按职业消耗（模特几乎不耗，老板 2，其余 1；异潮变强后额外 +1）。每完成一次探索也要耗力——第 6 天前每趟 1 点，第 6 天起每趟 2 点，潮漫溢（58+）后每趟再多 1 点。靠进食补充。',
       bad: v <= 0
         ? '饱食见底——每过一夜体力 -2、健康 -1，撑不住就会倒下。赶紧吃东西。'
         : (v <= 2 ? '饱食将尽——随时可能挨饿，先找点吃的。' : '')
@@ -10241,8 +10262,12 @@ function explore() {
     autosave();
     return;
   }
-  // 没节点时必出事件；否则约 35% 概率打断
-  if (evPool.length && (nodePool.length === 0 || Math.random() < 0.35)) {
+  // 保底：到了日子还没遇上的因果 NPC（老秤 / 小满）会主动找上来，过时不候地等着你
+  const meetDue = evPool
+    .filter(e => e.pityDay && S.day >= e.pityDay && !hasFlag('seen_' + e.id))
+    .sort((a, b) => a.pityDay - b.pityDay)[0];
+  // 没节点时必出事件；否则约 35% 概率打断；有到期际遇时直接让路
+  if (evPool.length && (nodePool.length === 0 || meetDue || Math.random() < 0.35)) {
     const recent = S.recentEvents || [];
     const today = S.todayEvents || {};
     // 优先不重复：剔除最近两条 + 今天已出过的；备选不足时逐级放宽
@@ -10254,7 +10279,7 @@ function explore() {
     // 保底：此地已无处可探、声望又到顶「自己人」——未拾到的信会主动找上来
     const letterPity = (nodePool.length === 0 && repTier(S.rep[region] || 0) === '自己人')
       ? pool.find(e => e.tag === '信') : null;
-    const ev = letterPity || weightedPick(pool);
+    const ev = meetDue || letterPity || weightedPick(pool);
     S.scene = { type: 'event', id: ev.id };
     // 事件发生在你“此刻所在的地方”，不用事件名覆盖地点，避免场景跳变
     S.fromTitle = S.place
@@ -10314,6 +10339,7 @@ function pickChoice(c, ctx) {
     return;
   }
   if (S.ap <= 0) { toast('行动点用完了，点击【结束今天】。'); return; }
+  exploreFoodPaid = false;
 
   if (c.classAction) {
     busy = true;
@@ -10394,6 +10420,7 @@ function resolveBranch(br, ctx, c, ok) {
   if (!br) { busy = false; pendingCosts = []; return; }
   const deltas = pendingCosts.concat(applyFx(br.fx));
   pendingCosts = [];
+  deltas.push(...chargeExploreFood());
   // 命线推进：事件结算后记住这一站 / 推进支线
   storyAfterEvent(ctx);
   checkNodeUnlocks();
@@ -10507,7 +10534,7 @@ function resolveClassAction(ctx) {
   if (S.cls === 'boss' && S.money >= 20) {
     S.money -= 20;
     addLog('雇了两个人挡在前面，钱 -20。');
-    showOutcome('你把二十枚硬币撒出去。趁别人低头去捡，你转身离开了。', [{ cls: 'down', label: '钱 -20' }]);
+    showOutcome('你把二十枚硬币撒出去。趁别人低头去捡，你转身离开了。', [{ cls: 'down', label: '钱 -20' }].concat(chargeExploreFood()));
     busy = false;
     renderPanels();
     syncDailyQuest(true);
@@ -10531,6 +10558,7 @@ function resolveClassAction(ctx) {
       text = t.no;
       deltas = applyFx(fx({ health: -inj, stamina: -1 }, {}, {}, []));
     }
+    deltas = deltas.concat(chargeExploreFood());
     addLog(text.split('\n')[0]);
     showOutcome(text, deltas);
     renderPanels();
@@ -11769,6 +11797,7 @@ function combatWin() {
   const c = S.combat;
   const e = ENEMIES[c.id];
   const deltas = applyFx(e.loot);
+  deltas.push(...chargeExploreFood());
   addLog(`击败了${e.name}。`);
   S.combat = null;
   renderPanels();
