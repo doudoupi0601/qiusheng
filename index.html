@@ -335,10 +335,10 @@ button{font-family:inherit;color:inherit}
 }
 .choice:hover:not(:disabled){transform:translateX(4px);background:rgba(201,162,39,.055);border-color:rgba(201,162,39,.25)}
 .choice:disabled{opacity:.34;cursor:not-allowed}
-/* 「信」事件的选项：纸色/金边，区别于普通选择 */
-.choice-letter .choice{background:linear-gradient(90deg,rgba(201,162,39,.13),rgba(201,162,39,.035));border-color:rgba(201,162,39,.24);border-left-color:var(--gold)}
-.choice-letter .choice:hover:not(:disabled){background:linear-gradient(90deg,rgba(201,162,39,.22),rgba(201,162,39,.07));border-color:rgba(201,162,39,.45)}
-.choice-letter .choice .choice-label{color:var(--gold-2)}
+/* 能拿到信的那个选项：纸色/金边，区别于普通选择 */
+.choice.letter-choice{background:linear-gradient(90deg,rgba(201,162,39,.13),rgba(201,162,39,.035));border-color:rgba(201,162,39,.24);border-left-color:var(--gold)}
+.choice.letter-choice:hover:not(:disabled){background:linear-gradient(90deg,rgba(201,162,39,.22),rgba(201,162,39,.07));border-color:rgba(201,162,39,.45)}
+.choice.letter-choice .choice-label{color:var(--gold-2)}
 .choice-label{grid-area:label;font-size:15px;letter-spacing:.02em;color:var(--parch)}
 .choice-hint{grid-area:hint;font-family:var(--sans);font-size:11px;line-height:1.5;color:var(--parch-faint)}
 .risk-tag{grid-area:tag;align-self:center;font-family:var(--sans);font-size:9px;letter-spacing:.12em;padding:3px 6px;border:1px solid;border-radius:1px;white-space:nowrap}
@@ -10183,19 +10183,21 @@ function renderEventScene() {
   wrap.appendChild(back);
 }
 
+// 只有真正能拿到信的选项才配特殊底色（如信的「收好」，拒收选项不换色）
+function choiceGivesLetter(c) {
+  const items = (c && c.success && c.success.fx && c.success.fx.items) || {};
+  return Object.keys(items).some(id => typeof m_isLetter === 'function' && m_isLetter(id));
+}
 function renderChoices(choices, ctx, allowClassAction) {
   currentChoices = choices.slice();
   currentCtx = ctx;
   const list = $('choice-list');
   list.innerHTML = '';
-  // 「信」事件的选择用区别底色，让玩家一眼看出这是特殊的一封信
-  const evNow = (ctx && ctx.type === 'event') ? findEventById(ctx.id) : null;
-  list.classList.toggle('choice-letter', !!(evNow && evNow.tag === '信'));
   choices.forEach(c => {
     const av = choiceAvail(c);
     if (av.hidden) return;
     const b = document.createElement('button');
-    b.className = 'choice risk-' + (c.risk || 'safe');
+    b.className = 'choice risk-' + (c.risk || 'safe') + (choiceGivesLetter(c) ? ' letter-choice' : '');
     let hint = c.hint || '';
     if (!av.ok && av.why) hint += ' · ' + av.why;
     if (S.ap <= 0 && !c.special) hint += ' · 行动点不足';
