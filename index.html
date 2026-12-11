@@ -166,6 +166,8 @@ button{font-family:inherit;color:inherit}
   cursor:pointer;transition:background .2s,color .2s,border-color .2s,transform .15s;
 }
 .btn:hover{transform:translateY(-1px);border-color:var(--gold);color:var(--gold-2)}
+.btn:disabled{opacity:.4;cursor:not-allowed;transform:none}
+.btn:disabled:hover{border-color:var(--line-strong);color:var(--parch-dim)}
 .btn.primary{background:var(--gold);border-color:var(--gold);color:#15120a;font-weight:700}
 .btn.primary:hover{background:var(--gold-2);color:#15120a}
 .btn.primary:disabled{opacity:.35;cursor:not-allowed;transform:none}
@@ -383,6 +385,7 @@ button{font-family:inherit;color:inherit}
 .delta.gold{color:var(--gold-2)}
 .scene-actions{position:relative;z-index:1;display:flex;gap:9px;flex-wrap:wrap;margin-top:16px}
 .scene-actions .btn{padding:9px 18px;font-size:12px}
+.scene-note{flex-basis:100%;font-family:var(--sans);font-size:11px;letter-spacing:.08em;color:var(--parch-dim);padding-top:4px}
 .quick-actions{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
 .quick-btn{
   flex:1;min-width:70px;padding:9px 4px;border:1px solid var(--line);background:rgba(18,24,32,.6);
@@ -10611,9 +10614,16 @@ function renderRegionScene() {
   $('scene-desc').textContent = `${head}${stressLine}${storyLineTxt}`.trimEnd();
   $('choice-list').innerHTML = '';
   const wrap = $('scene-actions');
-  const b1 = document.createElement('button'); b1.className = 'btn primary'; b1.textContent = exploreCostLabel('探索'); b1.onclick = explore;
   const b2 = document.createElement('button'); b2.className = 'btn ghost'; b2.textContent = '地图'; b2.onclick = openMap;
-  wrap.append(b1, b2);
+  if (S.ap <= 0 && !S.ended) {
+    // 行动点用完：探索点了也只会空转，直接给出能走下去的出口
+    const end = document.createElement('button'); end.className = 'btn primary'; end.textContent = '结束今天'; end.onclick = () => flushRitual(endDay);
+    const ex = document.createElement('button'); ex.className = 'btn ghost'; ex.textContent = '探索 · 行动点不足'; ex.disabled = true;
+    wrap.append(end, ex, b2);
+  } else {
+    const b1 = document.createElement('button'); b1.className = 'btn primary'; b1.textContent = exploreCostLabel('探索'); b1.onclick = explore;
+    wrap.append(b1, b2);
+  }
   const bizCfg = CLASS_BIZ[S.cls];
   if (bizCfg || S.cls === 'boss') {
     const bb = document.createElement('button'); bb.className = 'btn ghost brick';
@@ -10634,8 +10644,15 @@ function renderNodeScene() {
   renderChoices(n.choices, { type: 'node', id: n.id }, n.tag === '探索' || n.tag === '遭遇');
   const wrap = $('scene-actions');
   const back = document.createElement('button'); back.className = 'btn ghost'; back.textContent = '返回区域'; back.onclick = () => { S.scene = { type: 'region' }; renderAll(); };
-  const ex = document.createElement('button'); ex.className = 'btn ghost'; ex.textContent = exploreCostLabel('继续探索'); ex.onclick = explore;
-  wrap.append(back, ex);
+  wrap.append(back);
+  if (S.ap <= 0 && !S.ended) {
+    const end = document.createElement('button'); end.className = 'btn primary'; end.textContent = '结束今天'; end.onclick = () => flushRitual(endDay);
+    const ex = document.createElement('button'); ex.className = 'btn ghost'; ex.textContent = '继续探索 · 行动点不足'; ex.disabled = true;
+    wrap.append(end, ex);
+  } else {
+    const ex = document.createElement('button'); ex.className = 'btn ghost'; ex.textContent = exploreCostLabel('继续探索'); ex.onclick = explore;
+    wrap.append(ex);
+  }
 }
 
 function findEventById(id) {
@@ -10729,10 +10746,19 @@ function fragRoll(list) {
   return list.find(e => e.tag === '信') || null;
 }
 
+/* 在场景按钮下方就近给出反馈：按钮点了没反应时，别只让提示飘在屏幕顶上 */
+function sceneNote(text) {
+  const wrap = $('scene-actions');
+  if (!wrap) return;
+  let n = wrap.querySelector('.scene-note');
+  if (!n) { n = document.createElement('div'); n.className = 'scene-note'; wrap.appendChild(n); }
+  n.textContent = text;
+}
+
 function explore() {
   if (!S || S.ended || S.combat || busy) return;
   if (S.ap <= 0) {
-    toast('行动点不足，请结束今天的历程。');
+    sceneNote('行动点用完了 · 点【结束今天】进入下一夜。');
     return;
   }
   if (checkStress()) return;
@@ -10789,7 +10815,7 @@ function explore() {
     return;
   }
   if (!nodePool.length) {
-    toast('这片地方暂时没什么可探索的了。');
+    sceneNote('这片地方今天已经探尽了 · 可以打开【地图】换个区域，或【结束今天】。');
     return;
   }
   let np = nodePool;
@@ -10996,9 +11022,16 @@ function showOutcome(text, deltas) {
   $('choice-list').innerHTML = '';
   const wrap = $('scene-actions');
   wrap.innerHTML = '';
-  const b1 = document.createElement('button'); b1.className = 'btn primary'; b1.textContent = '继续探索'; b1.onclick = () => flushRitual(explore);
   const b2 = document.createElement('button'); b2.className = 'btn ghost'; b2.textContent = '地图'; b2.onclick = () => flushRitual(openMap);
-  wrap.append(b1, b2);
+  if (S.ap <= 0 && !S.ended) {
+    // 行动点用完：继续探索只会空转，换成结束今天的出口，并说明原因
+    const b1 = document.createElement('button'); b1.className = 'btn primary'; b1.textContent = '结束今天'; b1.onclick = () => flushRitual(endDay);
+    const ex = document.createElement('button'); ex.className = 'btn ghost'; ex.textContent = '继续探索 · 行动点不足'; ex.disabled = true;
+    wrap.append(b1, ex, b2);
+  } else {
+    const b1 = document.createElement('button'); b1.className = 'btn primary'; b1.textContent = '继续探索'; b1.onclick = () => flushRitual(explore);
+    wrap.append(b1, b2);
+  }
   const bizCfg = CLASS_BIZ[S.cls];
   if (bizCfg || S.cls === 'boss') {
     const bb = document.createElement('button'); bb.className = 'btn ghost brick';
