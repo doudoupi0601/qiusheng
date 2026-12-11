@@ -180,6 +180,18 @@ button{font-family:inherit;color:inherit}
   background:var(--blood);border:1px solid var(--blood-2);padding:3px 7px;border-radius:2px;
   box-shadow:0 0 14px rgba(155,59,55,.42);flex:0 0 auto;
 }
+/* 顶栏特质：选到的「特殊」常驻在「第 N 天」后面，点开看说明 */
+.top-traits{display:flex;align-items:center;gap:6px;min-width:0;flex:0 1 auto}
+.top-trait{
+  font-family:var(--sans);font-size:10px;letter-spacing:.06em;color:var(--gold-2);
+  border:1px solid rgba(201,162,39,.46);background:rgba(201,162,39,.07);
+  padding:4px 8px;border-radius:2px;cursor:pointer;white-space:nowrap;
+  max-width:150px;overflow:hidden;text-overflow:ellipsis;transition:.2s;
+}
+.top-trait:hover{border-color:var(--gold-2);background:rgba(201,162,39,.15);color:#fff}
+.top-trait.neg{color:var(--blood-2);border-color:rgba(212,106,99,.5);background:rgba(155,59,55,.1)}
+.top-trait.neg:hover{border-color:var(--blood-2);background:rgba(155,59,55,.2);color:#f6e9e5}
+.top-trait .tt-more{font-style:normal;font-size:8px;opacity:.82;margin-left:3px}
 .hard-badge[hidden]{display:none!important}
 @keyframes tidePulse{0%,100%{opacity:1}50%{opacity:.5}}
 .mind-chip{
@@ -877,6 +889,8 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   .ap-pip{width:2.5px!important;height:6px}
   .class-chip{display:inline-block;max-width:100px;overflow:hidden;text-overflow:ellipsis;font-size:8.5px;letter-spacing:.04em;padding:3px 5px;white-space:nowrap}
   .hard-badge{font-size:8px;letter-spacing:.1em;padding:2px 5px}
+  .top-traits{gap:4px;min-width:0;overflow:hidden}
+  .top-trait{font-size:8.5px;letter-spacing:.02em;padding:3px 5px;max-width:94px}
   .stats-bar{flex-wrap:wrap;overflow:visible}
   .stat{flex:1 1 30%;min-width:0;padding:7px 9px;border-radius:0!important}
   .scene-title{font-size:26px}
@@ -1292,6 +1306,18 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   .letter-body{font-size:13.5px;line-height:1.95}
 }
 
+/* ---------- 特质说明弹窗 ---------- */
+.trait-explain-list{display:flex;flex-direction:column;gap:12px}
+.trait-explain{border:1px solid var(--line);background:rgba(201,162,39,.04);padding:14px 16px;border-radius:2px}
+.trait-explain.neg{border-color:rgba(212,106,99,.36);background:rgba(155,59,55,.06)}
+.te-name{font-family:var(--display);font-size:18px;letter-spacing:.06em;color:var(--gold-2)}
+.trait-explain.neg .te-name{color:var(--blood-2)}
+.te-desc{font-family:var(--sans);font-size:11.5px;line-height:1.68;color:var(--parch-dim);margin-top:5px}
+.te-row{display:flex;gap:10px;font-family:var(--sans);font-size:11.5px;line-height:1.6;margin-top:7px}
+.te-row span{flex:0 0 34px;font-size:9px;letter-spacing:.14em;color:var(--parch-faint);padding-top:2px}
+.te-row.up{color:var(--jade-2)}
+.te-row.down{color:var(--blood-2)}
+
 </style>
 </head>
 <body>
@@ -1334,6 +1360,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
           <div class="day-label" id="day-label">第 1 天</div>
           <div class="phase-label" id="phase-label">晨</div>
         </div>
+        <div class="top-traits" id="top-traits" hidden></div>
       </div>
       <div class="topbar-right">
         <div class="hard-badge" id="hard-badge" hidden>苦行</div>
@@ -7938,6 +7965,27 @@ function m_traitListHTML() {
     return t ? `<span class="cc-stat trait-chip${M_NEG_TRAITS[id] ? ' neg' : ''}">${t.name}</span>` : '';
   }).join('');
 }
+function m_openTraitInfo() {
+  if (!S) return;
+  const owned = (S.traits || []).map(id => ({ id, t: m_traitById(id) })).filter(x => x.t);
+  if (!owned.length) { toast('还没有特质。'); return; }
+  const posN = owned.filter(x => !M_NEG_TRAITS[x.id]).length;
+  const negN = owned.length - posN;
+  const blocks = owned.map(({ id, t }) => {
+    const neg = !!M_NEG_TRAITS[id];
+    return `<div class="trait-explain${neg ? ' neg' : ''}">
+      <div class="te-name">${neg ? '隐患 · ' : '特殊 · '}${t.name}</div>
+      <div class="te-desc">${t.desc || ''}</div>
+      ${t.up ? `<div class="te-row up"><span>好处</span>${t.up}</div>` : ''}
+      ${t.down ? `<div class="te-row down"><span>代价</span>${t.down}</div>` : ''}
+    </div>`;
+  }).join('');
+  const sub = owned.length > 1
+    ? `${posN ? '特殊 ' + posN : ''}${posN && negN ? ' · ' : ''}${negN ? '隐患 ' + negN : ''}`
+    : '白天里不起眼，到了要紧的时候才露出来';
+  openModal(modalHead('你带在身上的东西', owned.length > 1 ? '特质' : '一个特质', sub) +
+    `<div class="trait-explain-list">${blocks}</div>`, { wide: true });
+}
 
 /* 负面特质事件：把“撑不住”的时刻做成选择 */
 EVENTS.push({
@@ -9440,6 +9488,25 @@ function renderTop() {
     addLog(PHASE_TOAST[ph.key]);
     toast(PHASE_TOAST[ph.key]);
   }
+  const traitsEl = $('top-traits');
+  if (traitsEl) {
+    const owned = (S && Array.isArray(S.traits) && typeof m_traitById === 'function')
+      ? S.traits.filter(id => m_traitById(id)) : [];
+    if (!owned.length) {
+      traitsEl.hidden = true;
+      traitsEl.innerHTML = '';
+    } else {
+      const isNeg = id => !!(typeof M_NEG_TRAITS !== 'undefined' && M_NEG_TRAITS[id]);
+      const positives = owned.filter(id => !isNeg(id));
+      // 优先露出玩家亲手选的「特殊」；只有全是负面特质时才显示「隐患」
+      const primaryId = positives.length ? positives[positives.length - 1] : owned[owned.length - 1];
+      const t = m_traitById(primaryId);
+      const neg = !positives.length;
+      const more = owned.length > 1 ? `<i class="tt-more">+${owned.length - 1}</i>` : '';
+      traitsEl.hidden = false;
+      traitsEl.innerHTML = `<button type="button" class="top-trait${neg ? ' neg' : ''}" onclick="m_openTraitInfo()" title="点击查看特质">${neg ? '隐患' : '特殊'}：${t.name}${more}</button>`;
+    }
+  }
   let pips = '';
   for (let i = 0; i < S.apMax; i++) {
     pips += `<div class="ap-pip${i < S.ap ? ' on' : ''}" style="width:${S.apMax > 14 ? 5 : 8}px"></div>`;
@@ -10301,6 +10368,16 @@ function resolveBranch(br, ctx, c, ok) {
         if (!S.deathCause) S.deathCause = '精神先垮了，身子跟着散了架。';
         setTimeout(() => { if (!S.endingKey) showEnding('dead'); }, 300);
       }
+    }
+  }
+
+  // 重伤未愈（健康 < 5）：每完成一次探索，拖着的身子又磨掉一分心气
+  if (!S.ended && S.stats.health < 5) {
+    const beforeM = S.stats.mind;
+    S.stats.mind = clampMind(beforeM - 1);
+    if (S.stats.mind < beforeM) {
+      deltas.push({ cls: 'down', label: '重伤未愈 · 精神 -1' });
+      addLog('伤还拖着，走完这一趟，心里又沉了一分：精神 -1。');
     }
   }
 
