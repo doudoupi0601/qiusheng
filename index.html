@@ -227,19 +227,6 @@ button{font-family:inherit;color:inherit}
 .stat.warn{animation:warnPulse 2s ease-in-out infinite}
 .money-stat .stat-fill{background:var(--gold)}
 
-.tide-strip{display:flex;align-items:center;gap:10px;max-width:1380px;margin:0 auto;padding:0 18px 10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.tide-strip-track{position:relative;flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}
-.tide-strip-fill{height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,rgba(120,150,160,.45),rgba(120,150,160,.7));transition:width .8s cubic-bezier(.22,.8,.25,1),background .5s}
-.tide-mark{position:absolute;top:-2px;width:1px;height:9px;background:rgba(255,255,255,.16)}
-.tide-mark.m1{left:30%}.tide-mark.m2{left:58%}.tide-mark.m3{left:75%}
-.tide-strip-label{font-family:var(--sans);font-size:10px;letter-spacing:.06em;color:var(--parch-faint);white-space:nowrap}
-.tide-strip[data-tier="rise"] .tide-strip-fill{background:linear-gradient(90deg,rgba(201,162,39,.5),var(--amber))}
-.tide-strip[data-tier="rise"] .tide-strip-label{color:var(--amber)}
-.tide-strip[data-tier="overflow"] .tide-strip-fill{background:linear-gradient(90deg,rgba(217,138,61,.55),#d98a3d)}
-.tide-strip[data-tier="overflow"] .tide-strip-label{color:#d98a3d}
-.tide-strip[data-tier="flood"] .tide-strip-fill{background:linear-gradient(90deg,rgba(217,91,72,.6),#d95b48)}
-.tide-strip[data-tier="flood"] .tide-strip-label{color:#d95b48;animation:tidePulse 2.4s ease-in-out infinite}
-
 .tide-rule-list{display:flex;flex-direction:column;gap:6px;margin:12px 0 4px}
 .tide-rule-row{display:flex;gap:10px;align-items:baseline;padding:6px 9px;border:1px solid rgba(255,255,255,.06);border-radius:2px;background:rgba(255,255,255,.02)}
 .tide-rule-row.now{border-color:rgba(217,138,61,.45);background:rgba(217,138,61,.08)}
@@ -707,6 +694,7 @@ body.mind-episode[data-mind-fx="3"] .game-grid{animation:hueDrift 2.4s ease-in-o
   align-self:center;background:rgba(18,24,31,.96);border:1px solid var(--line-strong);color:var(--parch);
   font-family:var(--sans);font-size:11px;letter-spacing:.04em;padding:8px 14px;border-radius:2px;
   box-shadow:0 12px 30px rgba(0,0,0,.45);animation:toastIn .25s both;text-align:center;
+  pointer-events:auto;
 }
 .toast.toast-info{align-self:stretch;text-align:left;font-size:12px;line-height:1.65;letter-spacing:.02em;padding:10px 14px}
 .toast-info b{color:var(--parch)}
@@ -878,8 +866,6 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   .topbar{padding:8px 10px;flex-wrap:nowrap;gap:8px}
   .topbar-left{gap:6px}
   .topbar-right{flex:1 1 auto;min-width:0;flex-wrap:nowrap;justify-content:flex-end;gap:5px;margin-left:auto}
-  .tide-strip{padding:0 12px 8px;gap:7px}
-  .tide-strip-label{font-size:9px;letter-spacing:.06em}
   .mind-chip{font-size:8px;letter-spacing:.02em;padding:1px 4px;margin-left:4px}
   .day-label{font-size:15px;white-space:nowrap}
   .phase-label{font-size:9px}
@@ -1372,10 +1358,6 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
       </div>
     </header>
     <div class="stats-bar" id="stats-bar"></div>
-    <div class="tide-strip" id="tide-strip" data-tier="calm" onclick="explainTide()" title="点开看看潮位是什么">
-      <div class="tide-strip-track"><div class="tide-strip-fill" id="tide-strip-fill"></div><i class="tide-mark m1"></i><i class="tide-mark m2"></i><i class="tide-mark m3"></i></div>
-      <span class="tide-strip-label" id="tide-strip-label">平静 6</span>
-    </div>
     </div>
 
     <main class="game-grid">
@@ -8034,7 +8016,7 @@ function m_tideNight(day) {
     : '入夜时，水比平时高了一截。远处有些低地，已经看不见了。';
   return {
     title: `潮汛 · 第 ${day} 夜`,
-    text: `${flavor}\n今晚潮会来收一次账。你只有这一夜，决定怎么守。`,
+    text: `${flavor}\n今晚这道潮会涨到最凶。你只有这一夜，决定怎么守。`,
     choices: [
       { label: '加固营地，把桩打深', hint: '木料×2 · 布料×1 · 守住会稳一些', risk: 'cost',
         req: { items: { wood: 2, cloth: 1 } }, cost: { items: { wood: 2, cloth: 1 } },
@@ -8086,7 +8068,7 @@ function m_advanceHooks() {
       M_TIDE_NIGHTS.includes(S.day) && !hasFlag('tidenight_' + S.day)) {
     queueRitual({
       tone: 'flood', kicker: '潮汛', title: '今晚，潮会来',
-      text: '潮位比昨天又高了一点。今晚水会来收一次账——天黑前，把能守的准备做好。'
+      text: '潮位比昨天又高了一点。今晚这道潮会涨到最凶——天黑前，把能守的准备做好。'
     });
   }
   // 老秤的临别礼：第 19 天，若帮过他
@@ -8125,7 +8107,7 @@ function m_openRules(first) {
     <h3>四个数字</h3>
     <p><b>体力</b>见底后硬撑会持续掉健康；<b>饱食</b>见底每夜掉健康；<b>健康</b>归零即死；<b>精神</b>降到 0 开始异常、越负越容易坠入幻境。数字都是越高越好。</p>
     <h3>异潮</h3>
-    <p>顶上那条刻度，是这里的人唯一肯给「它」的名字。别把它当成水——水不会记得你答应过谁、又欠了谁。它只是每天多一分，把看得见的东西一点点交给看不见的：路会改道，人会变脸，昨天还稳的事，今天就开始替你拿主意。潮位越高，日子越紧；帮本地人做好事、应对得当，能临时把它压下去一点，但退得永远比涨得慢。</p>
+    <p>那一直在涨、却没人说得清是什么的东西，是这里的人唯一肯给「它」的名字。别把它当成水——水不会记得你答应过谁、又欠了谁。它只是每天多一分，把看得见的东西一点点交给看不见的：路会改道，人会变脸，昨天还稳的事，今天就开始替你拿主意。潮位越高，日子越紧；帮本地人做好事、应对得当，能临时把它压下去一点，但退得永远比涨得慢。</p>
     <h3>地图与命线</h3>
     <p>打开【地图】能看到黄色实线——那是你这条主线要走的地区；虚线是支线。走完命线，结局才算真正属于你。</p>
     <h3>因果与特质</h3>
@@ -9017,6 +8999,25 @@ function toastDeltas(deltas, title) {
   toastHTML(`<b>${title || '变化'}</b><br>${body}`, 2800);
 }
 
+/* 点了 toast 以外的地方，就把还没散去的 toast 收掉，别让它压着界面 */
+function dismissToasts() {
+  const root = $('toast-root');
+  if (!root) return;
+  root.querySelectorAll('.toast').forEach(t => {
+    if (t.dataset.dismissing) return;
+    t.dataset.dismissing = '1';
+    t.style.transition = 'opacity .3s';
+    t.style.opacity = '0';
+    setTimeout(() => t.remove(), 320);
+  });
+}
+document.addEventListener('click', e => {
+  const root = $('toast-root');
+  if (!root || !root.querySelector('.toast')) return;
+  if (e.target && e.target.closest && e.target.closest('.toast')) return;
+  dismissToasts();
+}, true);
+
 /* ---------------- 效果 / 消耗 ---------------- */
 /* 压潮还是能压，但每天有总额度：好心与应对有用，却挡不住大势。 */
 const TIDE_DROP_CAP = 6;
@@ -9531,31 +9532,17 @@ function renderTop() {
 
 function renderTide() {
   if (!S) return;
-  const abolished = (typeof m_tideAbolished === 'function' && m_tideAbolished());
-  const strip = $('tide-strip');
   const water = $('scene-water');
+  if (!water) return;
+  const abolished = (typeof m_tideAbolished === 'function' && m_tideAbolished());
   if (abolished) {
-    if (strip) strip.hidden = true;
-    if (water) { water.setAttribute('data-tier', 'calm'); water.style.height = '0%'; }
+    water.setAttribute('data-tier', 'calm');
+    water.style.height = '0%';
     return;
   }
-  if (strip) strip.hidden = false;
   const tv = S.tide || 0;
-  const tt = tideTier(tv);
-  if (strip) {
-    strip.setAttribute('data-tier', tt.key);
-    const fill = $('tide-strip-fill');
-    if (fill) fill.style.width = `${tv}%`;
-    const label = $('tide-strip-label');
-    if (label) {
-      const next = tt.key === 'calm' ? 30 : tt.key === 'rise' ? 58 : tt.key === 'overflow' ? 75 : 0;
-      label.textContent = next ? `${tt.label} ${tv} · 距下一阶 ${next - tv}` : `${tt.label} ${tv}`;
-    }
-  }
-  if (water) {
-    water.setAttribute('data-tier', tt.key);
-    water.style.height = `${(tv * 0.26).toFixed(1)}%`;
-  }
+  water.setAttribute('data-tier', tideTier(tv).key);
+  water.style.height = `${(tv * 0.26).toFixed(1)}%`;
 }
 
 function maybeTideIntro() {
@@ -12519,7 +12506,7 @@ function openMenu() {
     <p>每天有 ${S.apMax} 点行动。探索、做出选择、战斗、旅行都会消耗行动点；打开背包、制作、看声望不消耗。行动点用完或你想收工，就点【结束今天】。</p>
     <p>遇到有风险的选择时，会掷一个六面骰，再加上你对应的本事。总点数够高就能成，不够就吃亏——掷骰结果会当场告诉你差多少。职业专属行动在每个探索/遭遇里都能看到。</p>
     <p>声望是“一个地方对你的熟悉程度”，分 5 档：陌生 / 初识 / 熟悉 / 熟络 / 自己人。达到 40 解锁该区域的交易，60 之后在该区域探索会额外获得物资。今日主线的声望目标，跟着你“当前所在的区域”走。</p>
-    <p>「异潮」一天比一天高，顶上那条刻度就是它眼下的潮位。潮位越高，越饿、越睡不安稳、精神越容易崩；有些遭遇只在潮位够高时才会找上你。点一下刻度随时能看。</p>
+    <p>「异潮」一天比一天高。潮位越高，越饿、越睡不安稳、精神越容易崩；有些遭遇只在潮位够高时才会找上你。打开【地图】，能看到它眼下的潮位。</p>
     <p>每个职业都有一摊自己的事：模特的神坛、教师的学堂、小偷的踩点、炊事兵的伙房、老板的经营。用【经营】那一格打开，投钱把它撑起来，每天自动进账；还有一件每天一次的亲手活儿。</p>
     <p>第 ${TOTAL_DAYS} 天结束时会进入各自职业的终局。活下来，然后选择你要成为的人。</p>
     <h3>操作</h3>
