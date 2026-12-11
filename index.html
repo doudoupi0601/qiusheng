@@ -339,6 +339,24 @@ button{font-family:inherit;color:inherit}
 .choice.letter-choice{background:linear-gradient(90deg,rgba(201,162,39,.13),rgba(201,162,39,.035));border-color:rgba(201,162,39,.24);border-left-color:var(--gold)}
 .choice.letter-choice:hover:not(:disabled){background:linear-gradient(90deg,rgba(201,162,39,.22),rgba(201,162,39,.07));border-color:rgba(201,162,39,.45)}
 .choice.letter-choice .choice-label{color:var(--gold-2)}
+/* 「替所有人守这一夜」：全幻境的那一个选项，只用五彩标它 */
+.choice.choice-vision{
+  border:1px solid transparent;
+  border-image:linear-gradient(120deg,#ff5f9e,#ffd166,#7ad17a,#6fb3ff,#b07cff,#ff5f9e) 1;
+  background:linear-gradient(120deg,rgba(255,95,158,.10),rgba(255,209,102,.07),rgba(122,209,122,.07),rgba(111,179,255,.09),rgba(176,124,255,.13));
+  background-size:220% 100%;
+  box-shadow:0 0 18px rgba(176,124,255,.20);
+  animation:fadeUp .45s both,visionChoiceFlow 9s linear infinite;
+}
+.choice.choice-vision:hover:not(:disabled){
+  background:linear-gradient(120deg,rgba(255,95,158,.20),rgba(255,209,102,.14),rgba(122,209,122,.14),rgba(111,179,255,.17),rgba(176,124,255,.24));
+  background-size:220% 100%;
+  box-shadow:0 0 26px rgba(176,124,255,.36),0 0 46px rgba(255,95,158,.16);
+}
+@keyframes visionChoiceFlow{0%{background-position:0% 50%}100%{background-position:220% 50%}}
+.choice.choice-vision .choice-label{color:#f3e3ff}
+.choice.choice-vision .choice-hint{color:#cfc0e0}
+.choice.choice-vision .risk-tag{color:#d8a6ff;border-color:rgba(216,166,255,.45)}
 .choice-label{grid-area:label;font-size:15px;letter-spacing:.02em;color:var(--parch)}
 .choice-hint{grid-area:hint;font-family:var(--sans);font-size:11px;line-height:1.5;color:var(--parch-faint)}
 .risk-tag{grid-area:tag;align-self:center;font-family:var(--sans);font-size:9px;letter-spacing:.12em;padding:3px 6px;border:1px solid;border-radius:1px;white-space:nowrap}
@@ -12364,6 +12382,7 @@ function finaleData() {
       label: '替所有人守这一夜',
       hint: '隐藏结局 · 五页名册都在你手里，你终于看懂了写的是什么',
       risk: 'safe',
+      vision: true,
       fx: fx({ mind: 2 }, {}, {}, ['nightwatch']),
       end: 'nightwatchman'
     });
@@ -12406,7 +12425,7 @@ function renderFinale() {
     }
     const av = choiceAvail(c);
     const b = document.createElement('button');
-    b.className = 'choice risk-' + (c.risk || 'cost');
+    b.className = 'choice risk-' + (c.risk || 'cost') + (c.vision ? ' choice-vision' : '');
     b.disabled = !av.ok || busy || S.ended;
     let hint = c.hint || '';
     if (!av.ok && av.why) hint += ' · ' + av.why;
