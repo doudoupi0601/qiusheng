@@ -103,6 +103,16 @@ button{font-family:inherit;color:inherit}
 .class-card:hover::before{opacity:1}
 .class-card.selected{border-color:var(--gold);box-shadow:0 0 0 1px rgba(201,162,39,.25),0 18px 40px rgba(0,0,0,.45);background:linear-gradient(170deg,rgba(45,42,29,.55),rgba(17,22,29,.98))}
 .class-card.selected::before{opacity:1;width:3px}
+/* 选中职业：卡面右侧让出空白，纵向放「以该职业开局 / 随机开局」；未选中的卡不显示 */
+.class-card .cc-actions{display:none}
+.class-card.selected{padding-right:176px}
+.class-card.selected .cc-actions{
+  display:flex;position:absolute;right:14px;top:16px;bottom:16px;width:150px;
+  flex-direction:column;gap:8px;justify-content:center;z-index:2;
+}
+.cc-actions .btn{width:100%;padding:11px 10px;font-size:12px;line-height:1.5;letter-spacing:.05em;white-space:normal}
+/* 宽屏五列时选中的卡占两格，才有地方放按钮；窄屏本来就整行 */
+@media(min-width:641px){.class-card.selected{grid-column:span 2}}
 .cc-name{font-family:var(--display);font-size:24px;letter-spacing:.08em;margin:2px 0 4px}
 .cc-role{font-family:var(--sans);font-size:11px;letter-spacing:.22em;color:var(--gold-2);opacity:.85;margin-bottom:2px}
 .cc-tag{font-family:var(--sans);font-size:10px;letter-spacing:.18em;color:var(--gold);text-transform:uppercase;opacity:.9}
@@ -902,6 +912,9 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   .start-actions{justify-content:flex-start}
   .class-grid{grid-template-columns:1fr;gap:9px}
   .class-card{display:grid;grid-template-columns:1fr auto;gap:0 10px;padding:14px 14px}
+  .class-card.selected{padding-right:150px}
+  .class-card.selected .cc-actions{width:126px;right:10px;top:12px;bottom:12px;gap:7px}
+  .cc-actions .btn{font-size:11px;padding:9px 8px}
   .cc-name{font-size:21px}
   .cc-stats{display:none}
   .cc-surface{margin-top:6px}
@@ -1411,13 +1424,11 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
       <p class="mode-hint" id="mode-hint">标准：随时存档，死亡可读档重来。</p>
       <div class="class-grid" id="class-grid"></div>
       <div class="start-actions">
-        <button class="btn primary" id="btn-start-selected" disabled>选择职业</button>
-        <button class="btn ghost" id="btn-start-random">随机开局</button>
         <button class="btn ghost" id="btn-continue" hidden>继续上次</button>
+        <button class="btn ghost" id="btn-rules" type="button">玩法手册</button>
+        <button class="btn ghost" id="btn-worldarch" type="button">世界档案</button>
       </div>
       <div class="start-links">
-        <button class="link-btn" id="btn-rules" type="button">玩法手册</button>
-        <button class="link-btn" id="btn-worldarch" type="button">世界档案</button>
         <button class="link-btn d22-entry" id="btn-d22" type="button" hidden>第二十二天</button>
       </div>
       <p class="start-note">5 位角色 · 21 天 · 探索 / 选择 / 行动 / 制作 / 战斗 / 声望</p>
@@ -9889,6 +9900,13 @@ function renderStart() {
       : `<div class="cc-endings"><div class="cc-endings-head cc-endings-none">结局 0/${total} · 还没有走到头</div></div>`;
     const bookBtn = `<button type="button" class="cc-book" data-cls="${c.id}">结局簿 →</button>`;
     const deathBtn = `<div class="cc-deaths"><button type="button" class="cc-death-btn" data-cls="${c.id}">意外终局 ${deaths.length} 次 →</button></div>`;
+    // 选中的职业卡右侧让出空白，纵向放「以该职业开局 / 随机开局」；没选中的卡不显示这两个按钮
+    const actions = selectedClass === c.id
+      ? `<div class="cc-actions">
+           <button type="button" class="btn primary cc-start">以【${c.person}·${c.name}】开局</button>
+           <button type="button" class="btn ghost cc-random">随机开局</button>
+         </div>`
+      : '';
     card.innerHTML =
       `<div class="cc-tag">${c.tag}</div>` +
       `<div class="cc-name">${c.person}</div>` +
@@ -9896,7 +9914,7 @@ function renderStart() {
       `<div class="cc-surface">${c.surface}</div>` +
       `<div class="cc-hook">“${c.hook}”</div>` +
       `<div class="cc-stats">${Object.entries(c.stats).map(([k, v]) => `<span class="cc-stat">${STAT_NAMES[k]} ${v}</span>`).join('')}</div>` +
-      endings + bookBtn + deathBtn;
+      endings + bookBtn + deathBtn + actions;
     card.onclick = () => { selectedClass = c.id; renderStart(); };
     card.onkeydown = (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectedClass = c.id; renderStart(); }
@@ -9910,12 +9928,14 @@ function renderStart() {
     card.querySelectorAll('.cc-death-btn').forEach(btn => {
       btn.onclick = (e) => { e.stopPropagation(); openDeathArchive(c.id); };
     });
+    card.querySelectorAll('.cc-start').forEach(btn => {
+      btn.onclick = (e) => { e.stopPropagation(); startGame(c.id); };
+    });
+    card.querySelectorAll('.cc-random').forEach(btn => {
+      btn.onclick = (e) => { e.stopPropagation(); startGame(pick(Object.keys(CLASSES))); };
+    });
     grid.appendChild(card);
   });
-  const btn = $('btn-start-selected');
-  const cls = selectedClass && CLASSES[selectedClass];
-  btn.disabled = !cls;
-  btn.textContent = cls ? `以【${cls.person}·${cls.name}】开局` : '选择职业';
   const cont = $('btn-continue');
   let save = null;
   try { const raw = localStorage.getItem(SAVE_KEY); if (raw) save = JSON.parse(raw); } catch (e) { save = null; }
@@ -13237,8 +13257,6 @@ function checkNodeUnlocks(silent) {
 
 /* ---------------- 事件绑定 ---------------- */
 function bindUI() {
-  $('btn-start-selected').onclick = () => { if (selectedClass) startGame(selectedClass); };
-  $('btn-start-random').onclick = () => startGame(pick(Object.keys(CLASSES)));
   $('btn-continue').onclick = continueGame;
 
   $('btn-menu').onclick = openMenu;
