@@ -637,6 +637,14 @@ body.mind-episode[data-mind-fx="3"] .stat[data-stat="mind"] .stat-fill{animation
 @keyframes mindPulse{0%,100%{opacity:1}50%{opacity:.45}}
 body.mind-episode[data-mind-fx="3"] .game-grid{animation:hueDrift 2.4s ease-in-out infinite}
 @keyframes hueDrift{0%,100%{filter:none}50%{filter:hue-rotate(-3deg) saturate(1.05)}}
+/* 第二十二天幻境：不论精神值，全程按最重一档放出所有异象 */
+body.mind-episode[data-mind-fx="3"] .modal-day22.modal-d22-live{animation:hueDrift 2.4s ease-in-out infinite}
+body.mind-episode[data-mind-fx="3"] .modal-d22-live .d22-title,
+body.mind-episode[data-mind-fx="3"] .modal-d22-live .d22-desc,
+body.mind-episode[data-mind-fx="3"] .modal-d22-live .d22-last p{
+  animation:textJitter .7s infinite;
+}
+body.mind-episode[data-mind-fx="3"] .modal-d22-live .d22-mind{animation:mindPulse .7s ease-in-out infinite}
 
 /* 只有一个彩色小人：身上带着流动的五彩光
    要么贴在屏幕边缘露出半个身体扭动，要么横向奔跑穿过屏幕。 */
@@ -684,7 +692,12 @@ body.mind-episode[data-mind-fx="3"] .game-grid{animation:hueDrift 2.4s ease-in-o
 @media(prefers-reduced-motion:reduce){
   body[data-mind-fx] .scene-desc,body[data-mind-fx] .scene-title,
   body[data-mind-fx] .stat[data-stat="mind"] .stat-fill,
-  body[data-mind-fx] .game-grid{animation:none!important;filter:none!important}
+  body[data-mind-fx] .game-grid,
+  body[data-mind-fx] .modal-d22-live,
+  body[data-mind-fx] .modal-d22-live .d22-title,
+  body[data-mind-fx] .modal-d22-live .d22-desc,
+  body[data-mind-fx] .modal-d22-live .d22-last p,
+  body[data-mind-fx] .modal-d22-live .d22-mind{animation:none!important;filter:none!important}
   #mind-people{display:none}
 }
 
@@ -9055,7 +9068,10 @@ function m_day22Show() {
     <div class="modal-actions"><button class="btn ghost" onclick="m_day22Exit()">先退出去（进度已存）</button></div>
   </div>`;
   openModal(modalHead('第二十二天', '幻境之下', '这些事，只在潮退之前发生') + body,
-    { wide: true, cls: 'modal-vision modal-day22' });
+    { wide: true, cls: 'modal-vision modal-day22 modal-d22-live' });
+  // 幻境里不看精神值：每一层都按最重一档把异象放全
+  if (typeof renderMindFx === 'function') renderMindFx();
+  if (typeof kickMindFx === 'function') kickMindFx(500);
 }
 function m_day22Dive() {
   const st = m_day22State();
@@ -9119,6 +9135,8 @@ function m_day22ShowDone(first) {
   </div>`;
   openModal(modalHead('第二十二天', '潮退', '没有人走到过这里') + body,
     { wide: true, cls: 'modal-vision modal-day22' });
+  // 潮退了：收掉异象，画面恢复平静
+  if (typeof renderMindFx === 'function') renderMindFx();
 }
 
 </script>
@@ -10066,8 +10084,17 @@ function explainTide() {
      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
 }
 
-/* 精神异常只看精神值本身：精神 ≤0 即异常，跌得越深越重。压力只负责推高幻境出现的频率。 */
+/* 精神异常只看精神值本身：精神 ≤0 即异常，跌得越深越重。压力只负责推高幻境出现的频率。
+   第二十二天的幻境弹窗开着时例外：那里整个就是失常的地方，一律按最重一档放出全部异象。 */
+function inDay22Illusion() {
+  const root = document.getElementById('modal-root');
+  return !!root && !!root.querySelector('.modal.modal-d22-live');
+}
+function mindFxEligible() {
+  return inDay22Illusion() || (!!S && !S.ended);
+}
 function mindFxLevel() {
+  if (inDay22Illusion()) return 3;
   if (!S) return 0;
   const mind = S.stats.mind;
   if (mind <= -50) return 3;   // 几近崩溃
@@ -10100,13 +10127,13 @@ function explainMindFx() {
 /* 精神异象按「发作—恢复—间隔」循环：每次发作一两秒，恢复后随机等 5–15 秒再来。 */
 let mindEpisodeTimer = null, mindNextTimer = null;
 function renderMindFx() {
-  const lvl = S && !S.ended ? mindFxLevel() : 0;
+  const lvl = mindFxEligible() ? mindFxLevel() : 0;
   document.body.dataset.mindFx = String(lvl);
   syncMindLoop(lvl);
 }
 function syncMindLoop(lvl) {
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!S || S.ended || lvl < 1 || reduced) { stopMindLoop(); return; }
+  if (!mindFxEligible() || lvl < 1 || reduced) { stopMindLoop(); return; }
   if (mindEpisodeTimer || mindNextTimer) return;
   scheduleMindEpisode(1200 + Math.random() * 1800);
 }
@@ -10123,7 +10150,8 @@ function stopMindLoop() {
 let mindSpinEls = [];
 function spinRandomText() {
   clearSpinText();
-  const root = document.getElementById('game-screen');
+  // 幻境弹窗开着时，转的是弹窗里的字，而不是背后的游戏界面
+  const root = document.querySelector('#modal-root .modal.modal-d22-live') || document.getElementById('game-screen');
   if (!root) return;
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
   const nodes = [];
@@ -10167,13 +10195,13 @@ function scheduleMindEpisode(delay) {
 }
 /* 切场景 / 关掉全屏遮罩后叫醒循环，避免发作被压在遮罩底下看不到。 */
 function kickMindFx(delay) {
-  if (!S || S.ended || mindFxLevel() < 1) return;
+  if (!mindFxEligible() || mindFxLevel() < 1) return;
   stopMindLoop();
   scheduleMindEpisode(delay == null ? 900 : delay);
 }
 function runMindEpisode() {
   mindNextTimer = null;
-  if (!S || S.ended || mindFxLevel() < 1) { stopMindLoop(); return; }
+  if (!mindFxEligible() || mindFxLevel() < 1) { stopMindLoop(); return; }
   const lvl = mindFxLevel();
   const dur = 1500 + lvl * 450 + Math.random() * 600;
   document.body.classList.add('mind-episode');
@@ -10185,7 +10213,10 @@ function runMindEpisode() {
     const layer = document.getElementById('mind-people');
     if (layer) layer.innerHTML = '';
     clearSpinText();
-    scheduleMindEpisode(5000 + Math.random() * 10000);
+    // 幻境里发作得更密：刚缓过来就再来一次
+    scheduleMindEpisode(inDay22Illusion()
+      ? 2200 + Math.random() * 3800
+      : 5000 + Math.random() * 10000);
   }, dur);
 }
 function spawnMindPeople(lvl, dur) {
@@ -11575,7 +11606,11 @@ function openModal(html, opts) {
   const closeBtn = opts.noClose ? '' : '<button class="modal-close" type="button" aria-label="关闭" onclick="closeModal()">×</button>';
   $('modal-root').innerHTML = `<div class="modal-backdrop"${backdropClick}><div class="modal${opts.wide ? ' wide' : ''}${opts.cls ? ' ' + opts.cls : ''}" onclick="event.stopPropagation()">${closeBtn}${html}</div></div>`;
 }
-function closeModal() { $('modal-root').innerHTML = ''; }
+function closeModal() {
+  $('modal-root').innerHTML = '';
+  // 关掉弹窗后重算异象：离开幻境要立刻收；回到游戏则按真实精神值来
+  if (typeof renderMindFx === 'function') renderMindFx();
+}
 
 function priestModal() {
   const rep = S.rep.island || 0;
