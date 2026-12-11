@@ -978,6 +978,9 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
 .link-btn:hover::after{opacity:.5}
 .link-btn.hard{color:var(--amber)}
 .link-btn.hard::after{opacity:.4}
+/* 封底显影后，标题页直接露出第二十二天的门 */
+.link-btn.d22-entry{color:var(--gold-2)}
+.link-btn.d22-entry::after{opacity:.4}
 .mode-hint{
   display:block;text-align:center;margin:8px auto 24px;max-width:560px;
   font-family:var(--sans);font-size:10.5px;letter-spacing:.05em;
@@ -1383,6 +1386,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
       <div class="start-links">
         <button class="link-btn" id="btn-rules" type="button">玩法手册</button>
         <button class="link-btn" id="btn-worldarch" type="button">世界档案</button>
+        <button class="link-btn d22-entry" id="btn-d22" type="button" hidden>第二十二天</button>
       </div>
       <p class="start-note">5 位角色 · 21 天 · 探索 / 选择 / 行动 / 制作 / 战斗 / 声望</p>
     </div>
@@ -7807,7 +7811,13 @@ function m_progHasLetter(id) {
 function m_progLetterCount() { return M_FRAGMENTS.filter(f => m_progHasLetter(f.id)).length; }
 function m_progAllLetters() { return M_FRAGMENTS.every(f => m_progHasLetter(f.id)); }
 function m_progAnyMainDone() { return M_RING.some(c => m_progMainDone(c)); }
-function m_progFinished() { return m_progLoad().finished; }
+/* 结局簿里只要有一局走到过终局（非「意外终局」），就说明真的活到了最后一天。
+   旧版本没有跨周目 finished 标记，靠这一条兜底，老玩家不会永远卡在「没走完」。 */
+function m_everFinishedRun() {
+  const arch = m_arch();
+  return Object.keys(arch).some(cls => (arch[cls] || []).some(r => r && r.key && r.key !== 'dead'));
+}
+function m_progFinished() { return m_progLoad().finished || m_everFinishedRun(); }
 /* 一局走到结局时，把这一局的信、命线与「活到了第 21 天」记进跨周目进度 */
 function m_progSyncRun(cls) {
   const p = m_progLoad();
@@ -8565,6 +8575,8 @@ function m_worldPageHTML() {
   const bestList = M_RING.map(c => `<span class="best-item${m_has(c, M_BEST_KEY[c]) ? ' got' : ''}">${m_has(c, M_BEST_KEY[c]) ? '✓' : '·'} ${M_CLS_LABEL[c]}·${(ENDINGS[c][M_BEST_KEY[c]] || {}).title || ''}</span>`).join('');
   const metaGot = m_d22Unlocked();
   const viaLetters = metaGot && !m_allBest();
+  const bestCount = M_RING.filter(c => m_has(c, M_BEST_KEY[c])).length;
+  const finishedBefore = m_progFinished();
   const d22 = m_day22State();
   const d22Done = m_day22EverCleared(d22);
   return `
@@ -8589,7 +8601,7 @@ function m_worldPageHTML() {
       <div class="hidden-page${metaGot ? ' got' : ''}${d22Done ? ' d22-cleared' : ''}">
         <div class="hp-title">${metaGot ? M_META_ENDING.title : '？？？'}</div>
         ${!metaGot
-          ? `<p>■■■■ ■■■■：把五个人的最好结局都走一遍，或者活到第二十一天、把五封信都收齐——任一条走通，封底都会显影。</p><div class="best-list">${bestList}</div>`
+          ? `<p>■■■■ ■■■■：把五个人的最好结局都走一遍（${bestCount}/5），或者活到过终局、把五封信都收齐（信 ${m_progLetterCount()}/5 · ${finishedBefore ? '走到过终局' : '还没有一局走到终局'}）——任一条走通，封底都会显影。</p><div class="best-list">${bestList}</div>`
           : (d22Done
             ? `<p class="hp-text">${(viaLetters ? M_META_ENDING.textLetters : M_META_ENDING.text).replace(/\n/g, '<br>')}</p>
                <p class="d22-cleared-note">潮已经退了。此后的每一轮，都不会再涨。</p>
@@ -8607,6 +8619,18 @@ function m_openWorldArchive() {
   openModal(modalHead('世界档案', '还没读完的页', '走到别人的结局里去，字才会浮出来') +
     `<div class="world-archive">${m_worldPageHTML()}</div><div class="modal-actions"><button class="btn primary" onclick="closeModal()">合上</button></div>`,
     { wide: true });
+}
+/* 标题页的「第二十二天」入口：封底显影后直接出现在开始屏，不用先进一局再从菜单里翻。 */
+function m_syncStartD22Link() {
+  const btn = $('btn-d22');
+  if (!btn) return;
+  if (!m_d22Unlocked()) { btn.hidden = true; return; }
+  const st = m_day22State();
+  btn.hidden = false;
+  btn.textContent = m_day22EverCleared(st)
+    ? '第二十二天 · 潮已退'
+    : (st.i > 0 ? `第二十二天 · 第 ${st.i + 1} 层` : '第二十二天');
+  btn.onclick = () => m_startDay22();
 }
 
 /* ------------------------------------------------------------------
@@ -9802,6 +9826,7 @@ function renderStart() {
   grid.innerHTML = '';
   migrateDeathArchive();
   harvestSavedProgress();
+  if (typeof m_syncStartD22Link === 'function') m_syncStartD22Link();
   const archive = loadEndingArchive();
   Object.values(CLASSES).forEach(c => {
     const shownKeys = (typeof m_displayKeys === 'function') ? m_displayKeys(c.id) : null;
