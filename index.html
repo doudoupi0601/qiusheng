@@ -473,6 +473,21 @@ button{font-family:inherit;color:inherit}
 .map-legend i.lg-alt{border-top:2px dashed var(--jade-2)}
 .map-legend i.lg-done{width:13px;height:13px;border-radius:50%;background:#5fae8a}
 .map-legend i.lg-cur{width:10px;height:10px;border-radius:2px;background:var(--gold)}
+.map-legend i.lg-letter{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--gold-2);background:rgba(201,162,39,.16)}
+/* 节点左下角「信」章：金实=已拾得；暗虚线=此地还有一封没找到 */
+.map-letter text{font-family:var(--sans);font-size:10px;font-weight:700;text-anchor:middle;fill:#16120a;pointer-events:none}
+.map-letter.got circle{fill:var(--gold-2);stroke:#f0daa0;stroke-width:1.4}
+.map-letter.got path{stroke:#171208;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.map-letter.missing circle{fill:rgba(18,24,30,.72);stroke:rgba(201,162,39,.6);stroke-width:1.3}
+.map-letter.missing text{fill:rgba(231,199,102,.85)}
+/* 地图里的信件状态一行 */
+.map-letter-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:8px 2px 0;padding:7px 11px;border:1px solid rgba(201,162,39,.18);border-radius:2px;background:rgba(201,162,39,.045);font-family:var(--sans);font-size:11.5px;color:var(--parch-dim)}
+.map-letter-row .mlr-k{color:var(--parch-faint);letter-spacing:.08em;flex:none}
+.map-letter-row .mlr-state{color:var(--parch)}
+.map-letter-row.got{border-color:rgba(143,196,171,.28);background:rgba(143,196,171,.05)}
+.map-letter-row.got .mlr-state{color:var(--jade-2)}
+.map-letter-row.missing .mlr-state{color:var(--gold-2)}
+.map-letter-row .mlr-count{margin-left:auto;color:var(--parch-faint);font-size:11px}
 .region-nodes{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:14px}
 .node-card{border:1px solid rgba(255,255,255,.07);background:rgba(255,255,255,.018);padding:10px 11px;cursor:pointer;transition:.2s;text-align:left}
 .node-card:hover{border-color:var(--line-strong);background:rgba(201,162,39,.045)}
@@ -2372,9 +2387,9 @@ const EVENTS = [
     desc: '灌木丛忽然裂开，一头野猪冲出来，獠牙上挂着泥。它没有立刻冲向你，只是低着头刨地，喉咙里发出很低的响声。',
     choices: [
       { label: '迎面战斗', hint: '进入战斗 · 野猪', risk: 'deadly', combat: 'boar' },
-      { label: '爬上树', hint: '看体力 · 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+      { label: '爬上树', hint: '看体力 · 失败受伤 · 精神 -1', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你抱住树干往上爬。野猪在下面撞了两下，走了。', fx: fx({ stamina: -1 }, {}, {}, []) },
-        fail: { text: '树枝断了。你摔在地上，野猪从你身边冲过去，獠牙划开了你的腿。', fx: fx({ health: -2, stamina: -1 }, {}, {}, []) } },
+        fail: { text: '树枝断了。你摔在地上，野猪从你身边冲过去，獠牙划开了你的腿。', fx: fx({ mind: -1, health: -2, stamina: -1 }, {}, {}, []) } },
       { label: '慢慢后退', hint: '看隐蔽 · 失败进入战斗', risk: 'cost', check: { stat: 'stealth', dc: 5 },
         success: { text: '你一步、一步往后挪，直到它重新低下头。你转身走开。', fx: fx({}, {}, {}, []) },
         fail: { text: '你踩断一根枯枝。野猪抬起头，朝你冲过来。', fx: fx({}, {}, {}, []), combat: 'boar' } }
@@ -2388,9 +2403,9 @@ const EVENTS = [
       { label: '打它', hint: '进入战斗 · 毒蛇', risk: 'deadly', combat: 'snake' },
       { label: '用树枝挑开', hint: '木料 -1 · 安全', risk: 'safe', req: { items: { wood: 1 } }, cost: { items: { wood: 1 } },
         success: { text: '你用树枝把它挑到一边。它顺着草滑走了，没有回头。', fx: fx({}, {}, {}, []) } },
-      { label: '绕过去', hint: '看隐蔽 · 失败被咬', risk: 'cost', check: { stat: 'stealth', dc: 5 },
+      { label: '绕过去', hint: '看隐蔽 · 失败被咬 · 精神 -1', risk: 'cost', check: { stat: 'stealth', dc: 5 },
         success: { text: '你贴着另一边慢慢挪过去。蛇一直没动。', fx: fx({}, {}, {}, []) },
-        fail: { text: '你的脚踝一热。蛇咬完就钻进了石头缝。', fx: fx({ health: -2 }, {}, {}, []) } }
+        fail: { text: '你的脚踝一热。蛇咬完就钻进了石头缝。', fx: fx({ mind: -1, health: -2 }, {}, {}, []) } }
     ]
   },
   {
@@ -2402,12 +2417,12 @@ const EVENTS = [
         success: { text: '你卷起裤管。两个人对视了一眼，把骨杖竖起来，退开了路。', fx: fx({}, {}, { island: 6 }, ['saw_tribe']) } },
       { label: '献上食物', hint: '食物 -1 · 声望 +4', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
         success: { text: '你把食物放在他们脚边。其中一个弯腰捡起来，朝你点了点头。', fx: fx({}, {}, { island: 4 }, ['saw_tribe']) } },
-      { label: '低头让路', hint: '看精神 · 失败挨一下', risk: 'cost', check: { stat: 'mind', dc: 5 },
+      { label: '低头让路', hint: '看精神 · 失败挨一下 · 精神 -1', risk: 'cost', check: { stat: 'mind', dc: 5 },
         success: { text: '你低着头退到路边。他们过去了。', fx: fx({}, {}, { island: 1 }, ['saw_tribe']) },
-        fail: { text: '你退得慢了。骨杖敲在你背上，不重，但很疼。', fx: fx({ health: -1 }, {}, {}, ['saw_tribe']) } },
-      { label: '转身就跑', hint: '看体力 · 失败受伤', risk:'cost', check: { stat: 'stamina', dc: 6 },
+        fail: { text: '你退得慢了。骨杖敲在你背上，不重，但很疼。', fx: fx({ mind: -1, health: -1 }, {}, {}, ['saw_tribe']) } },
+      { label: '转身就跑', hint: '看体力 · 失败受伤 · 精神 -1', risk:'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你跑得很快，身后的鼓声没有追上来。', fx: fx({}, {}, {}, []) },
-        fail: { text: '你跑进一片带刺的灌木，手臂被划了好几道口子。', fx: fx({ health: -1 }, {}, {}, []) } }
+        fail: { text: '你跑进一片带刺的灌木，手臂被划了好几道口子。', fx: fx({ mind: -1, health: -1 }, {}, {}, []) } }
     ]
   },
   {
@@ -2454,11 +2469,11 @@ const EVENTS = [
     choices: [
       { label: '喝水', hint: '淡水 -1 · 解渴', risk: 'safe', req: { items: { water: 1 } }, cost: { items: { water: 1 } },
         success: { text: '水是温的，但你一口气喝掉了。', fx: fx({ food: 1, mind: 1 }, {}, {}, []) } },
-      { label: '挖沙找阴凉', hint: '看体力 · 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+      { label: '挖沙找阴凉', hint: '看体力 · 失败受伤 · 精神 -1', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你在背风处挖出一个浅坑，把身体埋进凉沙里，等到傍晚。', fx: fx({ stamina: 1 }, {}, {}, ['shelter']) },
-        fail: { text: '你挖到手指出血，也没挖到凉的地方。太阳落山时，你已经站不稳了。', fx: fx({ health: -1, stamina: -1 }, {}, {}, []) } },
-      { label: '硬撑', hint: '健康 -1', risk: 'cost',
-        success: { text: '你一直走，直到太阳偏西。你没倒下，但眼前黑了好几次。', fx: fx({ health: -1, stamina: -1 }, {}, {}, []) } }
+        fail: { text: '你挖到手指出血，也没挖到凉的地方。太阳落山时，你已经站不稳了。', fx: fx({ mind: -1, health: -1, stamina: -1 }, {}, {}, []) } },
+      { label: '硬撑', hint: '健康 -1 · 精神 -1', risk: 'cost',
+        success: { text: '你一直走，直到太阳偏西。你没倒下，但眼前黑了好几次。', fx: fx({ mind: -1, health: -1, stamina: -1 }, {}, {}, []) } }
     ]
   },
   {
@@ -2636,9 +2651,9 @@ const TIME_EVENTS = [
       { label: '迎面打', hint: '进入战斗 · 巡逻队', risk: 'deadly', combat: 'patrol' },
       { label: '塞钱换路', hint: '钱 -20', risk: 'cost', req: { money: 20 }, cost: { money: 20 },
         success: { text: '你把钱塞过去。领头的掂了掂，用下巴指了指旁边的路。', fx: fx({}, {}, { here: 1 }, []) } },
-      { label: '钻进阴影里', hint: '看隐蔽 · 失败挨打', risk: 'cost', check: { stat: 'stealth', dc: 6 },
+      { label: '钻进阴影里', hint: '看隐蔽 · 失败挨打 · 精神 -1', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '你贴着墙根屏住呼吸，他们从三步外走过去。', fx: fx({}, {}, {}, []) },
-        fail: { text: '一根长家伙横在你胸口。你被推倒在地，脸上挨了一脚。', fx: fx({ health: -2 }, {}, {}, []) } }
+        fail: { text: '一根长家伙横在你胸口。你被推倒在地，脸上挨了一脚。', fx: fx({ mind: -1, health: -2 }, {}, {}, []) } }
     ]
   },
   {
@@ -2647,8 +2662,8 @@ const TIME_EVENTS = [
     choices: [
       { label: '找块阴凉歇到过午', hint: '体力 +1 · 建个临时阴凉', risk: 'safe',
         success: { text: '你缩进岩缝的阴影里，睡了一小觉。醒来时太阳偏了。', fx: fx({ stamina: 1 }, {}, {}, ['shelter']) } },
-      { label: '硬走', hint: '健康 -1', risk: 'cost',
-        success: { text: '你继续走。皮肤火辣辣的，后来就不疼了——那不是好事。', fx: fx({ health: -1, stamina: -1 }, {}, {}, []) } },
+      { label: '硬走', hint: '健康 -1 · 精神 -1', risk: 'cost',
+        success: { text: '你继续走。皮肤火辣辣的，后来就不疼了——那不是好事。', fx: fx({ mind: -1, health: -1, stamina: -1 }, {}, {}, []) } },
       { label: '撕块布蒙住头脸', hint: '布料 -1 · 避免晒伤', risk: 'safe', req: { items: { cloth: 1 } }, cost: { items: { cloth: 1 } },
         success: { text: '你撕下一块布蒙在头上。闷，但晒不到了。', fx: fx({}, {}, {}, []) } }
     ]
@@ -2657,9 +2672,9 @@ const TIME_EVENTS = [
     id: 'carcass', title: '苍蝇', tag: '探索', weight: 2, time: ['noon'],
     desc: '一头野兽死在沟里，肚子胀得很大，苍蝇嗡嗡地绕着。天热，肉早就变了味。可你确实饿了。',
     choices: [
-      { label: '割点还能吃的', hint: '食物 +2 · 可能生病', risk: 'cost', check: { stat: 'stamina', dc: 6 },
-        success: { text: '你挑着割了几块没那么糟的，用布包起来。今晚有肉了。', fx: fx({}, { food: 2 }, {}, []) },
-        fail: { text: '你刚吃两口，胃就翻了起来，蹲在沟边吐得直不起腰。', fx: fx({ health: -1, food: -1 }, {}, {}, []) } },
+      { label: '割点还能吃的', hint: '食物 +2 · 精神 -1 · 可能生病', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你挑着割了几块没那么糟的，用布包起来。今晚有肉了。', fx: fx({ mind: -1 }, { food: 2 }, {}, []) },
+        fail: { text: '你刚吃两口，胃就翻了起来，蹲在沟边吐得直不起腰。', fx: fx({ mind: -1, health: -1, food: -1 }, {}, {}, []) } },
       { label: '只取骨头来磨刀', hint: '骨刀 +1', risk: 'safe',
         success: { text: '你挑了根最直的骨头，在石头上磨出刃来。', fx: fx({}, { bone_knife: 1 }, {}, []) } },
       { label: '捂着鼻子走开', hint: '安全', risk: 'safe',
@@ -3297,9 +3312,9 @@ const STORY_EVENTS = [
     choices: [
       { label: '转回来，走进部落的火光', hint: '孤岛声望 +7 · 精神 +1', risk: 'safe',
         success: { text: '你在浅水里站到脚发麻，最后还是转身往回走。火光里有人替你留了位置。你坐下时，听见有人轻轻“嗐”了一声，像松了口气。', fx: fx({ mind: 1 }, {}, { island: 7 }, ['md_stayed']) } },
-      { label: '走到水没到腰，再回头', hint: '看体力 · 冷', risk: 'cost', check: { stat: 'stamina', dc: 5 },
+      { label: '走到水没到腰，再回头', hint: '看体力 · 冷 · 失败精神 -1', risk: 'cost', check: { stat: 'stamina', dc: 5 },
         success: { text: '海水冷得像刀。你走到水没到腰的地方，忽然想起你还有一条腿能感觉到冷。你笑起来，转身走回去。', fx: fx({ mind: 1 }, {}, { island: 4 }, ['md_walked_sea']) },
-        fail: { text: '你走得太远，一个浪把你掀翻。你呛着水爬回岸上，膝盖磕出了血。', fx: fx({ health: -1 }, {}, {}, []) } },
+        fail: { text: '你走得太远，一个浪把你掀翻。你呛着水爬回岸上，膝盖磕出了血。', fx: fx({ mind: -1, health: -1 }, {}, {}, []) } },
       { label: '让海把你带走', hint: '孤岛声望 -3 · 精神 +2', risk: 'cost',
         success: { text: '你朝着漆黑的海面走，水漫过腰、漫过胸口。最后一刻你还是停住了——不是为了部落，是忽然想看看明天早上是什么样。你退回来，浑身发抖，可你回来了。', fx: fx({ mind: 2 }, {}, { island: -3 }, ['md_escaped_sea']) } }
     ]
@@ -4121,9 +4136,9 @@ const REGION_EVENTS = [
     id: 'c_powercut', title: '停电的超市', tag: '探索', weight: 2, regions: ['city'],
     desc: '货架倒了一地，应急灯每隔几秒闪一下。冷柜早就化了，可最里面那排罐头被铁栅门锁着，栅门上挂着一把很旧的锁。',
     choices: [
-      { label: '撬铁栅门', hint: '体力 -1 · 食物 +2 · 可能受伤', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'stamina', dc: 6 },
+      { label: '撬铁栅门', hint: '体力 -1 · 食物 +2 · 可能受伤 · 精神 -1', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'stamina', dc: 6 },
         success: { text: '铁栅门被你掰开一条缝。你挤出两罐没胀的罐头，手背蹭掉一块皮。', fx: fx({ health: -1 }, { food: 2 }, {}, []) },
-        fail: { text: '铁栅门纹丝不动，你的掌心被划出一道口子。', fx: fx({ health: -1 }, {}, {}, []) } },
+        fail: { text: '铁栅门纹丝不动，你的掌心被划出一道口子。', fx: fx({ mind: -1, health: -1 }, {}, {}, []) } },
       { label: '开锁', hint: '小偷专属 · 食物 +3', risk: 'safe', classes: ['thief'],
         success: { text: '你听了几秒锁芯的声音，两下就开了。锁比人心好懂。', fx: fx({}, { food: 3, cloth: 1 }, {}, []) } },
       { label: '翻外面的散货', hint: '安全 · 布料/铁片', risk: 'safe',
@@ -4216,9 +4231,9 @@ const REGION_EVENTS = [
     choices: [
       { label: '捡烧过的柴', hint: '木料 +2 · 火种 +1', risk: 'safe',
         success: { text: '烧透的木头一点就着。你抱了一捆，手上全是黑灰。', fx: fx({}, { wood: 2, fire: 1 }, {}, []) } },
-      { label: '采地上的菌子', hint: '看精神 · 食物 +2 · 可能中毒', risk: 'cost', check: { stat: 'mind', dc: 6 },
+      { label: '采地上的菌子', hint: '看精神 · 食物 +2 · 精神 -1 · 可能中毒', risk: 'cost', check: { stat: 'mind', dc: 6 },
         success: { text: '你只采在焦土里长得最正的几种。回去烤了，很香。', fx: fx({}, { food: 2 }, {}, []) },
-        fail: { text: '有一个味道不对劲。你吐了出来，还是难受了一下午。', fx: fx({ health: -1 }, {}, {}, []) } },
+        fail: { text: '有一个味道不对劲。你吐了出来，还是难受了一下午。', fx: fx({ mind: -1, health: -1 }, {}, {}, []) } },
       { label: '指挥他们怎么烧', hint: '炊事兵专属 · 食物 +3', risk: 'safe', classes: ['cook'],
         success: { text: '你认出焦土下埋着的一窝块茎，刨出来能吃。跟着你的人都看傻了：“这也能吃？”', fx: fx({}, { food: 3 }, {}, ['burnt_food']) } }
     ]
@@ -4941,8 +4956,8 @@ const TIDE_EVENTS = [
         success: { text: '你划了块地方，让他们拢起一堆火。女人的孩子睡着了，火光照着几张脏脸。半夜你听见有人轻声说“谢谢”，像怕吵醒谁。', fx: fx({ mind: 1 }, {}, { here: 5 }, ['shared_high'], 0, -4) } },
       { label: '分一碗吃的，但地方不能给', hint: '食物 -1 · 本地声望 +2 · 异潮 -1', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
         success: { text: '你把碗递过去，又指了指坡下的旧棚子。她接了碗，点点头，带着人走了。你看着那点火光挪远，说不上是松了口气还是别的。', fx: fx({}, {}, { here: 2 }, ['gave_bowl'], 0, -1) } },
-      { label: '关起门，谁也别进来', hint: '异潮 +2 · 隐蔽 +1', risk: 'safe',
-        success: { text: '你把声音都挡在门外。久了，外面安静下来，只剩水声。你摸黑坐着，觉得这安静比吵闹还难熬。', fx: fx({ stealth: 1 }, {}, {}, ['turned_away'], 0, 2) } }
+      { label: '关起门，谁也别进来', hint: '异潮 +2 · 隐蔽 +1 · 精神 -1', risk: 'safe',
+        success: { text: '你把声音都挡在门外。久了，外面安静下来，只剩水声。你摸黑坐着，觉得这安静比吵闹还难熬。', fx: fx({ mind: -1, stealth: 1 }, {}, {}, ['turned_away'], 0, 2) } }
     ]
   },
   {
@@ -4954,8 +4969,8 @@ const TIDE_EVENTS = [
         success: { text: '你把桶端平，数着人头一人一捧。轮到你时见了底，你舔了舔干裂的嘴唇，没吭声。那两个人对视一眼，把家伙收了回去。', fx: fx({}, {}, { here: 5 }, ['shared_water'], 0, -3) } },
       { label: '拎起桶站到中间，谁也不许抢', hint: '体力 -1 · 本地声望 +2 · 异潮 -2', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你把桶往地上一墩，站在那儿，谁上前就瞪谁。你腿在抖，可没人看出来。最后水被一小口一小口地分完了。', fx: fx({}, {}, { here: 2 }, ['guarded_water'], 0, -2) } },
-      { label: '趁乱先灌满自己的水壶', hint: '淡水 +1 · 本地声望 -2 · 异潮 +1', risk: 'safe',
-        success: { text: '你蹲下去，背对着他们，把水壶灌满。没人看见。你站起身时，那两个人还在骂，你还跟着骂了两句。', fx: fx({}, { water: 1 }, { here: -2 }, ['stole_water'], 0, 1) } }
+      { label: '趁乱先灌满自己的水壶', hint: '淡水 +1 · 本地声望 -2 · 异潮 +1 · 精神 -1', risk: 'safe',
+        success: { text: '你蹲下去，背对着他们，把水壶灌满。没人看见。你站起身时，那两个人还在骂，你还跟着骂了两句。', fx: fx({ mind: -1 }, { water: 1 }, { here: -2 }, ['stole_water'], 0, 1) } }
     ]
   },
   {
@@ -4978,8 +4993,8 @@ const TIDE_EVENTS = [
     choices: [
       { label: '按人头平分，走不动的也有一份', hint: '食物 -2 · 本地声望 +6 · 精神 +1 · 异潮 -4', risk: 'cost', req: { items: { food: 2 } }, cost: { items: { food: 2 } },
         success: { text: '你把干粮掰成一样大的块，一人一块，连那个男人也有。有人不服，你只说了句“明天轮到谁走不动呢”。没人再吭声。', fx: fx({ mind: 1 }, {}, { here: 6 }, ['ration_fair'], 0, -4) } },
-      { label: '按出力分，自己也拿大的', hint: '食物 +1 · 本地声望 -1 · 异潮 +1', risk: 'safe',
-        success: { text: '你按谁干了活来分。你分给自己最多，理由说得冠冕堂皇。那个男人一块没拿到，蹲在角落里，像件被嫌沉的行李。', fx: fx({}, { food: 1 }, { here: -1 }, ['ration_self'], 0, 1) } },
+      { label: '按出力分，自己也拿大的', hint: '食物 +1 · 本地声望 -1 · 异潮 +1 · 精神 -1', risk: 'safe',
+        success: { text: '你按谁干了活来分。你分给自己最多，理由说得冠冕堂皇。那个男人一块没拿到，蹲在角落里，像件被嫌沉的行李。', fx: fx({ mind: -1 }, { food: 1 }, { here: -1 }, ['ration_self'], 0, 1) } },
       { label: '把自己的那份让给他', hint: '食物 -1 · 本地声望 +4 · 精神 +2 · 异潮 -3', risk: 'cost', req: { items: { food: 2 } }, cost: { items: { food: 1 } },
         success: { text: '你把自己那块塞进他手里，说“我不饿”。他抬头看你，眼睛红得吓人。那天晚上你饿着睡，却睡了这些天最沉的一觉。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['gave_ration'], 0, -3) } }
     ]
@@ -5807,7 +5822,7 @@ const NIGHTS = {
     choices: [
       { label: '检查背包', hint: '精神 +1 · 心里踏实些', fx: fx({ mind: 1 }, {}, {}, ['night_check']), result: '东西没少。包底多了一片用布包着的白色粉末，味道像盐。' },
       { label: '回想白天的路', hint: '精神 +2 · 记住路线', fx: fx({ mind: 2 }, {}, {}, ['route_known']), result: '你闭着眼把白天的路线又走了一遍，连哪块石头是松的都记得。' },
-      { label: '继续睡', hint: '体力 +2', fx: fx({ stamina: 2 }, {}, {}, []), result: '你决定什么都不想。天亮时，体力回来了大半。' }
+      { label: '继续睡', hint: '体力 +2 · 精神 -1', fx: fx({ mind: -1, stamina: 2 }, {}, {}, []), result: '你决定什么都不想。天亮时，体力回来了大半。' }
     ]
   },
   3: {
@@ -5816,7 +5831,7 @@ const NIGHTS = {
     choices: [
       { label: '磨好武器 / 准备好', hint: '体力 +1 · 精神 +1 · 准备', fx: fx({ stamina: 1, mind: 1 }, {}, {}, ['prepared']), result: '你把石头磨尖，把绳子重新系紧。你能感觉到自己的手很稳。' },
       { label: '向这片地方低声开口', hint: '精神 +2 · 本地声望 +3', fx: fx({ mind: 2 }, {}, { here: 3 }, []), result: '你对着火说了几句没人听的话。火把你的影子投得很长。' },
-      { label: '睡到天亮', hint: '体力 +2', fx: fx({ stamina: 2 }, {}, {}, []), result: '你睡着了。梦里很安静，像下了一场小雨。' }
+      { label: '睡到天亮', hint: '体力 +2 · 精神 -1', fx: fx({ mind: -1, stamina: 2 }, {}, {}, []), result: '你睡着了。梦里很安静，像下了一场小雨。' }
     ]
   },
   4: {
@@ -5937,7 +5952,7 @@ const LATE_NIGHTS = [
         fx: fx({ stamina: 2, mind: 1 }, {}, {}, []), result: '你煮了很小的一锅，很淡，可喝下去整个人都热了。' },
       { label: '喝口水顶着', hint: '淡水 -1 · 精神 +1', risk: 'cost', req: { items: { water: 1 } }, cost: { items: { water: 1 } },
         fx: fx({ mind: 1 }, {}, {}, []), result: '你灌了点水，把饿压下去。胃还是空的，但至少不叫了。' },
-      { label: '饿着睡过去', hint: '健康 -1 · 精神 +1 · 磨硬了骨头', risk: 'cost', fx: fx({ health: -1, mind: 1 }, {}, {}, ['hardened']), result: '你把自己蜷起来，饿得睡不着，就数着房顶的裂纹，数到天亮。' }
+      { label: '饿着睡过去', hint: '健康 -1 · 精神 -1 · 磨硬了骨头', risk: 'cost', fx: fx({ mind: -1, health: -1 }, {}, {}, ['hardened']), result: '你把自己蜷起来，饿得睡不着，就数着房顶的裂纹，数到天亮。' }
     ] },
   { title: '多了一个呼吸', text: '你听见身边多了一个人的呼吸。他睡得很沉，像是终于找到了能睡的地方。',
     choices: [
@@ -7262,7 +7277,7 @@ function storySceneHint() {
 
 /* ------------------------------------------------------------------
  *  一、世界正典 · 五环揭示
- *  「潮来点名，每二十一日一次。」名册分五卷，
+ *  「每二十一日，总有人被点走。」名册分五卷，
  *  一卷的支线结局会照亮下一卷的一页，首尾相接成环。
  * ------------------------------------------------------------------ */
 const M_RING = ['model', 'teacher', 'boss', 'thief', 'cook'];
@@ -7291,16 +7306,16 @@ const M_LEDGERS = {
   model: {
     name: '留人', title: '模特 · 留人',
     segs: [
-      { unlock: 'main', text: '潮不是水，是一遍遍点名。它每二十一日点一次。被点走的会写进册子，留下的，也得留名。' },
+      { unlock: 'main', text: '潮不是水。每过二十一日，它就来一回，岸上总会少几个人——躲不掉，像被点了名。被带走的写进册子，留下的，也得留名。' },
       { unlock: 'alt', text: '骨椅四条腿，是四个神使的腿。她们替人顶名，一条一条顶进去。最后一条，空着。' },
-      { unlock: 'prevAlt', text: '上一本名册的边角，只剩一行：「饭分到最后一个人手里，名册就点不到他了。」' }
+      { unlock: 'prevAlt', text: '上一本名册的边角，只剩一行：「饭分到最后一个人手里，名册上就留不下他的名字。」' }
     ]
   },
   teacher: {
     name: '记名', title: '教师 · 记名',
     segs: [
-      { unlock: 'main', text: '城里有本旧花名册，从来不上交。只要人数点不清，潮就点不齐这一遍名。' },
-      { unlock: 'alt', text: '墙上那两个字「别跪」，是上一次点名之前写的。写字的人没能把这堂课上完，名字被点进了名册，再没出来。' },
+      { unlock: 'main', text: '城里有本旧花名册，从来不上交。只要人数点不清，这一遍的名就凑不齐。' },
+      { unlock: 'alt', text: '墙上那两个字「别跪」，是上一次点名之前写的。写字的人没能把这堂课上完，名字进了名册，再没出来。' },
       { unlock: 'prevAlt', text: '模特把一条腿留在了岛上。潮收下的不是那条腿，是「还愿意留下」的那个念头。' }
     ]
   },
@@ -7308,7 +7323,7 @@ const M_LEDGERS = {
     name: '结账', title: '老板 · 结账',
     segs: [
       { unlock: 'main', text: '海上的账记得最清楚。谁替谁垫了多少，都写在货单的背面。' },
-      { unlock: 'alt', text: '有人把收上来的束脩原样又分了下去。潮点走的，恰恰是把账还平的那个人。' },
+      { unlock: 'alt', text: '有人把收上来的束脩原样又分了下去。被带走的，恰恰是把账还平的那个人。' },
       { unlock: 'prevAlt', text: '洞壁上的名字，和货单背面的字是同一手。同一个人，在这两头落笔。' }
     ]
   },
@@ -7325,7 +7340,7 @@ const M_LEDGERS = {
     segs: [
       { unlock: 'main', text: '救灾粮的每一袋，都记着一个名字。谁分了、谁没分，锅底都记着。' },
       { unlock: 'alt', text: '上游粮仓每一袋米上都标着名字。分饭的人，总是先念名字，再舀。' },
-      { unlock: 'prevAlt', text: '有一只碗的底上刻着一个名字——那是上一轮点名里，没被点走的那个人。' }
+      { unlock: 'prevAlt', text: '有一只碗的底上刻着一个名字——上一轮少的那几个里，他躲了过去。' }
     ]
   }
 };
@@ -7346,7 +7361,7 @@ const M_ANNOTATIONS = [
   { fromCls: 'thief', fromKey: 'backtosea', toCls: 'cook', toKey: 'lastmeal', text: '还回海里的圣物被浪推到上游，分饭的人捞起它时，它身上还缠着一截退潮的绳。' },
   { fromCls: 'cook', fromKey: 'desertpot', toCls: 'model', toKey: 'queen', text: '骨椅最旧的那条腿，木纹里嵌着一粒沙。独腿女王坐上它时，听见有人在她耳边说：这锅粥，分完了。' },
   { fromCls: 'cook', fromKey: 'greenporridge', toCls: 'model', toKey: 'priestess', text: '神使接过的最后一块祭肉，撕开时掉出一粒米。有人曾在绿叶底下熬过一锅粥，把名字都分进了碗里。' },
-  { fromCls: 'cook', fromKey: 'darkstove', toCls: 'model', toKey: 'survivor', text: '活下来的女人多盛的那一碗，碗底刻着一个名字——上一轮点名里，那个留在黑暗里没被点走的人。' }
+  { fromCls: 'cook', fromKey: 'darkstove', toCls: 'model', toKey: 'survivor', text: '活下来的女人多盛的那一碗，碗底刻着一个名字——上一轮里，那个留在黑暗里、躲过一劫的人。' }
 ];
 
 /* 结局里埋的钩子：主线结局各一句，五职业的死亡共用一句。只在首次读结局时追加，不改写原文。 */
@@ -7372,9 +7387,9 @@ const M_HOOKS = {
     wanted: '通缉令上你的脸，越描越不像。到最后连画它的人也认不出。洞里的那座石台，仍旧空着。'
   },
   cook: {
-    lastmeal: '锅底结着一层锅巴，抠开来看，下面刻着一行字：「上一轮，只点走了四个。」',
+    lastmeal: '锅底结着一层锅巴，抠开来看，下面刻着一行字：「上一轮，只少了四个。」',
     leader: '水源边有一只空锅。锅底朝上扣着，刻着四个字：「分完了，就别回头。」',
-    alone: '你把锅刷得很干净。锅底那行字被刷掉一半，只剩「点走了四个」。你数着剩下的日子，没数出第五个。'
+    alone: '你把锅刷得很干净。锅底那行字被刷掉一半，只剩「少了四个」。你数着剩下的日子，没数出第五个。'
   }
 };
 const M_HOOK_DEAD = '远处的水退了一点，又涨了回来。像有人翻过一页名册，没有找到你的名字。';
@@ -7506,6 +7521,29 @@ function m_openLetter(id) {
     </div>`;
   openModal(modalHead('未寄出的信', f.name, '字迹被水洇开，像写给一个到不了的人') + body, { wide: true, cls: 'modal-letter' });
 }
+/* 地图上这封信的状态：每个区域节点挂一枚「信」角标，面板里再明确写一句。 */
+function m_letterRegion(id) { return M_FRAGMENTS.find(f => f.region === id) || null; }
+function m_letterBadgeSVG(id) {
+  const p = (typeof MAP_POS !== 'undefined') ? MAP_POS[id] : null;
+  const f = m_letterRegion(id);
+  if (!p || !f) return '';
+  const got = itemCount(f.id) >= 1;
+  const bx = p.x - 26, by = p.y + 27, r = 10;
+  const mark = got ? '<path d="M' + (bx - 4) + ' ' + by + ' l3 3.2 l5 -6" fill="none"></path>' : '<text x="' + bx + '" y="' + (by + 4) + '">信</text>';
+  return `<g class="map-letter ${got ? 'got' : 'missing'}" pointer-events="none"><circle cx="${bx}" cy="${by}" r="${r}"${got ? '' : ' stroke-dasharray="3 3"'}></circle>${mark}</g>`;
+}
+function m_letterMapRow(cur) {
+  const gotN = M_FRAGMENTS.filter(f => itemCount(f.id) >= 1).length;
+  const here = m_letterRegion(cur);
+  let state = '此地没有信', cls = 'none';
+  if (here) {
+    if (itemCount(here.id) >= 1) { state = '此地的信已拾得'; cls = 'got'; }
+    else { state = '此地还有一封信没找到 · 多在附近探索'; cls = 'missing'; }
+  }
+  const left = M_FRAGMENTS.filter(f => itemCount(f.id) === 0).map(f => REGIONS[f.region].name);
+  const leftTxt = left.length ? ` · 还差：${left.join('、')}` : ' · 五封已收齐';
+  return `<div class="map-letter-row ${cls}"><span class="mlr-k">未寄出的信</span><span class="mlr-state">${state}</span><span class="mlr-count">已收齐 ${gotN} / 5${leftTxt}</span></div>`;
+}
 
 /* 信的事件：五个区域各一封，拿到即写入 quest 物品 */
 const M_FRAG_EVENTS = [
@@ -7625,21 +7663,21 @@ function m_endingIsFake(cls, key) {
 const M_REVEAL_LINES = {
   model: {
     queen: '你数清了骨椅上的刻痕：每二十一天，添一道。这一轮要留下谁，名册上早就写好了。',
-    priestess: '你留下了，却没有名字。部落的人说，没有名字的人，潮点不到——这也是一种活法。',
+    priestess: '你留下了，却没有名字。部落的人说，没有名字的人，潮带不走——这也是一种活法。',
     survivor: '你走出部落时没有回头。身后有人开始敲鼓，像在清点人头。你数了数自己：一个人，名册上只占一行。',
     flatleg: '平地上，你学会了用木头腿走路。孩子问你疼不疼，你没回答——你终于不用再当谁的神使了。',
     greenidol: '石像底座下压着一页名册，名字一栏空着。你替它填上自己的名字，潮声停了半拍。',
     bonestatue: '你把火把留在石像脚边。走出洞口时回头看了一眼——石像的腿，比你少一条。',
-    nightwatchman: '五页名册拼在一起，缺的那一角终于对上：每二十一日点一次名，点的是名字还留在岸上的人。你守住了这一夜，涨潮的数目第一次对不上。'
+    nightwatchman: '五页名册拼在一起，缺的那一角终于对上：每二十一日，名册就翻过一遍——翻过的是名字还留在岸上的人。你守住了这一夜，涨潮的数目第一次对不上。'
   },
   teacher: {
     fire: '孩子们学会写的第一个词是「别跪」。你把花名册念到最后，发现少一个名字——那个空位，是潮留下的。',
     honest: '你没有交出标准答案。走出校门时，墙上那句「别跪」后面多了一行小字：第二十一天，别数人头。',
     survivor: '课本只剩半本，你把它收好，决定明天继续上课——只要还有人听课，这间教室就不在名册上。',
-    seaclass: '海边的教室没有墙。你给上不了岸的孩子上课，点名从不报总数——数不清，它就点不全。',
+    seaclass: '海边的教室没有墙。你给上不了岸的孩子上课，点名从不报总数——数不清，这一遍就凑不齐。',
     shiplesson: '船开走的时候，你把最后一课压在甲板缝里。那页纸后来被人捡走，夹进了名册——那一页上，写着你的名字。',
     cavename: '洞壁上的名字，你一个个念过去。念到第五个，火把灭了——那个人，还没被写上去。',
-    nightwatchman: '五页名册拼在一起，缺的那一角终于对上：每二十一日点一次名，点的是名字还留在岸上的人。你守住了这一夜，涨潮的数目第一次对不上。'
+    nightwatchman: '五页名册拼在一起，缺的那一角终于对上：每二十一日，名册就翻过一遍——翻过的是名字还留在岸上的人。你守住了这一夜，涨潮的数目第一次对不上。'
   },
   boss: {
     lord: '你买下整支船队，也买下他们的沉默。货单背面，收税人那栏原来是空的，被你自己签上了名字。',
@@ -7648,25 +7686,25 @@ const M_REVEAL_LINES = {
     bonecoin: '骨币换走的东西，最后用命还了回来。你终于明白，海上最贵的一笔，是替别人垫的那一笔。',
     junglebuyer: '林子里那个买主，买的不是圣物，是一个替死的人。你把东西放下，转身时潮退了一寸。',
     shadowledger: '你烧掉那本账，灰烬里浮出一行字：账烧得掉，欠的烧不掉。第二天，潮照样来了。',
-    nightwatchman: '五页名册拼在一起，缺的那一角终于对上：每二十一日点一次名，点的是名字还留在岸上的人。你守住了这一夜，涨潮的数目第一次对不上。'
+    nightwatchman: '五页名册拼在一起，缺的那一角终于对上：每二十一日，名册就翻过一遍——翻过的是名字还留在岸上的人。你守住了这一夜，涨潮的数目第一次对不上。'
   },
   thief: {
     righteous: '石台上的缺口合上了。收圣物的人说：借走的东西还回来，名字就能从名册上划掉。',
     wanted: '你把圣物换成一袋钱，连夜出洞。通缉令上的脸越描越不像——潮认不出你，你也快认不出自己。',
-    shadow: '你谁也没信，谁也没信你。你活下来了，像一道影子——影子没有名字，潮点不到。',
+    shadow: '你谁也没信，谁也没信你。你活下来了，像一道影子——影子没有名字，潮带不走。',
     nightwatch: '你守了一夜没合眼。天亮时水面退到最低——原来守夜的人，是替所有人按住那一页名册、不让它落笔的人。',
     tombkeeper: '陵墓里的名册记着每一任守陵人。你翻到最后一页，发现自己的名字早就被写好了。',
     backtosea: '你把圣物还回海里。浪推着它往上游去——有些东西，不还回原处，就永远不算完。',
-    nightwatchman: '五页名册拼在一起，缺的那一角终于对上：每二十一日点一次名，点的是名字还留在岸上的人。你守住了这一夜，涨潮的数目第一次对不上。'
+    nightwatchman: '五页名册拼在一起，缺的那一角终于对上：每二十一日，名册就翻过一遍——翻过的是名字还留在岸上的人。你守住了这一夜，涨潮的数目第一次对不上。'
   },
   cook: {
-    lastmeal: '你把最后一袋粮分成七份。锅底刻着一行小字：上一轮只点走四个——所以这一轮，别让第五个人饿着。',
-    leader: '你带他们找到新的水源。锅底那行字被水汽熏开：分饭的人，潮不点他的名。',
-    alone: '你给自己煮了一碗粥，味道很淡。锅底还剩半行字：点走了四。你数着剩下的日子，没数出第五个。',
+    lastmeal: '你把最后一袋粮分成七份。锅底刻着一行小字：上一轮只少了四个——所以这一轮，别让第五个人饿着。',
+    leader: '你带他们找到新的水源。锅底那行字被水汽熏开：分饭的人，潮带不走。',
+    alone: '你给自己煮了一碗粥，味道很淡。锅底还剩半行字：少了四个。你数着剩下的日子，没数出第五个。',
     desertpot: '沙里埋的锅里没有粮，只有一张名单。四个名字被划掉了，第五个还空着——留给下一个分饭的人。',
     greenporridge: '绿叶底下那锅粥，你分完了。锅底的字被煮化了，只剩一个数：4。',
     darkstove: '黑暗里的灶还热着。你伸手去够锅，摸到的是一页名册——上面写着你的名字，笔画还没干。',
-    nightwatchman: '五页名册拼在一起，缺的那一角终于对上：每二十一日点一次名，点的是名字还留在岸上的人。你守住了这一夜，涨潮的数目第一次对不上。'
+    nightwatchman: '五页名册拼在一起，缺的那一角终于对上：每二十一日，名册就翻过一遍——翻过的是名字还留在岸上的人。你守住了这一夜，涨潮的数目第一次对不上。'
   }
 };
 function m_revealHTML(cls, key) {
@@ -7708,7 +7746,7 @@ const M_CHAPTER_REVEALS = {
   cook: [
     '大锅底下刻着一行字，被烟熏得看不清：收走了四。',
     '逃难的人说，潮来之前，会有人挨家挨户地数碗。',
-    '你给所有人盛饭，从不报总数。老人们说，这样潮就点不清人头。',
+    '你给所有人盛饭，从不报总数。老人们说，这样那个数就凑不齐。',
     '上游粮仓每一袋都写着名字。有一袋上的名字，被人用指甲抠掉了。',
     '锅底的字你终于看全了：上一轮，只收走了四份。还差一份。'
   ]
@@ -8127,8 +8165,8 @@ const M_CANON = [
   { need: 1, text: '你在不止一个地方，见过同一种字迹。像有人替这片海，记着一本名册。' },
   { need: 3, text: '名册上记的不是欠下的东西，是名字。念到谁，谁就少一个。' },
   { need: 5, text: '它不是水。水不会记得谁说过要回来，又没有回来。' },
-  { need: 8, text: '它每二十一日点一次名。这一轮没点到的，下一轮接着点。' },
-  { need: 12, text: '上一轮，它只点走了四个。所以这一轮，潮更高。' }
+  { need: 8, text: '它每二十一日来一回。这一轮躲过去的，下一轮未必躲得过。' },
+  { need: 12, text: '上一轮，它只带走了四个。所以这一轮，潮更高。' }
 ];
 function m_realEndingCount() {
   const arch = m_arch();
@@ -10506,6 +10544,7 @@ function openMap() {
       <circle cx="${p.x}" cy="${p.y}" r="36"></circle>
       <text x="${p.x}" y="${p.y + 5}" class="map-node-name">${REGIONS[id].name}</text>
       ${storyMapBadgeSVG(id)}
+      ${m_letterBadgeSVG(id)}
       ${curTag}
     </g>`;
   });
@@ -10534,8 +10573,9 @@ function openMap() {
     ? ' · 低处已经待不住人了'
     : tideNowT.key === 'overflow' ? ' · 今夜没有营地，健康会被潮气啃掉' : '';
   const body = `${svg}
-    <div class="map-legend"><span><i class="lg-route"></i>命线路线</span><span><i class="lg-alt"></i>支线</span><span><i class="lg-done"></i>剧情已走完</span><span><i class="lg-cur"></i>你在这里</span></div>
+    <div class="map-legend"><span><i class="lg-route"></i>命线路线</span><span><i class="lg-alt"></i>支线</span><span><i class="lg-done"></i>剧情已走完</span><span><i class="lg-letter"></i>未寄出的信</span><span><i class="lg-cur"></i>你在这里</span></div>
     <div class="travel-tide" onclick="explainTide()">异潮 ${tideNow} · ${tideNowT.label}${tideWarn}<i>看详情 →</i></div>
+    ${m_letterMapRow(cur)}
     ${storyMapPanel()}
     <h3>${REGIONS[cur].name} · 可探索地点</h3>
     <div class="region-nodes">${cards}</div>
