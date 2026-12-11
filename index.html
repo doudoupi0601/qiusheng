@@ -11754,7 +11754,15 @@ function useItem(id) {
   renderPanels();
   syncDailyQuest(true);
   autosave();
+  // 重新渲染背包时保住原来的滚动位置，方便连续使用同一样东西
+  const modal = document.querySelector('#modal-root .modal');
+  const keepTop = modal ? modal.scrollTop : 0;
   openInventory();
+  const reopened = document.querySelector('#modal-root .modal');
+  if (reopened) {
+    reopened.scrollTop = keepTop;
+    requestAnimationFrame(() => { if (reopened.isConnected) reopened.scrollTop = keepTop; });
+  }
 }
 
 function recipeKnown(id) {
