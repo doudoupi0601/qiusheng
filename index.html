@@ -125,6 +125,15 @@ button{font-family:inherit;color:inherit}
 .cc-ending:hover{background:rgba(201,162,39,.18);border-color:var(--gold);color:var(--parch)}
 .cc-ending.dead{color:var(--blood-2);border-color:rgba(155,59,55,.42);background:rgba(155,59,55,.08)}
 .cc-ending.dead:hover{background:rgba(155,59,55,.16);border-color:var(--blood-2);color:var(--parch)}
+/* 幻境结局：和五彩小人同一套颜色，不解释 */
+.cc-ending.fake,.book-slot.fake .book-title{
+  background:linear-gradient(100deg,#ff8fbe,#ffd166,#7ad17a,#6fb3ff,#b07cff,#ff8fbe);
+  background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:fakeTitleFlow 7s linear infinite;
+}
+.cc-ending.fake{border-color:rgba(176,124,255,.45)}
+.cc-ending.fake:hover{border-color:rgba(255,209,102,.6)}
 .start-actions{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
 .btn{
   border:1px solid var(--line-strong);background:transparent;color:var(--parch);
@@ -401,6 +410,30 @@ button{font-family:inherit;color:inherit}
   50%{box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 52px rgba(111,179,255,.38),0 0 100px rgba(255,209,102,.22)}
 }
 
+/* 幻境结局：不写缘由，只用五彩框体告诉玩家——这一页，人其实没有醒。
+   和幻境弹窗同一套颜色，比它更慢、更亮。 */
+.modal.modal-ending-fake{
+  border:3px solid transparent;
+  border-image:conic-gradient(from 210deg,#ff5f9e,#ffd166,#7ad17a,#6fb3ff,#b07cff,#ff5f9e) 1;
+  box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 44px rgba(176,124,255,.34),0 0 96px rgba(255,95,158,.2);
+  animation:modalIn .3s cubic-bezier(.22,.8,.25,1) both,fakeEndingGlow 5.4s ease-in-out infinite;
+}
+@keyframes fakeEndingGlow{
+  0%,100%{box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 44px rgba(176,124,255,.34),0 0 96px rgba(255,95,158,.2)}
+  33%{box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 54px rgba(111,179,255,.4),0 0 104px rgba(122,209,122,.22)}
+  66%{box-shadow:0 40px 100px rgba(0,0,0,.7),0 0 58px rgba(255,209,102,.38),0 0 110px rgba(255,95,158,.24)}
+}
+.modal.modal-ending-fake .modal-kicker{color:#d8a6ff}
+.modal.modal-ending-fake .ending-title{
+  background:linear-gradient(110deg,#ff8fbe,#ffd166,#7ad17a,#6fb3ff,#b07cff,#ff8fbe);
+  background-size:300% 100%;
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  animation:fakeTitleFlow 7s linear infinite;
+}
+@keyframes fakeTitleFlow{to{background-position:300% 0}}
+.modal.modal-ending-fake .ending-stat b{color:#e7c766}
+.modal.modal-ending-fake .ending-text{color:#d9dfe7}
+
 /* map */
 .map-wrap{position:relative;border:1px solid rgba(255,255,255,.06);background:radial-gradient(600px 400px at 50% 45%,rgba(33,57,55,.25),rgba(9,13,17,.5));padding:6px}
 .map-svg{display:block;width:100%;height:auto;max-height:min(500px,58vh);overflow:visible}
@@ -671,9 +704,11 @@ body.mind-episode[data-mind-fx="3"] .game-grid{animation:hueDrift 2.4s ease-in-o
 .day-overlay{position:fixed;inset:0;z-index:110;background:radial-gradient(1200px 700px at 50% 30%,#0d1218,#05070a 70%);display:flex;align-items:center;justify-content:center;padding:24px;animation:fadeIn .6s both}
 .day-overlay-inner{text-align:center;max-width:600px;position:relative}
 .day-overlay-ornament{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:18px;animation:fadeIn .8s both}
-.do-line{display:block;width:74px;height:1px;background:linear-gradient(90deg,transparent,rgba(201,162,39,.5))}
+.do-line{display:block;width:74px;height:1px;background:linear-gradient(90deg,transparent,rgba(201,162,39,.5));transform-origin:center;animation:lineGrow .9s .15s both}
 .do-line:last-child{background:linear-gradient(90deg,rgba(201,162,39,.5),transparent)}
-.do-diamond{width:6px;height:6px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 12px rgba(201,162,39,.6)}
+.do-diamond{width:6px;height:6px;background:var(--gold);transform:rotate(45deg);box-shadow:0 0 12px rgba(201,162,39,.6);animation:diamondPulse 3.2s ease-in-out infinite}
+@keyframes lineGrow{from{transform:scaleX(0);opacity:0}to{transform:scaleX(1);opacity:1}}
+@keyframes diamondPulse{0%,100%{box-shadow:0 0 12px rgba(201,162,39,.6)}50%{box-shadow:0 0 22px rgba(201,162,39,.95)}}
 .day-overlay-kicker{font-family:var(--sans);font-size:11px;letter-spacing:.34em;text-transform:uppercase;color:var(--gold);opacity:.85;margin-bottom:12px;animation:fadeUp .8s .05s both}
 .day-overlay-kicker:empty{display:none}
 .day-overlay-day{font-family:var(--display);font-size:clamp(40px,7.5vw,64px);letter-spacing:.1em;color:var(--gold);text-shadow:0 0 40px rgba(201,162,39,.25);animation:fadeUp .9s both;line-height:1.15}
@@ -968,6 +1003,31 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
 .ending-notes{margin-top:17px;border-top:1px dashed rgba(201,162,39,.25);padding-top:12px}
 .ending-notes p{margin:7px 0 0;font-size:12.5px;line-height:1.9;color:var(--parch-faint);font-style:italic}
 .ending-hard{margin:15px 0 0;font-family:var(--sans);font-size:11px;letter-spacing:.05em;color:var(--amber)}
+/* 真实结局里的一页解谜：慢一步浮现，像把纸从水里捞起来 */
+.ending-reveal{
+  margin-top:17px;padding:13px 15px;border:1px solid rgba(201,162,39,.34);border-left:3px solid var(--gold);
+  background:linear-gradient(170deg,rgba(201,162,39,.09),rgba(20,26,34,.4));
+  animation:fadeUp .9s .45s both;
+}
+.ending-reveal .er-kicker{
+  font-family:var(--sans);font-size:9.5px;letter-spacing:.24em;color:var(--gold);
+  text-transform:uppercase;opacity:.9;
+}
+.ending-reveal p{
+  margin:7px 0 0;font-family:var(--display);font-size:14.5px;line-height:1.95;letter-spacing:.03em;
+  color:var(--parch);
+}
+/* 结局标题与正文的入场：只用在结局这一屏 */
+.modal .ending-title{animation:endingTitleIn .85s cubic-bezier(.22,.8,.25,1) both}
+.modal .ending-text{animation:fadeUp .9s .12s both}
+.modal .ending-stats{animation:fadeUp .9s .3s both}
+@keyframes endingTitleIn{
+  0%{opacity:0;transform:translateY(10px);letter-spacing:.24em;filter:blur(2px)}
+  60%{filter:blur(0)}
+  100%{opacity:1;transform:none;letter-spacing:.08em}
+}
+/* 五彩结局的标题不参与金色模糊入场，改用颜色流动 */
+.modal.modal-ending-fake .ending-title{animation:fakeTitleFlow 7s linear infinite}
 
 /* ---- 死亡复盘 ---- */
 .death-recap{
@@ -996,6 +1056,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   background:linear-gradient(170deg,rgba(27,34,44,.55),rgba(14,19,25,.68));
 }
 .world-canon p{margin:10px 0 0;font-size:13px;line-height:1.95;color:var(--parch-dim)}
+.world-canon p.wc-more{margin-top:11px;font-family:var(--sans);font-size:11px;line-height:1.7;color:var(--parch-faint);opacity:.7}
 .wc-chain{
   margin-top:13px!important;padding-top:11px;border-top:1px dashed rgba(201,162,39,.25);
   font-family:var(--display);font-size:13.5px;letter-spacing:.03em;color:var(--gold-2);
@@ -1057,6 +1118,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
 .book-slot{display:flex;align-items:baseline;gap:9px;padding:7px 0;border-bottom:1px dashed rgba(255,255,255,.05)}
 .book-mark{flex:none;width:14px;font-family:var(--sans);color:var(--parch-faint)}
 .book-slot.got .book-mark{color:var(--jade-2)}
+.book-slot.fake .book-mark{color:#b07cff}
 .book-title{flex:none;font-size:13.5px;letter-spacing:.08em;color:var(--parch-faint)}
 .book-slot.got .book-title{color:var(--parch)}
 .book-clue{margin-left:auto;text-align:right;font-family:var(--sans);font-size:10px;line-height:1.6;color:var(--parch-faint);opacity:.55}
@@ -1087,6 +1149,13 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   .fcheck-v{text-align:left}
 }
 
+
+@media(prefers-reduced-motion:reduce){
+  .modal.modal-ending-fake,
+  .modal.modal-ending-fake .ending-title,
+  .modal .ending-title,.modal .ending-text,.modal .ending-stats,.ending-reveal,
+  .do-line,.do-diamond,.cc-ending.fake,.book-slot.fake .book-title{animation:none!important}
+}
 
 </style>
 </head>
@@ -6807,6 +6876,8 @@ function storyAfterEvent(ctx) {
       } else {
         text = `五段命线都走完了。\n回到 ${REGIONS[storyFinalChapter().region].name}，等第 ${TOTAL_DAYS} 天。`;
       }
+      const reveal = (typeof m_chapterReveal === 'function') ? m_chapterReveal(S.cls, done) : '';
+      if (reveal) text += `\n\n——\n你又读懂了一点：${reveal}`;
       queueRitual({ tone: 'fate', kicker: `命线 · 第 ${done} 站`, title: ch.label, text });
     }
     return;
@@ -7040,13 +7111,13 @@ function storySceneHint() {
 <script>
 /* 求生 · 世界正典与扩展层（meta.js）
    载入顺序：data → nodes → events → story → meta → game
-   这里放：潮账正典、跨职业揭示、结局批注/钩子、世界档案、
+   这里放：世界正典、跨职业揭示、结局批注/钩子、世界档案、
    因果 NPC、特质、潮汛夜、苦行模式、终局清单/后日谈/死亡复盘/规则手册。
    对 game.js 只暴露 m_* 函数，尽量少侵入。 */
 'use strict';
 
 /* ------------------------------------------------------------------
- *  一、潮账正典 · 五环揭示
+ *  一、世界正典 · 五环揭示
  *  「潮是账，每二十一日收一次。」五个职业各记一本账，
  *  一本的支线结局会照亮下一本账的一页，首尾相接成环。
  * ------------------------------------------------------------------ */
@@ -7168,7 +7239,10 @@ const M_HOOK_DEAD = '远处的水退了一点，又涨了回来。像有人翻�
  *  二、档案读取辅助
  * ------------------------------------------------------------------ */
 function m_arch() { try { return loadEndingArchive(); } catch (e) { return {}; } }
-function m_has(cls, key) { return (m_arch()[cls] || []).some(r => r.key === key); }
+function m_rec(cls, key) { return (m_arch()[cls] || []).find(r => r.key === key) || null; }
+/* 只有走到过真实结局，才算把这本账翻开；困在幻境里的结局留在档案里，却点不亮世界。 */
+function m_has(cls, key) { const r = m_rec(cls, key); return !!r && !r.fake; }
+function m_hasFake(cls, key) { const r = m_rec(cls, key); return !!r && !!r.fake; }
 function m_clsHasMain(cls) { return M_MAIN_KEYS[cls].some(k => m_has(cls, k)); }
 function m_clsHasAlt(cls) { return M_ALT_KEYS[cls].some(k => m_has(cls, k)); }
 function m_prevHasAlt(cls) { return m_clsHasAlt(M_RING_PREV[cls]); }
@@ -7225,52 +7299,99 @@ function m_epilogueHTML(cls, key) {
 }
 
 /* ------------------------------------------------------------------
- *  四、残页 · 隐藏结局
+ *  四、信 · 隐藏结局
  * ------------------------------------------------------------------ */
 const M_FRAGMENTS = [
-  { id: 'ledger_island', region: 'island', name: '潮账残页·孤岛', icon: '页' },
-  { id: 'ledger_city', region: 'city', name: '潮账残页·城市', icon: '页' },
-  { id: 'ledger_sea', region: 'sea', name: '潮账残页·大海', icon: '页' },
-  { id: 'ledger_wilderness', region: 'wilderness', name: '潮账残页·荒野', icon: '页' },
-  { id: 'ledger_cave', region: 'cave', name: '潮账残页·洞穴', icon: '页' }
+  { id: 'ledger_island', region: 'island', name: '未寄出的信·孤岛', icon: '信' },
+  { id: 'ledger_city', region: 'city', name: '未寄出的信·城市', icon: '信' },
+  { id: 'ledger_sea', region: 'sea', name: '未寄出的信·大海', icon: '信' },
+  { id: 'ledger_wilderness', region: 'wilderness', name: '未寄出的信·荒野', icon: '信' },
+  { id: 'ledger_cave', region: 'cave', name: '未寄出的信·洞穴', icon: '信' }
 ];
 M_FRAGMENTS.forEach(f => {
-  ITEMS[f.id] = { name: f.name, icon: f.icon, desc: '某本潮账的一角，字迹被水洇开。集齐五张，或许能拼出什么。', quest: true };
+  ITEMS[f.id] = { name: f.name, icon: f.icon, desc: '一封没寄出去的信，字迹被水洇开。集齐五封，或许能读出什么。', quest: true };
 });
 function m_hasAllPages() {
   return M_FRAGMENTS.every(f => itemCount(f.id) >= 1);
 }
 
-/* 残页事件：五个区域各一张，拿到即写入 quest 物品 */
+/* 信的事件：五个区域各一封，拿到即写入 quest 物品 */
 const M_FRAG_EVENTS = [
-  { id: 'frag_island', region: 'island', title: '礁石上的账页', desc: '退潮后的礁石缝里，卡着一张泡得发软的纸。上面的字被水洇开，只剩几行还认得出。' },
-  { id: 'frag_city', region: 'city', title: '地铁口的纸角', desc: '旧地铁口的台阶下压着一张纸，边角被人撕过。你蹲下去，认出了几个像账目的字。' },
-  { id: 'frag_sea', region: 'sea', title: '甲板缝里的湿纸', desc: '断裂的甲板缝里塞着一团纸。海风一吹，它散开一角，露出半行没被泡烂的字。' },
-  { id: 'frag_wilderness', region: 'wilderness', title: '草根下的残页', desc: '风吹倒了一片草，草根下压着一张发黄的纸，边缘有被火燎过的痕迹。' },
-  { id: 'frag_cave', region: 'cave', title: '石缝里的账角', desc: '洞壁的石缝里夹着一张纸，摸上去竟然是干的。洞里很暗，纸上的字却像自己发着微光。' }
+  { id: 'frag_island', region: 'island', title: '礁石上的信', desc: '退潮后的礁石缝里，卡着一封泡得发软的信。信封上的字被水洇开，只剩半行还认得出。' },
+  { id: 'frag_city', region: 'city', title: '地铁口的信', desc: '旧地铁口的台阶下压着一封信，封口被人拆开过。你蹲下去，看见收信人那一栏写着一个眼熟的名字。' },
+  { id: 'frag_sea', region: 'sea', title: '甲板缝里的信', desc: '断裂的甲板缝里塞着一封信。海风一吹，它散开一角，露出半行没被泡烂的字。' },
+  { id: 'frag_wilderness', region: 'wilderness', title: '草根下的信', desc: '风吹倒了一片草，草根下压着一封发黄的信，边缘有被火燎过的痕迹。' },
+  { id: 'frag_cave', region: 'cave', title: '石缝里的信', desc: '洞壁的石缝里夹着一封信，摸上去竟然是干的。洞里很暗，纸上的字却像自己发着微光。' }
 ];
 M_FRAG_EVENTS.forEach(f => {
   const frag = M_FRAGMENTS.find(x => x.region === f.region);
   if (!frag) return;
   EVENTS.push({
-    id: f.id, title: f.title, tag: '残页', regions: [f.region], weight: 1, holdSeen: true,
+    id: f.id, title: f.title, tag: '信', regions: [f.region], weight: 1, holdSeen: true,
     cond: () => itemCount(frag.id) === 0 && !hasFlag('frag_seen_' + f.region),
     desc: f.desc,
     choices: [
-      { label: '小心揭下来收好', hint: '得到一张潮账残页', risk: 'safe',
-        success: { text: '你把它摊平、晾干，收进怀里。纸很薄，字却像刻进去的——这是某一本账的一角。', fx: fx({ mind: 1 }, { [frag.id]: 1 }, {}, ['frag_seen_' + f.region]) } },
+      { label: '小心揭下来收好', hint: '得到一封没寄出去的信', risk: 'safe',
+        success: { text: '你把它摊平、晾干，收进怀里。信封上没有邮戳，收信人那一栏的名字，你好像在哪里见过。', fx: fx({ mind: 1 }, { [frag.id]: 1 }, {}, ['frag_seen_' + f.region]) } },
       { label: '不去碰它', hint: '精神 +1', risk: 'safe',
-        success: { text: '你绕开了那张纸。走远时，好像听见它在风里翻了一页。', fx: fx({ mind: 1 }, {}, {}, []) } }
+        success: { text: '你绕开了那封信。走远时，好像听见纸页在风里翻了一下。', fx: fx({ mind: 1 }, {}, {}, []) } }
     ]
   });
 });
 
-/* 隐藏结局「守夜人」：集齐五张残页后，终局多出一条路 */
+/* 传闻事件：只给现象，不给答案。日子越往后，听见的越近。 */
+const M_RUMOR_EVENTS = [
+  {
+    id: 'rumor_before_tide', day: 3, title: '退潮后的数数声',
+    desc: '天快亮的时候，滩上有人在低声数数。你听不清在数什么，只觉得那声音不像活人。等你走近，滩上只剩一串往海里走的脚印。',
+    a: { label: '蹲下来，把数到的地方记在心里', text: '你只听见最后一下：「……四。」然后声音就断了。潮水刚好漫过那串脚印。' },
+    b: { label: '捂住耳朵，快步走开', text: '你走了很远，那声音还在耳后，像有人跟着你，一遍一遍地数。' }
+  },
+  {
+    id: 'rumor_widow', day: 5, title: '不肯说名字的渔妇',
+    desc: '一个渔妇在补网。你问她这附近有没有人失踪过，她头也不抬：「别问名字。名字上了账，人就回不来了。」',
+    a: { label: '把那句话记下来', text: '她补完最后一针，把网抖开。网眼里卡着一张很旧的纸片，像是从哪里撕下来的。' },
+    b: { label: '追问她是谁的账', text: '她终于抬头看了你一眼，又低下头去：「你数得清海里的水，就数得清那本账。」' }
+  },
+  {
+    id: 'rumor_answer', day: 7, title: '对着海答话的人',
+    desc: '夜里，你听见有人站在水边，对着空无一人的海面答话：「知道了……我答应。」第二天，那个人不在了，水边只留下一双摆得很整齐的鞋。',
+    a: { label: '把鞋摆正，什么也没说', text: '潮水没有漫到鞋边。你在鞋里放了一小块干粮，转身走了。' },
+    b: { label: '也对着海听一听', text: '海面上什么都没有。可你分明听见很远的地方，有人翻了一页纸。' }
+  },
+  {
+    id: 'rumor_child_drawing', day: 9, title: '孩子画里的潮',
+    desc: '一个孩子蹲在地上，用炭笔画画。画上是五个圆圈，四个涂黑了，一个空着。你问那是什么，他说：「潮来的时候，圈里要站人。」',
+    a: { label: '问空着的那个圈是谁', text: '孩子想了想，把炭笔塞进你手里：「还没画。你来画，还是我画？」你没有接。' },
+    b: { label: '把画收起来', text: '你折好那张画。孩子没拦你，只是说：「别弄丢，下一轮还要用。」' }
+  },
+  {
+    id: 'rumor_marks', day: 12, title: '墙上的第四道刻痕',
+    desc: '一整面墙都是刻痕，一道一道，很深。你数了数：每二十一道一组，前面四组都刻到了头。最后一组，停在第四道。',
+    a: { label: '用指甲在第四道旁边划一下', text: '划痕很浅，风一吹就看不见了。可你知道，自己刚刚替谁补上了第五道的位置。' },
+    b: { label: '退后一步，把整面墙看完', text: '墙根下有一行更小的字，被水泡得几乎看不清：「别数人头。数人头，就轮到你。」' }
+  }
+];
+M_RUMOR_EVENTS.forEach(r => {
+  EVENTS.push({
+    id: r.id, title: r.title, tag: '传闻', weight: 1,
+    cond: () => !!S && S.day >= r.day,
+    desc: r.desc,
+    choices: [
+      { label: r.a.label, hint: '也许能多懂一点', risk: 'safe',
+        success: { text: r.a.text, fx: fx({ mind: 1 }, {}, {}, []) } },
+      { label: r.b.label, hint: '不深究', risk: 'safe',
+        success: { text: r.b.text, fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  });
+});
+
+/* 隐藏结局「守夜人」：集齐五封没寄出去的信后，终局多出一条路 */
 Object.keys(M_MAIN_KEYS).forEach(cls => {
   if (!ENDINGS[cls]) return;
   ENDINGS[cls].nightwatchman = {
     title: '守夜人',
-    text: '你把五张残页在火边拼起来。它们本该属于五个不同的人，此刻却严丝合缝，像同一页被撕开的账。\n潮声停了。你守了一夜，没有合眼。天亮时，水面比任何一个早晨都低——你替这一轮，把账守住了。\n没有人知道你是谁，账上也没有你的名字。你只是那个，在第二十一夜没有睡着的人。'
+    text: '你把五封信在火边一一摊开。收信人各不相同，笔迹却是同一个人——它们从来没有被寄出去过。\n读到最后一封，你忽然明白了它们在等什么。潮声停在半夜。你守了一夜，没有合眼。\n天亮时，水面比任何一个早晨都低。没有人知道你是谁，账上也没有你的名字。你只是那个，在天亮之前没有睡着的人。'
   };
 });
 
@@ -7280,6 +7401,130 @@ const M_META_ENDING = {
   text: '五份最好的账都齐了：留人的、记名的、结账的、还物的、分饭的。\n把它们叠在一起，最上面会浮出第六页——不是谁的结局，是这一轮账的封底。\n封底上写着：第二十二天。潮已经二十一日没有来了。\n整理这几页的人，终于可以睡一个，不会在夜里数名字的觉。'
 };
 function m_allBest() { return M_RING.every(c => m_has(c, M_BEST_KEY[c])); }
+
+/* ------------------------------------------------------------------
+ *  五点五、幻境结局 · 看似圆满，其实没有醒来
+ *  精神崩过（曾经 ≤0）的人，终局会多出一个声音。
+ *  模特在幻境里陷得最深：只要终局时精神仍 ≤0，她的权力线结局就是臆想。
+ *  这些结局不写解谜、不写批注，只在界面上换成五彩——不解释缘由。
+ * ------------------------------------------------------------------ */
+const M_DREAM_ENDINGS = {
+  model: { title: '灯亮着', text: '你在很亮的后台醒来，腿还在。镜子里的你完整、干净，妆师的刷子停在半空。\n外面有人在喊你的名字，一场大秀正等着开场。你走出去，灯光像海水一样漫过来，落在身上，一点重量都没有。' },
+  teacher: { title: '下课', text: '铃声在走廊尽头响了。孩子们站起来，齐声说老师再见，窗外的玻璃幕墙完好无损。\n粉笔是新的，黑板擦得干干净净。你把最后一课讲完，没有人缺席，也没有人需要被救。\n回家路上，天很蓝。' },
+  boss: { title: '靠岸', text: '船平稳地靠了岸，账一笔一笔结清，没有一个数字对不上。\n你在海边买了栋房子，画室朝南，画架上是那幅干净的山。有人敲门，是来谈生意的老朋友，笑得像从前。\n你终于可以睡一个不用数钱的觉。' },
+  thief: { title: '物归原主', text: '你把最后一件东西放回了原处。收东西的人冲你点了点头，顺手请你在火边坐下。\n外面的阳光很好，洞口没有通缉令。走过小镇时，有人跟你打招呼，叫你师傅。\n二十年了，你第一次觉得自己的手是干净的。' },
+  cook: { title: '开饭', text: '锅开了，热气顶开锅盖。几十个人排着队，每个人手里都有碗，每个人的名字你都叫得上来。\n你把最后一勺分完，锅底刮得干干净净。有人喊你班长，你笑着应了。\n没有人饿着，一个人都没有。' }
+};
+Object.keys(M_DREAM_ENDINGS).forEach(cls => {
+  if (!ENDINGS[cls]) return;
+  ENDINGS[cls].dream = M_DREAM_ENDINGS[cls];
+});
+/* 模特几条“权力线”结局：精神没好到能看清明天的程度，就还是梦。 */
+const M_MODEL_GLORY_KEYS = ['queen', 'priestess', 'greenidol', 'bonestatue'];
+function m_endingIsFake(cls, key) {
+  if (key === 'dream') return true;
+  if (cls !== 'model') return false;
+  if (!M_MODEL_GLORY_KEYS.includes(key)) return false;
+  const mind = (S && typeof S.finaleMind === 'number') ? S.finaleMind : (S ? S.stats.mind : 0);
+  return mind <= 0;
+}
+
+/* 真实结局里，这一程究竟弄懂了什么。每次只揭开一层，不写全貌。 */
+const M_REVEAL_LINES = {
+  model: {
+    queen: '你数清了骨椅上的刻痕：每二十一天，添一道。这一轮要留下谁，账上早就写好了。',
+    priestess: '你留下了，却没有名字。部落的人说，没有名字的人，潮点不到——这也是一种活法。',
+    survivor: '你走出部落时没有回头。身后有人开始敲鼓，像在清点人头。你数了数自己：一个人，不算一份账。',
+    flatleg: '平地上，你学会了用木头腿走路。孩子问你疼不疼，你没回答——你终于不用再当谁的神使了。',
+    greenidol: '石像底座下压着一页账，收信人一栏空着。你替它填上自己的名字，潮声停了半拍。',
+    bonestatue: '你把火把留在石像脚边。走出洞口时回头看了一眼——石像的腿，比你少一条。',
+    nightwatchman: '五页账拼在一起，缺的那一角终于对上：每二十一日收一次，收的是欠下没还的人。你守住了这一夜，涨潮的数目第一次对不上账。'
+  },
+  teacher: {
+    fire: '孩子们学会写的第一个词是「别跪」。你把花名册念到最后，发现少一个名字——那个空位，是潮留下的。',
+    honest: '你没有交出标准答案。走出校门时，墙上那句「别跪」后面多了一行小字：第二十一天，别数人头。',
+    survivor: '课本只剩半本，你把它收好，决定明天继续上课——只要还有人听课，这间教室就不在账上。',
+    seaclass: '海边的教室没有墙。你给上不了岸的孩子上课，点名从不报总数——少点一个人，潮就少收一份。',
+    shiplesson: '船开走的时候，你把最后一课压在甲板缝里。那页纸后来成了别人的账页，收信人却是你。',
+    cavename: '洞壁上的名字，你一个个念过去。念到第五个，火把灭了——那个人，还没被写上去。',
+    nightwatchman: '五页账拼在一起，缺的那一角终于对上：每二十一日收一次，收的是欠下没还的人。你守住了这一夜，涨潮的数目第一次对不上账。'
+  },
+  boss: {
+    lord: '你买下整支船队，也买下他们的沉默。货单背面，收税人那栏原来是空的，被你自己签上了名字。',
+    patron: '你用一幅画换了一场停战。画家说，画里的海没有潮——因为画里的人，还没欠下什么。',
+    rich: '你数完最后一张货单，把它锁进箱子。箱底那张旧画背面写着：钱能还账，还不了名字。',
+    bonecoin: '骨币换走的东西，最后用命还了回来。你终于明白，海上最贵的一笔，是替别人垫的那一笔。',
+    junglebuyer: '林子里那个买主，买的不是圣物，是一个替死的人。你把东西放下，转身时潮退了一寸。',
+    shadowledger: '你烧掉那本账，灰烬里浮出一行字：账烧得掉，欠的烧不掉。第二天，潮照样来了。',
+    nightwatchman: '五页账拼在一起，缺的那一角终于对上：每二十一日收一次，收的是欠下没还的人。你守住了这一夜，涨潮的数目第一次对不上账。'
+  },
+  thief: {
+    righteous: '石台上的缺口合上了。收圣物的人说：借走的东西还回来，人就不算在账上。',
+    wanted: '你把圣物换成一袋钱，连夜出洞。通缉令上的脸越描越不像——潮认不出你，你也快认不出自己。',
+    shadow: '你谁也没信，谁也没信你。你活下来了，像一道影子——影子没有名字，潮收不走。',
+    nightwatch: '你守了一夜没合眼。天亮时水面退到最低——原来守夜的人，是替所有人把这笔账挡在门外的人。',
+    tombkeeper: '陵墓里的账页记着每一任守陵人。你翻到最后一页，发现自己的名字早就被写好了。',
+    backtosea: '你把圣物还回海里。浪推着它往上游去——有些债，不还回原处，就永远不算清。',
+    nightwatchman: '五页账拼在一起，缺的那一角终于对上：每二十一日收一次，收的是欠下没还的人。你守住了这一夜，涨潮的数目第一次对不上账。'
+  },
+  cook: {
+    lastmeal: '你把最后一袋粮分成七份。锅底刻着一行小字：上一轮只收走四份——所以这一轮，别让第五个人饿着。',
+    leader: '你带他们找到新的水源。锅底那行字被水汽熏开：分饭的人，潮不点他的名。',
+    alone: '你给自己煮了一碗粥，味道很淡。锅底还剩半行字：收走了四。你数着剩下的日子，没数出第五个。',
+    desertpot: '沙里埋的锅里没有粮，只有一张名单。四个名字被划掉了，第五个还空着——留给下一个分饭的人。',
+    greenporridge: '绿叶底下那锅粥，你分完了。锅底的字被煮化了，只剩一个数：4。',
+    darkstove: '黑暗里的灶还热着。你伸手去够锅，摸到的是一页账——上面写着你的名字，笔画还没干。',
+    nightwatchman: '五页账拼在一起，缺的那一角终于对上：每二十一日收一次，收的是欠下没还的人。你守住了这一夜，涨潮的数目第一次对不上账。'
+  }
+};
+function m_revealHTML(cls, key) {
+  const t = (M_REVEAL_LINES[cls] || {})[key];
+  if (!t) return '';
+  return `<div class="ending-reveal"><div class="er-kicker">这一页，你读懂了</div><p>${htmlEsc(t)}</p></div>`;
+}
+
+/* 每走完一站命线，只多懂一点。五站之后，才拼得出那件事的轮廓。 */
+const M_CHAPTER_REVEALS = {
+  model: [
+    '火堆边的人都不肯说那个字。他们只说：时候又快到了。',
+    '部落的骨椅有四条腿，可他们供着的神使，只有三位。',
+    '你听清了夜里的一下鼓声——不是敲给活人听的，是在点名字。',
+    '祭司说，神拿走一条腿，是为了让你走不了。走不了的人，才留得住。',
+    '祭坛上的刻痕，你数过：每二十一天，多一道。最后一道，是新的。'
+  ],
+  teacher: [
+    '书页被水泡过。有一行字反复出现：别数人头。',
+    '孩子们画的画里，天上没有太阳，只有一圈一圈涨上来的水。',
+    '你教他们写「还」字。有个孩子说，这个字他见过——写在潮来的那天。',
+    '花名册的最后一页被人撕走了。撕口很新。',
+    '旧校历停在第 21 页。后面的页码，全是空白。'
+  ],
+  boss: [
+    '货单背面有一栏叫「潮税」，谁都不知道交给谁。',
+    '老船主说：钱能还账，名字不能。你问是谁的账，他闭了嘴。',
+    '你在海上数过船：出港五条，回来四条。少的那个，从来没人提。',
+    '你的账房先生每二十一天换一次账本。旧的那本，他烧了。',
+    '灯塔的账册上，最后一页用红笔写着：这一轮，还欠一份。'
+  ],
+  thief: [
+    '你摸过的每一只箱子里，都压着一张写着别人名字的纸。',
+    '洞里的石台空着，形状像一件放了很多年的东西。有人一直在等它回来。',
+    '你听见洞深处有人在数东西。数到五，停了。',
+    '老贼临死前交给你一把钥匙，说：这锁不是锁门的，是锁名字的。',
+    '你终于看清石壁上的字：借潮之物，逐年计息。下面四个名字，都划掉了。'
+  ],
+  cook: [
+    '大锅底下刻着一行字，被烟熏得看不清：收走了四。',
+    '逃难的人说，潮来之前，会有人挨家挨户地数碗。',
+    '你给所有人盛饭，从不报总数。老人们说，这样潮就点不清人头。',
+    '上游粮仓每一袋都写着名字。有一袋上的名字，被人用指甲抠掉了。',
+    '锅底的字你终于看全了：上一轮，只收走了四份。还差一份。'
+  ]
+};
+function m_chapterReveal(cls, done) {
+  const arr = M_CHAPTER_REVEALS[cls] || M_CHAPTER_REVEALS.model;
+  return arr[Math.max(0, Math.min(arr.length - 1, (done || 1) - 1))] || '';
+}
 
 /* ------------------------------------------------------------------
  *  五、因果 NPC · 账会回来找你
@@ -7653,7 +7898,7 @@ function m_openRules(first) {
     <h3>因果与特质</h3>
     <p>你帮过、坑过的人，过些天会回来找你。第 5 / 10 / 15 天的早晨，可以在篝火边选一个特质，它从此跟着你。</p>
     <h3>苦行与结局</h3>
-    <p>想更狠一点，可在开头选【苦行模式】：死亡即删档，只有夜里保存，结局仍进档案。苦行里会多出几样只在苦行出现的道具、几场更深的幻境，后日谈也会多出一段只属于苦行的账。每个职业有主线 3、支线 3、隐藏结局——它们互相埋伏笔，去【世界档案】把五本账串起来看。</p>
+    <p>想更狠一点，可在开头选【苦行模式】：死亡即删档，只有夜里保存，结局仍进档案。苦行里会多出几样只在苦行出现的道具、几场更深的幻境，后日谈也会多出一段只属于苦行的账。每个职业有主线 3、支线 3、隐藏结局——有些门，要等你在别处留下痕迹才会打开。【世界档案】里的字，也只在你走到过的地方浮出来。</p>
     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">${first ? '开始这 21 天' : '知道了'}</button></div>`;
   openModal(modalHead(first ? '怎么玩' : '玩法手册', first ? '21 日 · 先活下去' : '规则', '点开随时看') + body, { wide: true });
 }
@@ -7661,11 +7906,30 @@ function m_openRules(first) {
 /* ------------------------------------------------------------------
  *  十一、世界档案
  * ------------------------------------------------------------------ */
+/* 你已经读懂的那几页。档案从现象开始，一层一层往里；不到最后一层，不把话说破。 */
+const M_CANON = [
+  { need: 0, text: '这里的人不愿直说那件事的名字。他们只说：潮又快来了。' },
+  { need: 1, text: '你在不止一个地方，见过同一种字迹。像有人替这片海，记着一本总账。' },
+  { need: 3, text: '账上记的不是名字，是欠下的东西。谁替谁垫过，谁就得还。' },
+  { need: 5, text: '它不是水。水不会记得你答应过谁、又欠了谁。' },
+  { need: 8, text: '它每二十一日来收一次。收不齐的，下一轮再收。' },
+  { need: 12, text: '上一轮，它只收走了四份。所以这一轮，潮更高。' }
+];
+function m_realEndingCount() {
+  const arch = m_arch();
+  let n = 0;
+  M_RING.forEach(c => (arch[c] || []).forEach(r => { if (r && !r.fake && r.key !== 'dead') n++; }));
+  return n;
+}
 function m_worldPageHTML() {
+  const realN = m_realEndingCount();
+  const canonLines = M_CANON.filter(l => l.need <= realN).map(l => `<p>${l.text}</p>`).join('');
+  const canonDone = realN >= M_CANON[M_CANON.length - 1].need;
   const chain = M_RING.map(c => `${M_CLS_LABEL[c]}·${M_LEDGERS[c].name}`).join(' → ') + ' → 回到' + M_CLS_LABEL.model;
   const cards = M_RING.map((c, i) => {
     const L = M_LEDGERS[c];
     const next = M_RING[(i + 1) % M_RING.length];
+    const known = m_clsHasMain(c) || m_clsHasAlt(c) || m_prevHasAlt(c);
     const segs = L.segs.map((seg, si) => {
       const idx = ['壹', '贰', '叁'][si];
       if (m_segUnlocked(c, seg)) {
@@ -7674,14 +7938,14 @@ function m_worldPageHTML() {
       return `<div class="ledger-seg locked"><span class="ledger-idx">${idx}</span><p class="ledger-text">■■■■■■■■■■■■ ■■■■■■ ■■■■■■■■</p><div class="ledger-clue">显影条件：${m_segSource(c, seg)}</div></div>`;
     }).join('');
     return `<div class="ledger-card">
-      <div class="ledger-head"><span class="ledger-cls">${M_CLS_LABEL[c]}</span><span class="ledger-name">${L.name}</span></div>
+      <div class="ledger-head"><span class="ledger-cls">${M_CLS_LABEL[c]}</span><span class="ledger-name">${known ? L.name : '？？？'}</span></div>
       <div class="ledger-segs">${segs}</div>
-      <div class="ledger-next">潮的去向 → ${M_CLS_LABEL[next]} · ${M_LEDGERS[next].name}</div>
+      <div class="ledger-next">潮的去向 → ${M_CLS_LABEL[next]}${known ? ' · ' + M_LEDGERS[next].name : ' · ？？？'}</div>
     </div>`;
   }).join('');
   const frags = M_FRAGMENTS.map(f => {
     const got = itemCount(f.id) >= 1;
-    return `<div class="frag-chip${got ? ' got' : ''}"><span class="frag-icon">${got ? '页' : '·'}</span><span class="frag-name">${got ? f.name : '潮账残页 · ？？？'}</span><span class="frag-region">${REGIONS[f.region].name}</span></div>`;
+    return `<div class="frag-chip${got ? ' got' : ''}"><span class="frag-icon">${got ? '信' : '·'}</span><span class="frag-name">${got ? f.name : '未寄出的信 · ？？？'}</span><span class="frag-region">${REGIONS[f.region].name}</span></div>`;
   }).join('');
   const allPages = m_hasAllPages();
   const nwGot = M_RING.some(c => m_has(c, 'nightwatchman'));
@@ -7689,24 +7953,25 @@ function m_worldPageHTML() {
   const metaGot = m_allBest();
   return `
     <div class="world-canon">
-      <div class="wc-kicker">世界档案 · 潮是账</div>
-      <p>潮不是水，是账。它每二十一日来收一次。上一轮，它只收走了四份——所以这一轮，潮更高。</p>
-      <p class="wc-chain">${chain}</p>
+      <div class="wc-kicker">世界档案 · 还没读完的页</div>
+      ${canonLines}
+      ${canonDone ? '' : '<p class="wc-more">还有几页，你还没读懂。走到别人的结局里去，字才会浮出来。</p>'}
+      ${realN >= 3 ? `<p class="wc-chain">${chain}</p>` : ''}
     </div>
     <div class="ledger-grid">${cards}</div>
     <div class="world-block">
-      <div class="wb-kicker">潮账残页 · ${M_FRAGMENTS.filter(f => itemCount(f.id) >= 1).length}/5</div>
+      <div class="wb-kicker">未寄出的信 · ${M_FRAGMENTS.filter(f => itemCount(f.id) >= 1).length}/5</div>
       <div class="frag-grid">${frags}</div>
-      <p class="wb-note">${allPages ? '五张残页齐了。走到终局时，你会看见一条没人走过的路。' : '在每个区域仔细探索，会遇到散落的账页。集齐五张，终局会多出一种可能。'}</p>
+      <p class="wb-note">${allPages ? '五封信齐了。走到终局时，你会看见一条没人走过的路。' : '在每个区域仔细探索，会遇到散落的信。集齐五封，终局会多出一种可能。'}</p>
     </div>
     <div class="world-block">
-      <div class="wb-kicker">封底 · 两个不该有名字的人</div>
+      <div class="wb-kicker">封底</div>
       <div class="hidden-page${nwGot ? ' got' : ''}">
-        <div class="hp-title">守夜人</div>
-        <p>${nwGot ? '你曾在某一轮里，在第二十一夜没有合眼，替潮把账守住了。' : '■■■■ ■■■■：集齐五张潮账残页，终局会多出一条路。'}</p>
+        <div class="hp-title">${nwGot ? '守夜人' : '？？？'}</div>
+        <p>${nwGot ? '你曾在某一轮里，在天亮之前没有合眼，替所有人把这笔账挡在了门外。' : '■■■■ ■■■■：集齐五封没寄出去的信，终局会多出一条路。'}</p>
       </div>
       <div class="hidden-page${metaGot ? ' got' : ''}">
-        <div class="hp-title">第二十二天</div>
+        <div class="hp-title">${metaGot ? M_META_ENDING.title : '？？？'}</div>
         ${metaGot
           ? `<p class="hp-text">${M_META_ENDING.text.replace(/\n/g, '<br>')}</p>`
           : `<p>■■■■ ■■■■：把五个人的最好结局都走一遍，封底才会显影。</p><div class="best-list">${bestList}</div>`}
@@ -7714,7 +7979,7 @@ function m_worldPageHTML() {
     </div>`;
 }
 function m_openWorldArchive() {
-  openModal(modalHead('世界档案', '潮是账', '五本账，串成一本') +
+  openModal(modalHead('世界档案', '还没读完的页', '走到别人的结局里去，字才会浮出来') +
     `<div class="world-archive">${m_worldPageHTML()}</div><div class="modal-actions"><button class="btn primary" onclick="closeModal()">合上</button></div>`,
     { wide: true });
 }
@@ -7734,10 +7999,12 @@ function openEndingBook(cls) {
   if (!cls || !CLASSES[cls]) return;
   const c = CLASSES[cls];
   const row = (key, clue) => {
-    const got = m_has(cls, key);
+    const rec = m_rec(cls, key);
+    const got = !!rec;
+    const fake = !!(rec && rec.fake);
     const e = ENDINGS[cls] && ENDINGS[cls][key];
     const title = got && e ? e.title : '？？？';
-    return `<div class="book-slot${got ? ' got' : ''}">
+    return `<div class="book-slot${got ? ' got' : ''}${fake ? ' fake' : ''}">
       <span class="book-mark">${got ? '✓' : '·'}</span>
       <span class="book-title">${title}</span>
       ${got ? '' : `<span class="book-clue">${clue}</span>`}
@@ -7745,7 +8012,8 @@ function openEndingBook(cls) {
   };
   const main = M_MAIN_KEYS[cls].map(k => row(k, m_mainClue(cls))).join('');
   const alt = M_ALT_KEYS[cls].map(k => row(k, m_altClue(cls, k))).join('');
-  const hidden = row('nightwatchman', '隐藏 · 集齐五张潮账残页，终局会多出一条路。');
+  const dream = row('dream', '某个一直在叫你的声音。精神崩过的人，才听得见。');
+  const hidden = row('nightwatchman', '隐藏 · 集齐五封没寄出去的信，终局会多出一条路。');
   const total = endingTotal(cls);
   const got = (m_arch()[cls] || []).length;
   const deaths = (typeof loadDeathArchive === 'function' ? (loadDeathArchive()[cls] || []) : []);
@@ -7754,6 +8022,7 @@ function openEndingBook(cls) {
     <div class="book-progress book-deaths">意外终局 ${deaths.length} 次 · 没走到结局就倒下，不算收集</div>
     <div class="book-group"><div class="book-kicker">主线结局</div>${main}</div>
     <div class="book-group"><div class="book-kicker">支线结局</div>${alt}</div>
+    <div class="book-group"><div class="book-kicker">幻境</div>${dream}</div>
     <div class="book-group"><div class="book-kicker">隐藏</div>${hidden}</div>
     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">合上</button></div>`;
   openModal(modalHead(`结局簿 · ${c.person}`, `${c.name}的结局`, '有些脸，要走到尽头才看得清') + body, { wide: true });
@@ -8214,6 +8483,7 @@ function applyFx(f) {
     const good = diff > 0;
     deltas.push({ cls: good ? 'up' : 'down', label: `${STAT_NAMES[k]} ${diff > 0 ? '+' : ''}${diff}` });
   }
+  if (S.stats.mind <= 0) S.mindBroken = true;
 
   const items = Object.assign({}, f.items || {});
   if (S.cls === 'teacher' && items.book) { items.book += 1; addLog('教师·阅读：额外获得 1 本旧书。'); }
@@ -8411,6 +8681,7 @@ function makeState(clsId, subject) {
     scene: { type: 'region' },
     place: START_PLACES[clsId] || null,
     stress: cls.startStress || 0,
+    mindBroken: cls.stats.mind <= 0,
     tide: 6,
     tideDrop: 0,
     visionDay: 0,
@@ -8466,6 +8737,7 @@ function continueGame() {
       delete S.stats.injury;
     }
     if (typeof S.stress !== 'number') S.stress = 0;
+    if (typeof S.mindBroken !== 'boolean') S.mindBroken = !!(S.stats && S.stats.mind <= 0);
     if (typeof S.tide !== 'number') S.tide = 0;
     if (typeof S.tideDrop !== 'number') S.tideDrop = 0;
     if (typeof S.visionDay !== 'number') S.visionDay = 0;
@@ -8516,7 +8788,7 @@ function renderStart() {
     card.tabIndex = 0;
     card.setAttribute('aria-label', `选择${c.person}·${c.name}`);
     const endings = recs.length
-      ? `<div class="cc-endings"><div class="cc-endings-head">已达成结局 ${recs.length}/${total}</div><div class="cc-ending-row">${recs.map(r => `<button type="button" class="cc-ending" data-key="${htmlEsc(r.key)}">✓ ${htmlEsc(r.title)}</button>`).join('')}</div></div>`
+      ? `<div class="cc-endings"><div class="cc-endings-head">已达成结局 ${recs.length}/${total}</div><div class="cc-ending-row">${recs.map(r => `<button type="button" class="cc-ending${r.fake ? ' fake' : ''}" data-key="${htmlEsc(r.key)}">✓ ${htmlEsc(r.title)}</button>`).join('')}</div></div>`
       : `<div class="cc-endings"><div class="cc-endings-head cc-endings-none">结局 0/${total} · 还没有走到头</div></div>`;
     const bookBtn = `<button type="button" class="cc-book" data-cls="${c.id}">结局簿 →</button>`;
     const deathBtn = `<div class="cc-deaths"><button type="button" class="cc-death-btn" data-cls="${c.id}">意外终局 ${deaths.length} 次 →</button></div>`;
@@ -10980,6 +11252,7 @@ function advanceDay() {
     S.stats.mind = clampMind(S.stats.mind + 1);
     addLog('三色伞替你挡了一部分夜。精神 +1。');
   }
+  if (S.stats.mind <= 0) S.mindBroken = true;
   // 精神压力：每天都在往身上积，越没依靠、精神越差积得越快
   let stressGain = 6 + Math.floor(S.day / 2) + Math.floor(tide / 25);
   if (!hasCamp) stressGain += 2;
@@ -11325,7 +11598,7 @@ function finaleData() {
     fx: fx({ mind: 1 }, {}, {}, ['alt_end_' + arc.key]),
     end: arc.ending
   }));
-  // 五张潮账残页集齐：多出一个不属于任何人的终局
+  // 五封没寄出的信集齐：多出一个不属于任何人的终局
   const hiddenChoices = [];
   if (m_hasAllPages()) {
     hiddenChoices.push({
@@ -11336,10 +11609,22 @@ function finaleData() {
       end: 'nightwatchman'
     });
   }
+  // 精神崩过的人，会在终局听见一个一直在的声音。它不解释自己从哪儿来。
+  const dreamChoices = [];
+  if (S.mindBroken) {
+    dreamChoices.push({
+      label: '跟着那个声音走',
+      hint: '它一直在很远的地方，叫你的名字',
+      risk: 'safe',
+      fx: fx({ mind: 1 }, {}, {}, ['dream_walk']),
+      end: () => 'dream'
+    });
+  }
   f.choices = hiddenChoices.concat(
     altChoices.length ? [{ divider: '走另一条路 · 这些支线结局不再接续主线' }] : [],
     altChoices,
-    f.choices
+    f.choices,
+    dreamChoices
   );
   return f;
 }
@@ -11376,6 +11661,7 @@ function handleFinaleChoice(c) {
   if (!S || S.ended) return;
   const av = choiceAvail(c);
   if (!av.ok) { toast(av.why || '做不到。'); return; }
+  S.finaleMind = S.stats.mind;
   if (c.cost) payCost(c.cost);
   if (c.fx) applyFx(c.fx);
   addFlag('trial_done');
@@ -11466,6 +11752,7 @@ function recordEndingArchive() {
       text: String(h.text || '').slice(0, 180),
       tier: historyEntryTier(h)
     }));
+  const fake = typeof m_endingIsFake === 'function' && m_endingIsFake(cls, key);
   const rec = {
     key, title: e.title, text: e.text, day: S.day,
     date: new Date().toISOString().slice(0, 10),
@@ -11473,14 +11760,18 @@ function recordEndingArchive() {
     mainName: line ? line.name : '', mainTagline: line ? line.tagline : '',
     mainDone: storyDoneCount(), mainTotal: chapters.length, mainComplete: storyMainDone(),
     chapters, alts, keyChoices,
-    hook: m_hookFor(cls, key),
-    epilogue: key === 'dead' ? [] : m_epilogueLines(cls, key),
+    hook: fake ? '' : m_hookFor(cls, key),
+    epilogue: key === 'dead' || fake ? [] : m_epilogueLines(cls, key),
+    fake,
     hard: !!S.hard
   };
   const arch = loadEndingArchive();
   if (!Array.isArray(arch[cls])) arch[cls] = [];
   const idx = arch[cls].findIndex(r => r.key === key);
-  if (idx >= 0) arch[cls][idx] = rec; else arch[cls].push(rec);
+  if (idx >= 0) {
+    /* 真实结局已经收进档案，就不再让后来的幻境把它盖掉 */
+    if (!(arch[cls][idx] && !arch[cls][idx].fake && fake)) arch[cls][idx] = rec;
+  } else arch[cls].push(rec);
   saveEndingArchive(arch);
 }
 function openEndingArchive(cls, key) {
@@ -11496,11 +11787,12 @@ function openEndingArchive(cls, key) {
   const choices = (rec.keyChoices || []).slice().reverse().map(h =>
     `<div class="arc-choice"><div class="arc-choice-head"><span>第 ${h.day} 天</span><b>${htmlEsc(h.title)}</b>${h.choice ? `<em>你选择了「${htmlEsc(h.choice)}」</em>` : ''}</div>${h.text ? `<div class="arc-choice-text">${htmlEsc(h.text)}</div>` : ''}</div>`
   ).join('');
+  const fake = !!rec.fake;
   const hook = rec.hook ? `<p class="ending-hook">${htmlEsc(rec.hook)}</p>` : '';
   const epi = (rec.epilogue && rec.epilogue.length)
     ? `<div class="ending-epilogue"><div class="ee-kicker">后日谈</div>${rec.epilogue.map(l => `<p>${htmlEsc(l)}</p>`).join('')}</div>`
     : '';
-  const anns = m_annotationsFor(cls, key);
+  const anns = fake ? [] : m_annotationsFor(cls, key);
   const annBlock = anns.length
     ? `<div class="ending-notes"><div class="en-kicker">另一本账上的批注</div>${anns.map(a => `<p>${htmlEsc(a.text)}</p>`).join('')}</div>`
     : '';
@@ -11515,7 +11807,8 @@ function openEndingArchive(cls, key) {
     <div class="arc-block"><div class="arc-kicker">关键选择</div>
       ${choices ? `<div class="arc-choices">${choices}</div>` : '<div class="arc-dim">这一程没有留下值得记的事。</div>'}</div>
     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">合上</button></div>`;
-  openModal(modalHead('结局回顾', rec.title, `${c.person} · ${c.name} · 第 ${rec.day} 天${rec.date ? ' · ' + rec.date : ''}`) + body, { wide: true });
+  openModal(modalHead('结局回顾', rec.title, `${c.person} · ${c.name} · 第 ${rec.day} 天${rec.date ? ' · ' + rec.date : ''}`) + body,
+    { wide: true, cls: fake ? 'modal-ending-fake' : '' });
 }
 
 function openDeathArchive(cls) {
@@ -11553,16 +11846,19 @@ function showEnding(key) {
     ['钱', `${S.money}`],
     ['物资', `${Object.values(S.items).reduce((a, b) => a + b, 0)} 件`]
   ].map(([k, v]) => `<div class="ending-stat">${k}<b>${v}</b></div>`).join('');
-  const hook = key !== 'dead' ? m_hookFor(S.cls, key) : '';
-  const extraBlock = key === 'dead' ? m_deathRecapHTML() : m_epilogueHTML(S.cls, key);
-  const anns = m_annotationsFor(S.cls, key);
+  const fake = typeof m_endingIsFake === 'function' && m_endingIsFake(S.cls, key);
+  const hook = key !== 'dead' && !fake ? m_hookFor(S.cls, key) : '';
+  const extraBlock = key === 'dead' ? m_deathRecapHTML() : (fake ? '' : m_epilogueHTML(S.cls, key));
+  const anns = fake ? [] : m_annotationsFor(S.cls, key);
   const annBlock = anns.length
     ? `<div class="ending-notes"><div class="en-kicker">另一本账上的批注</div>${anns.map(a => `<p>${htmlEsc(a.text)}</p>`).join('')}</div>`
     : '';
+  const revealBlock = (!fake && key !== 'dead' && typeof m_revealHTML === 'function') ? m_revealHTML(S.cls, key) : '';
   const hardNote = S.hard ? `<p class="ending-hard">苦行 · 这一局只有一条命，潮水不会再把它翻回去。</p>` : '';
   const html = `<div class="modal-head"><div><div class="modal-kicker">结局</div><div class="ending-title">${e.title}</div></div></div>
     <div class="ending-text">${e.text.replace(/\n/g, '<br>')}</div>
     ${hook ? `<p class="ending-hook">${htmlEsc(hook)}</p>` : ''}
+    ${revealBlock}
     ${extraBlock}
     ${annBlock}
     ${hardNote}
@@ -11571,7 +11867,7 @@ function showEnding(key) {
       <button class="btn primary" onclick="restartGame()">再来一局</button>
       <button class="btn ghost" onclick="backToTitle()">回到标题</button>
     </div>`;
-  openModal(html, { wide: true, noClose: true });
+  openModal(html, { wide: true, noClose: true, cls: fake ? 'modal-ending-fake' : '' });
   addLog(`结局：${e.title}。`);
   try { localStorage.removeItem(SAVE_KEY); } catch (err) { /* ignore */ }
 }
