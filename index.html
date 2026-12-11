@@ -362,6 +362,8 @@ button{font-family:inherit;color:inherit}
 }
 .choice:hover:not(:disabled){transform:translateX(4px);background:rgba(201,162,39,.055);border-color:rgba(201,162,39,.25)}
 .choice:disabled{opacity:.34;cursor:not-allowed}
+/* 选项里缺的东西（物资/钱/声望/条件）标红 */
+.choice-hint .lack{color:var(--blood-2)}
 /* 能拿到信的那个选项：纸色/金边，区别于普通选择 */
 .choice.letter-choice{background:linear-gradient(90deg,rgba(201,162,39,.13),rgba(201,162,39,.035));border-color:rgba(201,162,39,.24);border-left-color:var(--gold)}
 .choice.letter-choice:hover:not(:disabled){background:linear-gradient(90deg,rgba(201,162,39,.22),rgba(201,162,39,.07));border-color:rgba(201,162,39,.45)}
@@ -10692,8 +10694,8 @@ function renderChoices(choices, ctx, allowClassAction) {
     const b = document.createElement('button');
     b.className = 'choice risk-' + (c.risk || 'safe') + (choiceGivesLetter(c) ? ' letter-choice' : '');
     let hint = c.hint || '';
-    if (!av.ok && av.why) hint += ' · ' + av.why;
-    if (S.ap <= 0 && !c.special) hint += ' · 行动点不足';
+    if (!av.ok && av.why) hint += ` · <span class="lack">${av.why}</span>`;
+    if (S.ap <= 0 && !c.special) hint += ' · <span class="lack">行动点不足</span>';
     b.disabled = !av.ok || (S.ap <= 0 && !c.special) || busy || S.ended;
     b.innerHTML = `<span class="choice-label">${c.label}</span><span class="choice-hint">${hint}</span><span class="risk-tag">${RISK_NAME[c.risk] || '安全'}</span>`;
     b.onclick = () => pickChoice(c, ctx);
