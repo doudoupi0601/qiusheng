@@ -335,6 +335,10 @@ button{font-family:inherit;color:inherit}
 }
 .choice:hover:not(:disabled){transform:translateX(4px);background:rgba(201,162,39,.055);border-color:rgba(201,162,39,.25)}
 .choice:disabled{opacity:.34;cursor:not-allowed}
+/* 「信」事件的选项：纸色/金边，区别于普通选择 */
+.choice-letter .choice{background:linear-gradient(90deg,rgba(201,162,39,.13),rgba(201,162,39,.035));border-color:rgba(201,162,39,.24);border-left-color:var(--gold)}
+.choice-letter .choice:hover:not(:disabled){background:linear-gradient(90deg,rgba(201,162,39,.22),rgba(201,162,39,.07));border-color:rgba(201,162,39,.45)}
+.choice-letter .choice .choice-label{color:var(--gold-2)}
 .choice-label{grid-area:label;font-size:15px;letter-spacing:.02em;color:var(--parch)}
 .choice-hint{grid-area:hint;font-family:var(--sans);font-size:11px;line-height:1.5;color:var(--parch-faint)}
 .risk-tag{grid-area:tag;align-self:center;font-family:var(--sans);font-size:9px;letter-spacing:.12em;padding:3px 6px;border:1px solid;border-radius:1px;white-space:nowrap}
@@ -7650,12 +7654,17 @@ Object.keys(M_MAIN_KEYS).forEach(cls => {
   };
 });
 
-/* 隐藏结局「第二十二天」：五份最好的结局都进档案后，在世界档案里浮出封底 */
+/* 隐藏结局「第二十二天」：封底有两条显影的路——五份最好的结局集齐，
+ * 或者走完这一轮主线、再把散在五处的信都收齐。 */
 const M_META_ENDING = {
   title: '第二十二天',
-  text: '五页最好的结局都齐了：留人的、记名的、结账的、还物的、分饭的。\n把它们叠在一起，最上面会浮出第六页——不是谁的结局，是这一轮名册的封底。\n封底上写着：第二十二天。潮已经二十一日没有来了。\n整理这几页的人，终于可以睡一个，不会在夜里数名字的觉。'
+  text: '五页最好的结局都齐了：留人的、记名的、结账的、还物的、分饭的。\n把它们叠在一起，最上面会浮出第六页——不是谁的结局，是这一轮名册的封底。\n封底上写着：第二十二天。潮已经二十一日没有来了。\n整理这几页的人，终于可以睡一个，不会在夜里数名字的觉。',
+  textLetters: '五封信都收齐了——孤岛、城市、大海、荒野、洞穴，一封没漏。\n你替那个写信的人，把这一轮走到了底：主线走完，五封信也都在你手里。\n不用等别人的结局来拼：封底自己显了出来，最上面一行写着：第二十二天。潮已经二十一日没有来了。\n整理这一叠信的人，终于可以睡一个，不会在夜里数名字的觉。'
 };
 function m_allBest() { return M_RING.every(c => m_has(c, M_BEST_KEY[c])); }
+function m_d22Unlocked() {
+  return m_allBest() || (m_hasAllPages() && typeof storyMainDone === 'function' && storyMainDone());
+}
 
 /* ------------------------------------------------------------------
  *  五点五、幻境结局 · 看似圆满，其实没有醒来
@@ -8228,7 +8237,8 @@ function m_worldPageHTML() {
   const allPages = m_hasAllPages();
   const nwGot = M_RING.some(c => m_has(c, 'nightwatchman'));
   const bestList = M_RING.map(c => `<span class="best-item${m_has(c, M_BEST_KEY[c]) ? ' got' : ''}">${m_has(c, M_BEST_KEY[c]) ? '✓' : '·'} ${M_CLS_LABEL[c]}·${(ENDINGS[c][M_BEST_KEY[c]] || {}).title || ''}</span>`).join('');
-  const metaGot = m_allBest();
+  const metaGot = m_d22Unlocked();
+  const viaLetters = metaGot && !m_allBest();
   const d22 = m_day22State();
   const d22Done = m_day22EverCleared(d22);
   return `
@@ -8253,9 +8263,9 @@ function m_worldPageHTML() {
       <div class="hidden-page${metaGot ? ' got' : ''}${d22Done ? ' d22-cleared' : ''}">
         <div class="hp-title">${metaGot ? M_META_ENDING.title : '？？？'}</div>
         ${!metaGot
-          ? `<p>■■■■ ■■■■：把五个人的最好结局都走一遍，封底才会显影。</p><div class="best-list">${bestList}</div>`
+          ? `<p>■■■■ ■■■■：把五个人的最好结局都走一遍，或者走完这一轮主线、把五封信都收齐——任一条走通，封底都会显影。</p><div class="best-list">${bestList}</div>`
           : (d22Done
-            ? `<p class="hp-text">${M_META_ENDING.text.replace(/\n/g, '<br>')}</p>
+            ? `<p class="hp-text">${(viaLetters ? M_META_ENDING.textLetters : M_META_ENDING.text).replace(/\n/g, '<br>')}</p>
                <p class="d22-cleared-note">潮已经退了。此后的每一轮，都不会再涨。</p>
                ${d22.i > 0 && !d22.cleared
                  ? `<button class="btn primary d22-start" onclick="m_startDay22()">继续 · 第 ${d22.i + 1} 层</button>`
@@ -8430,7 +8440,8 @@ function m_bindExtras() {
 
 /* ------------------------------------------------------------------
  *  十六、第二十二天 · 幻境之下（隐藏剧情）
- *  五个人的最好结局都进档案后，封底显影。真正的出口不是守住岸，
+ *  封底有两条显影的路：五个人的最好结局集齐，或走完主线+集齐五封信。
+ *  真正的出口不是守住岸，
  *  而是主动走进幻境——越陷越深，让精神跌破 0，才走得下去。
  *  常规世界里所有拦路的人，都在这 20 层里等你。
  * ------------------------------------------------------------------ */
@@ -8642,7 +8653,7 @@ const M_DAY22 = [
 ];
 
 function m_startDay22(replay) {
-  if (!m_allBest()) { toast('封底还没有显影。把五个人的最好结局都走一遍。'); return; }
+  if (!m_d22Unlocked()) { toast('封底还没有显影。把五个人的最好结局都走一遍，或者走完主线、集齐五封信。'); return; }
   let st = m_day22State();
   if (replay && m_day22EverCleared(st)) {
     st = { i: 0, mind: 10, lastText: '', cleared: false, clears: st.clears || 0 };
@@ -10177,6 +10188,9 @@ function renderChoices(choices, ctx, allowClassAction) {
   currentCtx = ctx;
   const list = $('choice-list');
   list.innerHTML = '';
+  // 「信」事件的选择用区别底色，让玩家一眼看出这是特殊的一封信
+  const evNow = (ctx && ctx.type === 'event') ? findEventById(ctx.id) : null;
+  list.classList.toggle('choice-letter', !!(evNow && evNow.tag === '信'));
   choices.forEach(c => {
     const av = choiceAvail(c);
     if (av.hidden) return;
