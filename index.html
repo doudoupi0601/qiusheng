@@ -1629,7 +1629,7 @@ const NODES = {
     tag: '主线', repeatable: true, daily: true, req: { flagsAny: ['met_tribe'] },
     desc: '十几间草屋围着一堆火。火边坐着一个脸上画满白线的老人，正在用骨头敲一只龟壳。',
     choices: [
-      { label: '见祭司', hint: '对话 · 可能获得圣物线索', risk: 'safe', special: 'priest' },
+      { label: '见祭司', hint: '对话 · 向他问点事', risk: 'safe', special: 'priest' },
       { label: '交换物资', hint: '声望商店 · 用食物换部落物品', risk: 'safe', special: 'tribe_shop' },
       { label: '参加仪式', hint: '看精神 · 声望 +5（一生仅一次）', risk: 'cost', check: { stat: 'mind', dc: 6 }, req: { flagsNot: ['village_ritual'] },
         success: { text: '你跟着他们绕火走了三圈。老人把一把灰抹在你额头上。', fx: fx({ mind: 1 }, {}, { island: 5 }, ['ritual', 'village_ritual']) },
@@ -1689,7 +1689,7 @@ const NODES = {
     choices: [
       { label: '分一点食物', hint: '食物 -1 · 城市声望 +4', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
         success: { text: '你把食物放在地上，退后两步。那个人没有说谢谢，但记住了你的脸。', fx: fx({}, {}, { city: 4 }, ['slum_friend']) } },
-      { label: '和他聊聊', hint: '看精神 · 获得线索', risk: 'safe', check: { stat: 'mind', dc: 5 },
+      { label: '和他聊聊', hint: '看精神 · 和人说说话，心里会松快些', risk: 'safe', check: { stat: 'mind', dc: 5 },
         success: { text: '他说，岛上有一群“断腿的神”。他还说，黑市的人在收圣物。', fx: fx({ mind: 1 }, {}, { city: 1 }, ['thief_rumor']) },
         fail: { text: '他什么都不说，只盯着你的鞋。你走了。', fx: fx({}, {}, {}, []) } },
       { label: '偷他的东西', hint: '小偷专属 · 看隐蔽', risk: 'deadly', classes: ['thief'], check: { stat: 'stealth', dc: 5 },
@@ -2026,7 +2026,7 @@ const NODES = {
       { label: '抓鱼', hint: '看体力 · 食物 +2', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你把手伸进黑水，抓到一条没有眼睛的鱼。', fx: fx({ food: 2 }, {}, {}, []) },
         fail: { text: '有什么东西碰了你的手指。你猛地缩回手，什么也没抓到。', fx: fx({ mind: -1 }, {}, {}, []) } },
-      { label: '看倒影', hint: '看精神 · 线索/精神 -1', risk: 'cost', check: { stat: 'mind', dc: 6 },
+      { label: '看倒影', hint: '看精神 · 运气好心里亮一下，运气差更闷', risk: 'cost', check: { stat: 'mind', dc: 6 },
         success: { text: '倒影里的你，手里多了一件东西。你低头看，手里什么也没有。', fx: fx({ mind: 1 }, {}, {}, ['lake_vision']) },
         fail: { text: '倒影里的你没有脸。你后退了一步，水还是静的。', fx: fx({ mind: -2 }, {}, {}, []) } }
     ]
@@ -2215,7 +2215,7 @@ const EVENTS = [
     desc: '路边坐着一个披斗篷的人，面前摆着一只打开的箱子。箱子里有东西在反光——也可能只是他的灯。他不说话，只抬了抬下巴，示意你随便看。',
     choices: [
       { label: '看看他的货', hint: '打开神秘交易', risk: 'safe', special: 'mysterious_shop' },
-      { label: '和他聊两句', hint: '精神 +1 · 也许有线索', risk: 'safe',
+      { label: '和他聊两句', hint: '精神 +1 · 说两句话，心里松快些', risk: 'safe',
         success: { text: '“这个岛上，最贵的东西不是药，是别人愿意听你说话。”他说完就闭上了眼。', fx: fx({ mind: 1 }, {}, {}, ['mystery_hint']) } },
       { label: '绕开他', hint: '什么也不发生', risk: 'safe',
         success: { text: '你从他身边走过去。风把他的斗篷吹起来一角，下面什么也没有。', fx: fx({}, {}, {}, []) } }
@@ -2292,7 +2292,7 @@ const EVENTS = [
     regions: ['sea', 'island'],
     desc: '一个瓶口封着蜡的瓶子冲上沙滩。里面卷着一张纸，纸上的字被海水洇开了一半。',
     choices: [
-      { label: '打开看看', hint: '精神 +2 · 线索 · 钱 +10', risk: 'safe',
+      { label: '打开看看', hint: '精神 +2 · 一句提醒 · 钱 +10', risk: 'safe',
         success: { text: '纸上画着一条航线，终点标着三个字：“别过去。”瓶子底下压着几枚硬币。', fx: fx({ mind: 2 }, {}, {}, ['bottle_map'], 10) } },
       { label: '扔回海里', hint: '精神 +1', risk: 'safe',
         success: { text: '你把瓶子扔回海里。它浮了一会儿，被浪带走了。', fx: fx({ mind: 1 }, {}, {}, []) } }
@@ -2560,7 +2560,7 @@ const TIME_EVENTS = [
     id: 'story_fire', title: '火边的故事', tag: '相遇', weight: 2, time: ['night'], regions: ['island', 'city', 'wilderness'],
     desc: '黑暗里有一小堆火，围着两三个人。他们招手让你过去，说夜里一个人待着，容易变成别的东西。',
     choices: [
-      { label: '坐下来听他们讲', hint: '精神 +2 · 获得线索', risk: 'safe',
+      { label: '坐下来听他们讲', hint: '精神 +2 · 听人讲些旧事，心里踏实', risk: 'safe',
         success: { text: '他们讲部落的规矩、哪条路夜里走不得、哪个泉眼不干净。你记住了一半。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['heard_lore']) } },
       { label: '陪他们守到半夜', hint: '看精神 · 关系更近', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'mind', dc: 5 },
         success: { text: '你们轮流添柴。天快亮时，他们把你当自己人，说了更多。', fx: fx({ mind: 1 }, {}, { here: 4 }, ['heard_lore']) },
@@ -2586,7 +2586,7 @@ const TIME_EVENTS = [
     choices: [
       { label: '和他并排走一段', hint: '精神 +1 · 换到点东西', risk: 'safe',
         success: { text: '他说他在找一个能说话的人。你们走了一段，走到岔路口。', fx: fx({ mind: 1 }, { food: 1 }, {}, []) } },
-      { label: '问他怕不怕夜', hint: '看精神 · 触发线索', risk: 'safe', check: { stat: 'mind', dc: 5 },
+      { label: '问他怕不怕夜', hint: '看精神 · 说上两句，心里松一点', risk: 'safe', check: { stat: 'mind', dc: 5 },
         success: { text: '他说：“怕的不是夜，是夜里还醒着的东西。”说完他就走了。', fx: fx({ mind: 1 }, {}, {}, ['night_warning']) },
         fail: { text: '他笑笑，没回答，举着灯走远了。', fx: fx({}, {}, {}, []) } },
       { label: '吹灭他的灯，顺走东西', hint: '小偷专属 · 精神 -1', risk: 'cost', classes: ['thief'],
@@ -4201,7 +4201,7 @@ const REGION_EVENTS = [
     choices: [
       { label: '抽出写给你的信', hint: '精神 +1', risk: 'safe',
         success: { text: '信纸是空的，只有一个地址。你把它折好放进兜里，忽然觉得这城市在等你。', fx: fx({ mind: 1 }, {}, { city: 1 }, ['weird_letter']) } },
-      { label: '把信都取出来读', hint: '看精神 · 线索', risk: 'cost', check: { stat: 'mind', dc: 6 },
+      { label: '把信都取出来读', hint: '看精神 · 一封封读下去，心里反而静了', risk: 'cost', check: { stat: 'mind', dc: 6 },
         success: { text: '几十封信，收信人都是同一个人，地址却在变，最后停在一个你路过的门牌上。', fx: fx({ mind: 1 }, {}, { city: 3 }, ['city_address']) },
         fail: { text: '信纸被雨水泡成一团，字都化开了。你一封封地看，越看越冷。', fx: fx({ mind: -2 }, {}, {}, []) } },
       { label: '把最上面那封放回去', hint: '安全 · 什么也不做', risk: 'safe',
@@ -4411,7 +4411,7 @@ const REGION_EVENTS = [
       { label: '在石像前许个愿', hint: '看精神 · 精神 +2', risk: 'cost', check: { stat: 'mind', dc: 5 },
         success: { text: '你闭眼站了一会儿。睁眼时，风停了，石像的影子正好落在你脚边。', fx: fx({ mind: 2 }, {}, { mountain: 1 }, []) },
         fail: { text: '你许完愿，什么也没变。石头还是石头，你还是你。', fx: fx({}, {}, {}, []) } },
-      { label: '看看是谁来献的花', hint: '看隐蔽 · 线索', risk: 'cost', check: { stat: 'stealth', dc: 6 },
+      { label: '看看是谁来献的花', hint: '看隐蔽 · 蹲着看看，心里亮一点', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '你躲在石像后，等到一个佝偻的人来换花。他对着石像说了句你听不懂的话，然后慢慢走了。', fx: fx({ mind: 1 }, {}, { mountain: 2 }, ['statue_visitor']) },
         fail: { text: '你躲了很久，没人来。花已经开始谢了。', fx: fx({ mind: -1 }, {}, {}, []) } }
     ]
@@ -5592,7 +5592,7 @@ const NIGHTS = {
     title: '第二夜',
     text: '半夜你醒了一次。火堆只剩炭，身边好像坐过一个人。\n后来你才发现，自己的包里多了一样东西，或者少了一样东西，你记不清了。',
     choices: [
-      { label: '检查背包', hint: '发现线索 · 精神 +1', fx: fx({ mind: 1 }, {}, {}, ['night_check']), result: '东西没少。包底多了一片用布包着的白色粉末，味道像盐。' },
+      { label: '检查背包', hint: '精神 +1 · 心里踏实些', fx: fx({ mind: 1 }, {}, {}, ['night_check']), result: '东西没少。包底多了一片用布包着的白色粉末，味道像盐。' },
       { label: '回想白天的路', hint: '精神 +2 · 记住路线', fx: fx({ mind: 2 }, {}, {}, ['route_known']), result: '你闭着眼把白天的路线又走了一遍，连哪块石头是松的都记得。' },
       { label: '继续睡', hint: '体力 +2', fx: fx({ stamina: 2 }, {}, {}, []), result: '你决定什么都不想。天亮时，体力回来了大半。' }
     ]
@@ -5729,7 +5729,7 @@ const LATE_NIGHTS = [
   { title: '多了一个呼吸', text: '你听见身边多了一个人的呼吸。他睡得很沉，像是终于找到了能睡的地方。',
     choices: [
       { label: '替他守后半夜', hint: '体力 -1 · 本地声望 +2', risk: 'cost', fx: fx({ stamina: -1 }, {}, { here: 2 }, ['guarded_someone']), result: '你把火看得好好的。他醒来时冲你点了点头，什么也没说，可你懂那个意思。' },
-      { label: '叫醒他，问从哪来', hint: '看精神 · 也许问出点线索', risk: 'cost', check: { stat: 'mind', dc: 5 },
+      { label: '叫醒他，问从哪来', hint: '看精神 · 问两句，心里松快些', risk: 'cost', check: { stat: 'mind', dc: 5 },
         success: { text: '他絮絮说了几句，末尾提到一个你正要去的地方。你记下了。', fx: fx({ mind: 1 }, {}, { here: 2 }, ['night_lore']) },
         fail: { text: '他被叫醒后满脸警惕，翻了个身不理你。你觉得有点对不住他。', fx: fx({ mind: -1 }, {}, {}, []) } },
       { label: '由他睡，各睡各的', hint: '体力 +1 · 精神 -1', fx: fx({ stamina: 1, mind: -1 }, {}, {}, []), result: '你背过身。天亮时那人已经走了，火边还留着他坐过的余温。' }
@@ -10637,7 +10637,7 @@ function openJournal(tab) {
   const logHTML = S.log.slice(0, 20).map(l => `<div class="log-entry"><b>第${l.day}天</b> ${l.text}</div>`).join('') || '<div class="empty">还没有记录。</div>';
   const body = `<h3>今日主线</h3><ul class="quest-list">${questHTML}</ul>
     <h3>身上的东西</h3><div class="cc-stats">${m_traitListHTML()}</div>
-    <h3>已知线索</h3><div class="cc-stats">${flagHTML}</div>
+    <h3>沿途记得的事</h3><div class="cc-stats">${flagHTML}</div>
     <h3>行迹</h3><div class="log-list" style="max-height:300px">${logHTML}</div>
     <div class="modal-actions"><button class="btn ghost" onclick="m_openWorldArchive()">世界档案 →</button></div>`;
   openModal(modalHead('日志', '21 日记录', `${CLASSES[S.cls].name}${S.subjectName ? '·' + S.subjectName : ''} · 第 ${S.day} 天 · 剩余行动 ${S.ap}`) + body, { wide: true });
