@@ -209,6 +209,19 @@ button{font-family:inherit;color:inherit}
 
 .stats-bar{display:flex;gap:1px;max-width:1380px;margin:0 auto;padding:0 18px 10px;overflow-x:auto;scrollbar-width:none}
 .stats-bar::-webkit-scrollbar{display:none}
+/* 异潮刻度条 */
+.tide-strip{display:flex;align-items:center;gap:10px;max-width:1380px;margin:0 auto;padding:0 18px 10px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.tide-strip-track{position:relative;flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.06);overflow:hidden}
+.tide-strip-fill{height:100%;width:0;border-radius:3px;background:linear-gradient(90deg,rgba(120,150,160,.45),rgba(120,150,160,.7));transition:width .8s cubic-bezier(.22,.8,.25,1),background .5s}
+.tide-mark{position:absolute;top:-2px;width:1px;height:9px;background:rgba(255,255,255,.16)}
+.tide-mark.m1{left:30%}.tide-mark.m2{left:58%}.tide-mark.m3{left:75%}
+.tide-strip-label{font-family:var(--sans);font-size:10px;letter-spacing:.06em;color:var(--parch-faint);white-space:nowrap}
+.tide-strip[data-tier="rise"] .tide-strip-fill{background:linear-gradient(90deg,rgba(201,162,39,.5),var(--amber))}
+.tide-strip[data-tier="rise"] .tide-strip-label{color:var(--amber)}
+.tide-strip[data-tier="overflow"] .tide-strip-fill{background:linear-gradient(90deg,rgba(217,138,61,.55),#d98a3d)}
+.tide-strip[data-tier="overflow"] .tide-strip-label{color:#d98a3d}
+.tide-strip[data-tier="flood"] .tide-strip-fill{background:linear-gradient(90deg,rgba(217,91,72,.6),#d95b48)}
+.tide-strip[data-tier="flood"] .tide-strip-label{color:#d95b48;animation:tidePulse 2.4s ease-in-out infinite}
 .stat{flex:1;min-width:104px;padding:7px 10px 8px;border:1px solid rgba(255,255,255,.055);background:rgba(20,26,34,.55);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,border-color .2s}
 .stat:hover{background:rgba(32,40,50,.72);border-color:rgba(255,255,255,.14)}
 .stat:active{background:rgba(40,50,62,.8)}
@@ -240,12 +253,11 @@ button{font-family:inherit;color:inherit}
 
 .scene-water{position:absolute;left:0;right:0;bottom:0;height:0;z-index:0;pointer-events:none;opacity:0;border-radius:0 0 4px 4px;
   background:linear-gradient(0deg,rgba(52,96,110,.55),rgba(45,84,96,.16) 62%,rgba(45,84,96,0));
-  border-top:1px solid rgba(120,180,190,.3);
-  transition:height 1.1s cubic-bezier(.22,.8,.25,1),opacity .8s,border-color .8s}
+  transition:height 1.1s cubic-bezier(.22,.8,.25,1),opacity .8s}
 .scene-water[data-tier="calm"]{opacity:.14}
 .scene-water[data-tier="rise"]{opacity:.5}
 .scene-water[data-tier="overflow"]{opacity:.75}
-.scene-water[data-tier="flood"]{opacity:.95;border-top-color:rgba(205,125,110,.4)}
+.scene-water[data-tier="flood"]{opacity:.95}
 
 .game-grid{display:grid;grid-template-columns:244px minmax(0,1fr) 276px;gap:16px;max-width:1380px;margin:0 auto;padding:16px 18px 0;align-items:start}
 .side{display:flex;flex-direction:column;gap:12px;position:sticky;top:78px}
@@ -893,6 +905,8 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   .top-traits{gap:4px;min-width:0;overflow:hidden}
   .top-trait{font-size:8.5px;letter-spacing:.02em;padding:3px 5px;max-width:94px}
   .stats-bar{flex-wrap:wrap;overflow:visible}
+  .tide-strip{padding:0 12px 8px;gap:7px}
+  .tide-strip-label{font-size:9px;letter-spacing:.06em}
   .stat{flex:1 1 30%;min-width:0;padding:7px 9px;border-radius:0!important}
   .scene-title{font-size:26px}
   .scene-desc{font-size:14.5px;line-height:1.9}
@@ -1373,6 +1387,10 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
       </div>
     </header>
     <div class="stats-bar" id="stats-bar"></div>
+    <div class="tide-strip" id="tide-strip" data-tier="calm" onclick="explainTide()" title="点开看看潮位是什么">
+      <div class="tide-strip-track"><div class="tide-strip-fill" id="tide-strip-fill"></div><i class="tide-mark m1"></i><i class="tide-mark m2"></i><i class="tide-mark m3"></i></div>
+      <span class="tide-strip-label" id="tide-strip-label">平静 6</span>
+    </div>
     </div>
 
     <main class="game-grid">
@@ -7538,7 +7556,14 @@ function m_letterMapRow(cur) {
   let state = '此地没有信', cls = 'none';
   if (here) {
     if (itemCount(here.id) >= 1) { state = '此地的信已拾得'; cls = 'got'; }
-    else { state = '此地还有一封信没找到 · 多在附近探索'; cls = 'missing'; }
+    else {
+      const topRep = S && (S.rep[cur] || 0) >= 80;
+      const allDone = typeof nodeExploreable === 'function' && REGIONS[cur].nodes.every(nid => !nodeExploreable(nid));
+      state = (topRep && allDone)
+        ? '此地已探遍、声望到顶 · 再探索，信会主动找上来'
+        : '此地还有一封信没找到 · 多在附近探索';
+      cls = 'missing';
+    }
   }
   const left = M_FRAGMENTS.filter(f => itemCount(f.id) === 0).map(f => REGIONS[f.region].name);
   const leftTxt = left.length ? ` · 还差：${left.join('、')}` : ' · 五封已收齐';
@@ -9570,17 +9595,31 @@ function renderTop() {
 
 function renderTide() {
   if (!S) return;
-  const water = $('scene-water');
-  if (!water) return;
   const abolished = (typeof m_tideAbolished === 'function' && m_tideAbolished());
+  const strip = $('tide-strip');
+  const water = $('scene-water');
   if (abolished) {
-    water.setAttribute('data-tier', 'calm');
-    water.style.height = '0%';
+    if (strip) strip.hidden = true;
+    if (water) { water.setAttribute('data-tier', 'calm'); water.style.height = '0%'; }
     return;
   }
+  if (strip) strip.hidden = false;
   const tv = S.tide || 0;
-  water.setAttribute('data-tier', tideTier(tv).key);
-  water.style.height = `${(tv * 0.26).toFixed(1)}%`;
+  const tt = tideTier(tv);
+  if (strip) {
+    strip.setAttribute('data-tier', tt.key);
+    const fill = $('tide-strip-fill');
+    if (fill) fill.style.width = `${tv}%`;
+    const label = $('tide-strip-label');
+    if (label) {
+      const next = tt.key === 'calm' ? 30 : tt.key === 'rise' ? 58 : tt.key === 'overflow' ? 75 : 0;
+      label.textContent = next ? `${tt.label} ${tv} · 距下一阶 ${next - tv}` : `${tt.label} ${tv}`;
+    }
+  }
+  if (water) {
+    water.setAttribute('data-tier', tt.key);
+    water.style.height = `${(tv * 0.26).toFixed(1)}%`;
+  }
 }
 
 function maybeTideIntro() {
@@ -10212,7 +10251,10 @@ function explore() {
       pool = evPool.filter(e => !recent.includes(e.id));
       if (!pool.length) pool = evPool;
     }
-    const ev = weightedPick(pool);
+    // 保底：此地已无处可探、声望又到顶「自己人」——未拾到的信会主动找上来
+    const letterPity = (nodePool.length === 0 && repTier(S.rep[region] || 0) === '自己人')
+      ? pool.find(e => e.tag === '信') : null;
+    const ev = letterPity || weightedPick(pool);
     S.scene = { type: 'event', id: ev.id };
     // 事件发生在你“此刻所在的地方”，不用事件名覆盖地点，避免场景跳变
     S.fromTitle = S.place
