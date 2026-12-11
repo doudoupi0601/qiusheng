@@ -10247,6 +10247,11 @@ function weightedPick(list) {
   }
   return list[list.length - 1];
 }
+// 信：正常探索/赶路时，事件抽选有一定概率优先撞见（不必等到声望保底）
+function fragRoll(list) {
+  if (Math.random() >= 0.35) return null;
+  return list.find(e => e.tag === '信') || null;
+}
 
 function explore() {
   if (!S || S.ended || S.combat || busy) return;
@@ -10293,7 +10298,7 @@ function explore() {
     // 保底：此地已无处可探、声望又到顶「自己人」——未拾到的信会主动找上来
     const letterPity = (nodePool.length === 0 && repTier(S.rep[region] || 0) === '自己人')
       ? pool.find(e => e.tag === '信') : null;
-    const ev = meetDue || letterPity || weightedPick(pool);
+    const ev = meetDue || letterPity || fragRoll(pool) || weightedPick(pool);
     S.scene = { type: 'event', id: ev.id };
     // 事件发生在你“此刻所在的地方”，不用事件名覆盖地点，避免场景跳变
     S.fromTitle = S.place
@@ -10706,7 +10711,7 @@ function mapTravel(id) {
   if (sm) { startStoryMoment(sm); return; }
   const pool = availableEvents(id);
   if (pool.length && Math.random() < 0.45) {
-    const ev = weightedPick(pool);
+    const ev = fragRoll(pool) || weightedPick(pool);
     S.scene = { type: 'event', id: ev.id };
     S.place = null;
     S.fromTitle = `你正往${REGIONS[id].name}赶路`;
