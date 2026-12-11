@@ -9235,9 +9235,23 @@ function crossInviteFor(to) {
   CROSS_CACHE[id] = ev;
   return ev;
 }
+/* 本区还有没办完的事：这一站的命线没走完，或本区的信还没收到。
+   这时不递「去别处」的邀请，免得把人从没做完的地图上勾走。 */
+function regionBusinessPending() {
+  if (!S) return false;
+  const region = S.region;
+  const line = typeof storyLine === 'function' ? storyLine() : null;
+  if (line && line.chapters.some(c => !c.final && c.region === region && !storyDone(c))) return true;
+  if (typeof M_FRAGMENTS !== 'undefined' && typeof m_progHasLetter === 'function') {
+    const f = M_FRAGMENTS.find(x => x.region === region);
+    if (f && !m_progHasLetter(f.id)) return true;
+  }
+  return false;
+}
 function pickInviteCandidate() {
   const from = S.region;
   if ((S.rep[from] || 0) < 60) return null;
+  if (regionBusinessPending()) return null;
   const today = S.todayEvents || {};
   const opts = neighbors(from)
     .map(to => crossInviteFor(to))
