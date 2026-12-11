@@ -6201,6 +6201,217 @@ const MORNING = {
   21: '天还没亮。今天，是最后一天。'
 };
 
+/* ------------------------------------------------------------------
+ *  职业专属事件：每个职业 3 段，只在对应职业的旅程里出现，
+ *  用来冲淡同一区域内反复撞见的老面孔。
+ * ------------------------------------------------------------------ */
+EVENTS.push(
+  /* ---------------- 模特 ---------------- */
+  {
+    id: 'ev_md_waterleg', title: '水里的腿', tag: '心象', weight: 2, classes: ['model'],
+    regions: ['island', 'sea', 'city'],
+    desc: '退潮的水洼平得像块镜子。你低头，看见水里的自己两条腿都好好的——断的那条，漂在很远的水面上，跟着浪一起一伏。',
+    choices: [
+      { label: '伸手去够水里的那条腿', hint: '看精神 · 越清醒越够不到', risk: 'cost', check: { stat: 'mind', dc: 6 },
+        success: { text: '你的指尖碰到水面，影子散了又聚回来。腿还在原处。你忽然笑了一下——原来它一直没走。', fx: fx({ mind: 2 }, {}, {}, ['md_waterleg']) },
+        fail: { text: '你一碰，水面全乱了。倒影里那条好腿碎成一片，重新拼起来时，还是少了一条。', fx: fx({ mind: -2 }, {}, {}, []) } },
+      { label: '站一会儿，看它漂走', hint: '精神 +1', risk: 'safe',
+        success: { text: '你在水边站到潮水把倒影冲淡。腿没有回来，可你没有从这里逃走。', fx: fx({ mind: 1 }, {}, {}, []) } },
+      { label: '一脚踩碎水里的影子', hint: '精神 -1 · 体力 +1', risk: 'cost',
+        success: { text: '水花溅了你一裤脚。影子碎了，脚底却踏实了一点。', fx: fx({ mind: -1, stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'ev_md_stage', title: '废弃的舞台', tag: '际遇', weight: 2, classes: ['model'],
+    regions: ['city', 'island'],
+    desc: '一座塌了一半的戏台，幕布还挂着。台下的塑料椅空着，却像坐满了人。风一吹，幕布鼓起来，像有人从后面走上台。',
+    choices: [
+      { label: '拄着拐杖走上台', hint: '城市/孤岛声望 +5 · 精神 +1', risk: 'cost', fx: fx({ mind: 1 }, {}, { city: 5, island: 5 }, ['md_took_stage']),
+        success: { text: '你在台中央站定，把拐杖往木板上一顿。没有掌声，可台下的空椅子吱呀响了一声，像谁挪了挪身子。' } },
+      { label: '从幕布后找件能穿的东西', hint: '布料 +1 · 精神 -1', risk: 'cost',
+        success: { text: '幕布后面挂着几件发了霉的演出服。你扯下一块还算干净的料子，塞进怀里。', fx: fx({ mind: -1 }, { cloth: 1 }, {}, []) } },
+      { label: '绕开，不看台下', hint: '精神 +1', risk: 'safe',
+        success: { text: '你从戏台背后的小路绕过去。风还在掀幕布，你没有回头。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'ev_md_child', title: '学你走路的孩子', tag: '际遇', weight: 2, classes: ['model'],
+    desc: '一个孩子跟在你后面，学你拄拐杖的样子，一跳一跳。被你看住，他也不害怕，只是咧开嘴笑。',
+    choices: [
+      { label: '蹲下来，教他怎么用拐杖', hint: '精神 +2 · 当地声望 +4', risk: 'safe',
+        success: { text: '你把拐杖递给他，手把手教他找重心的落点。他试了几回，居然稳稳地走出三步，回头冲你大叫。', fx: fx({ mind: 2 }, {}, { island: 4, city: 4 }, ['md_taught_child']) } },
+      { label: '分他一点吃的', hint: '食物 -1 · 精神 +2', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '他接过吃的，没有立刻走，反而把最好的一块掰下来，递还给你。', fx: fx({ mind: 2 }, {}, {}, []) } },
+      { label: '加快脚步甩开他', hint: '精神 -1 · 隐蔽 +1', risk: 'safe',
+        success: { text: '你拐进窄巷，身后的脚步声越来越远。可那个一跳一跳的影子，很久都没从你脑子里散掉。', fx: fx({ mind: -1, stealth: 1 }, {}, {}, []) } }
+    ]
+  },
+
+  /* ---------------- 教师 ---------------- */
+  {
+    id: 'ev_tc_sand', title: '沙地上的课', tag: '际遇', weight: 2, classes: ['teacher'],
+    desc: '几个孩子围过来，问你认不认字。他们脚下是湿沙，没有纸，也没有笔，只有一根折了的树枝。',
+    choices: [
+      { label: '用树枝在沙上教写字', hint: '精神 +2 · 城市声望 +5', risk: 'safe',
+        success: { text: '你在地上写了一个「水」字，潮水还没涨上来。孩子们一人描一遍，写得歪歪扭扭，却都记住了。', fx: fx({ mind: 2 }, {}, { city: 5 }, ['tc_sand']) } },
+      { label: '给他们讲一个故事', hint: '精神 +1 · 城市声望 +3', risk: 'safe',
+        success: { text: '你讲了一个关于远方的故事。讲到一半，最小的那个已经趴在沙上睡着了，脸上还带着笑。', fx: fx({ mind: 1 }, {}, { city: 3 }, []) } },
+      { label: '说你也不会', hint: '精神 -1', risk: 'safe',
+        success: { text: '你摇摇头。他们有点失望，却也没有缠你。走出很远，你还听见有人在沙上划拉。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'ev_tc_papers', title: '没人改的卷子', tag: '心象', weight: 2, classes: ['teacher'],
+    regions: ['city'],
+    desc: '一摞卷子压在倒塌的课桌下，纸都黄了。最上面那张的姓名栏写着一个你已经很久没听人提起的名字。没有红笔了。',
+    choices: [
+      { label: '把名字一个个念出来', hint: '精神 +2', risk: 'safe',
+        success: { text: '你念得很慢。念到一半，窗外起了风，卷子哗啦翻动，像有人在替你翻页。', fx: fx({ mind: 2 }, {}, {}, ['tc_names']) } },
+      { label: '坐下来，一道一道批改', hint: '体力 -1 · 城市声望 +4', risk: 'cost',
+        success: { text: '你借炭条当红笔，把对的打勾，错的写下批注。改到天黑，手上全是炭灰。至少这一摞，改完了。', fx: fx({ stamina: -1, mind: 1 }, {}, { city: 4 }, []) } },
+      { label: '把它们收好，别弄湿', hint: '精神 +1', risk: 'safe',
+        success: { text: '你把卷子压到高处避潮的地方，用一块石头压住。说不定，哪天还有人回来认领。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'ev_tc_bell', title: '停摆的钟声', tag: '遭遇', weight: 2, classes: ['teacher'],
+    regions: ['city'],
+    desc: '每天到某个时候，废弃的钟楼就会自己响一下。不是整点，也没有风。每个人都假装没听见，只有你数着它响的次数。',
+    choices: [
+      { label: '爬上钟楼，看看是谁在敲', hint: '看体力 · 上去后精神 +2', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '楼顶只有一根松了的绳，被风扯着撞钟。你把绳系紧，钟声停了。临走时，你数了数绳上的结——二十一个。', fx: fx({ mind: 2, stamina: -1 }, {}, {}, ['tc_bell']) },
+        fail: { text: '你爬到一半，木梯断了。你摔下来，钟还在响，一下，一下，数着你没爬上去的那几级。', fx: fx({ mind: -1, health: -2, stamina: -1 }, {}, {}, []) } },
+      { label: '在钟声里站定，听完', hint: '看精神 · 失败精神 -2', risk: 'cost', check: { stat: 'mind', dc: 5 },
+        success: { text: '你数着，一直数到它停。最后一下落下去，四周静得能听见自己的心跳。你发现自己没有害怕。', fx: fx({ mind: 1 }, {}, {}, []) },
+        fail: { text: '钟声钻进耳朵里，怎么都停不下来。你捂住头，过了很久才想起自己在哪。', fx: fx({ mind: -2 }, {}, {}, []) } },
+      { label: '用布塞住钟口', hint: '布料 -1 · 城市声望 +3', risk: 'cost', req: { items: { cloth: 1 } }, cost: { items: { cloth: 1 } },
+        success: { text: '你把布团塞进钟口。那天下午，钟没有响。楼下有人抬头看了一眼，好像终于松了口气。', fx: fx({ mind: 1 }, {}, { city: 3 }, []) } }
+    ]
+  },
+
+  /* ---------------- 老板 ---------------- */
+  {
+    id: 'ev_bs_ferry', title: '不肯赊账的船家', tag: '际遇', weight: 2, classes: ['boss'],
+    regions: ['sea', 'city'],
+    desc: '船家撑着篙，把船停在离岸一步的地方。他说先给钱，才肯渡。你身后没有别的船，天色也不早了。',
+    choices: [
+      { label: '付钱上船', hint: '钱 -20 · 大海声望 +5', risk: 'cost', req: { money: 20 }, cost: { money: 20 },
+        success: { text: '你把钱数清楚递过去。船家掂了掂，篙一点，船靠了过来。这一趟，你买的是省下的力气。', fx: fx({ stamina: 1 }, {}, { sea: 5 }, []) } },
+      { label: '跟他讲一笔长远的账', hint: '看精神 · 成功省下钱、声望 +4', risk: 'cost', check: { stat: 'mind', dc: 6 },
+        success: { text: '你只说了三句话：往后你有货、他有船、这条水道两个人分。船家笑了，竹篙一撑：“上来吧，这趟算我的。”', fx: fx({ mind: 1 }, {}, { sea: 4 }, ['bs_ferry_deal']) },
+        fail: { text: '你说得太多，船家听得直摇头。最后他伸出两根手指，比刚才还贵。', fx: fx({ mind: -1 }, {}, {}, [], -10) } },
+      { label: '自己沿浅滩蹚过去', hint: '体力 -2 · 健康 -1', risk: 'cost',
+        success: { text: '水没到腰，冰凉刺骨。你一步一步蹚到对岸，回头时船家已经撑远了，篙上挂着你的倒影。', fx: fx({ stamina: -2, health: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'ev_bs_backpage', title: '货单背面', tag: '心象', weight: 2, classes: ['boss'],
+    desc: '一张货单被风卷到脚边。正面是价钱，翻过来，背面密密麻麻写满了名字——有你认识的，也有你自己的，字迹还没干。',
+    choices: [
+      { label: '把自己那个名字划掉', hint: '精神 +2', risk: 'safe',
+        success: { text: '你找了块炭，把自己的名字一笔划掉。划完的那一刻，风停了半拍。原来这一笔，一直等你来落。', fx: fx({ mind: 2 }, {}, {}, ['bs_erased']) } },
+      { label: '抄下这些名字', hint: '精神 +1 · 旧书 +1', risk: 'safe',
+        success: { text: '你把能认出的名字抄在一张干净的纸上。抄到最后一个，笔尖顿了顿——那是个孩子的名字。', fx: fx({ mind: 1 }, { book: 1 }, {}, []) } },
+      { label: '把货单烧了', hint: '精神 -1 · 钱 +10', risk: 'cost',
+        success: { text: '火苗舔上纸角，那些名字一个个卷起来、发黑。你从灰里扒出半枚没烧化的铜扣，随手揣进兜里。', fx: fx({ mind: -1 }, {}, {}, ['bs_burned'], 10) } }
+    ]
+  },
+  {
+    id: 'ev_bs_canvas', title: '无人买的画', tag: '际遇', weight: 2, classes: ['boss'],
+    regions: ['city', 'sea'],
+    desc: '一个老人抱着一幅画蹲在路边，画上是这片海，却没有潮。他说不要钱，只想换口吃的，或者换个人把它看完。',
+    choices: [
+      { label: '看完，再买下它', hint: '食物 -1 · 精神 +2', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你从头看到尾，一寸都没跳过。老人把画塞给你，摆摆手走了。回去的路上你才想起，画里的海，安静得不像真的。', fx: fx({ mind: 2 }, {}, {}, ['bs_bought_art']) } },
+      { label: '拿钱换这幅画', hint: '钱 -25 · 精神 +1', risk: 'cost', req: { money: 25 }, cost: { money: 25 },
+        success: { text: '老人接过钱，数都没数。他说：“你是第一个肯按它开价的人。”', fx: fx({ mind: 1 }, {}, {}, []) } },
+      { label: '摇摇头走开', hint: '精神 -1', risk: 'safe',
+        success: { text: '你走出很远，还惦记着画上那片没有潮的海。可你没有回头，口袋里的话，终究没说出口。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+
+  /* ---------------- 小偷 ---------------- */
+  {
+    id: 'ev_th_wallet', title: '地上的钱袋', tag: '际遇', weight: 2, classes: ['thief'],
+    desc: '一只钱袋躺在路边，口子松着，露出几枚发亮的钱。不远处，一个背影正低着头找什么。你的手先于脑子动了一下。',
+    choices: [
+      { label: '揣进兜里', hint: '钱 +15 · 精神 -1', risk: 'safe',
+        success: { text: '钱袋进了你的怀，轻得像没装东西。那个背影还在找。你转身，脚步很快。', fx: fx({ mind: -1 }, {}, {}, ['thb_pickpocket'], 15) } },
+      { label: '喊一声，还给他', hint: '精神 +2 · 洞穴声望 +4', risk: 'safe',
+        success: { text: '他回头，愣了一下，接过钱袋，从里面数出两枚塞给你。你没推，收了。这钱拿着，手是干净的。', fx: fx({ mind: 2 }, {}, { cave: 4 }, ['thb_returned_wallet'], 2) } },
+      { label: '就当没看见', hint: '精神 +1', risk: 'safe',
+        success: { text: '你绕过钱袋，脚下没有停。走出去十几步，听见身后有人惊喜地“哎”了一声。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'ev_th_window', title: '没关的窗', tag: '际遇', weight: 2, classes: ['thief'],
+    regions: ['city'],
+    desc: '一扇二楼的窗没关严，缝里透出灯光和一点暖意。楼下有人在守着，却背对着这边，正打着瞌睡。',
+    choices: [
+      { label: '翻进去找个地方睡一觉', hint: '看隐蔽 · 成功体力 +2、健康 +1', risk: 'cost', check: { stat: 'stealth', dc: 6 },
+        success: { text: '你翻了进去，屋里没人。窗台下有张没铺的床，你合衣躺下。天没亮你就走了，被褥原样叠好。', fx: fx({ stamina: 2, health: 1, mind: 1 }, {}, {}, []) },
+        fail: { text: '窗框响了一声。楼下的人猛地抬头，你只好松手，摔进楼下的杂物堆里，膝盖磕在铁桶上。', fx: fx({ health: -2, stamina: -1 }, {}, {}, []) } },
+      { label: '顺走窗台上的毯子', hint: '布料 +1 · 精神 -1', risk: 'safe',
+        success: { text: '毯子还带着点体温。你裹着它走远，肩上是暖的，心里却不太安稳。', fx: fx({ mind: -1 }, { cloth: 1 }, {}, ['thb_heist']) } },
+      { label: '替他把窗关严', hint: '精神 +1 · 城市声望 +2', risk: 'safe',
+        success: { text: '你踮起脚，把那扇窗轻轻推上。屋里的人翻了个身，嘟囔了一句什么，又睡沉了。', fx: fx({ mind: 1 }, {}, { city: 2 }, ['thb_let_go']) } }
+    ]
+  },
+  {
+    id: 'ev_th_guard', title: '打盹的看守', tag: '遭遇', weight: 2, classes: ['thief'],
+    desc: '一堆补给靠墙码着，看守的人靠在扁担上睡着了，鼾声一起一伏。补给堆的最上面，是一袋没拆封的干粮。',
+    choices: [
+      { label: '轻手轻脚摸过去', hint: '看隐蔽 · 成功食物 +2，失败挨打', risk: 'cost', check: { stat: 'stealth', dc: 6 },
+        success: { text: '你贴着墙根挪过去，抽出最上面那袋干粮，退回阴影里。看守翻了个身，没醒。', fx: fx({ mind: 1 }, { food: 2 }, {}, ['thb_gate_passed']) },
+        fail: { text: '你的脚踢到一个空罐子。看守弹起来就是一扁担，你抱着头逃出去，什么也没拿到。', fx: fx({ health: -2, mind: -1 }, {}, {}, []) } },
+      { label: '叫醒他，问他借一点', hint: '当地声望 +4 · 精神 +1', risk: 'safe',
+        success: { text: '他被你叫醒，先是一惊，听完却笑了，从袋里抓了一把粮塞给你：“直说的人，少。”', fx: fx({ mind: 1 }, { food: 1 }, { city: 4 }, ['thb_gave_bag']) } },
+      { label: '什么也不拿，走开', hint: '精神 +2', risk: 'safe',
+        success: { text: '你在他旁边站了一会儿，看他睡得那么沉，忽然不忍心。转身走开时，扁担在地上磕了一下，他咂了咂嘴，没醒。', fx: fx({ mind: 2 }, {}, {}, []) } }
+    ]
+  },
+
+  /* ---------------- 炊事兵 ---------------- */
+  {
+    id: 'ev_ck_bowl', title: '多出来的一碗', tag: '心象', weight: 2, classes: ['cook'],
+    desc: '锅边的石头上，摆着一碗还冒着热气的饭。你数过人头，一人一碗，不多不少——这多出来的一碗，没人动过。',
+    choices: [
+      { label: '自己吃掉', hint: '饱食 +2 · 精神 -1', risk: 'safe',
+        success: { text: '你端起来吃了。饭还是热的，可咽下去时，你一直数着锅边还剩几个人。', fx: fx({ food: 2, mind: -1 }, {}, {}, ['ck_ate_extra']) } },
+      { label: '留给夜里来的人', hint: '精神 +2', risk: 'safe',
+        success: { text: '你把碗往火边挪近了些，用另一只碗扣住。第二天早上，碗是空的，底上干干净净。', fx: fx({ mind: 2 }, {}, {}, ['ck_left_bowl']) } },
+      { label: '端给最瘦的那个孩子', hint: '精神 +2 · 荒野声望 +4', risk: 'safe',
+        success: { text: '孩子捧着碗，先看看你，才敢吃。他吃得很慢，像怕吃完就没了。', fx: fx({ mind: 2 }, {}, { wilderness: 4 }, ['ckb_gave_last']) } }
+    ]
+  },
+  {
+    id: 'ev_ck_wetwood', title: '三根湿柴', tag: '际遇', weight: 2, classes: ['cook'],
+    desc: '锅架好了，火却怎么也生不着。三根柴湿透了，火星一沾就灭。天快黑了，水还是凉的。',
+    choices: [
+      { label: '撕块布料引火', hint: '布料 -1 · 饱食 +1', risk: 'cost', req: { items: { cloth: 1 } }, cost: { items: { cloth: 1 } },
+        success: { text: '布一着火，湿柴终于被煨干，噼啪烧了起来。你守到水开，才把剩下的半块布收回去。', fx: fx({ food: 1, mind: 1 }, {}, {}, []) } },
+      { label: '把湿柴削出干芯', hint: '看体力 · 成功生火', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你用刀把柴一层层削到干芯，削到手心发热，火苗终于站了起来。', fx: fx({ stamina: -1, food: 1 }, {}, {}, []) },
+        fail: { text: '柴削得太碎，火没生起来，倒把手划了道口子。你蹲在冷锅边，听风一阵阵吹。', fx: fx({ stamina: -1, health: -1, mind: -1 }, {}, {}, []) } },
+      { label: '不急了，坐着等风停', hint: '精神 +1', risk: 'safe',
+        success: { text: '你在锅边坐下，把湿柴摊开晾着。天彻底黑透时，火没生成，你也没再着急。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'ev_ck_smell', title: '风里的饭香', tag: '际遇', weight: 2, classes: ['cook'],
+    desc: '顺风飘来一股饭香，是从别人的营地传来的。你饿得胃里发紧，可那边有火、有人、也有说不清的规矩。',
+    choices: [
+      { label: '过去，开口讨一碗', hint: '看精神 · 成功饱食 +2、声望 +3', risk: 'cost', check: { stat: 'mind', dc: 5 },
+        success: { text: '你走到火边，说得很直。掌勺的人看了你一眼，盛了半碗递过来：“下回轮到你有粮，记住这半碗。”', fx: fx({ mind: 1, food: 2 }, {}, { wilderness: 3 }, []) },
+        fail: { text: '你站了半天，话没说利索。他们你看我我看你，最后谁也没起身。', fx: fx({ mind: -1 }, {}, {}, []) } },
+      { label: '循着香味，远远绕一圈', hint: '精神 +1', risk: 'safe',
+        success: { text: '你没有靠近，只是顺着香味走了一段。走到香味散了，你才发现自己嘴角一直是翘的。', fx: fx({ mind: 1 }, {}, {}, []) } },
+      { label: '转身回自己的冷锅边', hint: '体力 +1 · 精神 -1', risk: 'safe',
+        success: { text: '你掉头走回去，脚步比来时快。冷锅还在原地，你给自己加了一把柴，重新生火。', fx: fx({ stamina: 1, mind: -1 }, {}, {}, []) } }
+    ]
+  }
+);
+
 </script>
 <script>
 /* 求生 · 命线（剧情树）与支线结局
@@ -7092,10 +7303,11 @@ function storyAfterEvent(ctx) {
     }
     if (arc.events[1] === id && !storyAltDone(arc)) {
       addFlag('story_alt_' + arc.key);
+      if (typeof m_progAddAlt === 'function') m_progAddAlt(S.cls, arc.key);
       addLog('支线闭合：' + arc.title + '。');
       queueRitual({
-        tone: 'alt', kicker: '支线 · 结局解锁', title: arc.endingTitle || arc.title,
-        text: `第 ${TOTAL_DAYS} 天，你可以改走「${arc.title}」这条路。\n\n在那之前，先让自己活着走到那天。`
+        tone: 'alt', kicker: '支线 · 了断', title: arc.endingTitle || arc.title,
+        text: `你把这条路走到了头。\n\n名册上有一页替你翻了过来——它记的不是你怎么活下来的，是你在哪一个岔口，替谁做过一次别的选择。\n\n（回到标题打开【世界档案】，你刚走过的那一卷，会多显出一段字。）`
       });
       return;
     }
@@ -7324,14 +7536,16 @@ const M_RING = ['model', 'teacher', 'boss', 'thief', 'cook'];
 const M_RING_PREV = { model: 'cook', teacher: 'model', boss: 'teacher', thief: 'boss', cook: 'thief' };
 const M_CLS_LABEL = { model: '模特', teacher: '教师', boss: '老板', thief: '小偷', cook: '炊事兵' };
 
-/* 主线 / 支线 / 最好结局的键位（与 data.js、story.js 对齐） */
+/* 每个职业只留 3 个结局：2 个真实世界结局 + 1 个幻境结局。
+   这里存的是 2 个真实结局的键：第一个是最好的那条，第二个是「活着但没走到头」的那条。 */
 const M_MAIN_KEYS = {
-  model: ['queen', 'priestess', 'survivor'],
-  teacher: ['fire', 'honest', 'survivor'],
-  boss: ['lord', 'patron', 'rich'],
-  thief: ['righteous', 'wanted', 'shadow'],
-  cook: ['lastmeal', 'leader', 'alone']
+  model: ['queen', 'survivor'],
+  teacher: ['fire', 'honest'],
+  boss: ['lord', 'rich'],
+  thief: ['righteous', 'shadow'],
+  cook: ['lastmeal', 'alone']
 };
+/* 旧档里的支线结局键。已经不作为结局出现，但读档时仍认它，用来点亮世界档案那一页。 */
 const M_ALT_KEYS = {
   model: ['flatleg', 'greenidol', 'bonestatue'],
   teacher: ['seaclass', 'shiplesson', 'cavename'],
@@ -7391,16 +7605,16 @@ const M_ANNOTATIONS = [
   { fromCls: 'model', fromKey: 'greenidol', toCls: 'teacher', toKey: 'honest', text: '底座下压着一行炭字：别跪。字迹和一间废弃学校墙上的那句，出自同一只手。' },
   { fromCls: 'model', fromKey: 'bonestatue', toCls: 'teacher', toKey: 'honest', text: '把火把留给石像的人，走出洞时天刚亮。有人在他的背影里，认出了另一间教室漏出的灯。' },
   { fromCls: 'teacher', fromKey: 'seaclass', toCls: 'boss', toKey: 'lord', text: '海上城主收的每一笔潮税，背面编号都从一所海边教室的课桌开始。第一号，是一个渔村孩子的名字。' },
-  { fromCls: 'teacher', fromKey: 'shiplesson', toCls: 'boss', toKey: 'patron', text: '赞助人最后一次卖画，买主是船上的孩子。那笔钱没有进账，货单背面只写着：学费，未分。' },
+  { fromCls: 'teacher', fromKey: 'shiplesson', toCls: 'boss', toKey: 'rich', text: '赞助人最后一次卖画，买主是船上的孩子。那笔钱没有进账，货单背面只写着：学费，未分。' },
   { fromCls: 'teacher', fromKey: 'cavename', toCls: 'boss', toKey: 'lord', text: '城主货单背面的字，和洞壁上的名字一模一样。同一个人，替潮在这两头记名。' },
   { fromCls: 'boss', fromKey: 'bonecoin', toCls: 'thief', toKey: 'righteous', text: '石台上那道缺口早已有主——很多年前有人用一块骨币换走同样的东西，又用命还了回来。' },
   { fromCls: 'boss', fromKey: 'junglebuyer', toCls: 'thief', toKey: 'shadow', text: '影子身上最后一件圣物，正是林子里那个买主没买到的那件。它堵住的不只是洞口的潮。' },
   { fromCls: 'boss', fromKey: 'shadowledger', toCls: 'thief', toKey: 'righteous', text: '义贼烧掉的那本账里夹着一张来路单：圣物每一任主人，最后都回到同一座洞穴。' },
   { fromCls: 'thief', fromKey: 'nightwatch', toCls: 'cook', toKey: 'lastmeal', text: '守着粮堆的贼夜里数过每一袋米，袋底的名字，和最后一锅分出去的碗底，一个不差。' },
-  { fromCls: 'thief', fromKey: 'tombkeeper', toCls: 'cook', toKey: 'leader', text: '守陵人守的上游粮仓，正是带领者后来找到的那一座；仓门上的锁，是他亲手配的。' },
+  { fromCls: 'thief', fromKey: 'tombkeeper', toCls: 'cook', toKey: 'alone', text: '守陵人守的上游粮仓，正是活着的人后来找到的那一座；仓门上的锁，是他亲手配的。' },
   { fromCls: 'thief', fromKey: 'backtosea', toCls: 'cook', toKey: 'lastmeal', text: '还回海里的圣物被浪推到上游，分饭的人捞起它时，它身上还缠着一截退潮的绳。' },
   { fromCls: 'cook', fromKey: 'desertpot', toCls: 'model', toKey: 'queen', text: '骨椅最旧的那条腿，木纹里嵌着一粒沙。独腿女王坐上它时，听见有人在她耳边说：这锅粥，分完了。' },
-  { fromCls: 'cook', fromKey: 'greenporridge', toCls: 'model', toKey: 'priestess', text: '神使接过的最后一块祭肉，撕开时掉出一粒米。有人曾在绿叶底下熬过一锅粥，把名字都分进了碗里。' },
+  { fromCls: 'cook', fromKey: 'greenporridge', toCls: 'model', toKey: 'survivor', text: '活下来的女人接过的最后一块祭肉，撕开时掉出一粒米。有人曾在绿叶底下熬过一锅粥，把名字都分进了碗里。' },
   { fromCls: 'cook', fromKey: 'darkstove', toCls: 'model', toKey: 'survivor', text: '活下来的女人多盛的那一碗，碗底刻着一个名字——上一轮里，那个留在黑暗里、躲过一劫的人。' }
 ];
 
@@ -7442,8 +7656,16 @@ function m_rec(cls, key) { return (m_arch()[cls] || []).find(r => r.key === key)
 /* 只有走到过真实结局，才算把这本名册翻开；困在幻境里的结局留在档案里，却点不亮世界。 */
 function m_has(cls, key) { const r = m_rec(cls, key); return !!r && !r.fake; }
 function m_hasFake(cls, key) { const r = m_rec(cls, key); return !!r && !!r.fake; }
-function m_clsHasMain(cls) { return M_MAIN_KEYS[cls].some(k => m_has(cls, k)); }
-function m_clsHasAlt(cls) { return M_ALT_KEYS[cls].some(k => m_has(cls, k)); }
+/* 结局簿里真正露面的三个键：2 个真实 + 1 个幻境 */
+function m_displayKeys(cls) { return (M_MAIN_KEYS[cls] || []).concat(['dream']); }
+function m_clsHasMain(cls) { return M_MAIN_KEYS[cls].some(k => m_has(cls, k)) || m_progMainDone(cls); }
+/* 支线结局不再作为结局收进档案；改成「支线走到了头」的跨周目记录来点亮世界档案。
+   旧档里收过的支线结局仍然算数。 */
+function m_clsHasAlt(cls) {
+  if ((M_ALT_KEYS[cls] || []).some(k => m_has(cls, k))) return true;
+  const p = m_progLoad();
+  return Object.keys(p.alts).some(k => k.indexOf(cls + ':') === 0);
+}
 function m_prevHasAlt(cls) { return m_clsHasAlt(M_RING_PREV[cls]); }
 function m_segUnlocked(cls, seg) {
   if (seg.unlock === 'main') return m_clsHasMain(cls);
@@ -7463,7 +7685,8 @@ function m_hookFor(cls, key) {
 }
 function m_annotationsFor(cls, key) {
   return M_ANNOTATIONS
-    .filter(a => a.toCls === cls && a.toKey === key && m_has(a.fromCls, a.fromKey));
+    .filter(a => a.toCls === cls && a.toKey === key &&
+      (m_has(a.fromCls, a.fromKey) || m_progAlt(a.fromCls, a.fromKey)));
 }
 
 /* ------------------------------------------------------------------
@@ -7543,9 +7766,86 @@ function m_hasAllPages() {
 }
 function m_isLetter(id) { return M_FRAGMENTS.some(f => f.id === id); }
 function m_letterFor(id) { return M_FRAGMENTS.find(f => f.id === id) || null; }
+
+/* ------------------------------------------------------------------
+ *  跨周目进度：信件拾得 / 命线完成 / 支线了断
+ *  这些不属于「这一局」，所以单独存档；世界档案关掉游戏再开也记得。
+ * ------------------------------------------------------------------ */
+const META_PROGRESS_KEY = 'survival_meta_v1';
+function m_progLoad() {
+  let p = null;
+  try { p = JSON.parse(localStorage.getItem(META_PROGRESS_KEY) || 'null'); } catch (e) { p = null; }
+  if (!p || typeof p !== 'object') p = {};
+  if (!p.fragments || typeof p.fragments !== 'object') p.fragments = {};
+  if (!p.mainDone || typeof p.mainDone !== 'object') p.mainDone = {};
+  if (!p.alts || typeof p.alts !== 'object') p.alts = {};
+  p.finished = !!p.finished;
+  return p;
+}
+function m_progSave(p) {
+  try { localStorage.setItem(META_PROGRESS_KEY, JSON.stringify(p)); } catch (e) { /* ignore */ }
+}
+function m_progAddLetter(id) {
+  const p = m_progLoad();
+  if (!p.fragments[id]) { p.fragments[id] = true; m_progSave(p); }
+}
+function m_progMainDone(cls) { return !!m_progLoad().mainDone[cls]; }
+function m_progAddMainDone(cls) {
+  const p = m_progLoad();
+  if (cls && !p.mainDone[cls]) { p.mainDone[cls] = true; m_progSave(p); }
+}
+function m_progAddAlt(cls, key) {
+  const p = m_progLoad();
+  const k = cls + ':' + key;
+  if (cls && key && !p.alts[k]) { p.alts[k] = true; m_progSave(p); }
+}
+function m_progAlt(cls, key) { return !!m_progLoad().alts[cls + ':' + key]; }
+/* 某封信「曾经收过」：跨周目算数，当前这局持有也算 */
+function m_progHasLetter(id) {
+  return !!m_progLoad().fragments[id] || (typeof itemCount === 'function' && itemCount(id) >= 1);
+}
+function m_progLetterCount() { return M_FRAGMENTS.filter(f => m_progHasLetter(f.id)).length; }
+function m_progAllLetters() { return M_FRAGMENTS.every(f => m_progHasLetter(f.id)); }
+function m_progAnyMainDone() { return M_RING.some(c => m_progMainDone(c)); }
+function m_progFinished() { return m_progLoad().finished; }
+/* 一局走到结局时，把这一局的信、命线与「活到了第 21 天」记进跨周目进度 */
+function m_progSyncRun(cls) {
+  const p = m_progLoad();
+  let changed = false;
+  if (!p.finished) { p.finished = true; changed = true; }
+  M_FRAGMENTS.forEach(f => {
+    if (itemCount(f.id) >= 1 && !p.fragments[f.id]) { p.fragments[f.id] = true; changed = true; }
+  });
+  if (cls && typeof storyMainDone === 'function' && storyMainDone() && !p.mainDone[cls]) {
+    p.mainDone[cls] = true; changed = true;
+  }
+  if (changed) m_progSave(p);
+}
+/* 读取旧存档时补记一次：让已经收齐信 / 走完命线的老玩家也能点亮档案 */
+function m_progSyncSaved(sv) {
+  if (!sv || typeof sv !== 'object') return;
+  const p = m_progLoad();
+  let changed = false;
+  const items = sv.items || {};
+  M_FRAGMENTS.forEach(f => {
+    if (items[f.id] >= 1 && !p.fragments[f.id]) { p.fragments[f.id] = true; changed = true; }
+  });
+  const flags = Array.isArray(sv.flags) ? sv.flags : [];
+  const line = sv.cls && typeof STORY_LINES !== 'undefined' ? STORY_LINES[sv.cls] : null;
+  if (line) {
+    const chapters = (line.chapters || []).filter(c => !c.final);
+    const done = chapters.length > 0 && chapters.every(c => flags.indexOf('story_ch_' + c.event) !== -1);
+    if (done && !p.mainDone[sv.cls]) { p.mainDone[sv.cls] = true; changed = true; }
+    (line.alts || []).forEach(a => {
+      const k = sv.cls + ':' + a.key;
+      if (flags.indexOf('story_alt_' + a.key) !== -1 && !p.alts[k]) { p.alts[k] = true; changed = true; }
+    });
+  }
+  if (changed) m_progSave(p);
+}
 function m_openLetter(id) {
   const f = m_letterFor(id); if (!f) return;
-  const got = M_FRAGMENTS.filter(x => itemCount(x.id) >= 1).length;
+  const got = m_progLetterCount();
   const no = M_FRAGMENTS.indexOf(f) + 1;
   const body = `<div class="letter-sheet">
       <div class="letter-stamp">${f.icon || '信'}</div>
@@ -7677,11 +7977,19 @@ Object.keys(M_MAIN_KEYS).forEach(cls => {
 const M_META_ENDING = {
   title: '第二十二天',
   text: '五页最好的结局都齐了：留人的、记名的、结账的、还物的、分饭的。\n把它们叠在一起，最上面会浮出第六页——不是谁的结局，是这一轮名册的封底。\n封底上写着：第二十二天。潮已经二十一日没有来了。\n整理这几页的人，终于可以睡一个，不会在夜里数名字的觉。',
-  textLetters: '五封信都收齐了——孤岛、城市、大海、荒野、洞穴，一封没漏。\n你替那个写信的人，把这一轮走到了底：主线走完，五封信也都在你手里。\n不用等别人的结局来拼：封底自己显了出来，最上面一行写着：第二十二天。潮已经二十一日没有来了。\n整理这一叠信的人，终于可以睡一个，不会在夜里数名字的觉。'
+  textLetters: '五封信都收齐了——孤岛、城市、大海、荒野、洞穴，一封没漏。\n你也真的活到了第二十一天，走完了一整轮；五封信一直陪在你手里。\n不用等别人的结局来拼：封底自己显了出来，最上面一行写着：第二十二天。潮已经二十一日没有来了。\n整理这一叠信的人，终于可以睡一个，不会在夜里数名字的觉。'
 };
 function m_allBest() { return M_RING.every(c => m_has(c, M_BEST_KEY[c])); }
+/* 凭信解锁：五封信都曾收齐，且至少有一局活到了第 21 天（跨周目都算数）。
+   不要求命线走完——只要真的走到过一次终局。 */
+function m_d22ByLetters() {
+  return m_progAllLetters() && m_progFinished();
+}
 function m_d22Unlocked() {
-  return m_allBest() || (m_hasAllPages() && typeof storyMainDone === 'function' && storyMainDone());
+  if (m_allBest() || m_d22ByLetters()) return true;
+  // 正在这一局里、手上有五封信又走完了主线，也算显影
+  return typeof S !== 'undefined' && !!S && m_hasAllPages() &&
+    typeof storyMainDone === 'function' && storyMainDone();
 }
 
 /* ------------------------------------------------------------------
@@ -7701,8 +8009,8 @@ Object.keys(M_DREAM_ENDINGS).forEach(cls => {
   if (!ENDINGS[cls]) return;
   ENDINGS[cls].dream = M_DREAM_ENDINGS[cls];
 });
-/* 模特几条“权力线”结局：精神没好到能看清明天的程度，就还是梦。 */
-const M_MODEL_GLORY_KEYS = ['queen', 'priestess', 'greenidol', 'bonestatue'];
+/* 模特的“权力线”结局：精神没好到能看清明天的程度，就还是梦。 */
+const M_MODEL_GLORY_KEYS = ['queen'];
 function m_endingIsFake(cls, key) {
   if (key === 'dream') return true;
   if (cls !== 'model') return false;
@@ -8203,7 +8511,7 @@ function m_openRules(first) {
     <h3>因果与特质</h3>
     <p>你帮过、坑过的人，过些天会回来找你。第 5 / 10 / 15 天的早晨，可以在篝火边选一个特质，它从此跟着你。</p>
     <h3>苦行与结局</h3>
-    <p>想更狠一点，可在开头选【苦行模式】：死亡即删档，只有夜里保存，结局仍进档案。苦行里会多出几样只在苦行出现的道具、几场更深的幻境，后日谈也会多出一段只属于苦行的旧事。每个职业有主线 3、支线 3、隐藏结局——有些门，要等你在别处留下痕迹才会打开。【世界档案】里的字，也只在你走到过的地方浮出来。</p>
+    <p>想更狠一点，可在开头选【苦行模式】：死亡即删档，只有夜里保存，结局仍进档案。苦行里会多出几样只在苦行出现的道具、几场更深的幻境，后日谈也会多出一段只属于苦行的旧事。每个职业有 2 个真实世界结局、1 个幻境结局；另有一扇小门，要集齐五封信才会开。【世界档案】里的字，也只在你走到过的地方浮出来。</p>
     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">${first ? '开始这 21 天' : '知道了'}</button></div>`;
   openModal(modalHead(first ? '怎么玩' : '玩法手册', first ? '21 日 · 先活下去' : '规则', '点开随时看') + body, { wide: true });
 }
@@ -8215,10 +8523,10 @@ function m_openRules(first) {
 const M_CANON = [
   { need: 0, text: '这里的人不愿直说那件事的名字。他们只说：潮又快来了。' },
   { need: 1, text: '你在不止一个地方，见过同一种字迹。像有人替这片海，记着一本名册。' },
-  { need: 3, text: '名册上记的不是欠下的东西，是名字。念到谁，谁就少一个。' },
-  { need: 5, text: '它不是水。水不会记得谁说过要回来，又没有回来。' },
-  { need: 8, text: '它每二十一日来一回。这一轮躲过去的，下一轮未必躲得过。' },
-  { need: 12, text: '上一轮，它只带走了四个。所以这一轮，潮更高。' }
+  { need: 2, text: '名册上记的不是欠下的东西，是名字。念到谁，谁就少一个。' },
+  { need: 4, text: '它不是水。水不会记得谁说过要回来，又没有回来。' },
+  { need: 6, text: '它每二十一日来一回。这一轮躲过去的，下一轮未必躲得过。' },
+  { need: 8, text: '上一轮，它只带走了四个。所以这一轮，潮更高。' }
 ];
 function m_realEndingCount() {
   const arch = m_arch();
@@ -8249,10 +8557,10 @@ function m_worldPageHTML() {
     </div>`;
   }).join('');
   const frags = M_FRAGMENTS.map(f => {
-    const got = itemCount(f.id) >= 1;
+    const got = m_progHasLetter(f.id);
     return `<div class="frag-chip${got ? ' got' : ''}"><span class="frag-icon">${got ? '信' : '·'}</span><span class="frag-name">${got ? f.name : '未寄出的信 · ？？？'}</span><span class="frag-region">${REGIONS[f.region].name}</span></div>`;
   }).join('');
-  const allPages = m_hasAllPages();
+  const allPages = m_progAllLetters();
   const nwGot = M_RING.some(c => m_has(c, 'nightwatchman'));
   const bestList = M_RING.map(c => `<span class="best-item${m_has(c, M_BEST_KEY[c]) ? ' got' : ''}">${m_has(c, M_BEST_KEY[c]) ? '✓' : '·'} ${M_CLS_LABEL[c]}·${(ENDINGS[c][M_BEST_KEY[c]] || {}).title || ''}</span>`).join('');
   const metaGot = m_d22Unlocked();
@@ -8268,7 +8576,7 @@ function m_worldPageHTML() {
     </div>
     <div class="ledger-grid">${cards}</div>
     <div class="world-block">
-      <div class="wb-kicker">未寄出的信 · ${M_FRAGMENTS.filter(f => itemCount(f.id) >= 1).length}/5</div>
+      <div class="wb-kicker">未寄出的信 · ${m_progLetterCount()}/5</div>
       <div class="frag-grid">${frags}</div>
       <p class="wb-note">${allPages ? '五封信齐了。走到终局时，你会看见一条没人走过的路。' : '在每个区域仔细探索，会遇到散落的信。集齐五封，终局会多出一种可能。'}</p>
     </div>
@@ -8281,7 +8589,7 @@ function m_worldPageHTML() {
       <div class="hidden-page${metaGot ? ' got' : ''}${d22Done ? ' d22-cleared' : ''}">
         <div class="hp-title">${metaGot ? M_META_ENDING.title : '？？？'}</div>
         ${!metaGot
-          ? `<p>■■■■ ■■■■：把五个人的最好结局都走一遍，或者走完这一轮主线、把五封信都收齐——任一条走通，封底都会显影。</p><div class="best-list">${bestList}</div>`
+          ? `<p>■■■■ ■■■■：把五个人的最好结局都走一遍，或者活到第二十一天、把五封信都收齐——任一条走通，封底都会显影。</p><div class="best-list">${bestList}</div>`
           : (d22Done
             ? `<p class="hp-text">${(viaLetters ? M_META_ENDING.textLetters : M_META_ENDING.text).replace(/\n/g, '<br>')}</p>
                <p class="d22-cleared-note">潮已经退了。此后的每一轮，都不会再涨。</p>
@@ -8304,7 +8612,10 @@ function m_openWorldArchive() {
 /* ------------------------------------------------------------------
  *  十二、结局簿（按职业，分主线 / 支线 / 隐藏）
  * ------------------------------------------------------------------ */
-function m_mainClue(cls) {
+function m_mainClue(cls, key) {
+  if (key && M_BEST_KEY[cls] && key !== M_BEST_KEY[cls]) {
+    return '走到终局，却没能成为那个你本可以成为的人。';
+  }
   return { model: '声望够、命线走完、没在关键时刻退让。', teacher: '把课真正讲下去，声望与命线都到位。', boss: '钱、声望、还有你肯不肯松一次手。', thief: '把手洗干净，再把东西还回去。', cook: '分过饭、没独吞、命线走到头。' }[cls] || '';
 }
 function m_altClue(cls, key) {
@@ -8327,20 +8638,17 @@ function openEndingBook(cls) {
       ${got ? '' : `<span class="book-clue">${clue}</span>`}
     </div>`;
   };
-  const main = M_MAIN_KEYS[cls].map(k => row(k, m_mainClue(cls))).join('');
-  const alt = M_ALT_KEYS[cls].map(k => row(k, m_altClue(cls, k))).join('');
+  const mainKeys = M_MAIN_KEYS[cls] || [];
+  const main = mainKeys.map(k => row(k, m_mainClue(cls, k))).join('');
   const dream = row('dream', '某个一直在叫你的声音。精神崩过的人，才听得见。');
-  const hidden = row('nightwatchman', '隐藏 · 集齐五封没寄出去的信，终局会多出一条路。');
   const total = endingTotal(cls);
-  const got = (m_arch()[cls] || []).length;
+  const got = m_displayKeys(cls).filter(k => m_rec(cls, k)).length;
   const deaths = (typeof loadDeathArchive === 'function' ? (loadDeathArchive()[cls] || []) : []);
   const body = `
     <div class="book-progress">已收集 ${got} / ${total}</div>
     <div class="book-progress book-deaths">意外终局 ${deaths.length} 次 · 没走到结局就倒下，不算收集</div>
-    <div class="book-group"><div class="book-kicker">主线结局</div>${main}</div>
-    <div class="book-group"><div class="book-kicker">支线结局</div>${alt}</div>
-    <div class="book-group"><div class="book-kicker">幻境</div>${dream}</div>
-    <div class="book-group"><div class="book-kicker">隐藏</div>${hidden}</div>
+    <div class="book-group"><div class="book-kicker">真实世界结局</div>${main}</div>
+    <div class="book-group"><div class="book-kicker">幻境结局</div>${dream}</div>
     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">合上</button></div>`;
   openModal(modalHead(`结局簿 · ${c.person}`, `${c.name}的结局`, '有些脸，要走到尽头才看得清') + body, { wide: true });
 }
@@ -8671,7 +8979,7 @@ const M_DAY22 = [
 ];
 
 function m_startDay22(replay) {
-  if (!m_d22Unlocked()) { toast('封底还没有显影。把五个人的最好结局都走一遍，或者走完主线、集齐五封信。'); return; }
+  if (!m_d22Unlocked()) { toast('封底还没有显影。把五个人的最好结局都走一遍，或者活到第二十一天、集齐五封信。'); return; }
   let st = m_day22State();
   if (replay && m_day22EverCleared(st)) {
     st = { i: 0, mind: 10, lastText: '', cleared: false, clears: st.clears || 0 };
@@ -8827,6 +9135,10 @@ function addItem(id, n) {
   if (k > 0) {
     S.bagDot = true;   // 背包有新增，给背包按钮点小红点
     if (id === 'water') addFlag('water'); // 任何途径拿到淡水都算“找到淡水”
+    // 信：拾到就记进跨周目档案，关掉游戏再看世界档案也还在
+    if (typeof m_isLetter === 'function' && m_isLetter(id) && typeof m_progAddLetter === 'function') {
+      m_progAddLetter(id);
+    }
   }
 }
 function removeItem(id, n) {
@@ -9469,9 +9781,11 @@ function renderStart() {
   if (!grid) return;
   grid.innerHTML = '';
   migrateDeathArchive();
+  harvestSavedProgress();
   const archive = loadEndingArchive();
   Object.values(CLASSES).forEach(c => {
-    const recs = archive[c.id] || [];
+    const shownKeys = (typeof m_displayKeys === 'function') ? m_displayKeys(c.id) : null;
+    const recs = (archive[c.id] || []).filter(r => r && (!shownKeys || shownKeys.includes(r.key)));
     const deaths = loadDeathArchive()[c.id] || [];
     const total = endingTotal(c.id);
     const card = document.createElement('div');
@@ -12292,9 +12606,9 @@ function finaleDataBase() {
       choices: [
         { label: '呈上三件圣物，坐上骨椅', hint: '权力 · 认下神职、声望够、走完命线，才是女王', risk: 'cost',
           req: { items: { relic: 3 } }, cost: { items: { relic: 3 } }, fx: fx({ mind: 1 }, {}, { island: 12 }, []),
-          end: () => (S.rep.island >= 60 && modelEmbraced() && storyMainDone()) ? 'queen' : (S.rep.island >= 25 ? 'priestess' : 'survivor') },
+          end: () => (S.rep.island >= 60 && modelEmbraced() && storyMainDone()) ? 'queen' : 'survivor' },
         { label: '不交圣物，只求留下', hint: '归属 · 需要孤岛声望 ≥ 40', risk: 'cost', req: { rep: { island: 40 } },
-          fx: fx({ mind: 1 }, {}, { island: 4 }, []), end: () => (S.rep.island >= 40 || modelEmbraced()) ? 'priestess' : 'survivor' },
+          fx: fx({ mind: 1 }, {}, { island: 4 }, []), end: () => 'survivor' },
         { label: '转身离开', hint: '放弃女王的位置', risk: 'safe', fx: fx({}, {}, {}, []), end: () => 'survivor' }
       ]
     };
@@ -12306,7 +12620,7 @@ function finaleDataBase() {
       choices: [
         { label: '把最后一课讲完', hint: '传承 · 真正结过课、声望够、走完命线，才是火种', risk: 'cost',
           fx: fx({ mind: 1 }, {}, { city: 6 }, []),
-          end: () => (teacherClosed() && S.rep.city >= 45 && storyMainDone()) ? 'fire' : (S.rep.city >= 25 ? 'honest' : 'survivor') },
+          end: () => (teacherClosed() && S.rep.city >= 45 && storyMainDone()) ? 'fire' : 'honest' },
         { label: '承认自己只是普通老师', hint: '谦卑 · 一个普通人的结局', risk: 'safe', fx: fx({ mind: 1 }, {}, { city: 2 }, []), end: () => 'honest' },
         { label: '让他们把自己的名字写下来', hint: '旧书 -1 · 声望大涨', risk: 'cost',
           req: { items: { book: 1 } }, cost: { items: { book: 1 } }, fx: fx({ mind: 2 }, {}, { city: 8 }, []),
@@ -12324,7 +12638,7 @@ function finaleDataBase() {
           end: () => (S.rep.sea >= 50 && bossGave() && storyMainDone()) ? 'lord' : 'rich' },
         { label: '画下他们靠岸的样子', hint: '温情 · 用一幅画换一场停战', risk: 'cost',
           req: { items: { pigment: 1 } }, cost: { items: { pigment: 1 } }, fx: fx({ mind: 2 }, {}, { sea: 12 }, []),
-          end: () => 'patron' },
+          end: () => 'rich' },
         { label: '收起货单，数着钱离开', hint: '保住你的钱和你的命', risk: 'safe', fx: fx({}, {}, {}, []), end: () => 'rich' }
       ]
     };
@@ -12338,7 +12652,7 @@ function finaleDataBase() {
           req: { items: { relic: 1 } }, cost: { items: { relic: 1 } }, fx: fx({ mind: 2 }, {}, { cave: 10 }, []),
           end: () => (S.rep.cave >= 30 && thiefConscience() && !thiefTainted() && storyMainDone()) ? 'righteous' : 'shadow' },
         { label: '把圣物卖给出价最高的人', hint: '圣物 -1 · 钱 +70', risk: 'cost',
-          req: { items: { relic: 1 } }, cost: { items: { relic: 1 } }, fx: fx({ mind: -1 }, {}, {}, ['sold_relic'], 70), end: () => 'wanted' },
+          req: { items: { relic: 1 } }, cost: { items: { relic: 1 } }, fx: fx({ mind: -1 }, {}, {}, ['sold_relic'], 70), end: () => 'shadow' },
         { label: '谁都不信，走进黑影里', hint: '像一道影子一样活下来', risk: 'safe', fx: fx({}, {}, {}, []), end: () => 'shadow' }
       ]
     };
@@ -12349,15 +12663,15 @@ function finaleDataBase() {
     choices: [
       { label: '把粮分成每一份', hint: '牺牲 · 真分过饭、没独吞、走完命线，才配得上这锅', risk: 'cost',
         req: { items: { food: 3 } }, cost: { items: { food: 3 } }, fx: fx({ mind: 2 }, {}, { wilderness: 12 }, []),
-        end: () => (S.rep.wilderness >= 40 && cookFed() && !hasFlag('ate_alone') && storyMainDone()) ? 'lastmeal' : 'leader' },
+        end: () => (S.rep.wilderness >= 40 && cookFed() && !hasFlag('ate_alone') && storyMainDone()) ? 'lastmeal' : 'alone' },
       { label: '带他们去河边找吃的', hint: '带领 · 不靠分粮，靠活路', risk: 'safe',
-        fx: fx({ stamina: -1 }, {}, { wilderness: 6 }, []), end: () => (S.rep.wilderness >= 30 ? 'leader' : 'alone') },
+        fx: fx({ stamina: -1 }, {}, { wilderness: 6 }, []), end: () => 'alone' },
       { label: '给自己煮最后一碗', hint: '你已经太累了', risk: 'safe', fx: fx({ mind: -1 }, {}, {}, []), end: () => 'alone' }
     ]
   };
 }
 
-/* 终局外层：加上命线进度；走完的支线可以作为另一个结局来选 */
+/* 终局外层：加上命线进度、五封信的隐藏路，以及精神崩过才听得见的那条幻境路 */
 function finaleData() {
   const f = finaleDataBase();
   const line = storyLine();
@@ -12368,13 +12682,6 @@ function finaleData() {
   f.desc = (f.desc || '') + `\n\n${done >= total
     ? '你一步一步，把这条命线走到了这里。'
     : '你的命线还没走完——有些选择，得等你走得更远才配得上。'}`;
-  const altChoices = storyAltArcs().filter(storyAltDone).map(arc => ({
-    label: '走另一条路：' + arc.endingTitle,
-    hint: '支线结局 · ' + REGIONS[arc.region].name + '的那件事，已经有了了断',
-    risk: 'safe',
-    fx: fx({ mind: 1 }, {}, {}, ['alt_end_' + arc.key]),
-    end: arc.ending
-  }));
   // 五封没寄出的信集齐：多出一个不属于任何人的终局
   const hiddenChoices = [];
   if (m_hasAllPages()) {
@@ -12398,12 +12705,7 @@ function finaleData() {
       end: () => 'dream'
     });
   }
-  f.choices = hiddenChoices.concat(
-    altChoices.length ? [{ divider: '走另一条路 · 这些支线结局不再接续主线' }] : [],
-    altChoices,
-    f.choices,
-    dreamChoices
-  );
+  f.choices = hiddenChoices.concat(f.choices, dreamChoices);
   return f;
 }
 
@@ -12465,6 +12767,22 @@ function loadDeathArchive() {
 function saveDeathArchive(arch) {
   try { localStorage.setItem(DEATH_ARCHIVE_KEY, JSON.stringify(arch)); } catch (e) { /* ignore */ }
 }
+/* 老玩家补记：把未结束存档里的信 / 命线 / 支线，以及已经收过的守夜人结局，
+   一次性补进跨周目进度，让世界档案当场就能显示。 */
+function harvestSavedProgress() {
+  if (typeof m_progSyncSaved !== 'function') return;
+  try {
+    const raw = localStorage.getItem(SAVE_KEY);
+    if (raw) m_progSyncSaved(JSON.parse(raw));
+  } catch (e) { /* ignore */ }
+  try {
+    const arch = loadEndingArchive();
+    const hasWatch = Object.keys(arch).some(cls => (arch[cls] || []).some(r => r && r.key === 'nightwatchman'));
+    if (hasWatch && typeof m_progAddLetter === 'function' && typeof M_FRAGMENTS !== 'undefined') {
+      M_FRAGMENTS.forEach(f => m_progAddLetter(f.id));
+    }
+  } catch (e) { /* ignore */ }
+}
 /* 旧档里把“意外终局”当成结局收着，这里一次性把它们挪进意外终局簿 */
 function migrateDeathArchive() {
   const arch = loadEndingArchive();
@@ -12488,8 +12806,10 @@ function migrateDeathArchive() {
   if (archChanged) saveEndingArchive(arch);
   if (deathChanged) saveDeathArchive(deaths);
 }
+/* 每个职业结局簿只算 3 个：2 个真实 + 1 个幻境（隐藏的守夜人、旧支线不计入） */
 function endingTotal(cls) {
-  return ENDINGS[cls] ? Object.keys(ENDINGS[cls]).filter(k => k !== 'dead').length : 0;
+  const realN = (typeof M_MAIN_KEYS !== 'undefined' && M_MAIN_KEYS[cls]) ? M_MAIN_KEYS[cls].length : 2;
+  return realN + 1;
 }
 function recordEndingArchive() {
   if (!S || !S.endingKey) return;
@@ -12514,6 +12834,7 @@ function recordEndingArchive() {
   }
   const e = (ENDINGS[cls] || {})[key];
   if (!e) return;
+  if (typeof m_progSyncRun === 'function') m_progSyncRun(cls);
   const line = STORY_LINES[cls];
   const chapters = (line ? line.chapters.filter(ch => !ch.final) : []).map(ch => ({
     label: ch.label,
@@ -12633,6 +12954,9 @@ function showEnding(key) {
     : '';
   const revealBlock = (!fake && key !== 'dead' && typeof m_revealHTML === 'function') ? m_revealHTML(S.cls, key) : '';
   const hardNote = S.hard ? `<p class="ending-hard">苦行 · 这一局只有一条命，潮水不会再把它翻回去。</p>` : '';
+  // 走到这里，五封信 + 主线（或五份最好结局）都齐了：结局页直接给出第二十二天的门
+  const d22Btn = (key !== 'dead' && typeof m_d22Unlocked === 'function' && m_d22Unlocked())
+    ? `<button class="btn d22-start" onclick="m_startDay22()">走进第二十二天 →</button>` : '';
   const html = `<div class="modal-head"><div><div class="modal-kicker">结局</div><div class="ending-title">${e.title}</div></div></div>
     <div class="ending-text">${e.text.replace(/\n/g, '<br>')}</div>
     ${hook ? `<p class="ending-hook">${htmlEsc(hook)}</p>` : ''}
@@ -12642,6 +12966,7 @@ function showEnding(key) {
     ${hardNote}
     <div class="ending-stats">${stats}</div>
     <div class="modal-actions">
+      ${d22Btn}
       <button class="btn primary" onclick="restartGame()">再来一局</button>
       <button class="btn ghost" onclick="backToTitle()">回到标题</button>
     </div>`;
