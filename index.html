@@ -7833,14 +7833,14 @@ const M_RING = ['model', 'teacher', 'boss', 'thief', 'cook'];
 const M_RING_PREV = { model: 'cook', teacher: 'model', boss: 'teacher', thief: 'boss', cook: 'thief' };
 const M_CLS_LABEL = { model: '模特', teacher: '教师', boss: '老板', thief: '小偷', cook: '炊事兵' };
 
-/* 每个职业只留 3 个结局：2 个真实世界结局 + 1 个幻境结局。
-   这里存的是 2 个真实结局的键：第一个是最好的那条，第二个是「活着但没走到头」的那条。 */
+/* 每个职业留 4 个结局：3 个真实世界结局 + 1 个幻境结局。
+   三个真实结局按终局的三个选择一一对应：最好的那条、另一条有代价的路、和活着的那条。 */
 const M_MAIN_KEYS = {
-  model: ['queen', 'survivor'],
-  teacher: ['fire', 'honest'],
-  boss: ['lord', 'rich'],
-  thief: ['righteous', 'shadow'],
-  cook: ['lastmeal', 'alone']
+  model: ['queen', 'priestess', 'survivor'],
+  teacher: ['fire', 'honest', 'survivor'],
+  boss: ['lord', 'patron', 'rich'],
+  thief: ['righteous', 'wanted', 'shadow'],
+  cook: ['lastmeal', 'leader', 'alone']
 };
 /* 旧档里的支线结局键。已经不作为结局出现，但读档时仍认它，用来点亮世界档案那一页。 */
 const M_ALT_KEYS = {
@@ -7953,7 +7953,7 @@ function m_rec(cls, key) { return (m_arch()[cls] || []).find(r => r.key === key)
 /* 只有走到过真实结局，才算把这本名册翻开；困在幻境里的结局留在档案里，却点不亮世界。 */
 function m_has(cls, key) { const r = m_rec(cls, key); return !!r && !r.fake; }
 function m_hasFake(cls, key) { const r = m_rec(cls, key); return !!r && !!r.fake; }
-/* 结局簿里真正露面的三个键：2 个真实 + 1 个幻境 */
+/* 结局簿里真正露面的四个键：3 个真实 + 1 个幻境 */
 function m_displayKeys(cls) { return (M_MAIN_KEYS[cls] || []).concat(['dream']); }
 function m_clsHasMain(cls) { return M_MAIN_KEYS[cls].some(k => m_has(cls, k)) || m_progMainDone(cls); }
 /* 支线结局不再作为结局收进档案；改成「支线走到了头」的跨周目记录来点亮世界档案。
@@ -8812,7 +8812,7 @@ function m_openRules(first) {
     <h3>因果与特质</h3>
     <p>你帮过、坑过的人，过些天会回来找你。第 5 / 10 / 15 天的早晨，可以在篝火边选一个特质，它从此跟着你。</p>
     <h3>苦行与结局</h3>
-    <p>想更狠一点，可在开头选【苦行模式】：死亡即删档，只有夜里保存，结局仍进档案。苦行里会多出几样只在苦行出现的道具、几场更深的幻境，后日谈也会多出一段只属于苦行的旧事。每个职业有 2 个真实世界结局、1 个幻境结局；另有一扇小门，要集齐五封信才会开。【世界档案】里的字，也只在你走到过的地方浮出来。</p>
+    <p>想更狠一点，可在开头选【苦行模式】：死亡即删档，只有夜里保存，结局仍进档案。苦行里会多出几样只在苦行出现的道具、几场更深的幻境，后日谈也会多出一段只属于苦行的旧事。每个职业有 3 个真实世界结局、1 个幻境结局；另有一扇小门，要集齐五封信才会开。【世界档案】里的字，也只在你走到过的地方浮出来。</p>
     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">${first ? '开始这 21 天' : '知道了'}</button></div>`;
   openModal(modalHead(first ? '怎么玩' : '玩法手册', first ? '21 日 · 先活下去' : '规则', '点开随时看') + body, { wide: true });
 }
@@ -8927,11 +8927,36 @@ function m_syncStartD22Link() {
 /* ------------------------------------------------------------------
  *  十二、结局簿（按职业，分主线 / 支线 / 隐藏）
  * ------------------------------------------------------------------ */
-function m_mainClue(cls, key) {
-  if (key && M_BEST_KEY[cls] && key !== M_BEST_KEY[cls]) {
-    return '走到终局，却没能成为那个你本可以成为的人。';
+const M_MAIN_CLUES = {
+  model: {
+    queen: '声望够、命线走完、没在关键时刻退让。',
+    priestess: '不交圣物，只求留在部落——孤岛声望 ≥ 40。',
+    survivor: '转身离开，或到头来没能真正走进部落。'
+  },
+  teacher: {
+    fire: '把课真正讲下去，声望与命线都到位。',
+    honest: '承认自己只是普通老师。',
+    survivor: '让他们写下自己的名字——需要一本旧书。'
+  },
+  boss: {
+    lord: '钱、声望、还有你肯不肯松一次手。',
+    patron: '画下他们靠岸的样子——需要一罐颜料。',
+    rich: '收起货单，数着钱离开。'
+  },
+  thief: {
+    righteous: '把手洗干净，再把东西还回去。',
+    wanted: '把圣物卖给出价最高的人。',
+    shadow: '谁都不信，走进黑影里。'
+  },
+  cook: {
+    lastmeal: '分过饭、没独吞、命线走到头。',
+    leader: '带他们去河边找活路——荒野声望 ≥ 40。',
+    alone: '给自己煮最后一碗；命线没走完也会落在这里。'
   }
-  return { model: '声望够、命线走完、没在关键时刻退让。', teacher: '把课真正讲下去，声望与命线都到位。', boss: '钱、声望、还有你肯不肯松一次手。', thief: '把手洗干净，再把东西还回去。', cook: '分过饭、没独吞、命线走到头。' }[cls] || '';
+};
+function m_mainClue(cls, key) {
+  const c = (M_MAIN_CLUES[cls] || {})[key];
+  return c || '走到终局，却没能成为那个你本可以成为的人。';
 }
 function m_altClue(cls, key) {
   const line = (typeof STORY_LINES !== 'undefined') && STORY_LINES[cls];
@@ -9943,9 +9968,27 @@ function chargeExploreFood() {
   const before = S.stats.food;
   S.stats.food = clamp(before - cost, 0, 10);
   const took = before - S.stats.food;
-  if (took <= 0) return [];
-  addLog(`这一趟走下来，肚子又空了些：饱食 -${took}。`);
-  return [{ cls: 'down', label: `探索耗力 · 饱食 -${took}` }];
+  const deltas = [];
+  if (took > 0) {
+    addLog(`这一趟走下来，肚子又空了些：饱食 -${took}。`);
+    deltas.push({ cls: 'down', label: `探索耗力 · 饱食 -${took}` });
+  }
+  // 空腹赶路：饱食见底后，每两次探索再多耗 1 点体力
+  if (S.stats.food <= 0) {
+    S.starveStep = (S.starveStep || 0) + 1;
+    if (S.starveStep >= 2) {
+      S.starveStep = 0;
+      const sb = S.stats.stamina;
+      S.stats.stamina = clamp(sb - 1, 0, 10);
+      if (sb > S.stats.stamina) {
+        addLog('肚子里一粒米都没有，腿开始发软：体力 -1。');
+        deltas.push({ cls: 'down', label: '饿着赶路 · 体力 -1' });
+      }
+    }
+  } else {
+    S.starveStep = 0;
+  }
+  return deltas;
 }
 // 有消耗时才在按钮上标出来；第 1–3 天每两次才扣一次，只在那一趟标出来
 function exploreCostLabel(base) {
@@ -10054,6 +10097,8 @@ function makeState(clsId, subject) {
     visionDay: 0,
     visionRecent: [],
     classEventDay: 0,
+    foodStep: 0,
+    starveStep: 0,
     bizUsed: {},
     shopStock: {},
     ended: false,
@@ -10123,6 +10168,7 @@ function continueGame() {
     if (!Array.isArray(S.recentEvents)) S.recentEvents = [];
     if (!Array.isArray(S.recentNodes)) S.recentNodes = [];
     if (typeof S.classEventDay !== 'number') S.classEventDay = 0;
+    if (typeof S.starveStep !== 'number') S.starveStep = 0;
     if (!S.todayEvents) S.todayEvents = {};
     if (!S.openNodes) S.openNodes = snapshotOpenNodes();
     if (!hasFlag('visited_' + S.region)) addFlag('visited_' + S.region);
@@ -13055,17 +13101,22 @@ function finaleDataBase() {
   const rep = S.rep[home] || 0;
   const homeName = REGIONS[home].name;
   const sub = (extra) => `第 ${S.day} 天 · ${homeName}声望 ${repTier(rep)}（${rep}）${extra || ''}`;
+  /* 命线走完 = 每一站都留下了标记；作为「最好那条结局」的硬门槛写进 req */
+  const mainFlags = storyChapters().map(ch => 'story_ch_' + ch.event);
   if (cls === 'model') {
     return {
       tag: '终局 · 部落审判', title: '骨椅', sub: sub(),
       desc: '三尊只有一条腿的石像围着一堆火。祭司把用布包着的圣物举起来，等你走上前。\n你听见自己的拐杖戳在石头上，一下，一下。所有人都看着你的断腿。',
       choices: [
-        { label: '呈上三件圣物，坐上骨椅', hint: '权力 · 认下神职、声望够、走完命线，才是女王', risk: 'cost', ends: ['queen', 'survivor'],
-          req: { items: { relic: 3 } }, cost: { items: { relic: 3 } }, fx: fx({ mind: 1 }, {}, { island: 12 }, []),
-          end: () => (S.rep.island >= 60 && modelEmbraced() && storyMainDone()) ? 'queen' : 'survivor' },
-        { label: '不交圣物，只求留下', hint: '归属 · 需要孤岛声望 ≥ 40', risk: 'cost', ends: ['survivor'], req: { rep: { island: 40 } },
-          fx: fx({ mind: 1 }, {}, { island: 4 }, []), end: () => 'survivor' },
-        { label: '转身离开', hint: '放弃女王的位置', risk: 'safe', ends: ['survivor'], fx: fx({}, {}, {}, []), end: () => 'survivor' }
+        { label: '呈上三件圣物，坐上骨椅', hint: '权力 · 需圣物 ×3、孤岛声望 ≥60、走完命线、从没在关键处退让',
+          risk: 'cost', ends: ['queen'],
+          req: { items: { relic: 3 }, rep: { island: 60 }, flags: mainFlags,
+            flagsAny: ['took_crown', 'proven_god', 'name_on_drum', 'took_leg', 'seen_as_god', 'md_stayed', 'md_claimed_leg', 'taught_lambs', 'sat_throne', 'wore_mask'] },
+          cost: { items: { relic: 3 } }, fx: fx({ mind: 1 }, {}, { island: 12 }, []), end: 'queen' },
+        { label: '不交圣物，只求留下', hint: '归属 · 需孤岛声望 ≥40', risk: 'cost', ends: ['priestess'],
+          req: { rep: { island: 40 } }, fx: fx({ mind: 1 }, {}, { island: 4 }, []), end: 'priestess' },
+        { label: '转身离开', hint: '放弃女王的位置，一个人活下去', risk: 'safe', ends: ['survivor'],
+          fx: fx({}, {}, {}, []), end: 'survivor' }
       ]
     };
   }
@@ -13074,13 +13125,15 @@ function finaleDataBase() {
       tag: '终局 · 最后一课', title: '最后一课', sub: sub(),
       desc: '废弃学校的教室里坐满了人，大人孩子都有，等你说点什么。黑板擦干净了，粉笔只剩最后一小截。\n外面再没有人管这座城市，可他们还想听你讲完。',
       choices: [
-        { label: '把最后一课讲完', hint: '传承 · 真正结过课、声望够、走完命线，才是火种', risk: 'cost', ends: ['fire', 'honest'],
-          fx: fx({ mind: 1 }, {}, { city: 6 }, []),
-          end: () => (teacherClosed() && S.rep.city >= 45 && storyMainDone()) ? 'fire' : 'honest' },
-        { label: '承认自己只是普通老师', hint: '谦卑 · 一个普通人的结局', risk: 'safe', ends: ['honest'], fx: fx({ mind: 1 }, {}, { city: 2 }, []), end: () => 'honest' },
-        { label: '让他们把自己的名字写下来', hint: '旧书 -1 · 声望大涨', risk: 'cost', ends: ['fire', 'honest'],
-          req: { items: { book: 1 } }, cost: { items: { book: 1 } }, fx: fx({ mind: 2 }, {}, { city: 8 }, []),
-          end: () => (teacherClosed() && S.rep.city >= 45 && storyMainDone()) ? 'fire' : 'honest' }
+        { label: '把最后一课讲完', hint: '传承 · 需真正结过课、城市声望 ≥45、走完命线',
+          risk: 'cost', ends: ['fire'],
+          req: { rep: { city: 45 }, flags: mainFlags,
+            flagsAny: ['last_lesson', 'tc_school_rebuilt', 'tc_last_words', 'rang_bell', 'wall_lesson', 'tcb_letters', 'tcb_map', 'tcb_wall_words', 'tcb_lastnames'] },
+          fx: fx({ mind: 1 }, {}, { city: 6 }, []), end: 'fire' },
+        { label: '承认自己只是普通老师', hint: '谦卑 · 一个普通人的结局', risk: 'safe', ends: ['honest'],
+          fx: fx({ mind: 1 }, {}, { city: 2 }, []), end: 'honest' },
+        { label: '让他们把自己的名字写下来', hint: '旧书 -1 · 名字被记下来，课就没法点名', risk: 'cost', ends: ['survivor'],
+          req: { items: { book: 1 } }, cost: { items: { book: 1 } }, fx: fx({ mind: 2 }, {}, { city: 8 }, []), end: 'survivor' }
       ]
     };
   }
@@ -13089,13 +13142,16 @@ function finaleDataBase() {
       tag: '终局 · 最后一笔账', title: '最后一笔买卖', sub: sub(` · 钱 ${S.money}`),
       desc: '走私船停在浅滩，船主把一张写满数的货单摊在甲板上：这支船队还剩多少水、多少粮、多少条命，都标着价。\n“老板，”他终于抬了头，“海上的账，就差最后一笔。你打算怎么算？”',
       choices: [
-        { label: '用钱买下整支船队的粮', hint: '权力 · 声望够、真帮过人、走完命线，才是城主', risk: 'cost', ends: ['lord', 'rich'],
-          req: { money: 150 }, cost: { money: 150 }, fx: fx({ mind: -1 }, {}, { sea: 10 }, []),
-          end: () => (S.rep.sea >= 50 && bossGave() && storyMainDone()) ? 'lord' : 'rich' },
-        { label: '画下他们靠岸的样子', hint: '温情 · 用一幅画换一场停战', risk: 'cost', ends: ['rich'],
-          req: { items: { pigment: 1 } }, cost: { items: { pigment: 1 } }, fx: fx({ mind: 2 }, {}, { sea: 12 }, []),
-          end: () => 'rich' },
-        { label: '收起货单，数着钱离开', hint: '保住你的钱和你的命', risk: 'safe', ends: ['rich'], fx: fx({}, {}, {}, []), end: () => 'rich' }
+        { label: '用钱买下整支船队的粮', hint: '权力 · 需 150 钱、大海声望 ≥50、真帮过人、走完命线',
+          risk: 'cost', ends: ['lord'],
+          req: { money: 150, rep: { sea: 50 }, flags: mainFlags,
+            flagsAny: ['bankrolled', 'gave_credit', 'taught_ledger', 'contract', 'bs_harbor_built', 'bs_gave_gallery', 'forgave_debt', 'passed_ledger', 'bsb_gift_painting', 'bsb_taught_kids', 'bsb_pupil', 'bsb_fire_ledger', 'bsb_rebuilt_ledger', 'bsb_dawn', 'bsb_returned_painting'] },
+          cost: { money: 150 }, fx: fx({ mind: -1 }, {}, { sea: 10 }, []), end: 'lord' },
+        { label: '画下他们靠岸的样子', hint: '温情 · 颜料 -1，用一幅画换一场停战',
+          risk: 'cost', ends: ['patron'],
+          req: { items: { pigment: 1 } }, cost: { items: { pigment: 1 } }, fx: fx({ mind: 2 }, {}, { sea: 12 }, []), end: 'patron' },
+        { label: '收起货单，数着钱离开', hint: '保住你的钱和你的命', risk: 'safe', ends: ['rich'],
+          fx: fx({}, {}, {}, []), end: 'rich' }
       ]
     };
   }
@@ -13104,12 +13160,16 @@ function finaleDataBase() {
       tag: '终局 · 归还', title: '归还', sub: sub(),
       desc: '收圣物的人把你带进洞穴最深处。火把照亮石台上的一个空位，形状正好。\n“你是唯一一个偷了，还肯自己走回来的人。”他说，“现在，把它放回去。”你自己的手，也有点抖。',
       choices: [
-        { label: '把圣物放回去', hint: '赎 · 声望、良知，与整条命线都在，才是义贼', risk: 'cost', ends: ['righteous', 'shadow'],
-          req: { items: { relic: 1 } }, cost: { items: { relic: 1 } }, fx: fx({ mind: 2 }, {}, { cave: 10 }, []),
-          end: () => (S.rep.cave >= 30 && thiefConscience() && !thiefTainted() && storyMainDone()) ? 'righteous' : 'shadow' },
-        { label: '把圣物卖给出价最高的人', hint: '圣物 -1 · 钱 +70', risk: 'cost', ends: ['shadow'],
-          req: { items: { relic: 1 } }, cost: { items: { relic: 1 } }, fx: fx({ mind: -1 }, {}, {}, ['sold_relic'], 70), end: () => 'shadow' },
-        { label: '谁都不信，走进黑影里', hint: '像一道影子一样活下来', risk: 'safe', ends: ['shadow'], fx: fx({}, {}, {}, []), end: () => 'shadow' }
+        { label: '把圣物放回去', hint: '赎 · 需圣物 ×1、洞穴声望 ≥30、干过干净事、没再偷过、走完命线',
+          risk: 'cost', ends: ['righteous'],
+          req: { items: { relic: 1 }, rep: { cave: 30 }, flags: mainFlags,
+            flagsAny: ['resisted', 'relic_conscience', 'guarded_altar', 'opened_shared', 'mercy', 'delivered_letter', 'th_gatekeeper', 'th_gave_bag', 'stood_watch', 'tallied_good', 'remembered_marks', 'thb_free_lock', 'thb_refused', 'thb_returned_wallet', 'thb_taught_kid', 'thb_let_go'],
+            flagsNot: ['stole_again', 'th_copied_key', 'sold_relic', 'thb_heist', 'thb_pickpocket'] },
+          cost: { items: { relic: 1 } }, fx: fx({ mind: 2 }, {}, { cave: 10 }, []), end: 'righteous' },
+        { label: '把圣物卖给出价最高的人', hint: '圣物 -1 · 钱 +70，换一袋钱连夜出洞', risk: 'cost', ends: ['wanted'],
+          req: { items: { relic: 1 } }, cost: { items: { relic: 1 } }, fx: fx({ mind: -1 }, {}, {}, ['sold_relic'], 70), end: 'wanted' },
+        { label: '谁都不信，走进黑影里', hint: '像一道影子一样活下来', risk: 'safe', ends: ['shadow'],
+          fx: fx({}, {}, {}, []), end: 'shadow' }
       ]
     };
   }
@@ -13117,12 +13177,17 @@ function finaleDataBase() {
     tag: '终局 · 最后一锅', title: '最后的灶', sub: sub(),
     desc: '最后三袋粮，营地里的几十口人。锅还在火上，水已经开了。\n所有人都看着你，等你决定先盛给谁。',
     choices: [
-      { label: '把粮分成每一份', hint: '牺牲 · 真分过饭、没独吞、走完命线，才配得上这锅', risk: 'cost', ends: ['lastmeal', 'alone'],
-        req: { items: { food: 3 } }, cost: { items: { food: 3 } }, fx: fx({ mind: 2 }, {}, { wilderness: 12 }, []),
-        end: () => (S.rep.wilderness >= 40 && cookFed() && !hasFlag('ate_alone') && storyMainDone()) ? 'lastmeal' : 'alone' },
-      { label: '带他们去河边找吃的', hint: '带领 · 不靠分粮，靠活路', risk: 'safe', ends: ['alone'],
-        fx: fx({ stamina: -1 }, {}, { wilderness: 6 }, []), end: () => 'alone' },
-      { label: '给自己煮最后一碗', hint: '你已经太累了', risk: 'safe', ends: ['alone'], fx: fx({ mind: -1 }, {}, {}, []), end: () => 'alone' }
+      { label: '把粮分成每一份', hint: '牺牲 · 需食物 ×3、荒野声望 ≥40、真分过饭、没独吞、走完命线',
+        risk: 'cost', ends: ['lastmeal'],
+        req: { items: { food: 3 }, rep: { wilderness: 40 }, flags: mainFlags,
+          flagsAny: ['fed_people', 'fed_weak', 'fed_child', 'shared_cache', 'ck_open_kitchen', 'sheltered_people', 'led_search', 'ckb_gate_bowl', 'ckb_shared_pass', 'ckb_one_pot', 'ckb_last_bowl', 'ckb_gave_last'],
+          flagsNot: ['ate_alone'] },
+        cost: { items: { food: 3 } }, fx: fx({ mind: 2 }, {}, { wilderness: 12 }, []), end: 'lastmeal' },
+      { label: '带他们去河边找吃的', hint: '带领 · 需荒野声望 ≥40，不靠分粮，靠活路',
+        risk: 'safe', ends: ['leader'], req: { rep: { wilderness: 40 } },
+        fx: fx({ stamina: -1 }, {}, { wilderness: 6 }, []), end: 'leader' },
+      { label: '给自己煮最后一碗', hint: '你已经太累了', risk: 'safe', ends: ['alone'],
+        fx: fx({ mind: -1 }, {}, {}, []), end: 'alone' }
     ]
   };
 }
@@ -13188,7 +13253,7 @@ function renderFinale() {
     b.className = 'choice risk-' + (c.risk || 'cost');
     b.disabled = !av.ok || busy || S.ended;
     let hint = c.hint || '';
-    if (!av.ok && av.why) hint += ' · ' + av.why;
+    if (!av.ok && av.why) hint += ` · <span class="lack">${av.why}</span>`;
     b.innerHTML = `<span class="choice-label">${c.label}</span><span class="choice-hint">${hint}${m_finaleSeenNote(c)}</span><span class="risk-tag">抉择</span>`;
     b.onclick = () => handleFinaleChoice(c);
     list.appendChild(b);
@@ -13279,9 +13344,9 @@ function migrateDeathArchive() {
   if (archChanged) saveEndingArchive(arch);
   if (deathChanged) saveDeathArchive(deaths);
 }
-/* 每个职业结局簿只算 3 个：2 个真实 + 1 个幻境（隐藏的守夜人、旧支线不计入） */
+/* 每个职业结局簿只算 4 个：3 个真实 + 1 个幻境（隐藏的守夜人、旧支线不计入） */
 function endingTotal(cls) {
-  const realN = (typeof M_MAIN_KEYS !== 'undefined' && M_MAIN_KEYS[cls]) ? M_MAIN_KEYS[cls].length : 2;
+  const realN = (typeof M_MAIN_KEYS !== 'undefined' && M_MAIN_KEYS[cls]) ? M_MAIN_KEYS[cls].length : 3;
   return realN + 1;
 }
 function recordEndingArchive() {
