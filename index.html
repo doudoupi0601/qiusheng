@@ -2836,7 +2836,7 @@ const TIME_EVENTS = [
   },
   {
     id: 'reef_window', title: '涨潮前', tag: '探索', weight: 2, time: ['dusk'], regions: ['island', 'sea'], classes: ['model', 'thief'],
-    desc: '潮水正在往回涨。远处那道礁脊露出水面，只有现在能走过去。潮一涨，路就没了。',
+    desc: '潮水正在往回涨。远处那道礁脊露出水面，只有现在能走过去。潮水一涨，路就没了。',
     choices: [
       { label: '现在冲过去', hint: '看体力 · 礁上有东西', risk: 'cost', check: { stat: 'stamina', dc: 6 },
         success: { text: '你踩着湿礁跑过去，在尽头的石龛里摸到一样硬东西——是部落的圣物。', fx: fx({}, { relic: 1 }, { island: 2 }, []) },
@@ -3932,10 +3932,10 @@ const BRANCH_B_MODEL = [
   {
     id: 'mdb_tide', title: '海还在叫她', tag: '主线', weight: 4, classes: ['model'],
     cond: () => S && S.day >= 14 && hasFlag('seen_mdb_mirror') && hasFlag('route_b'),
-    desc: '城里没有潮，可你半夜还是被水声惊醒。窗外下着雨，雨水顺着檐沟一下一下地流，像岛上的潮。你忽然分不清：自己是想回去，还是只是怕回不去。',
+    desc: '城里没有潮水，可你半夜还是被水声惊醒。窗外下着雨，雨水顺着檐沟一下一下地流，像岛上的潮水。你忽然分不清：自己是想回去，还是只是怕回不去。',
     choices: [
       { label: '起身走到窗边，把雨听完', hint: '精神 +2', risk: 'safe',
-        success: { text: '你在窗边站到雨停。檐下的水声退下去时，你心里那片潮也跟着退了。有些声音，听见了就不必再追着它走。', fx: fx({ mind: 2 }, {}, {}, ['md_heard_rain']) } },
+        success: { text: '你在窗边站到雨停。檐下的水声退下去时，你心里那片潮水也跟着退了。有些声音，听见了就不必再追着它走。', fx: fx({ mind: 2 }, {}, {}, ['md_heard_rain']) } },
       { label: '收拾东西，订最早回岛的船', hint: '钱 -30 · 精神 +1', risk: 'cost', req: { money: 30 }, cost: { money: 30 },
         success: { text: '天不亮你就去了渡口。船家见惯了这样的人，收了钱，一句话没多问。你捏着船票，反倒分不清自己是归心似箭，还是逃。', fx: fx({ mind: 1 }, {}, {}, ['md_booked_boat']) } },
       { label: '拿被子蒙住头，逼自己睡', hint: '体力 +1 · 精神 -1', risk: 'safe',
@@ -4435,7 +4435,7 @@ const REGION_EVENTS = [
 
   /* ---------------- 孤岛 · 区域专属 ---------------- */
   {
-    id: 'i_mound', title: '潮边的坟', tag: '探索', weight: 2, regions: ['island'],
+    id: 'i_mound', title: '潮水边的坟', tag: '探索', weight: 2, regions: ['island'],
     desc: '沙滩上鼓起一个小包，插着几根褪色的布条，像谁给什么办过一场很小的葬礼。潮水每次都差一点够到它。',
     choices: [
       { label: '把土堆培好', hint: '体力 -1 · 孤岛声望 +3 · 精神 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
@@ -5037,7 +5037,7 @@ EVENTS.push(...MIRROR_EVENTS);
 /* ---------------- 异潮 · 随时间收紧的压力事件 ---------------- */
 const TIDE_EVENTS = [
   {
-    id: 'tide_warn', title: '潮上涨了', tag: '异象', weight: 3,
+    id: 'tide_warn', title: '异潮上涨了', tag: '异象', weight: 3,
     cond: () => S && (S.tide || 0) >= 52 && !S.ended,
     desc: '不是海，也不是雨。水从地底下渗上来，带着一股咸腥，漫过了你昨夜睡过的地方。\n远处有人开始往高处搬东西，脚步很乱。',
     choices: [
@@ -5050,7 +5050,7 @@ const TIDE_EVENTS = [
     ]
   },
   {
-    id: 'tide_flood', title: '潮到了脚边', tag: '异象', weight: 3,
+    id: 'tide_flood', title: '异潮到了脚边', tag: '异象', weight: 3,
     cond: () => S && (S.tide || 0) >= 72 && !S.ended,
     desc: '水已经没到膝盖。所有低处都没了，你只能站在一小块还露着的石头上。\n水面下有什么东西在慢慢地、有耐心地游。',
     choices: [
@@ -5974,7 +5974,7 @@ const STRESS_EVENTS = {
       ]
     },
     {
-      id: 'vis_tide', title: '潮里的人', sub: '幻境 · 他们都在往高处走', tone: 'dark',
+      id: 'vis_tide', title: '异潮里的人', sub: '幻境 · 他们都在往高处走', tone: 'dark',
       desc: '水已经漫到你脚边。水里站着很多人，全低着头，往同一个方向慢慢走。队伍里有一个背影很像你认识的人——他回过头，嘴唇动了动，没有声音。',
       choices: [
         { label: '下水，把他拉出来', hint: '健康 -2 · 精神 -4 · 但他会还你一份大礼', risk: 'cost', cost: { stats: { health: 2 } },
@@ -6567,7 +6567,7 @@ EVENTS.push(
       { label: '坐下来，一道一道批改', hint: '体力 -1 · 城市声望 +4', risk: 'cost',
         success: { text: '你借炭条当红笔，把对的打勾，错的写下批注。改到天黑，手上全是炭灰。至少这一摞，改完了。', fx: fx({ stamina: -1, mind: 1 }, {}, { city: 4 }, []) } },
       { label: '把它们收好，别弄湿', hint: '精神 +1', risk: 'safe',
-        success: { text: '你把卷子压到高处避潮的地方，用一块石头压住。说不定，哪天还有人回来认领。', fx: fx({ mind: 1 }, {}, {}, []) } }
+        success: { text: '你把卷子压到高处避开潮水的地方，用一块石头压住。说不定，哪天还有人回来认领。', fx: fx({ mind: 1 }, {}, {}, []) } }
     ]
   },
   {
@@ -6616,14 +6616,14 @@ EVENTS.push(
   {
     id: 'ev_bs_canvas', title: '无人买的画', tag: '际遇', weight: 2, classes: ['boss'],
     regions: ['city', 'sea'],
-    desc: '一个老人抱着一幅画蹲在路边，画上是这片海，却没有潮。他说不要钱，只想换口吃的，或者换个人把它看完。',
+    desc: '一个老人抱着一幅画蹲在路边，画上是这片海，却没有异潮。他说不要钱，只想换口吃的，或者换个人把它看完。',
     choices: [
       { label: '看完，再买下它', hint: '食物 -1 · 精神 +2', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
         success: { text: '你从头看到尾，一寸都没跳过。老人把画塞给你，摆摆手走了。回去的路上你才想起，画里的海，安静得不像真的。', fx: fx({ mind: 2 }, {}, {}, ['bs_bought_art']) } },
       { label: '拿钱换这幅画', hint: '钱 -25 · 精神 +1', risk: 'cost', req: { money: 25 }, cost: { money: 25 },
         success: { text: '老人接过钱，数都没数。他说：“你是第一个肯按它开价的人。”', fx: fx({ mind: 1 }, {}, {}, []) } },
       { label: '摇摇头走开', hint: '精神 -1', risk: 'safe',
-        success: { text: '你走出很远，还惦记着画上那片没有潮的海。可你没有回头，口袋里的话，终究没说出口。', fx: fx({ mind: -1 }, {}, {}, []) } }
+        success: { text: '你走出很远，还惦记着画上那片没有异潮的海。可你没有回头，口袋里的话，终究没说出口。', fx: fx({ mind: -1 }, {}, {}, []) } }
     ]
   },
 
@@ -7082,9 +7082,9 @@ const FATE_EVENTS = [
   /* ================= 支线 · 教师 ================= */
   {
     id: 's_teacher_alt_island_1', title: '礁石上的粉笔', tag: '支线', weight: 1, regions: ['island'], classes: ['teacher'], storyOnly: true,
-    desc: '孤岛渔村的孩子没见过字。你在礁石上写了一个「海」，潮水一涨，字就没了。\n孩子们蹲在礁石边等潮退，等了整整半天。',
+    desc: '孤岛渔村的孩子没见过字。你在礁石上写了一个「海」，潮水一涨，字就没了。\n孩子们蹲在礁石边等潮水退，等了整整半天。',
     choices: [
-      { label: '写满一整块礁石，再等潮来', hint: '精神 +2 · 孤岛声望 +3', risk: 'safe',
+      { label: '写满一整块礁石，再等潮水来', hint: '精神 +2 · 孤岛声望 +3', risk: 'safe',
         success: { text: '你从「海」写到「船」写到「回家」，写满了一整块礁石。潮水漫上来，一个字一个字地吃掉。孩子们没有难过，他们指着水面喊：“字在走！”', fx: fx({ mind: 2 }, {}, { here: 3 }, []) } },
       { label: '用贝壳教他们摆字', hint: '精神 +2 · 孤岛声望 +4', risk: 'safe',
         success: { text: '你教他们用贝壳摆字，摆完揣进兜里。这样潮水就吃不掉了。最小的孩子摆了一个「人」字，说什么也不肯拆。', fx: fx({ mind: 2 }, {}, { here: 4 }, []) } },
@@ -7094,12 +7094,12 @@ const FATE_EVENTS = [
   },
   {
     id: 's_teacher_alt_island_2', title: '潮水铃', tag: '支线', weight: 1, regions: ['island'], classes: ['teacher'], storyOnly: true,
-    desc: '渔村想留你当老师，条件是你得替他们给海神念经。村里没有钟，上课下课，全听潮水。\n“潮涨是上课，潮退是下课，”老人说，“你只要别迟到。”',
+    desc: '渔村想留你当老师，条件是你得替他们给海神念经。村里没有钟，上课下课，全听潮水。\n“涨潮是上课，退潮是下课，”老人说，“你只要别迟到。”',
     choices: [
       { label: '留下，用潮水当上课铃', hint: '精神 +2 · 孤岛声望 +5', risk: 'safe',
         success: { text: '你留下了。每天潮水一涨，孩子们就往礁石那边跑。你讲课的声音混在浪里，有时会被盖过去，可没有一个孩子走神。', fx: fx({ mind: 2 }, {}, { here: 5 }, []) } },
       { label: '教完这一季就走，把课留下', hint: '精神 +2 · 孤岛声望 +4', risk: 'safe',
-        success: { text: '你教完一季，把每节课都写在一本旧册子上，留给村里识字最多的老人。走的那天，潮刚好退，孩子们在滩上排成一排，冲你喊下课。', fx: fx({ mind: 2 }, {}, { here: 4 }, []) } },
+        success: { text: '你教完一季，把每节课都写在一本旧册子上，留给村里识字最多的老人。走的那天，潮水刚好退，孩子们在滩上排成一排，冲你喊下课。', fx: fx({ mind: 2 }, {}, { here: 4 }, []) } },
       { label: '说这里不需要老师', hint: '精神 -1', risk: 'safe',
         success: { text: '你说这里的孩子会打鱼，不需要识字。老人没劝，只把你写的那个「海」字，用石头压在了礁石上。', fx: fx({ mind: -1 }, {}, {}, []) } }
     ]
@@ -7298,7 +7298,7 @@ const FATE_EVENTS = [
       { label: '偷偷留下，连夜出岛', hint: '钱 +80 · 精神 -2 · 孤岛声望 -4', risk: 'safe',
         success: { text: '你揣着圣物连夜上了船。回头时，岛上的鼓声停了。你等了很久，那声音再没响起来。', fx: fx({ mind: -2 }, {}, { here: -4 }, [], 80) } },
       { label: '带着它走进海里，放回原处', hint: '体力 -1 · 精神 +3 · 孤岛声望 +3', risk: 'cost', cost: { stats: { stamina: 1 } },
-        success: { text: '你顺潮走到石梁尽头，把圣物放进水里，看它沉下去。回头时，岛上的灯一盏盏亮了。你湿透地走回滩上，觉得从没这样干净过。', fx: fx({ mind: 3 }, {}, { here: 3 }, []) } }
+        success: { text: '你顺着潮水走到石梁尽头，把圣物放进水里，看它沉下去。回头时，岛上的灯一盏盏亮了。你湿透地走回滩上，觉得从没这样干净过。', fx: fx({ mind: 3 }, {}, { here: 3 }, []) } }
     ]
   },
 
@@ -7415,7 +7415,7 @@ Object.assign(ENDINGS.model, {
   bonestatue: { title: '黑暗里的骨像', text: '你把火把留在石像前，摸黑走了出来。洞里的人说，神走了，光还在。你回到地面时，天刚亮。\n你终于分不清，那个只有一条腿的神，是你，还是石头。' }
 });
 Object.assign(ENDINGS.teacher, {
-  seaclass:   { title: '海边的教室',   text: '你没有课本，也没有铃。潮涨是上课，潮退是下课。渔村的孩子在礁石上写满了字，被海一遍遍擦掉，又一遍遍写回来。\n你忽然觉得，这才是教书本来的样子。' },
+  seaclass:   { title: '海边的教室',   text: '你没有课本，也没有铃。涨潮是上课，退潮是下课。渔村的孩子在礁石上写满了字，被海一遍遍擦掉，又一遍遍写回来。\n你忽然觉得，这才是教书本来的样子。' },
   shiplesson: { title: '船上的字',     text: '船最后还是没靠岸。你教三个孩子写「岸」，写到最后一个字时，他们学会了。他们再没问岸在哪。\n你在海上教会了他们一件事：有些字，是写给还没到的地方的。' },
   cavename:   { title: '洞壁上的名字', text: '你把每个人的名字都念了一遍，念到天亮。洞外没有光，可名字在洞里，比光还亮。\n你没有黑板，没有学生名单，但你终于明白，点名不是为了数人，是为了不让谁被忘掉。' }
 });
@@ -7857,7 +7857,7 @@ const M_LEDGERS = {
   model: {
     name: '留人', title: '模特 · 留人',
     segs: [
-      { unlock: 'main', text: '潮不是水。每过二十一日，它就来一回，岸上总会少几个人——躲不掉，像被点了名。被带走的写进册子，留下的，也得留名。' },
+      { unlock: 'main', text: '异潮不是水。每过二十一日，它就来一回，岸上总会少几个人——躲不掉，像被点了名。被带走的写进册子，留下的，也得留名。' },
       { unlock: 'alt', text: '骨椅四条腿，是四个神使的腿。她们替人顶名，一条一条顶进去。最后一条，空着。' },
       { unlock: 'prevAlt', text: '上一本名册的边角，只剩一行：「饭分到最后一个人手里，名册上就留不下他的名字。」' }
     ]
@@ -7867,7 +7867,7 @@ const M_LEDGERS = {
     segs: [
       { unlock: 'main', text: '城里有本旧花名册，从来不上交。只要人数点不清，这一遍的名就凑不齐。' },
       { unlock: 'alt', text: '墙上那两个字「别跪」，是上一次点名之前写的。写字的人没能把这堂课上完，名字进了名册，再没出来。' },
-      { unlock: 'prevAlt', text: '模特把一条腿留在了岛上。潮收下的不是那条腿，是「还愿意留下」的那个念头。' }
+      { unlock: 'prevAlt', text: '模特把一条腿留在了岛上。异潮收下的不是那条腿，是「还愿意留下」的那个念头。' }
     ]
   },
   boss: {
@@ -7881,8 +7881,8 @@ const M_LEDGERS = {
   thief: {
     name: '还物', title: '小偷 · 还物',
     segs: [
-      { unlock: 'main', text: '圣物是堵潮的塞子。借它堵过退路的人，最后都得还一件东西回去。' },
-      { unlock: 'alt', text: '影子把最后一件圣物塞回了石缝。潮没有退，可也没再涨上一寸。' },
+      { unlock: 'main', text: '圣物是堵异潮的塞子。借它堵过退路的人，最后都得还一件东西回去。' },
+      { unlock: 'alt', text: '影子把最后一件圣物塞回了石缝。异潮没有退，可也没再涨上一寸。' },
       { unlock: 'prevAlt', text: '最深处的洞里，那座空石台的形状正好。借走的东西，总会有人替你还回来。' }
     ]
   },
@@ -7903,9 +7903,9 @@ const M_ANNOTATIONS = [
   { fromCls: 'model', fromKey: 'bonestatue', toCls: 'teacher', toKey: 'honest', text: '把火把留给石像的人，走出洞时天刚亮。有人在他的背影里，认出了另一间教室漏出的灯。' },
   { fromCls: 'teacher', fromKey: 'seaclass', toCls: 'boss', toKey: 'lord', text: '海上城主收的每一笔潮税，背面编号都从一所海边教室的课桌开始。第一号，是一个渔村孩子的名字。' },
   { fromCls: 'teacher', fromKey: 'shiplesson', toCls: 'boss', toKey: 'rich', text: '赞助人最后一次卖画，买主是船上的孩子。那笔钱没有进账，货单背面只写着：学费，未分。' },
-  { fromCls: 'teacher', fromKey: 'cavename', toCls: 'boss', toKey: 'lord', text: '城主货单背面的字，和洞壁上的名字一模一样。同一个人，替潮在这两头记名。' },
+  { fromCls: 'teacher', fromKey: 'cavename', toCls: 'boss', toKey: 'lord', text: '城主货单背面的字，和洞壁上的名字一模一样。同一个人，替异潮在这两头记名。' },
   { fromCls: 'boss', fromKey: 'bonecoin', toCls: 'thief', toKey: 'righteous', text: '石台上那道缺口早已有主——很多年前有人用一块骨币换走同样的东西，又用命还了回来。' },
-  { fromCls: 'boss', fromKey: 'junglebuyer', toCls: 'thief', toKey: 'shadow', text: '影子身上最后一件圣物，正是林子里那个买主没买到的那件。它堵住的不只是洞口的潮。' },
+  { fromCls: 'boss', fromKey: 'junglebuyer', toCls: 'thief', toKey: 'shadow', text: '影子身上最后一件圣物，正是林子里那个买主没买到的那件。它堵住的不只是洞口的异潮。' },
   { fromCls: 'boss', fromKey: 'shadowledger', toCls: 'thief', toKey: 'righteous', text: '义贼烧掉的那本账里夹着一张来路单：圣物每一任主人，最后都回到同一座洞穴。' },
   { fromCls: 'thief', fromKey: 'nightwatch', toCls: 'cook', toKey: 'lastmeal', text: '守着粮堆的贼夜里数过每一袋米，袋底的名字，和最后一锅分出去的碗底，一个不差。' },
   { fromCls: 'thief', fromKey: 'tombkeeper', toCls: 'cook', toKey: 'alone', text: '守陵人守的上游粮仓，正是活着的人后来找到的那一座；仓门上的锁，是他亲手配的。' },
@@ -7918,22 +7918,22 @@ const M_ANNOTATIONS = [
 /* 结局里埋的钩子：主线结局各一句，五职业的死亡共用一句。只在首次读结局时追加，不改写原文。 */
 const M_HOOKS = {
   model: {
-    queen: '骨椅的第四条腿始终空着。有老人说，哪天连它也坐上了人，潮就再也不会来。',
+    queen: '骨椅的第四条腿始终空着。有老人说，哪天连它也坐上了人，异潮就再也不会来。',
     priestess: '祭坛下压着一本旧书，最后一页只剩一行：「第 21 夜，四个名字。」你数了数火堆边的人，只有三个。',
     survivor: '你走后，部落把那把骨椅搬回了火堆边。据说从那以后，夜里再没人听见第四个名字被念出来。'
   },
   teacher: {
     fire: '花名册的最后一页缺了个角。缺的那一页上，写着两个没交上去的字：「未分」。',
     honest: '学校里那面写满「别跪」的老墙，被人一遍遍描过。最新的一笔，墨迹还没干。',
-    survivor: '那本旧花名册终究没能凑齐。最后一页的空白，比任何名字都厚。潮来的时候，先翻过的是没写字的那几行。'
+    survivor: '那本旧花名册终究没能凑齐。最后一页的空白，比任何名字都厚。异潮来的时候，先翻过的是没写字的那几行。'
   },
   boss: {
-    lord: '货单背面「潮税」那一栏，收税人的名字是空的。像是留给下一个替潮记名的人。',
+    lord: '货单背面「潮税」那一栏，收税人的名字是空的。像是留给下一个替异潮记名的人。',
     patron: '你送出去的那幅画，背面有一行铅笔小字：「够一个孩子，念到第 21 天。」',
     rich: '你数完最后一张货单，把它折好锁进箱子。箱底压着一张旧画，画里的海很干净——你不记得自己什么时候画过它。'
   },
   thief: {
-    righteous: '石台旁立着一块没刻完的碑：「借潮之物，逐年计息。」上面已经有四个名字，第五个还空着。',
+    righteous: '石台旁立着一块没刻完的碑：「借异潮之物，逐年计息。」上面已经有四个名字，第五个还空着。',
     shadow: '最后那件圣物今夜没让水涨上来。你忽然想起，是谁把第一件圣物借给了你。',
     wanted: '通缉令上你的脸，越描越不像。到最后连画它的人也认不出。洞里的那座石台，仍旧空着。'
   },
@@ -8036,7 +8036,7 @@ const M_FRAGMENTS = [
   {
     id: 'ledger_sea', region: 'sea', name: '未寄出的信·大海', icon: '信',
     to: '行船的人', from: '没有署名', where: '大海 · 断裂的甲板缝',
-    body: '起雾的时候，别去捞水里的人。你捞上来的，未必还是刚才那个人。\n潮底下有本名册在翻页，翻到谁的名字，海面就亮一下。看见亮，就闭眼，等它翻过去。\n船上的灯别灭。灯一灭，名册就认得路了。',
+    body: '起雾的时候，别去捞水里的人。你捞上来的，未必还是刚才那个人。\n异潮底下有本名册在翻页，翻到谁的名字，海面就亮一下。看见亮，就闭眼，等它翻过去。\n船上的灯别灭。灯一灭，名册就认得路了。',
     note: '信里夹着细沙，抖一抖，落下半枚生锈的钥匙。'
   },
   {
@@ -8240,8 +8240,8 @@ const M_RUMOR_EVENTS = [
     b: { label: '也对着海听一听', text: '海面上什么都没有。可你分明听见很远的地方，有人翻了一页纸。' }
   },
   {
-    id: 'rumor_child_drawing', day: 9, title: '孩子画里的潮',
-    desc: '一个孩子蹲在地上，用炭笔画画。画上是五个圆圈，四个涂黑了，一个空着。你问那是什么，他说：「潮来的时候，圈里要站人。」',
+    id: 'rumor_child_drawing', day: 9, title: '孩子画里的异潮',
+    desc: '一个孩子蹲在地上，用炭笔画画。画上是五个圆圈，四个涂黑了，一个空着。你问那是什么，他说：「异潮来的时候，圈里要站人。」',
     a: { label: '问空着的那个圈是谁', text: '孩子想了想，把炭笔塞进你手里：「还没画。你来画，还是我画？」你没有接。' },
     b: { label: '把画收起来', text: '你折好那张画。孩子没拦你，只是说：「别弄丢，下一轮还要用。」' }
   },
@@ -8279,8 +8279,8 @@ Object.keys(M_MAIN_KEYS).forEach(cls => {
  * 或者走完这一轮主线、再把散在五处的信都收齐。 */
 const M_META_ENDING = {
   title: '第二十二天',
-  text: '五页最好的结局都齐了：留人的、记名的、结账的、还物的、分饭的。\n把它们叠在一起，最上面会浮出第六页——不是谁的结局，是这一轮名册的封底。\n封底上写着：第二十二天。潮已经二十一日没有来了。\n整理这几页的人，终于可以睡一个，不会在夜里数名字的觉。',
-  textLetters: '五封信都收齐了——孤岛、城市、大海、荒野、洞穴，一封没漏。\n你也真的走到了第二十一天，走完了一整轮；五封信到底还是跟着你到了这里。\n不用等别人的结局来拼：封底自己显了出来，最上面一行写着：第二十二天。潮已经二十一日没有来了。\n整理这一叠信的人，终于可以睡一个，不会在夜里数名字的觉。'
+  text: '五页最好的结局都齐了：留人的、记名的、结账的、还物的、分饭的。\n把它们叠在一起，最上面会浮出第六页——不是谁的结局，是这一轮名册的封底。\n封底上写着：第二十二天。异潮已经二十一日没有来了。\n整理这几页的人，终于可以睡一个，不会在夜里数名字的觉。',
+  textLetters: '五封信都收齐了——孤岛、城市、大海、荒野、洞穴，一封没漏。\n你也真的走到了第二十一天，走完了一整轮；五封信到底还是跟着你到了这里。\n不用等别人的结局来拼：封底自己显了出来，最上面一行写着：第二十二天。异潮已经二十一日没有来了。\n整理这一叠信的人，终于可以睡一个，不会在夜里数名字的觉。'
 };
 function m_allBest() { return M_RING.every(c => m_has(c, M_BEST_KEY[c])); }
 /* 凭信解锁：五封信都曾收齐，且至少有一局活到了第 21 天（跨周目都算数）。
@@ -8326,7 +8326,7 @@ function m_endingIsFake(cls, key) {
 const M_REVEAL_LINES = {
   model: {
     queen: '你数清了骨椅上的刻痕：每二十一天，添一道。这一轮要留下谁，名册上早就写好了。',
-    priestess: '你留下了，却没有名字。部落的人说，没有名字的人，潮带不走——这也是一种活法。',
+    priestess: '你留下了，却没有名字。部落的人说，没有名字的人，异潮带不走——这也是一种活法。',
     survivor: '你走出部落时没有回头。身后有人开始敲鼓，像在清点人头。你数了数自己：一个人，名册上只占一行。',
     flatleg: '平地上，你学会了用木头腿走路。孩子问你疼不疼，你没回答——你终于不用再当谁的神使了。',
     greenidol: '石像底座下压着一页名册，名字一栏空着。你替它填上自己的名字，潮声停了半拍。',
@@ -8334,7 +8334,7 @@ const M_REVEAL_LINES = {
     nightwatchman: '五页名册拼在一起，缺的那一角终于对上：每二十一日，名册就翻过一遍——翻过的是名字还留在岸上的人。你守住了这一夜，涨潮的数目第一次对不上。'
   },
   teacher: {
-    fire: '孩子们学会写的第一个词是「别跪」。你把花名册念到最后，发现少一个名字——那个空位，是潮留下的。',
+    fire: '孩子们学会写的第一个词是「别跪」。你把花名册念到最后，发现少一个名字——那个空位，是异潮留下的。',
     honest: '你没有交出标准答案。走出校门时，墙上那句「别跪」后面多了一行小字：第二十一天，别数人头。',
     survivor: '课本只剩半本，你把它收好，决定明天继续上课——只要还有人听课，这间教室就不在名册上。',
     seaclass: '海边的教室没有墙。你给上不了岸的孩子上课，点名从不报总数——数不清，这一遍就凑不齐。',
@@ -8344,17 +8344,17 @@ const M_REVEAL_LINES = {
   },
   boss: {
     lord: '你买下整支船队，也买下他们的沉默。货单背面，收税人那栏原来是空的，被你自己签上了名字。',
-    patron: '你用一幅画换了一场停战。画家说，画里的海没有潮——因为画里的人，还没欠下什么。',
+    patron: '你用一幅画换了一场停战。画家说，画里的海没有异潮——因为画里的人，还没欠下什么。',
     rich: '你数完最后一张货单，把它锁进箱子。箱底那张旧画背面写着：钱能还账，还不了名字。',
     bonecoin: '骨币换走的东西，最后用命还了回来。你终于明白，海上最贵的一笔，是替别人垫的那一笔。',
-    junglebuyer: '林子里那个买主，买的不是圣物，是一个替死的人。你把东西放下，转身时潮退了一寸。',
-    shadowledger: '你烧掉那本账，灰烬里浮出一行字：账烧得掉，欠的烧不掉。第二天，潮照样来了。',
+    junglebuyer: '林子里那个买主，买的不是圣物，是一个替死的人。你把东西放下，转身时异潮退了一寸。',
+    shadowledger: '你烧掉那本账，灰烬里浮出一行字：账烧得掉，欠的烧不掉。第二天，异潮照样来了。',
     nightwatchman: '五页名册拼在一起，缺的那一角终于对上：每二十一日，名册就翻过一遍——翻过的是名字还留在岸上的人。你守住了这一夜，涨潮的数目第一次对不上。'
   },
   thief: {
     righteous: '石台上的缺口合上了。收圣物的人说：借走的东西还回来，名字就能从名册上划掉。',
-    wanted: '你把圣物换成一袋钱，连夜出洞。通缉令上的脸越描越不像——潮认不出你，你也快认不出自己。',
-    shadow: '你谁也没信，谁也没信你。你活下来了，像一道影子——影子没有名字，潮带不走。',
+    wanted: '你把圣物换成一袋钱，连夜出洞。通缉令上的脸越描越不像——异潮认不出你，你也快认不出自己。',
+    shadow: '你谁也没信，谁也没信你。你活下来了，像一道影子——影子没有名字，异潮带不走。',
     nightwatch: '你守了一夜没合眼。天亮时水面退到最低——原来守夜的人，是替所有人按住那一页名册、不让它落笔的人。',
     tombkeeper: '陵墓里的名册记着每一任守陵人。你翻到最后一页，发现自己的名字早就被写好了。',
     backtosea: '你把圣物还回海里。浪推着它往上游去——有些东西，不还回原处，就永远不算完。',
@@ -8362,7 +8362,7 @@ const M_REVEAL_LINES = {
   },
   cook: {
     lastmeal: '你把最后一袋粮分成七份。锅底刻着一行小字：上一轮只少了四个——所以这一轮，别让第五个人饿着。',
-    leader: '你带他们找到新的水源。锅底那行字被水汽熏开：分饭的人，潮带不走。',
+    leader: '你带他们找到新的水源。锅底那行字被水汽熏开：分饭的人，异潮带不走。',
     alone: '你给自己煮了一碗粥，味道很淡。锅底还剩半行字：少了四个。你数着剩下的日子，没数出第五个。',
     desertpot: '沙里埋的锅里没有粮，只有一张名单。四个名字被划掉了，第五个还空着——留给下一个分饭的人。',
     greenporridge: '绿叶底下那锅粥，你分完了。锅底的字被煮化了，只剩一个数：4。',
@@ -8388,7 +8388,7 @@ const M_CHAPTER_REVEALS = {
   teacher: [
     '书页被水泡过。有一行字反复出现：别数人头。',
     '孩子们画的画里，天上没有太阳，只有一圈一圈涨上来的水。',
-    '你教他们写「还」字。有个孩子说，这个字他见过——写在潮来的那天。',
+    '你教他们写「还」字。有个孩子说，这个字他见过——写在异潮来的那天。',
     '花名册的最后一页被人撕走了。撕口很新。',
     '旧校历停在第 21 页。后面的页码，全是空白。'
   ],
@@ -8404,11 +8404,11 @@ const M_CHAPTER_REVEALS = {
     '洞里的石台空着，形状像一件放了很多年的东西。有人一直在等它回来。',
     '你听见洞深处有人在数东西。数到五，停了。',
     '老贼临死前交给你一把钥匙，说：这锁不是锁门的，是锁名字的。',
-    '你终于看清石壁上的字：借潮之物，逐年计息。下面四个名字，都划掉了。'
+    '你终于看清石壁上的字：借异潮之物，逐年计息。下面四个名字，都划掉了。'
   ],
   cook: [
     '大锅底下刻着一行字，被烟熏得看不清：收走了四。',
-    '逃难的人说，潮来之前，会有人挨家挨户地数碗。',
+    '逃难的人说，异潮来之前，会有人挨家挨户地数碗。',
     '你给所有人盛饭，从不报总数。老人们说，这样那个数就凑不齐。',
     '上游粮仓每一袋都写着名字。有一袋上的名字，被人用指甲抠掉了。',
     '锅底的字你终于看全了：上一轮，只收走了四份。还差一份。'
@@ -8472,7 +8472,7 @@ EVENTS.push({
 EVENTS.push({
   id: 'npc_grudge', title: '记仇的人', tag: '际遇', weight: 1,
   cond: () => S.day >= 12 && m_badDeeds() >= 2 && !hasFlag('grudge_settled') && !hasFlag('grudge_enemy'),
-  desc: '一个不清楚面目的人拦住你，把一沓皱纸摊在你面前：你欠下的，一笔一笔都记着。\n“潮不来找你，是因为还没轮到你。”他说，“我先来收。”',
+  desc: '一个不清楚面目的人拦住你，把一沓皱纸摊在你面前：你欠下的，一笔一笔都记着。\n“异潮不来找你，是因为还没轮到你。”他说，“我先来收。”',
   choices: [
     { label: '拿三十钱，把账平了', hint: '钱 -30 · 精神 +2', risk: 'cost', req: { money: 30 }, cost: { money: 30 },
       success: { text: '你把钱数给他。他点了两遍，把纸撕了，丢进风里。“两清了。”他转身就走。', fx: fx({ mind: 2 }, {}, {}, ['grudge_settled']) } },
@@ -8506,7 +8506,7 @@ M_NPC_EVENTS['npc_laoch_bad'] = {
 };
 M_NPC_EVENTS['npc_laoch_gift'] = {
   id: 'npc_laoch_gift', title: '老秤的临别礼', tag: '际遇',
-  desc: '潮一天比一天高，老秤把船撑到离岸最近的地方，冲你喊：“拿着！往高处走！”',
+  desc: '异潮一天比一天高，老秤把船撑到离岸最近的地方，冲你喊：“拿着！往高处走！”',
   choices: [
     { label: '接过他抛来的粮袋', hint: '食物 +3 · 精神 +1', risk: 'safe',
       success: { text: '粮袋落进你怀里，沉甸甸的。“我这条船走不了了，”他笑了笑，“你还得走。”', fx: fx({ mind: 1 }, { food: 3 }, {}, ['laoch_friend']) } }
@@ -8716,18 +8716,18 @@ function m_tideNight(day) {
     : '入夜时，水比平时高了一截。远处有些低地，已经看不见了。';
   return {
     title: `潮汛 · 第 ${day} 夜`,
-    text: `${flavor}\n今晚这道潮会涨到最凶。你只有这一夜，决定怎么守。`,
+    text: `${flavor}\n今晚的异潮会涨到最凶。你只有这一夜，决定怎么守。`,
     choices: [
       { label: '加固营地，把桩打深', hint: '木料×2 · 布料×1 · 守住会稳一些', risk: 'cost',
         req: { items: { wood: 2, cloth: 1 } }, cost: { items: { wood: 2, cloth: 1 } },
         fx: fx({}, {}, { here: 2 }, ['tidenight_' + day, 'tide_held']),
-        text: '你和着泥，把桩一根根砸进地里。潮拍上来的时候，墙晃了晃，没倒。' },
+        text: '你和着泥，把桩一根根砸进地里。潮水拍上来的时候，墙晃了晃，没倒。' },
       { label: '撤到高处，熬过这一夜', hint: '体力 -2 · 声望 +1', risk: 'cost', cost: { stats: { stamina: 2 } },
         fx: fx({ stamina: -2 }, {}, { here: 1 }, ['tidenight_' + day, 'tide_led']),
         text: '你连夜爬上了坡。回头时，原来的落脚处在水里只剩一个尖。你活下来了，只是有点冷。' },
-      { label: '守夜看潮，别让它悄悄摸上来', hint: '看精神 · 过了能抢先应对', risk: 'cost',
+      { label: '守夜看异潮，别让它悄悄摸上来', hint: '看精神 · 过了能抢先应对', risk: 'cost',
         check: { stat: 'mind', dc: 9 },
-        success: { text: '你整夜盯着水面，潮刚一动你就退了半步。天亮时你冻得发抖，可一步没被淹到。', fx: fx({ mind: 1 }, {}, {}, ['tidenight_' + day, 'watched_tide']) },
+        success: { text: '你整夜盯着水面，异潮刚一动你就退了半步。天亮时你冻得发抖，可一步没被淹到。', fx: fx({ mind: 1 }, {}, {}, ['tidenight_' + day, 'watched_tide']) },
         fail: { text: '你守到后半夜，眼皮沉了下去。再睁眼时，水已经漫过脚踝，潮气一夜没散。', fx: fx({ mind: -2, health: -1 }, {}, {}, ['tidenight_' + day]) } }
     ]
   };
@@ -8766,8 +8766,8 @@ function m_advanceHooks() {
   // 潮汛预告：当天入夜是潮汛夜
   if (M_TIDE_NIGHTS.includes(S.day) && !hasFlag('tidenight_' + S.day)) {
     queueRitual({
-      tone: 'flood', kicker: '潮汛', title: '今晚，潮会来',
-      text: '潮位比昨天又高了一点。今晚这道潮会涨到最凶——天黑前，把能守的准备做好。'
+      tone: 'flood', kicker: '潮汛', title: '今晚，异潮会来',
+      text: '潮位比昨天又高了一点。今晚的异潮会涨到最凶——天黑前，把能守的准备做好。'
     });
   }
   // 老秤的临别礼：第 19 天，若帮过他
@@ -8822,12 +8822,12 @@ function m_openRules(first) {
  * ------------------------------------------------------------------ */
 /* 你已经读懂的那几页。档案从现象开始，一层一层往里；不到最后一层，不把话说破。 */
 const M_CANON = [
-  { need: 0, text: '这里的人不愿直说那件事的名字。他们只说：潮又快来了。' },
+  { need: 0, text: '这里的人不愿直说那件事的名字。他们只说：异潮又快来了。' },
   { need: 1, text: '你在不止一个地方，见过同一种字迹。像有人替这片海，记着一本名册。' },
   { need: 2, text: '名册上记的不是欠下的东西，是名字。念到谁，谁就少一个。' },
   { need: 4, text: '它不是水。水不会记得谁说过要回来，又没有回来。' },
   { need: 6, text: '它每二十一日来一回。这一轮躲过去的，下一轮未必躲得过。' },
-  { need: 8, text: '上一轮，它只带走了四个。所以这一轮，潮更高。' }
+  { need: 8, text: '上一轮，它只带走了四个。所以这一轮，异潮更高。' }
 ];
 function m_realEndingCount() {
   const arch = m_arch();
@@ -8854,7 +8854,7 @@ function m_worldPageHTML() {
     return `<div class="ledger-card">
       <div class="ledger-head"><span class="ledger-cls">${M_CLS_LABEL[c]}</span><span class="ledger-name">${known ? L.name : '？？？'}</span></div>
       <div class="ledger-segs">${segs}</div>
-      <div class="ledger-next">潮的去向 → ${M_CLS_LABEL[next]}${known ? ' · ' + M_LEDGERS[next].name : ' · ？？？'}</div>
+      <div class="ledger-next">异潮的去向 → ${M_CLS_LABEL[next]}${known ? ' · ' + M_LEDGERS[next].name : ' · ？？？'}</div>
     </div>`;
   }).join('');
   const frags = M_FRAGMENTS.map(f => {
@@ -8874,7 +8874,7 @@ function m_worldPageHTML() {
     <div class="world-canon">
       <div class="wc-kicker">世界档案 · 还没读完的页</div>
       ${canonLines}
-      ${d22Done ? '<p class="wc-after">第二十二天的早上，潮没有来。它以后也不会再来了。</p>' : (canonDone ? '' : '<p class="wc-more">还有几页，你还没读懂。走到别人的结局里去，字才会浮出来。</p>')}
+      ${d22Done ? '<p class="wc-after">第二十二天的早上，异潮没有来。它以后也不会再来了。</p>' : (canonDone ? '' : '<p class="wc-more">还有几页，你还没读懂。走到别人的结局里去，字才会浮出来。</p>')}
       ${realN >= 3 ? `<p class="wc-chain">${chain}</p>` : ''}
     </div>
     <div class="ledger-grid">${cards}</div>
@@ -8895,7 +8895,7 @@ function m_worldPageHTML() {
           ? `<p>■■■■ ■■■■：把五个人的最好结局都走一遍（${bestCount}/5），或者活到过终局、把五封信都收齐（信 ${m_progLetterCount()}/5 · ${finishedBefore ? '走到过终局' : '还没有一局走到终局'}）——任一条走通，封底都会显影。</p><div class="best-list">${bestList}</div>`
           : (d22Done
             ? `<p class="hp-text">${(viaLetters ? M_META_ENDING.textLetters : M_META_ENDING.text).replace(/\n/g, '<br>')}</p>
-               <p class="d22-cleared-note">潮已经退了。此后的每一轮，都不会再涨。</p>
+               <p class="d22-cleared-note">异潮已经退了。此后的每一轮，都不会再涨。</p>
                ${d22.i > 0 && !d22.cleared
                  ? `<button class="btn primary d22-start" onclick="m_startDay22()">继续 · 第 ${d22.i + 1} 层</button>`
                  : ''}
@@ -8919,7 +8919,7 @@ function m_syncStartD22Link() {
   const st = m_day22State();
   btn.hidden = false;
   btn.textContent = m_day22EverCleared(st)
-    ? '第二十二天 · 潮已退'
+    ? '第二十二天 · 异潮已退'
     : (st.i > 0 ? `第二十二天 · 第 ${st.i + 1} 层` : '第二十二天');
   btn.onclick = () => m_startDay22();
 }
@@ -9072,7 +9072,7 @@ function m_deathRecapHTML() {
   const low = m_lowestStat();
   const tips = {
     stamina: '体力是根：力竭还硬撑，会持续掉健康。把行动点用在刀刃上，别空耗。',
-    food: '饱食见底每夜都掉健康。早点囤粮、做干货架，潮高时别硬闯远路。',
+    food: '饱食见底每夜都掉健康。早点囤粮、做干货架，异潮高时别硬闯远路。',
     health: '健康归零就死。药品、绷带要留给真正危险的时候，别拿来换小便宜。',
     mind: '精神见底会进入异常并频繁触发幻境。火堆、旧书、朋友都能把精神拉回来。',
     stealth: '隐蔽低就少硬来，多走安全选项，或者先做工具再冒险。'
@@ -9082,7 +9082,7 @@ function m_deathRecapHTML() {
     <div class="dr-row"><span>死因</span><b>${cause}</b></div>
     <div class="dr-row"><span>命线</span><b>${done}/${total}${remain > 0 ? ` · 还剩 ${remain} 站没走` : ' · 已经走完'}</b></div>
     <div class="dr-tip">最先拖垮你的是「${STAT_NAMES[low]}」。${tips[low] || ''}</div>
-    <div class="dr-tip">下一次：${S.hard ? '苦行模式没有存档，但你已经知道潮会在哪里等着。' : '从夜里保存的地方重来，先把上面这条补上。'}</div>
+    <div class="dr-tip">下一次：${S.hard ? '苦行模式没有存档，但你已经知道异潮会在哪里等着。' : '从夜里保存的地方重来，先把上面这条补上。'}</div>
   </div>`;
 }
 
@@ -9133,7 +9133,7 @@ function m_day22State() {
 function m_day22Save(st) {
   try { localStorage.setItem(DAY22_KEY, JSON.stringify(st)); } catch (e) { /* ignore */ }
 }
-/* 走过一次幻境就记一笔，用来在标题页/档案里说「潮已退」；这只是叙事包装，新开一局照样有异潮。 */
+/* 走过一次幻境就记一笔，用来在标题页/档案里说「异潮已退」；这只是叙事包装，新开一局照样有异潮。 */
 function m_day22EverCleared(st) {
   st = st || m_day22State();
   return st.clears > 0 || st.cleared === true;
@@ -9143,8 +9143,8 @@ let m_day22JustCrossed = false;
 const M_DAY22 = [
   {
     id: 'd22_01', kicker: '第二十二天 · 镜面',
-    title: '潮没有来',
-    desc: '第二十二天。潮说好今天来，水面却一动不动。所有人都照常睡下了，只有你听见镜子里有人在数数：一、二、三、四……数到五，停住。镜子里没有你的脸，只有一片很安静的蓝。',
+    title: '异潮没有来',
+    desc: '第二十二天。异潮说好今天来，水面却一动不动。所有人都照常睡下了，只有你听见镜子里有人在数数：一、二、三、四……数到五，停住。镜子里没有你的脸，只有一片很安静的蓝。',
     dive: { tag: '入梦', label: '把脸贴上镜面，走进去', hint: '接受它', cost: -3,
       text: '镜面是软的，像温水。你一步跨过去，身后没有碎玻璃，只有一整片安静的蓝。远处的鼓声隔着水传来，闷闷的。' },
     stay: { label: '留在岸上，先不进去', hint: '退出 · 进度会存下', cost: 0, leave: true }
@@ -9170,11 +9170,11 @@ const M_DAY22 = [
   {
     id: 'd22_04', kicker: '第 3 层 · 荒野', foe: '野猪',
     title: '野猪',
-    desc: '荒野上，一头野猪低着头刨地。它不是肉长的，是树根、泥和涨上来的潮拧成的，獠牙上挂着你一路丢过的东西。',
+    desc: '荒野上，一头野猪低着头刨地。它不是肉长的，是树根、泥和涨上来的异潮拧成的，獠牙上挂着你一路丢过的东西。',
     dive: { label: '迎上去，双手抓住它的獠牙', hint: '击溃野猪', cost: -7,
       text: '獠牙在你手里碎成两根白骨。它没有血，散开是一堆湿土。土里埋着半页没写完的名册，纸角被水泡软了。' },
     stay: { label: '爬上树躲一躲', hint: '它很有耐心', cost: -5,
-      text: '树干也是潮变的，你一爬，它就软下去。野猪在树下等你，很有耐心。它知道你总要下来的。' }
+      text: '树干也是异潮变的，你一爬，它就软下去。野猪在树下等你，很有耐心。它知道你总要下来的。' }
   },
   {
     id: 'd22_05', kicker: '第 4 层 · 沼泽', foe: '毒蛇',
@@ -9206,7 +9206,7 @@ const M_DAY22 = [
   {
     id: 'd22_08', kicker: '第 7 层 · 关卡', foe: '关卡守卫',
     title: '关卡守卫',
-    desc: '关卡前，守卫拦下最饿的那一片人。路条上写的不是名字，是潮的数目。他公事公办地说：“做一碗，抵一张。”',
+    desc: '关卡前，守卫拦下最饿的那一片人。路条上写的不是名字，是异潮的数目。他公事公办地说：“做一碗，抵一张。”',
     dive: { label: '撕了路条，念出上面那个名字——是他自己的', hint: '击溃守卫', cost: -6,
       text: '守卫低头看那张纸，手抖了起来。原来他也在名册上，只是这么多年，从没有人把名字念给他听。他转过身，把关卡的门推开了。饿着的人一个接一个走了过去。' },
     stay: { label: '支起锅，熬粥抵路条', hint: '这个梦里的饿煮不完', cost: -5,
@@ -9215,11 +9215,11 @@ const M_DAY22 = [
   {
     id: 'd22_09', kicker: '第 8 层 · 滩头', foe: '老秤',
     title: '老秤',
-    desc: '滩头，老秤蹲在那杆秤后面。秤的一端是货，一端是潮。他眯着眼把你从头到脚称了一遍：“你这一趟，还差点斤两。”',
+    desc: '滩头，老秤蹲在那杆秤后面。秤的一端是货，一端是异潮。他眯着眼把你从头到脚称了一遍：“你这一趟，还差点斤两。”',
     dive: { label: '一秤砣砸了他的秤', hint: '击溃老秤', cost: -7,
       text: '秤砣落地之前，你看见上面刻着所有你欠过的名字，也有他自己的。秤翻了，滩上的货散了，老秤第一次没有往本子上记东西。他蹲下去捡秤杆，捡了半天。' },
-    stay: { label: '让他称完这一趟', hint: '秤往潮的那一头沉', cost: -5,
-      text: '秤杆慢慢翘起来，把你压向潮的那一头。你赶紧退开，斤两还是缺着。老秤在本子上添了一笔。' }
+    stay: { label: '让他称完这一趟', hint: '秤往异潮的那一头沉', cost: -5,
+      text: '秤杆慢慢翘起来，把你压向异潮的那一头。你赶紧退开，斤两还是缺着。老秤在本子上添了一笔。' }
   },
   {
     id: 'd22_10', kicker: '第 9 层 · 旧银行', foe: '拍卖行的掌柜',
@@ -9253,7 +9253,7 @@ const M_DAY22 = [
     title: '祭司',
     desc: '祭坛的火烧了很多年，从来没灭过。祭司坐在火边，一页一页往火里递名字：“神饿了，得喂。”纸灰飞起来，每一片都是一个还没回头的名字。',
     dive: { label: '走过去，把那堆火踩灭', hint: '击溃祭司', cost: -8,
-      text: '灰烬落了你一身。祭司没有拦，只问：“神会怪罪的。”你说：“喂火的从来不是神，是潮。”他低头看着自己空空的双手，像忽然老了很多。' },
+      text: '灰烬落了你一身。祭司没有拦，只问：“神会怪罪的。”你说：“喂火的从来不是神，是异潮。”他低头看着自己空空的双手，像忽然老了很多。' },
     stay: { label: '站在火边，看着', hint: '火会替你把名字喂完', cost: -5,
       text: '火苗舔到你的衣角。你后退一步，火立刻又旺了起来，好像这一夜，就把一辈子的名字都喂了进去。' }
   },
@@ -9269,18 +9269,18 @@ const M_DAY22 = [
   {
     id: 'd22_15', kicker: '第 14 层 · 名册', foe: '名册',
     title: '名册',
-    desc: '名册自己站了起来。纸页长出一层一层的边，像涨起来的潮，要把人裹进去。上面的名字翻得太快，你只来得及认出其中几个。',
+    desc: '名册自己站了起来。纸页长出一层一层的边，像涨起来的潮水，要把人裹进去。上面的名字翻得太快，你只来得及认出其中几个。',
     dive: { label: '把五封没寄出去的信，一页一页夹进名册里', hint: '击溃名册', cost: -9,
       text: '信上的字，和名册上的字对上了。原来那五封信，是五个人没敢寄出去的话。名册尝到这些话，开始一点点褪色——它记的从来不是名字，是人没说出口的话。' },
     stay: { label: '用力把它合上', hint: '它自己会翻开', cost: -5,
       text: '你刚合上，它又自己翻开。这一本名册，梦里谁也合不上，除非你肯把手伸进去。' }
   },
   {
-    id: 'd22_16', kicker: '第 15 层 · 水里', foe: '潮',
-    title: '潮',
+    id: 'd22_16', kicker: '第 15 层 · 水里', foe: '异潮',
+    title: '异潮',
     desc: '水终于来了——不是在脚下，是在你身体里。你看见这一路遇见的每一张脸，都站在水里，一起朝你伸出手，问：“你签不签？”',
-    dive: { label: '在名册上写下自己的名字，然后把整本名册抱走', hint: '击溃潮', cost: -10,
-      text: '你签了。潮一下子安静下来，好像终于等到了它要的那个名字。可你抱走了名册——它记着的所有名字，从今往后都归你，不再归它。' },
+    dive: { label: '在名册上写下自己的名字，然后把整本名册抱走', hint: '击溃异潮', cost: -10,
+      text: '你签了。异潮一下子安静下来，好像终于等到了它要的那个名字。可你抱走了名册——它记着的所有名字，从今往后都归你，不再归它。' },
     stay: { label: '把手背到身后', hint: '水会替你应下', cost: -5,
       text: '水涨到胸口。那些脸离得很近，声音很轻。你听见自己在水里，替他们一个一个地应：“签。”' }
   },
@@ -9313,10 +9313,10 @@ const M_DAY22 = [
   },
   {
     id: 'd22_20', kicker: '第 19 层 · 天亮', foe: '异潮',
-    title: '潮退',
-    desc: '门的那一边，天亮了。水面比任何一个早晨都低，低到能看见所有沉在底下的路。你说不清自己是从梦里醒来，还是从“真实”里醒来的——你只知道，从今天起，潮不会再涨了。',
+    title: '异潮退去',
+    desc: '门的那一边，天亮了。水面比任何一个早晨都低，低到能看见所有沉在底下的路。你说不清自己是从梦里醒来，还是从“真实”里醒来的——你只知道，从今天起，异潮不会再涨了。',
     dive: { tag: '终结', label: '走到水线之外，回头看一眼这个不再涨潮的世界', hint: '终结异潮', cost: -9,
-      text: '你走到水线之外，回头。身后的城、滩、洞、林，都安安静静地立着，没有一件东西再往上涨。数数的声音没有了。名册在你怀里，轻得像一叠灰。\n第二十二天的太阳升起来的时候，潮没有来。它以后，也不会再来了。' },
+      text: '你走到水线之外，回头。身后的城、滩、洞、林，都安安静静地立着，没有一件东西再往上涨。数数的声音没有了。名册在你怀里，轻得像一叠灰。\n第二十二天的太阳升起来的时候，异潮没有来。它以后，也不会再来了。' },
     stay: { label: '停在原地，再多看一眼', hint: '还得你自己迈最后一步', cost: -5,
       text: '你站着不动。风从很远的、不再涨潮的地方吹过来，吹得人眼睛发酸。可真正要走的那一步，还得你自己迈。' }
   }
@@ -9374,7 +9374,7 @@ function m_day22Show() {
     </div>
     <div class="modal-actions"><button class="btn ghost" onclick="m_day22Exit()">先退出去（进度已存）</button></div>
   </div>`;
-  openModal(modalHead('第二十二天', '幻境之下', '这些事，只在潮退之前发生') + body,
+  openModal(modalHead('第二十二天', '幻境之下', '这些事，只在异潮退去之前发生') + body,
     { wide: true, cls: 'modal-vision modal-day22 modal-d22-live' });
   // 幻境里不看精神值：每一层都按最重一档把异象放全
   if (typeof renderMindFx === 'function') renderMindFx();
@@ -9419,8 +9419,8 @@ function m_day22Finish(st) {
   if (typeof S !== 'undefined' && S) {
     S.tide = 0;
     S.tideDrop = 0;
-    if (typeof addLog === 'function') addLog('第二十二天，潮没有来。它以后也不会再来了。');
-    if (typeof addHistory === 'function') addHistory('第二十二天', '潮退', '你从幻境里走出来，异潮从此不再上涨。', 'milestone');
+    if (typeof addLog === 'function') addLog('第二十二天，异潮没有来。它以后也不会再来了。');
+    if (typeof addHistory === 'function') addHistory('第二十二天', '异潮退去', '你从幻境里走出来，异潮从此不再上涨。', 'milestone');
     if (typeof renderTide === 'function') renderTide();
     if (typeof autosave === 'function') autosave();
   }
@@ -9429,7 +9429,7 @@ function m_day22Finish(st) {
 function m_day22ShowDone(first) {
   const st = m_day22State();
   const body = `<div class="d22-wrap d22-done">
-    <div class="d22-done-mark">潮 · 已退</div>
+    <div class="d22-done-mark">异潮 · 已退</div>
     <h2 class="d22-title">第二十二天</h2>
     ${first ? '<p class="d22-first">你走到了没有人走到过的地方。不是守住了岸，而是走回了梦里，把梦里那本名册抱了出来。</p>' : ''}
     <p class="d22-desc">${(st.lastText || '').replace(/\n/g, '<br>')}</p>
@@ -9440,9 +9440,9 @@ function m_day22ShowDone(first) {
       <button class="btn ghost" onclick="m_startDay22(true)">再走一遍</button>
     </div>
   </div>`;
-  openModal(modalHead('第二十二天', '潮退', '没有人走到过这里') + body,
+  openModal(modalHead('第二十二天', '异潮退去', '没有人走到过这里') + body,
     { wide: true, cls: 'modal-vision modal-day22' });
-  // 潮退了：收掉异象，画面恢复平静
+  // 异潮退去了：收掉异象，画面恢复平静
   if (typeof renderMindFx === 'function') renderMindFx();
 }
 
@@ -9804,7 +9804,7 @@ document.addEventListener('click', e => {
 }, true);
 
 /* ---------------- 效果 / 消耗 ---------------- */
-/* 压潮还是能压，但每天有总额度：好心与应对有用，却挡不住大势。 */
+/* 压异潮还是能压，但每天有总额度：好心与应对有用，却挡不住大势。 */
 const TIDE_DROP_CAP = 6;
 function tideDrop(n) {
   if (!S || n <= 0) return 0;
@@ -9911,7 +9911,7 @@ function applyFx(f) {
       else addLog('潮位已经到了今日能压下的底线，再做什么也退不回去了。');
     }
   }
-  // 帮人就是压潮：为本地做出实打实的好事（有效声望 +≥4）会把潮压回去一点
+  // 帮人就是压异潮：为本地做出实打实的好事（有效声望 +≥4）会把异潮压回去一点
   if (helped >= 4) {
     const t = helped >= 8 ? 2 : 1;
     const d = tideDrop(t);
@@ -10432,7 +10432,7 @@ function explainTide() {
     `<p>没人说得清它是什么，大家只肯叫它「异潮」。它不像水，却守着水的规矩：每天多一点，退得永远比涨得慢。你能看见的东西越来越少，替你拿主意的、看不见的东西越来越多——这就是它涨的意思。</p>
      <div class="tide-rule-list">${rows}</div>
      <p class="recipe-hint">涨势也吃人力：每完成一次探索都要实实在在耗掉饱食——第 1–3 天每探两次才耗 1 点，第 4–10 天每趟 1 点，第 11 天起每趟 2 点。</p>
-     <p class="recipe-hint">潮不只吃身子，也吃心：上涨（30）起夜里精神 -1，漫溢（58）再 -1，吞没（75）再 -1；漫溢之后，你从人或事里找回的那点精神，也会被潮气压下一截；越往后，越容易被拖进「幻境」。</p>
+     <p class="recipe-hint">异潮不只吃身子，也吃心：上涨（30）起夜里精神 -1，漫溢（58）再 -1，吞没（75）再 -1；漫溢之后，你从人或事里找回的那点精神，也会被潮气压下一截；越往后，越容易被拖进「幻境」。</p>
      <p class="recipe-hint">遭遇里的选择、帮过的人，能让它一时退一点；但一天最多压下 6 点，涨势永远比退势快。</p>
      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
 }
@@ -10473,7 +10473,7 @@ function explainMindFx() {
   openModal(modalHead('精神异常', '画面为什么会抖', `精神 ${S.stats.mind} · 压力 ${S.stress || 0}/100`) +
     `<p>${state}</p>
      <p>「精神」是一条会跌成负数的命脉：上限 10，最低 -99。它跌到 <b>0 及以下</b>，就会进入精神异常——画面轻颤、文字发抖、五彩小人穿过屏幕，过几秒恢复，然后过一会儿再来。这不是设备故障，是身体在替你说话。</p>
-     <p>受伤、挨饿、受挫、噩梦、异潮，都会把精神往下压；营地、火堆、有人说话、读一本旧书，能把它慢慢找回来——但潮越大，夜里精神掉得越快，找回来的也会被潮气压掉一部分。精神陷得越深，越容易被拖进「幻境」；潮到漫溢之后，就算精神还撑着，也随时可能被拖进去。</p>
+     <p>受伤、挨饿、受挫、噩梦、异潮，都会把精神往下压；营地、火堆、有人说话、读一本旧书，能把它慢慢找回来——但异潮越大，夜里精神掉得越快，找回来的也会被潮气压掉一部分。精神陷得越深，越容易被拖进「幻境」；异潮漫溢之后，就算精神还撑着，也随时可能被拖进去。</p>
      <p class="recipe-hint">精神 ≤0 轻度异常，≤-20 中度，≤-50 重度。别硬扛——硬扛下去，会走进「幻境」。</p>
      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
 }
@@ -10664,7 +10664,7 @@ function explainStat(key) {
     },
     mind: {
       name: '精神',
-      meaning: '10 到 -99 的心理状态：营地、火堆、有人说话能回升；受伤、挨饿、创伤、异潮都会把它往下压。潮越长压得越狠：上涨起夜里 -1，漫溢（58）再 -1，吞没（75）再 -1；漫溢之后，从人或事里找回的精神也会被潮气吃掉一截。',
+      meaning: '10 到 -99 的心理状态：营地、火堆、有人说话能回升；受伤、挨饿、创伤、异潮都会把它往下压。异潮越长压得越狠：上涨起夜里 -1，漫溢（58）再 -1，吞没（75）再 -1；漫溢之后，从人或事里找回的精神也会被潮气吃掉一截。',
       bad: v <= 0
         ? '精神见底——已经进入精神异常状态，画面会颤、字会抖、彩光小人会跑过屏幕。每晚会继续滑向「幻境」，越陷越深。尽量在营地过夜、找人说说话。'
         : (v <= 2 ? '精神危险——再往下就会跌进精神异常。先找地方歇一歇、说说话。' : '')
@@ -11624,7 +11624,7 @@ const CLASS_BIZ = {
       { flag: 'shrine_stones', name: '石堆',     income: 2,  cost: 15,  verb: '垒一座石堆', desc: '几块石头，一根褪色的羽毛。有人开始对着它低头。' },
       { flag: 'shrine_altar',  name: '木龛',     income: 4,  cost: 40,  verb: '搭一座木龛', desc: '龛里开始堆东西：骨珠、干粮、一张画歪的人脸。' },
       { flag: 'shrine_stone',  name: '石祠',     income: 8,  cost: 90,  verb: '凿一座石祠', desc: '四面刻着潮水的纹路。跪的人，比站的人多了。', bp: true },
-      { flag: 'shrine_temple', name: '圣殿',     income: 14, cost: 180, verb: '立起圣殿',   desc: '整座岛都知道，潮退了该往哪儿走——往你这里。' }
+      { flag: 'shrine_temple', name: '圣殿',     income: 14, cost: 180, verb: '立起圣殿',   desc: '整座岛都知道，潮水退了该往哪儿走——往你这里。' }
     ],
     daily: {
       label: '布道', stat: 'mind', dc: 6, hint: '看精神 · 成功得香火钱与声望',
@@ -12402,7 +12402,7 @@ const FLAG_LABELS = {
   carried_elder: '背起过走不动的老人', looked_away: '装作没看见', talked_elder_out: '劝老人让了地方',
   ration_fair: '按人头平分了口粮', ration_self: '给自己多分了一份', gave_ration: '把自己的那份让了出去',
   shared_dry: '把最后一块干地分了一半', saved_stranger: '把干地让给了陌生人', took_dry: '独占了最后一块干地',
-  tide_held: '加固营地挡住了潮', tide_led: '带人撤到了高处', burned_back: '点火逼退过潮', watched_tide: '站着看潮涨上来',
+  tide_held: '加固营地挡住了异潮', tide_led: '带人撤到了高处', burned_back: '点火逼退过异潮', watched_tide: '站着看异潮涨上来',
   speared_fish: '用鱼叉叉上了大鱼', trap_set: '用陷阱逮到了猎物', warm_night: '靠一堆火熬过湿夜',
   clean_water: '喝上了滤净的水', crossed_slope: '拄着拐杖翻过了塌坡', painted_mark: '用颜料画上了部落的记号',
   saved_sick: '用药品救过一个发烧的人', bound_wound: '用绷带扎好过伤口',
@@ -12749,14 +12749,14 @@ function advanceDay() {
   const prevTide = S.tide || 0;
   const beforeStats = Object.assign({}, S.stats);
   const beforeMoney = S.money;
-  // 异潮：每天上涨，越往后涨得越快。第二十二天的「潮退」只是那一段故事的收尾，新的一局照样涨。
+  // 异潮：每天上涨，越往后涨得越快。第二十二天的「异潮退去」只是那一段故事的收尾，新的一局照样涨。
   S.tide = clamp(prevTide + 3 + Math.floor(S.day / 3), 0, 100);
   const tide = S.tide;
 
   let drain = cls.foodDrain || 0;
   if (m_hasTrait('hard_bone')) drain += 1;    // 特质·硬骨头：扛饿差
   if (m_hasTrait('iron_stomach')) drain = Math.max(0, drain - 1); // 特质·铁胃：吃得住饿
-  if (tide >= 30) drain += 1;                 // 上涨：潮抽走热量，更饿
+  if (tide >= 30) drain += 1;                 // 上涨：异潮抽走热量，更饿
   if (tide >= 58) drain += 1;                 // 漫溢：潮气蚀得人更虚
   if (tide >= 75) drain += 1;                 // 吞没：一夜抵两夜
   if (drain) S.stats.food = clamp(S.stats.food - drain, 0, 10);
@@ -12799,7 +12799,7 @@ function advanceDay() {
   // 火能暖身子，暖不了那种冷：压力太重时，火堆也压不住精神
   if (hasFlag('campfire') && (S.stress || 0) < 20 && S.stats.mind < 8) nightMind += 1;
   if (tide >= 30) { nightMind -= 1; addLog('异潮上涨，夜里睡不踏实：精神 -1。'); }
-  if (tide >= 58) { nightMind -= 1; addLog('潮漫到近处，脑子里一直嗡嗡响，睡不沉：精神 -1。'); }
+  if (tide >= 58) { nightMind -= 1; addLog('异潮漫到近处，脑子里一直嗡嗡响，睡不沉：精神 -1。'); }
   if (tide >= 75) { nightMind -= 1; addLog('异潮吞到了脚边，压得你喘不过气：精神 -1。'); }
   if (m_hasTrait('fear_water')) { nightMind -= 1; addLog('怕水的毛病犯了，潮声一整夜没停：精神 -1。'); }
   if (nightMind) S.stats.mind = clampMind(S.stats.mind + nightMind);
