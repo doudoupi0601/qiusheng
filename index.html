@@ -484,23 +484,16 @@ button{font-family:inherit;color:inherit}
 /* map */
 .map-wrap{position:relative;border:1px solid rgba(255,255,255,.06);background:radial-gradient(600px 400px at 50% 45%,rgba(33,57,55,.25),rgba(9,13,17,.5));padding:6px}
 .map-svg{display:block;width:100%;height:auto;max-height:min(500px,58vh);overflow:visible}
-/* 底层邻接线：淡、只暗示走得到哪儿 */
-.map-edge{stroke:rgba(255,255,255,.08);stroke-width:1.2;stroke-dasharray:3 7}
-.map-edge.active{stroke:rgba(143,196,171,.42);stroke-dasharray:none}
-/* 命线：金色实线串起整条路 */
-.map-route{stroke:rgba(217,181,74,.55);stroke-width:3.2;stroke-linecap:round}
-.map-route.walked{stroke:rgba(231,199,102,.82);stroke-width:4;filter:drop-shadow(0 0 4px rgba(231,199,102,.25))}
-/* 支线：青色虚线 */
-.map-alt-link{stroke:rgba(143,196,171,.30);stroke-width:1.8;stroke-dasharray:6 7;stroke-linecap:round}
-.map-alt-link.done{stroke:rgba(143,196,171,.72)}
+/* 不再画连线：八座城是八个彩色圆。金=命线章节，青环=支线 */
 .map-node{cursor:pointer}
 .map-node circle{fill:#141b23;stroke:rgba(255,255,255,.14);stroke-width:1.4;transition:.2s}
 .map-node:hover circle{stroke:var(--gold);fill:#1d2530}
-.map-node.on-route circle{stroke:rgba(201,162,39,.52)}
-.map-node.on-alt circle{stroke:rgba(143,196,171,.45);stroke-dasharray:4 5}
-.map-node.current circle{fill:rgba(201,162,39,.16);stroke:var(--gold);stroke-width:2.4}
-.map-node.adjacent circle{stroke:rgba(143,196,171,.55)}
-.map-node.story-goal circle{stroke:var(--gold-2);stroke-width:2.8;fill:rgba(201,162,39,.18);filter:drop-shadow(0 0 8px rgba(231,199,102,.5))}
+.map-node.story-main circle{stroke:rgba(201,162,39,.78);stroke-width:2.6;fill:#1b2028}
+.map-node.story-done circle{stroke:rgba(95,174,138,.7)}
+.map-node.story-goal circle{stroke:var(--gold-2);stroke-width:3.2;fill:rgba(201,162,39,.20);filter:drop-shadow(0 0 9px rgba(231,199,102,.55))}
+.map-node.current circle{fill:rgba(201,162,39,.20);stroke:var(--gold);stroke-width:3;filter:drop-shadow(0 0 6px rgba(201,162,39,.4))}
+.map-alt-ring{fill:none;stroke:rgba(143,196,171,.5);stroke-width:1.6;stroke-dasharray:4 6;pointer-events:none}
+.map-alt-ring.done{stroke:rgba(95,174,138,.85);stroke-dasharray:none}
 .map-node-name{fill:var(--parch);font-family:var(--serif);font-size:16px;text-anchor:middle;pointer-events:none;letter-spacing:.02em}
 .map-node.current .map-node-name,.map-node.story-goal .map-node-name{fill:var(--gold-2);font-weight:600}
 /* 当前区域角标 */
@@ -517,8 +510,8 @@ button{font-family:inherit;color:inherit}
 .map-legend{display:flex;align-items:center;gap:16px;flex-wrap:wrap;font-family:var(--sans);font-size:11px;color:var(--parch-faint);margin-top:10px;padding:0 2px}
 .map-legend span{display:inline-flex;align-items:center;gap:6px}
 .map-legend i{display:inline-block;width:16px;height:0;vertical-align:middle}
-.map-legend i.lg-route{border-top:3px solid var(--gold-2)}
-.map-legend i.lg-alt{border-top:2px dashed var(--jade-2)}
+.map-legend i.lg-main{width:13px;height:13px;border-radius:50%;border:2.4px solid var(--gold-2);background:#1b2028}
+.map-legend i.lg-alt{width:16px;height:16px;border-radius:50%;border:1.6px dashed var(--jade-2);background:transparent}
 .map-legend i.lg-done{width:13px;height:13px;border-radius:50%;background:#5fae8a}
 .map-legend i.lg-cur{width:10px;height:10px;border-radius:2px;background:var(--gold)}
 .map-legend i.lg-letter{width:12px;height:12px;border-radius:50%;border:1.5px solid var(--gold-2);background:rgba(201,162,39,.16)}
@@ -6723,18 +6716,25 @@ Object.assign(ITEMS, {
   darkwood:    { name: '硬木', icon: '木', desc: '沉船桅杆上的硬木。做假腿的骨架。', quest: true }
 });
 
-/* ---------------- 命线配置 ---------------- */
+/* ---------------- 命线配置 ----------------
+ * 新版：每职业一条按天推进的线性命线，分 8 张地图 8 章，共 21 段小剧情，
+ * 每天（第 1～21 天）早晨自动触发当天那一段，顺序固定、绝不重复。
+ * 终局（第 21 夜）独立结算，不进 beats。
+ */
 const STORY_LINES = {
   model: {
     name: '一条腿的路',
     tagline: '断了的腿，要一路找回来。',
+    finaleRegion: 'island', finaleLabel: '骨椅',
     chapters: [
-      { event: 'md_leg',          region: 'island',   day: 1,  label: '断腿的夜里' },
-      { event: 'mdb_ship',        region: 'sea',      day: 3,  label: '船舱里的镜子' },
-      { event: 's_model_copper',  region: 'mountain', day: 6,  label: '铜轴' },
-      { event: 's_model_wood',    region: 'desert',   day: 9,  label: '硬木' },
-      { event: 'mdb_bones',       region: 'city',     day: 12, label: '会接骨的人' },
-      { event: 'finale',          region: 'island',   day: 20, label: '骨椅', final: true }
+      { region: 'island',     label: '断腿的夜里',   beats: ['bmd1', 'bmd2'] },
+      { region: 'sea',        label: '船舱里的镜子', beats: ['bmd3', 'bmd4', 'bmd5'] },
+      { region: 'city',       label: '阁楼上的裁缝', beats: ['bmd6', 'bmd7', 'bmd8'] },
+      { region: 'wilderness', label: '拄拐过荒滩',   beats: ['bmd9', 'bmd10'] },
+      { region: 'mountain',   label: '铜轴',         beats: ['bmd11', 'bmd12', 'bmd13'] },
+      { region: 'desert',     label: '硬木',         beats: ['bmd14', 'bmd15'] },
+      { region: 'jungle',     label: '绿色的神',     beats: ['bmd16', 'bmd17', 'bmd18'] },
+      { region: 'cave',       label: '接骨人',       beats: ['bmd19', 'bmd20', 'bmd21'] }
     ],
     alts: [
       { key: 'flatleg',   region: 'wilderness', day: 4, title: '平地上的腿', endingTitle: '平地上的腿', ending: 'flatleg',   events: ['s_model_alt_wild_1', 's_model_alt_wild_2'] },
@@ -6745,13 +6745,16 @@ const STORY_LINES = {
   teacher: {
     name: '把字带出去',
     tagline: '一堂课上完了，还有下一站。',
+    finaleRegion: 'city', finaleLabel: '最后一课',
     chapters: [
-      { event: 'tc_lesson',         region: 'city',       day: 1,  label: '没有教室的课' },
-      { event: 'tcb_caravan',       region: 'wilderness', day: 3,  label: '出城的车队' },
-      { event: 's_teacher_mine',    region: 'mountain',   day: 6,  label: '矿上的夜校' },
-      { event: 's_teacher_jungle',  region: 'jungle',     day: 9,  label: '叶子底下的黑板' },
-      { event: 's_teacher_desert',  region: 'desert',     day: 12, label: '沙里的字' },
-      { event: 'finale',            region: 'city',       day: 20, label: '最后一课', final: true }
+      { region: 'city',       label: '没有教室的课',   beats: ['bte1', 'bte2', 'bte3'] },
+      { region: 'wilderness', label: '出城的车队',     beats: ['bte4', 'bte5', 'bte6'] },
+      { region: 'mountain',   label: '矿上的夜校',     beats: ['bte7', 'bte8', 'bte9'] },
+      { region: 'jungle',     label: '叶子底下的黑板', beats: ['bte10', 'bte11'] },
+      { region: 'desert',     label: '沙里的字',       beats: ['bte12', 'bte13'] },
+      { region: 'sea',        label: '船上的字',       beats: ['bte14', 'bte15'] },
+      { region: 'island',     label: '海边的教室',     beats: ['bte16', 'bte17', 'bte18'] },
+      { region: 'cave',       label: '洞壁上的名字',   beats: ['bte19', 'bte20', 'bte21'] }
     ],
     alts: [
       { key: 'seaclass',   region: 'island', day: 4, title: '海边的教室', endingTitle: '海边的教室', ending: 'seaclass',   events: ['s_teacher_alt_island_1', 's_teacher_alt_island_2'] },
@@ -6762,13 +6765,16 @@ const STORY_LINES = {
   boss: {
     name: '海上的账',
     tagline: '钱能算清，人算不清。',
+    finaleRegion: 'sea', finaleLabel: '最后一笔买卖',
     chapters: [
-      { event: 'bs_worthless',    region: 'sea',        day: 1,  label: '钱只够买三天' },
-      { event: 'bsb_gallery',     region: 'city',       day: 3,  label: '岸上的画廊' },
-      { event: 's_boss_wild',     region: 'wilderness', day: 6,  label: '荒地上的买卖' },
-      { event: 's_boss_mine',     region: 'mountain',   day: 9,  label: '石头里的矿' },
-      { event: 's_boss_desert',   region: 'desert',     day: 12, label: '白骨城的拍品' },
-      { event: 'finale',          region: 'sea',        day: 20, label: '最后一笔买卖', final: true }
+      { region: 'sea',        label: '钱只够买三天', beats: ['bbs1', 'bbs2', 'bbs3'] },
+      { region: 'city',       label: '岸上的画廊',   beats: ['bbs4', 'bbs5', 'bbs6'] },
+      { region: 'wilderness', label: '荒地上的买卖', beats: ['bbs7', 'bbs8'] },
+      { region: 'mountain',   label: '石头里的矿',   beats: ['bbs9', 'bbs10'] },
+      { region: 'desert',     label: '白骨城的拍品', beats: ['bbs11', 'bbs12', 'bbs13'] },
+      { region: 'island',     label: '骨币',         beats: ['bbs14', 'bbs15', 'bbs16'] },
+      { region: 'jungle',     label: '林中的买主',   beats: ['bbs17', 'bbs18'] },
+      { region: 'cave',       label: '见不得光的账', beats: ['bbs19', 'bbs20', 'bbs21'] }
     ],
     alts: [
       { key: 'bonecoin',      region: 'island', day: 4, title: '骨币',       endingTitle: '骨币',       ending: 'bonecoin',      events: ['s_boss_alt_island_1', 's_boss_alt_island_2'] },
@@ -6779,13 +6785,16 @@ const STORY_LINES = {
   thief: {
     name: '一双手的归处',
     tagline: '偷来的东西，总要还回去一样。',
+    finaleRegion: 'cave', finaleLabel: '归还',
     chapters: [
-      { event: 'th_wallet',        region: 'cave',     day: 1,  label: '另一双手' },
-      { event: 'thb_name',         region: 'city',     day: 3,  label: '换个名字' },
-      { event: 's_thief_sea',      region: 'sea',      day: 6,  label: '漂来的锁' },
-      { event: 's_thief_desert',   region: 'desert',   day: 9,  label: '沙下的一扇门' },
-      { event: 's_thief_mine',     region: 'mountain', day: 12, label: '山里的老锁匠' },
-      { event: 'finale',           region: 'cave',     day: 20, label: '归还', final: true }
+      { region: 'cave',       label: '另一双手',     beats: ['bth1', 'bth2', 'bth3'] },
+      { region: 'city',       label: '换个名字',     beats: ['bth4', 'bth5', 'bth6'] },
+      { region: 'sea',        label: '漂来的锁',     beats: ['bth7', 'bth8'] },
+      { region: 'desert',     label: '沙下的一扇门', beats: ['bth9', 'bth10', 'bth11'] },
+      { region: 'mountain',   label: '老锁匠',       beats: ['bth12', 'bth13'] },
+      { region: 'island',     label: '还给海',       beats: ['bth14', 'bth15', 'bth16'] },
+      { region: 'wilderness', label: '替人守夜',     beats: ['bth17', 'bth18'] },
+      { region: 'jungle',     label: '一只手',       beats: ['bth19', 'bth20', 'bth21'] }
     ],
     alts: [
       { key: 'nightwatch', region: 'wilderness', day: 4, title: '替人守夜', endingTitle: '替人守夜', ending: 'nightwatch', events: ['s_thief_alt_wild_1', 's_thief_alt_wild_2'] },
@@ -6796,13 +6805,16 @@ const STORY_LINES = {
   cook: {
     name: '锅往哪儿抬',
     tagline: '最饿的地方，就是下一站。',
+    finaleRegion: 'wilderness', finaleLabel: '最后的灶',
     chapters: [
-      { event: 'ck_firstpot',   region: 'wilderness', day: 1,  label: '第一锅粥' },
-      { event: 'ckb_road',      region: 'city',       day: 3,  label: '进城的锅' },
-      { event: 's_cook_mine',   region: 'mountain',   day: 6,  label: '矿工的那口锅' },
-      { event: 's_cook_island', region: 'island',     day: 9,  label: '岛上的鼓与锅' },
-      { event: 's_cook_sea',    region: 'sea',        day: 12, label: '船上最后的一锅' },
-      { event: 'finale',        region: 'wilderness', day: 20, label: '最后的灶', final: true }
+      { region: 'wilderness', label: '第一锅粥',       beats: ['bck1', 'bck2', 'bck3'] },
+      { region: 'city',       label: '进城的锅',       beats: ['bck4', 'bck5'] },
+      { region: 'mountain',   label: '矿工的那口锅',   beats: ['bck6', 'bck7', 'bck8'] },
+      { region: 'island',     label: '岛上的鼓与锅',   beats: ['bck9', 'bck10', 'bck11'] },
+      { region: 'sea',        label: '船上最后一锅',   beats: ['bck12', 'bck13', 'bck14'] },
+      { region: 'desert',     label: '沙里的最后一锅', beats: ['bck15', 'bck16'] },
+      { region: 'jungle',     label: '绿叶下的粥',     beats: ['bck17', 'bck18'] },
+      { region: 'cave',       label: '黑暗里的灶',     beats: ['bck19', 'bck20', 'bck21'] }
     ],
     alts: [
       { key: 'desertpot',     region: 'desert', day: 4, title: '沙里的最后一锅', endingTitle: '沙里的最后一锅', ending: 'desertpot',     events: ['s_cook_alt_desert_1', 's_cook_alt_desert_2'] },
@@ -7436,31 +7448,64 @@ Object.assign(ENDINGS.cook, {
 });
 
 /* =================================================================
- *  命线引擎
+ *  命线引擎（按天推进的线性小剧情）
  * ================================================================= */
 function storyLine() {
   return (S && STORY_LINES[S.cls]) || null;
 }
 function storyChapters() {
   const line = storyLine();
-  return line ? line.chapters.filter(c => !c.final) : [];
+  return line ? line.chapters : [];
+}
+/* 把 8 章摊平成一串每日小剧情：第 i 段固定在第 i 天（i 从 1 起） */
+function storyBeatsFor(cls) {
+  const line = STORY_LINES[cls];
+  const out = [];
+  if (!line) return out;
+  line.chapters.forEach((ch, ci) => (ch.beats || []).forEach(id => {
+    out.push({ event: id, region: ch.region, chapter: ch, chapterIndex: ci, day: out.length + 1 });
+  }));
+  return out;
+}
+function storyBeats() {
+  return (S && storyBeatsFor(S.cls)) || [];
 }
 function storyFinalChapter() {
   const line = storyLine();
-  return line ? line.chapters.find(c => c.final) : null;
+  if (!line) return null;
+  return { region: line.finaleRegion, label: line.finaleLabel || '终局', final: true };
 }
-function storyDone(ch) {
-  return hasFlag('story_ch_' + ch.event);
-}
+/* 已走过的段数（S.storyBeat 是跨天累计的进度计数器） */
 function storyDoneCount() {
-  return storyChapters().filter(storyDone).length;
+  const total = storyBeats().length;
+  return Math.min(Math.max(0, (S && S.storyBeat) || 0), total);
 }
 function storyMainDone() {
-  const all = storyChapters();
-  return all.length > 0 && all.every(storyDone);
+  const total = storyBeats().length;
+  return total > 0 && storyDoneCount() >= total;
 }
 function storyNext() {
-  return storyChapters().find(ch => !storyDone(ch)) || null;
+  return storyBeats()[storyDoneCount()] || null;
+}
+/* 某章是否整章走完：本章所有段都已过 */
+function storyDone(ch) {
+  const beats = storyBeats().filter(b => b.chapter === ch);
+  if (!beats.length) return false;
+  const done = storyDoneCount();
+  const idx = storyBeats();
+  return beats.every(b => idx.indexOf(b) < done);
+}
+/* 本章已走过几段 / 共几段 */
+function storyChapterProgress(ch) {
+  const all = storyBeats();
+  const here = all.filter(b => b.chapter === ch);
+  const done = storyDoneCount();
+  const passed = here.filter(b => all.indexOf(b) < done).length;
+  return { passed, total: here.length };
+}
+/* 「最好那条结局」的加分旗标：每天小剧情里那个“投入”的选项 */
+function storyBeatGoodFlags(cls) {
+  return storyBeatsFor(cls || (S && S.cls)).map(b => 'bt_' + b.event + 'a');
 }
 function storyAltArcs() {
   const line = storyLine();
@@ -7473,47 +7518,47 @@ function storyAltDone(arc) {
 function isStoryEvent(id) {
   const line = storyLine();
   if (!line) return false;
-  if (line.chapters.some(c => c.event === id)) return true;
+  if (line.chapters.some(c => (c.beats || []).indexOf(id) !== -1)) return true;
   return line.alts.some(a => a.events.indexOf(id) !== -1);
 }
 
-/* 当前区域到目标区域的最短路径（含起点、终点）；不可达返回 null */
-function storyPathTo(region) {
-  if (!S) return null;
-  if (region === S.region) return [region];
-  const prev = {};
-  const seen = { [S.region]: true };
-  const q = [S.region];
-  while (q.length) {
-    const cur = q.shift();
-    for (const nb of neighbors(cur)) {
-      if (seen[nb]) continue;
-      seen[nb] = true;
-      prev[nb] = cur;
-      if (nb === region) {
-        const path = [nb];
-        let p = cur;
-        while (p !== undefined) { path.unshift(p); if (p === S.region) break; p = prev[p]; }
-        return path;
-      }
-      q.push(nb);
-    }
-  }
-  return null;
+/* 今天该来的那一段（顺序固定、绝不重复） */
+function storyBeatDue() {
+  if (!S || S.ended) return null;
+  const b = storyNext();
+  if (!b) return null;
+  return S.day >= b.day ? b : null;
 }
-function storyDistance(region) {
-  const p = storyPathTo(region);
-  return p ? p.length - 1 : null;
+/* 开始今天的命线小剧情：先把玩家带到该章地图，再当场讲这一段 */
+function startStoryBeat() {
+  if (!S || S.ended) return false;
+  const b = storyBeatDue();
+  if (!b) return false;
+  const ev = findEventById(b.event);
+  if (!ev) { addLog('（命线段落缺失：' + b.event + '）'); S.storyBeat = storyDoneCount() + 1; return false; }
+  if (S.region !== b.region) {
+    S.region = b.region;
+    addFlag('visited_' + b.region);
+    addLog('命线把你带到了' + REGIONS[b.region].name + '。');
+  }
+  S.scene = { type: 'event', id: b.event };
+  S.place = null;
+  S.fromTitle = '命线 · ' + b.chapter.label;
+  S.todayEvents = S.todayEvents || {};
+  S.todayEvents[b.event] = true;
+  S.recentEvents = [b.event, ...(S.recentEvents || []).filter(x => x !== b.event)].slice(0, 2);
+  addLog(`命线 · 第 ${b.day} 段：${ev.title}。`);
+  renderAll();
+  syncDailyQuest(true);
+  autosave();
+  return true;
 }
 
-/* 命线引路：如果玩家正要沿最短路径走向下一站，本地声望不足也让路 */
+/* 命线引路：玩家要去下一段所在的地图时，本地声望不足也让路 */
 function applyStoryGuide(to) {
   const nx = storyNext();
   if (!nx || !S) return false;
-  const p = storyPathTo(nx.region);
-  if (!p || p[1] !== to) return false;
-  if ((S.rep[S.region] || 0) < 40) {
-    S.rep[S.region] = 40;
+  if (to === nx.region && (S.rep[S.region] || 0) < 40) {
     addLog('命线在推你：' + REGIONS[S.region].name + '的路，忽然让开了一条。');
     toast('命线在推你，' + REGIONS[S.region].name + '的路开了。');
     return true;
@@ -7521,14 +7566,12 @@ function applyStoryGuide(to) {
   return false;
 }
 
-/* 是否该在此刻、此地插入一段命线/支线。
-   不用 seen_ 判重：玩家若把场景“离开”而不结算，隔天探索时会再次撞见，
-   以免主线或支线被无声吞掉。同一天内不反复打扰（todayEvents 判重）。 */
+/* 探索时是否插入一段「支线」（命线不再走这里，已改为每天早晨自动触发）。
+   不用 seen_ 判重：玩家若把场景“离开”而不结算，隔天探索时会再次撞见。
+   同一天内不反复打扰（todayEvents 判重）。 */
 function maybeStoryMoment() {
   if (!S || S.ended) return null;
   const today = S.todayEvents || {};
-  const nx = storyNext();
-  if (nx && nx.region === S.region && S.day >= nx.day) return { kind: 'main', ch: nx };
   for (const arc of storyAltArcs()) {
     if (arc.region !== S.region) continue;
     if (S.day < (arc.day || 4)) continue;
@@ -7545,16 +7588,16 @@ function maybeStoryMoment() {
 
 function startStoryMoment(m) {
   if (!S || !m) return false;
-  const id = m.kind === 'main' ? m.ch.event : m.event;
+  const id = m.event;
   const ev = findEventById(id);
   if (!ev) return false;
   S.scene = { type: 'event', id };
   S.place = null;
-  S.fromTitle = m.kind === 'main' ? '命线把你带到这里' : '岔路上，有人先开了口';
+  S.fromTitle = '岔路上，有人先开了口';
   S.todayEvents = S.todayEvents || {};
   S.todayEvents[id] = true;
   S.recentEvents = [id, ...(S.recentEvents || []).filter(x => x !== id)].slice(0, 2);
-  addLog(`${m.kind === 'main' ? '命线' : '支线'}：${ev.title}。`);
+  addLog(`支线：${ev.title}。`);
   renderAll();
   syncDailyQuest(true);
   autosave();
@@ -7567,25 +7610,39 @@ function storyAfterEvent(ctx) {
   const id = ctx.id;
   const line = storyLine();
   if (!line) return;
-  const ch = line.chapters.find(c => c.event === id && !c.final);
-  if (ch) {
-    if (!hasFlag('story_ch_' + id)) {
-      addFlag('story_ch_' + id);
+  const all = storyBeats();
+  const done = storyDoneCount();
+  const bi = all.findIndex(b => b.event === id);
+  if (bi !== -1) {
+    if (bi === done) {
+      S.storyBeat = done + 1;
+      addFlag('story_beat_' + id);
       addFlag('seen_' + id);
-      S.rep[S.region] = Math.max(S.rep[S.region] || 0, 40);
-      const done = storyDoneCount(), total = storyChapters().length;
-      addLog('命线推进：' + ch.label + '（' + done + '/' + total + '）。');
-      const nx = storyNext();
-      let text;
-      if (nx) {
-        text = `下一站 · ${REGIONS[nx.region].name}\n「${nx.label}」\n\n` +
-          (S.day >= nx.day ? '现在就能出发。打开【地图】，看看路怎么走。' : `第 ${nx.day} 天起，路会为你打开。`);
-      } else {
-        text = `五段命线都走完了。\n回到 ${REGIONS[storyFinalChapter().region].name}，等第 ${TOTAL_DAYS} 天。`;
+      S.rep[S.region] = Math.max(S.rep[S.region] || 0, 20);
+      /* 二十一段里大多数关键处都没退让，才给「最好那条结局」留门 */
+      const goodN = storyBeatGoodFlags().filter(hasFlag).length;
+      if (goodN >= 14 && !hasFlag('story_good_heart')) {
+        addFlag('story_good_heart');
+        addLog('二十一段里，你大半都没有退让。');
+        if (typeof toast === 'function') toast('命线 · 心头那点火，一直没灭', 3600);
       }
-      const reveal = (typeof m_chapterReveal === 'function') ? m_chapterReveal(S.cls, done) : '';
-      if (reveal) text += `\n\n——\n你又读懂了一点：${reveal}`;
-      queueRitual({ tone: 'fate', kicker: `命线 · 第 ${done} 站`, title: ch.label, text });
+      addLog('命线推进：' + all[bi].chapter.label + '（' + S.storyBeat + '/' + all.length + '）。');
+      if (S.storyBeat >= all.length) {
+        addFlag('story_main_done');
+        if (typeof m_progAddMainDone === 'function') m_progAddMainDone(S.cls);
+        queueRitual({
+          tone: 'fate', kicker: '命线 · 到头', title: line.name,
+          text: `二十一段路，你都走完了。\n\n回到 ${REGIONS[storyFinalChapter().region].name}，等第 ${TOTAL_DAYS} 夜的终局。`
+        });
+      } else if (storyDone(all[bi].chapter)) {
+        const ci = storyChapters().indexOf(all[bi].chapter);
+        const reveal = (typeof m_chapterReveal === 'function') ? m_chapterReveal(S.cls, ci + 1) : '';
+        queueRitual({
+          tone: 'fate', kicker: `命线 · 第 ${ci + 1} 章`, title: all[bi].chapter.label,
+          text: `「${all[bi].chapter.label}」这一章走完了（第 ${S.storyBeat}/${all.length} 段）。\n下一段在${REGIONS[all[bi + 1 < all.length ? bi + 1 : bi].region].name}，明天天亮自己会找上来。` +
+            (reveal ? `\n\n——\n你又读懂了一点：${reveal}` : '')
+        });
+      }
     }
     return;
   }
@@ -7612,124 +7669,57 @@ function storyAfterEvent(ctx) {
 }
 
 /* ---------------- 地图 UI 片段 ---------------- */
-/* 命线经过的区域（含终局回环） */
-function storyRoutePoints() {
-  const line = storyLine();
-  if (!line) return [];
-  return line.chapters.map(ch => ({
-    region: ch.region, label: ch.label, final: !!ch.final,
-    done: ch.final ? storyMainDone() : storyDone(ch)
-  }));
-}
-/* 一张图上的剧情状态：已完成的命线/支线、还没走的命线/支线 */
+/* 一张图上的剧情状态：本章（命线章节）是否走完、支线状态 */
 function storyMapStatus(id) {
   const chaptersHere = storyChapters().filter(c => c.region === id);
   const altsHere = storyAltArcs().filter(a => a.region === id);
   const pendCh = chaptersHere.find(c => !storyDone(c)) || null;
   const pendAlt = altsHere.find(a => !storyAltDone(a)) || null;
-  const doneCh = chaptersHere.some(storyDone);
+  const doneCh = chaptersHere.length > 0 && chaptersHere.every(storyDone);
   const doneAlt = altsHere.some(storyAltDone);
   return {
-    chapter: chaptersHere.length > 0 || (storyFinalChapter() && storyFinalChapter().region === id),
+    chapter: chaptersHere.length > 0,
     alt: altsHere.length > 0,
     pendCh, pendAlt,
     halfAlt: pendAlt ? hasFlag('story_altstep_' + pendAlt.key + '_1') : false,
-    done: doneCh || doneAlt
+    done: doneCh
   };
 }
-/* 节点上的状态角标：绿勾=这段剧情已走完；金「命」=待走的命线；青「支」=待走的支线 */
+/* 节点上的状态角标：绿勾=本章已走完；金「命」=今天的命线停在这里；青「支」=待走的支线 */
 function storyMapBadgeSVG(id) {
   const p = MAP_POS[id];
   if (!p) return '';
   const st = storyMapStatus(id);
   const bx = p.x + 27, by = p.y - 27, r = 11;
+  const nx = storyNext();
   if (st.done) {
     return `<g class="map-badge done" pointer-events="none"><circle cx="${bx}" cy="${by}" r="${r}"></circle><path d="M${bx - 4.5} ${by} l3.2 3.4 l6 -6.6" fill="none"></path></g>`;
   }
-  if (st.pendCh) {
-    return `<g class="map-badge fate${storyNext() === st.pendCh ? ' next' : ''}" pointer-events="none"><circle cx="${bx}" cy="${by}" r="${r}"></circle><text x="${bx}" y="${by + 4.5}">命</text></g>`;
+  if (nx && nx.chapter === st.pendCh) {
+    return `<g class="map-badge fate next" pointer-events="none"><circle cx="${bx}" cy="${by}" r="${r}"></circle><text x="${bx}" y="${by + 4.5}">命</text></g>`;
   }
   if (st.pendAlt) {
     return `<g class="map-badge alt${st.halfAlt ? ' half' : ''}" pointer-events="none"><circle cx="${bx}" cy="${by}" r="${r}"></circle><text x="${bx}" y="${by + 4.5}">支</text></g>`;
   }
   return '';
 }
-/* 两个区域之间、沿真实邻接关系的最短路径 */
-function storyPathBetween(a, b) {
-  if (!S || a === b) return [a];
-  const prev = {};
-  const seen = { [a]: true };
-  const q = [a];
-  while (q.length) {
-    const cur = q.shift();
-    for (const nb of neighbors(cur)) {
-      if (seen[nb]) continue;
-      seen[nb] = true;
-      prev[nb] = cur;
-      if (nb === b) {
-        const path = [nb];
-        let p = cur;
-        while (p !== undefined) { path.unshift(p); if (p === a) break; p = prev[p]; }
-        return path;
-      }
-      q.push(nb);
-    }
-  }
-  return null;
-}
-/* 命线整条路径摊到地图上的实际边（金线），不会穿过无关节点 */
-function storyRouteEdges() {
-  const pts = storyRoutePoints();
-  const edges = [];
-  for (let i = 0; i < pts.length - 1; i++) {
-    const path = storyPathBetween(pts[i].region, pts[i + 1].region);
-    if (!path) continue;
-    const walked = pts[i].done && pts[i + 1].done;
-    for (let j = 0; j < path.length - 1; j++) {
-      const a = path[j], b = path[j + 1];
-      const e = edges.find(x => (x.a === a && x.b === b) || (x.a === b && x.b === a));
-      if (!e) edges.push({ a, b, walked });
-      else if (walked) e.walked = true;
-    }
-  }
-  return edges;
-}
-/* 支线区域 → 最近的命线区域，画虚线 */
-function storyAltLinks() {
-  const route = [];
-  storyRoutePoints().forEach(rp => { if (route.indexOf(rp.region) === -1) route.push(rp.region); });
-  const out = [];
-  storyAltArcs().forEach(arc => {
-    const p = MAP_POS[arc.region];
-    if (!p) return;
-    let best = null, bd = Infinity;
-    route.forEach(rid => {
-      if (rid === arc.region) return;
-      const q = MAP_POS[rid];
-      if (!q) return;
-      const d = (q.x - p.x) * (q.x - p.x) + (q.y - p.y) * (q.y - p.y);
-      if (d < bd) { bd = d; best = rid; }
-    });
-    if (best) out.push({ from: arc.region, to: best, done: storyAltDone(arc) });
-  });
-  return out;
-}
 function storyMapPanel() {
   const line = storyLine();
   if (!line) return '';
   const chapters = storyChapters();
-  const total = chapters.length;
+  const all = storyBeats();
+  const total = all.length;
   const done = storyDoneCount();
   const next = storyNext();
   const alts = storyAltArcs();
   const altDoneN = alts.filter(storyAltDone).length;
   const rows = chapters.map((ch, i) => {
-    const isDone = storyDone(ch);
-    const isNext = next === ch;
-    const due = S.day >= ch.day;
-    const state = isDone ? '已走过'
-      : isNext ? (due ? '下一站 · 现在可去' : `下一站 · 第 ${ch.day} 天起`)
-      : `第 ${ch.day} 天起`;
+    const pr = storyChapterProgress(ch);
+    const isDone = pr.total > 0 && pr.passed >= pr.total;
+    const isNext = next && next.chapter === ch;
+    const state = isDone ? `已走完 ${pr.total}/${pr.total} 段`
+      : isNext ? `今天 · 第 ${pr.passed + 1}/${pr.total} 段`
+      : pr.passed > 0 ? `第 ${pr.passed}/${pr.total} 段` : `${pr.total} 段 · 随日子推进`;
     return `<div class="story-ch ${isDone ? 'done' : isNext ? 'next' : 'locked'}">
       <div class="sc-index">${isDone ? '✓' : isNext ? '›' : i + 1}</div>
       <div class="sc-body"><b>${ch.label}</b><span>${REGIONS[ch.region].name} · ${state}</span></div>
@@ -7739,7 +7729,7 @@ function storyMapPanel() {
   const finalReady = done >= total;
   const finalRow = `<div class="story-ch final ${finalReady ? 'ready' : 'locked'}">
     <div class="sc-index">${finalReady ? '★' : '◇'}</div>
-    <div class="sc-body"><b>${final.label}</b><span>${REGIONS[final.region].name} · 第 ${TOTAL_DAYS} 天终局</span></div>
+    <div class="sc-body"><b>${final.label}</b><span>${REGIONS[final.region].name} · 第 ${TOTAL_DAYS} 夜终局</span></div>
   </div>`;
   const altCards = alts.map(arc => {
     const d2 = storyAltDone(arc);
@@ -7751,19 +7741,17 @@ function storyMapPanel() {
   }).join('');
   let lead = '';
   if (next) {
-    const d = storyDistance(next.region);
-    const where = d === 0 ? ' · 你就在这里，去探索' : d !== null ? ` · 约 ${d} 步` : '';
-    lead = `下一站「${next.label}」在 <b>${REGIONS[next.region].name}</b>${where} · ${S.day >= next.day ? '现在可去' : `第 ${next.day} 天起`}`;
+    lead = `今天 · ${next.chapter.label}（${REGIONS[next.region].name}）第 ${storyChapterProgress(next.chapter).passed + 1}/${next.chapter.beats.length} 段，早晨自动开始`;
   } else {
-    lead = `五段命线已走完 · 回 <b>${REGIONS[final.region].name}</b>，第 ${TOTAL_DAYS} 天面对终局`;
+    lead = `二十一段命线都走完了 · 回 <b>${REGIONS[final.region].name}</b>，第 ${TOTAL_DAYS} 夜面对终局`;
   }
   const mainLeft = total - done;
   const altLeft = alts.length - altDoneN;
   return `<div class="story-panel">
     <div class="story-panel-head">
-      <div class="story-kicker">命线 · ${line.name}</div>
+      <div class="story-kicker">命线 · ${line.name}（8 章 · 每天一段）</div>
       <div class="story-counts">
-        <span class="sc-main">主线 <b>${done}</b>/${total} · ${mainLeft > 0 ? `还差 ${mainLeft} 站` : '已完成'}</span>
+        <span class="sc-main">主线 <b>${done}</b>/${total} 段 · ${mainLeft > 0 ? `还差 ${mainLeft} 段` : '已完成'}</span>
         <span class="sc-alt">支线 <b>${altDoneN}</b>/${alts.length} · ${altLeft > 0 ? `还差 ${altLeft} 条` : '已完成'}</span>
       </div>
       <div class="story-lead">${lead}</div>
@@ -7777,43 +7765,1157 @@ function storyMapPanel() {
 function storyQuestHTML() {
   const line = storyLine();
   if (!line) return '';
-  const total = storyChapters().length;
+  const all = storyBeats();
+  const total = all.length;
   const done = storyDoneCount();
   let sub;
   if (done >= total) {
-    sub = `回${REGIONS[storyFinalChapter().region].name}，第 ${TOTAL_DAYS} 天面对终局`;
+    sub = `回${REGIONS[storyFinalChapter().region].name}，第 ${TOTAL_DAYS} 夜面对终局`;
   } else {
     const nx = storyNext();
-    const d = storyDistance(nx.region);
-    const due = S.day >= nx.day ? '现在就能走' : `第 ${nx.day} 天起`;
-    const step = d === 0 ? ' · 就在这里' : d !== null ? ` · 约 ${d} 步` : '';
-    sub = `下一站「${REGIONS[nx.region].name}」${step} · ${due}`;
+    sub = `今天的「${nx.chapter.label}」在${REGIONS[nx.region].name} · 早晨开始`;
   }
-  return `<li class="fate-li" onclick="openMap()"><span class="qmark">◆</span><span><b>命线 ${done}/${total}</b> · ${sub}</span></li>`;
+  return `<li class="fate-li" onclick="openMap()"><span class="qmark">◆</span><span><b>命线 ${done}/${total} 段</b> · ${sub}</span></li>`;
 }
 
 /* 区域场景里的命线提示 */
 function storySceneHint() {
   const line = storyLine();
   if (!line) return '';
-  const total = storyChapters().length;
+  const all = storyBeats();
   const done = storyDoneCount();
   const nx = storyNext();
   let out = '';
   if (!nx) {
-    out = `五段命线都走完了，回「${REGIONS[storyFinalChapter().region].name}」，等第 ${TOTAL_DAYS} 天面对终局。`;
-  } else if (nx.region === S.region) {
-    out = S.day >= nx.day
-      ? `命线停在这里——去【探索】，你会遇见「${nx.label}」。`
-      : `命线在这里，但还没到时候（第 ${nx.day} 天起）。先顾眼前。`;
+    out = `二十一段命线都走完了。回「${REGIONS[storyFinalChapter().region].name}」，等第 ${TOTAL_DAYS} 夜的终局。`;
   } else {
-    const d = storyDistance(nx.region);
-    out = `命线指向「${nx.label}」，在${REGIONS[nx.region].name}等你${d !== null ? `（约 ${d} 步）` : ''}${S.day >= nx.day ? '。' : `，第 ${nx.day} 天起。`}`;
+    out = `命线第 ${nx.day} 段「${nx.chapter.label}」· 明早${REGIONS[nx.region].name}见。`;
   }
   const arc = storyAltArcs().find(a => a.region === S.region && !storyAltDone(a));
   if (arc) out += `这条岔路上还藏着一个结局：${arc.title}。`;
   return out ? out + '\n\n' : '';
 }
+
+</script>
+<script>
+/* 求生 · 命线每日小剧情（beats）
+ * 每职业 21 段，对应第 1～21 天，顺序固定、绝不重复。
+ * A 选项 = 投入的那一路（授 bt_<id>a 旗标，决定最好那条结局）；
+ * B 选项 = 务实的那一路（无旗标，也不吃亏）。
+ * 依赖 data.js / story.js（fx、ITEMS 扩展），需在 game.js 之前加载。
+ */
+const STORY_BEAT_EVENTS = [
+  /* ============================================================
+   *  模特 · 一条腿的路
+   * ============================================================ */
+  /* 第 1 章 · 孤岛 · 断腿的夜里（第 1～2 天） */
+  {
+    id: 'bmd1', title: '潮水退后', tag: '命线', weight: 1, regions: ['island'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '天快亮时，潮水从你身上退下去。你想站起来，才发现左腿只剩一截，断口泡得发白。\n远处传来鼓声，一慢一快，像有人在数你还剩几口气。',
+    choices: [
+      { label: '用衬衣下摆重新把断口扎紧', hint: '布料 -1 · 健康 +1 · 精神 +1', risk: 'cost', req: { items: { cloth: 1 } }, cost: { items: { cloth: 1 } },
+        success: { text: '你咬着牙，把布条一圈圈勒紧，疼得眼前发黑。扎完的那一刻，你忽然很清楚地知道：还没死。', fx: fx({ health: 1, mind: 1 }, {}, {}, ['bt_bmd1a']) } },
+      { label: '先躺着，攒回一点力气再动', hint: '体力 +1', risk: 'safe',
+        success: { text: '你闭上眼，听鼓声起落，任由日光把湿衣服一点点晒干。力气回来了一些，天也亮透了。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bmd2', title: '鼓声里的来人', tag: '命线', weight: 1, regions: ['island'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '鼓声停在一处礁石后。几个脸上涂着白泥的人走过来，看见你少了一条腿，反而放轻了脚步。\n他们没问你是谁，只把水囊递到离你最近的地方。',
+    choices: [
+      { label: '接过水，跟着鼓声走', hint: '精神 +1 · 孤岛声望 +3', risk: 'safe',
+        success: { text: '你接过水囊喝了一口，扶着礁石往鼓声的方向挪。他们没有催，只在你踉跄时伸手扶一下，又收回去。', fx: fx({ mind: 1 }, {}, { here: 3 }, ['bt_bmd2a']) } },
+      { label: '把水囊推回去，自己留在海边', hint: '食物 +1 · 隐蔽 +1', risk: 'safe',
+        success: { text: '他们没勉强，把水囊留在沙上就走了。你在退潮的水洼里摸到几条搁浅的鱼，藏进了礁石缝。', fx: fx({ stealth: 1 }, { food: 1 }, {}, []) } }
+    ]
+  },
+  /* 第 2 章 · 大海 · 船舱里的镜子（第 3～5 天） */
+  {
+    id: 'bmd3', title: '船舱里的镜子', tag: '命线', weight: 1, regions: ['sea'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '一条搁浅的渔船斜插在浅滩里，船舱墙上还挂着一面没碎的镜子。你爬进去，第一次看清自己现在的样子。\n镜子里的女人头发结成一团，脸瘦得脱了形，可眼睛还亮着。',
+    choices: [
+      { label: '对着镜子，把乱发一点点剪整齐', hint: '精神 +2', risk: 'safe',
+        success: { text: '你找到一把锈剪刀，剪得很慢很歪，却越剪越稳。镜子里的脸慢慢回来了，还是那张脸，只是多了点什么。', fx: fx({ mind: 2 }, {}, {}, ['bt_bmd3a']) } },
+      { label: '翻船上的储粮，肚子比脸要紧', hint: '食物 +2', risk: 'safe',
+        success: { text: '储物格里翻出几包没泡透的米，硬得硌牙，你却吃得很快。镜子里的脸被米袋挡住了，你没再看。', fx: fx({}, { food: 2 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bmd4', title: '独臂的船夫', tag: '命线', weight: 1, regions: ['sea'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '渔船的主人回来了——一个只剩左臂的老人，走路却比谁都稳。他看你扶着船帮直晃，笑了一下。\n“少条腿不难，”他说，“难的是找着那口气往哪儿落。”他教你用一条腿把重心压进脚心。',
+    choices: [
+      { label: '跟着他在甲板上一遍遍站', hint: '体力 -1 · 精神 +1 · 大海声望 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你扶着桅杆站了又站，跌了又跌。到第三十次，船晃了一下，你居然没倒。老人点点头：“气落对了。”', fx: fx({ mind: 1 }, {}, { here: 2 }, ['bt_bmd4a']) } },
+      { label: '帮他补网，换一顿热饭', hint: '食物 +2 · 体力 +1', risk: 'safe',
+        success: { text: '你坐在船头补了一下午的网，手指全是勒痕。老人给你煮了一锅鱼汤，说这是他今年第一次有人陪着吃饭。', fx: fx({ stamina: 1 }, { food: 2 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bmd5', title: '风浪', tag: '命线', weight: 1, regions: ['sea'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '半夜起了风，船被浪推得横过来，柜子、锅、人都往一边滑。老人一只手拉不住两条缆绳，朝你喊了一声。\n主缆就摊在你脚边，船头正在往海里陷。',
+    choices: [
+      { label: '用身子压住主缆，让船头转回来', hint: '健康 -1 · 精神 +2 · 大海声望 +4', risk: 'cost', cost: { stats: { health: 1 } },
+        success: { text: '你把整个人压在缆绳上，浪打过来又退下去。船头一寸寸转正时，老人的手压在你肩上：“这条船，你救的。”', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bmd5a']) } },
+      { label: '先抓住柜子，别让自己被甩下海', hint: '体力 +1', risk: 'safe',
+        success: { text: '你抱紧固定的柜脚，等老人自己把船稳下来。风停时天已经白了，你活着，只是肩膀上多了一道勒痕。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  /* 第 3 章 · 城市 · 阁楼上的裁缝（第 6～8 天） */
+  {
+    id: 'bmd6', title: '阁楼上的裁缝', tag: '命线', weight: 1, regions: ['city'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '城里的活人聚在几间还亮着灯的老楼里。顶层阁楼住着一个裁缝，针脚比谁都细，专给缺手缺脚的人做衬垫。\n她量你的断口时，手很轻，像在量一件快要碎掉的好东西。',
+    choices: [
+      { label: '让她给你做一副贴身的腿衬', hint: '钱 -20 · 健康 +1 · 精神 +1', risk: 'cost', req: { money: 20 }, cost: { money: 20 },
+        success: { text: '她缝了整整一夜，衬垫软得能贴进肉里。你走了一圈，断口第一次没被磨出血。她说：“好看不是给别人的，是给你自己撑住的。”', fx: fx({ health: 1, mind: 1 }, {}, {}, ['bt_bmd6a']) } },
+      { label: '只挑一件能穿的外套走', hint: '隐蔽 +1 · 布料 +1', risk: 'safe',
+        success: { text: '你挑了件宽大的旧外套，把空裤管藏进去。裁缝没多问，只在你出门时塞了一小卷布。', fx: fx({ stealth: 1 }, { cloth: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bmd7', title: '废墟上的台', tag: '命线', weight: 1, regions: ['city'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '楼里的人用断墙和霓虹管残片搭了个台，说是要办一场“还活着的时装秀”，让所有人都来露个脸。\n有人悄悄劝你：上台可以，把那条空裤管扎紧点，别吓着人。',
+    choices: [
+      { label: '走上台，不遮那条腿', hint: '精神 +2 · 城市声望 +4', risk: 'safe',
+        success: { text: '你一步一步走过去，空裤管在风里晃。台下先是安静，然后有人鼓起掌来，越拍越响。你忽然明白，他们看的是你，不是你的腿。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bmd7a']) } },
+      { label: '留在后台，帮别人缝台上的衣服', hint: '布料 +1 · 精神 +1', risk: 'safe',
+        success: { text: '你在后台穿针引线，看别人一个个走上台去。掌声也有你的一份，虽然没人知道。', fx: fx({ mind: 1 }, { cloth: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bmd8', title: '照旧做衣服', tag: '命线', weight: 1, regions: ['city'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '裁缝想留下你当这栋楼的招牌，说只要你在，人就愿意来。她把一面新磨好的镜子摆在门口。\n可你知道，下一段路在地图更远的地方等你。',
+    choices: [
+      { label: '把镜子留下，说别再照着别人做衣服', hint: '精神 +2 · 城市声望 +3', risk: 'safe',
+        success: { text: '你把镜子留在阁楼，替她调正角度：“以后照着你自己。”她愣了很久，然后笑了，眼角有细细的纹。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bmd8a']) } },
+      { label: '收下她给的钱和衣服，上路', hint: '钱 +50 · 布料 +2', risk: 'safe',
+        success: { text: '她把一叠钱和一包衣服塞给你，送到楼梯口。你没回头，怕看见那面镜子里的自己走不动。', fx: fx({}, { cloth: 2 }, {}, [], 50) } }
+    ]
+  },
+  /* 第 4 章 · 荒野 · 拄拐过荒滩（第 9～10 天） */
+  {
+    id: 'bmd9', title: '断拐', tag: '命线', weight: 1, regions: ['wilderness'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '泥滩比看上去深，你的拐杖插进去再拔出来时，“咔”地断成了两截。你单腿陷在及膝的泥里，四下没有一根直的木头。\n风从背后吹过来，冷得像有人在你耳边叹气。',
+    choices: [
+      { label: '用随身的刀削一根新拐，慢慢来', hint: '体力 -1 · 精神 +1 · 木料 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你坐在干一点的土埂上，削了半个下午。新拐不直，抓在手里却趁手。你撑着它站起来，比刚才稳。', fx: fx({ mind: 1 }, { wood: 1 }, {}, ['bt_bmd9a']) } },
+      { label: '爬着找一块干地，先脱身再说', hint: '健康 -1 · 食物 +1', risk: 'cost', cost: { stats: { health: 1 } },
+        success: { text: '你用手肘一点点挪出泥滩，膝盖磨破了皮。干地上有一丛野果，你摘了揣进怀里，没再回头。', fx: fx({}, { food: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bmd10', title: '泥滩上的孩子', tag: '命线', weight: 1, regions: ['wilderness'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '一个逃难的孩子跟在你后面，学你一瘸一拐地走，学得很认真。他被他娘喝止，低下头，却偷偷抬眼看你。\n“你走得比我娘还快，”他说，“你不疼吗？”',
+    choices: [
+      { label: '教他怎么用一条腿走得更稳', hint: '精神 +2 · 荒野声望 +3', risk: 'safe',
+        success: { text: '你放慢步子，教他把重心往前压，拐杖点地要轻。他学得很快，走到最后居然能跟上他娘了，一路回头冲你笑。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bmd10a']) } },
+      { label: '把剩下的干粮塞给他，自己先走', hint: '食物 -1 · 精神 +1', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你把干粮塞进他手里就走了。走出很远，还听见他在后面喊什么，风把话吹散了，像一句唱不全的歌。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  /* 第 5 章 · 山川 · 铜轴（第 11～13 天） */
+  {
+    id: 'bmd11', title: '铜匠铺', tag: '命线', weight: 1, regions: ['mountain'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '山道边一间塌了半边的铜匠铺，炉膛里还有余温。独眼的老人把一截铜轴在石头上磨，磨得极慢。\n“给一个走不动路的人做的，”他说，“那人没等到就走了。轴，我还没磨完。”',
+    choices: [
+      { label: '接过铜轴，替他把炉子生起来', hint: '精神 +1 · 铜轴 +1 · 山川声望 +2', risk: 'safe',
+        success: { text: '你蹲下去拉风箱，火苗一寸寸舔上炉壁。老人看着火，把磨好的铜轴塞进你手里：“轴要有人用，才算磨完。”', fx: fx({ mind: 1 }, { copper_axle: 1 }, { here: 2 }, ['bt_bmd11a']) } },
+      { label: '帮他把废铜挑出来，换一小段轴', hint: '体力 -1 · 铜轴 +1 · 铁片 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你挑了一下午废铜，手指被划了好几道。老人随手从炉边拣了截轴头给你：“拿去吧，反正也接不回去了。”', fx: fx({}, { copper_axle: 1, metal: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bmd12', title: '炉火', tag: '命线', weight: 1, regions: ['mountain'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '老人让你看铜轴怎么嵌进木头的槽里，一锤一锤，火光照着他那只瞎了的眼。\n“接腿的活儿，”他说，“急不得。敲快了，铜就裂；敲慢了，木头就焦。”',
+    choices: [
+      { label: '照着他的手，一遍遍敲到会', hint: '体力 -2 · 精神 +2 · 铜轴 +1', risk: 'cost', cost: { stats: { stamina: 2 } },
+        success: { text: '你敲坏了三根废料，第四根终于严丝合缝。老人把那根铜轴推给你，什么也没说，只是又添了一把炭。', fx: fx({ mind: 2 }, { copper_axle: 1 }, {}, ['bt_bmd12a']) } },
+      { label: '在旁边看，把尺寸记在心里', hint: '精神 +1 · 铁片 +1', risk: 'safe',
+        success: { text: '你蹲在炉边看了一整天，把每一锤的落点都记住。老人临走塞给你一块边角铁片，说留着以后有用。', fx: fx({ mind: 1 }, { metal: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bmd13', title: '试轴', tag: '命线', weight: 1, regions: ['mountain'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '老人把铜轴和一段木头临时拼在一起，让你架在断口下试一试。坡道很陡，他站在坡底张开那只独臂。\n“松开拐，”他说，“让它替你撑住。我接着。”',
+    choices: [
+      { label: '松开拐杖，让这条腿承住全身', hint: '体力 -1 · 精神 +2 · 山川声望 +4', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你松开拐杖，铜轴在坡上稳稳承住了你。老人没接，站在原地看着你走下来，那只眼里有水光一闪。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bmd13a']) } },
+      { label: '扶着墙先试半步，稳一点', hint: '精神 +1', risk: 'safe',
+        success: { text: '你扶着崖壁走了半步，铜轴吱呀一声，没断。足够让你相信，剩下的路可以慢慢磨。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  /* 第 6 章 · 沙漠 · 硬木（第 14～15 天） */
+  {
+    id: 'bmd14', title: '沉船桅杆', tag: '命线', weight: 1, regions: ['desert'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '沙丘背风处埋着半截沉船，桅杆的硬木还直着。向导说，这木头做拐杖能传三代，做腿，能陪你走完剩下的路。\n可它一半已经被风蚀空了，你得自己找出还没空的那一段。',
+    choices: [
+      { label: '挖出来，挑中间没蚀空的一段', hint: '体力 -1 · 硬木 +1 · 精神 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你刨了半天，指甲缝里全是沙。硬木的中心还是实的，敲上去声音发闷，像骨头。你抱着它，觉得这条腿已经接上了一半。', fx: fx({ mind: 1 }, { darkwood: 1 }, {}, ['bt_bmd14a']) } },
+      { label: '用布换牧民手里现成的一段', hint: '布料 -2 · 硬木 +1 · 沙漠声望 +2', risk: 'cost', req: { items: { cloth: 2 } }, cost: { items: { cloth: 2 } },
+        success: { text: '牧民摸了摸布，把一段打磨过的硬木递给你，还多给了一小截。他说：“装腿的木头，要比装门的直。”', fx: fx({}, { darkwood: 1 }, { here: 2 }, []) } }
+    ]
+  },
+  {
+    id: 'bmd15', title: '磨接口', tag: '命线', weight: 1, regions: ['desert'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '夜里温度降下来，你借着一堆驼粪火磨硬木的接口。磨到肉贴肉，腿才不磨破；磨得太快，木头又裂。\n火苗一缩一缩，像在替你数还剩多少耐心。',
+    choices: [
+      { label: '磨到深夜，把接口磨得贴肉', hint: '体力 -1 · 精神 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你磨到火只剩一点红，接口处摸上去像长在自己身上。你对着它呼了口气，木头回了你一点温。', fx: fx({ mind: 2 }, {}, {}, ['bt_bmd15a']) } },
+      { label: '差不多就收工，留着力气赶路', hint: '食物 +1', risk: 'safe',
+        success: { text: '你把硬木包好，靠着火堆吃了点东西。接口还糙，但明天还有明天，着急不得。', fx: fx({}, { food: 1 }, {}, []) } }
+    ]
+  },
+  /* 第 7 章 · 丛林 · 绿色的神（第 16～18 天） */
+  {
+    id: 'bmd16', title: '绿荫里的神', tag: '命线', weight: 1, regions: ['jungle'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '林子里的人守着一尊断腿的石像，说那是“会走回来的神”。他们看见你少的那条腿，齐齐安静下来。\n首领把一碗绿色的颜料捧到你面前，等你伸手。',
+    choices: [
+      { label: '让他们看你的腿，听他们把话说完', hint: '精神 +1 · 丛林声望 +3 · 颜料罐 +1', risk: 'safe',
+        success: { text: '你坐下，把空裤管给他们看，听他们讲那个断腿的神怎么走回来。听完你才发现，他们不是在拜神，是在等一个人。', fx: fx({ mind: 1 }, { pigment: 1 }, { here: 3 }, ['bt_bmd16a']) } },
+      { label: '摇头离开，不当这个神', hint: '食物 +2', risk: 'safe',
+        success: { text: '你摆摆手走了。他们没拦，往你手里塞了几包用叶子裹的吃食，眼神里有失望，也有松了口气。', fx: fx({}, { food: 2 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bmd17', title: '涂在身上的绿', tag: '命线', weight: 1, regions: ['jungle'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '仪式的那晚，他们用绿颜料把你从额头涂到断口，又给你戴上一张鸟骨面具。鼓声一起来，所有人都在看你。\n你低头，看见涂绿的空裤管，像一段还在生长的树干。',
+    choices: [
+      { label: '由着他们画，把面具戴正', hint: '精神 +2 · 丛林声望 +4 · 面具 +1', risk: 'safe',
+        success: { text: '你戴正面具，跟着鼓点站直。绿颜料顺着空裤管往下淌，众人跪下时，你却慢慢抬手，让他们起来。', fx: fx({ mind: 2 }, { mask: 1 }, { here: 4 }, ['bt_bmd17a']) } },
+      { label: '画到一半就起身走开', hint: '隐蔽 +1', risk: 'safe',
+        success: { text: '你从人堆里挤了出去，颜料还没干。夜里的林子很静，静得能听见自己拐杖点地的声音。', fx: fx({ stealth: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bmd18', title: '神的口', tag: '命线', weight: 1, regions: ['jungle'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '第二天，林子里的人跪在你面前，问你“神”下一站要去哪，他们的孩子能不能活过这个雨季。\n你只要编一句话，就能换一整夜的热饭和安睡。',
+    choices: [
+      { label: '说真话：我不是神，我只是少了一条腿', hint: '精神 +2 · 丛林声望 +2', risk: 'safe',
+        success: { text: '你说完，林子里安静了很久。首领先站起来，然后是别人。没人再跪，可那晚的火，他们给你留了最暖的一段。', fx: fx({ mind: 2 }, {}, { here: 2 }, ['bt_bmd18a']) } },
+      { label: '顺着他们的话说，换一晚安睡', hint: '食物 +2 · 丛林声望 +1', risk: 'safe',
+        success: { text: '你含糊地说了一句话，他们当成神谕传了下去。你睡了个好觉，醒来却记不清自己昨晚到底是谁。', fx: fx({}, { food: 2 }, { here: 1 }, []) } }
+    ]
+  },
+  /* 第 8 章 · 洞穴 · 接骨人（第 19～21 天） */
+  {
+    id: 'bmd19', title: '黑暗里的接骨人', tag: '命线', weight: 1, regions: ['cave'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '洞穴深处住着一个接骨人，眼睛不好，手却稳得吓人。他摸你的断口摸了很久，忽然笑了：“东西都带来了？”\n你把铜轴和硬木放到他手上，他掂了掂，说能接。',
+    choices: [
+      { label: '把东西全交给他，让他放手做', hint: '体力 -1 · 精神 +1 · 洞穴声望 +3', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你躺下，任他在黑暗里凿、削、拧。疼是真疼，可你知道这双手不会失手。', fx: fx({ mind: 1 }, {}, { here: 3 }, ['bt_bmd19a']) } },
+      { label: '只借他的工具，自己来弄', hint: '健康 -1 · 铁片 +1', risk: 'cost', cost: { stats: { health: 1 } },
+        success: { text: '你自己动手，断口蹭破了好几处。接骨人没拦，只是在你要拧错时，轻轻按住了你的手。', fx: fx({}, { metal: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bmd20', title: '上腿', tag: '命线', weight: 1, regions: ['cave'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '天快亮时，一条能自己走路的腿立在了墙角。铜轴做关节，硬木做骨，接口处垫着新缝的布。\n接骨人把它架到你的断口下：“穿上它，会疼头一回。往后就是你的了。”',
+    choices: [
+      { label: '咬着牙让它咬进肉里，站起来', hint: '健康 -1 · 精神 +2 · 装上假肢', risk: 'cost', cost: { stats: { health: 1 } },
+        success: { text: '你扶着墙站起来，疼得眼前发白，可两条腿都在。你松开手，站了整整三息，没倒。接骨人在黑暗里鼓了三下掌。', fx: fx({ mind: 2 }, {}, {}, ['prosthetic', 'bt_bmd20a']) } },
+      { label: '先在地上挪一圈，慢慢来', hint: '精神 +1 · 装上假肢', risk: 'safe',
+        success: { text: '你坐在地上，用新腿蹬着挪了一圈，像学走路的孩子。接骨人蹲在旁边看，时不时扶一把。', fx: fx({ mind: 1 }, {}, {}, ['prosthetic']) } }
+    ]
+  },
+  {
+    id: 'bmd21', title: '走出洞口', tag: '命线', weight: 1, regions: ['cave'], classes: ['model'], storyOnly: true, beat: true,
+    desc: '洞口一线天光落进来。你穿着新腿，一步一步往外走，脚步声第一次是两条腿的。\n洞里洞外的人都停下来看。那条空裤管的日子，好像隔了一辈子。',
+    choices: [
+      { label: '走出洞口，走给所有看着你的人看', hint: '精神 +2 · 洞穴声望 +4', risk: 'safe',
+        success: { text: '你走出洞口，站进光里，回头冲黑洞里的接骨人抬了抬下巴。那一刻你不再是那个少了一条腿的女人，你是走回来的那个。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bmd21a']) } },
+      { label: '把腿包好，留到终局那天再穿', hint: '精神 +1 · 食物 +1', risk: 'safe',
+        success: { text: '你把新腿仔细包好，扛在背上，仍拄着那根旧拐往外走。有些东西，要留到最要紧的那天，才配得上。', fx: fx({ mind: 1 }, { food: 1 }, {}, []) } }
+    ]
+  },
+
+  /* ============================================================
+   *  教师 · 把字带出去
+   * ============================================================ */
+  /* 第 1 章 · 城市 · 没有教室的课（第 1～3 天） */
+  {
+    id: 'bte1', title: '桥洞下的黑板', tag: '命线', weight: 1, regions: ['city'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '高架桥洞下聚着十几个孩子，用烧焦的木棍在桥墩上乱画。有人画了个歪歪扭扭的“人”字，画完了又擦掉。\n你口袋里那半截粉笔，还在。',
+    choices: [
+      { label: '拿起粉笔，在桥墩上写第一个字', hint: '精神 +2 · 城市声望 +3', risk: 'safe',
+        success: { text: '你写了一个“人”字，一撇一捺，写得端端正正。孩子们围过来，伸出手指，在空气里跟着描。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bte1a']) } },
+      { label: '把粉笔留给他们，自己先走', hint: '精神 +1 · 食物 +1', risk: 'safe',
+        success: { text: '你把粉笔放在桥墩上就走了。走出很远回头看，一个孩子正握着它，小心翼翼地往墙上画。', fx: fx({ mind: 1 }, { food: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bte2', title: '认不出名字的孩子', tag: '命线', weight: 1, regions: ['city'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '一个瘦小的女孩总蹲在最外面，别人写字，她就看着自己的手心发呆。你问她叫什么，她摇头。\n她说，她娘死前喊过一个名字，可她不认得那是哪几个字。',
+    choices: [
+      { label: '蹲下来，教她写自己的名字', hint: '精神 +2 · 城市声望 +3', risk: 'safe',
+        success: { text: '你按她娘喊的音，一个一个拆给她看。她写了整整一下午，写完举起来给你看，第一次笑得像个小孩子。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bte2a']) } },
+      { label: '给她半块饼干，赶路要紧', hint: '食物 -1 · 体力 +1', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你把饼干塞给她，摸了摸她的头。走出桥洞，你听见她在后面小声念自己的名字，念得很轻，很认真。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bte3', title: '夜里的课', tag: '命线', weight: 1, regions: ['city'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '天黑后，来上“课”的人更多了——有孩子，也有想认几个字的大人。桥洞只剩一盏别人给的蜡烛。\n蜡烛烧完之前，你能教多少是多少。',
+    choices: [
+      { label: '讲到蜡烛烧完为止', hint: '体力 -1 · 精神 +2 · 旧书 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你讲到烛火最后跳了一下，灭了。黑暗里没人走，有人摸着墙，把你最后教的字又默写了一遍。', fx: fx({ mind: 2 }, { book: 1 }, {}, ['bt_bte3a']) } },
+      { label: '留下一页字条，让他们自己抄', hint: '精神 +1', risk: 'safe',
+        success: { text: '就着烛光，你写完最后一页就吹灭了。第二天回来，那页纸被抄了七八份，贴在桥墩上，风都吹不掉。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  /* 第 2 章 · 荒野 · 出城的车队（第 4～6 天） */
+  {
+    id: 'bte4', title: '卡车上的黑板', tag: '命线', weight: 1, regions: ['wilderness'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '一支要离开城市的车队捎上了你。卡车后斗挤着逃难的孩子，车帮就是现成的黑板。\n一个老头说，路上教点东西吧，别让孩子们光记着逃。',
+    choices: [
+      { label: '用炭在车帮上画格子，教他们算数', hint: '精神 +2 · 荒野声望 +3', risk: 'safe',
+        success: { text: '你在车帮上画格子，教他们三个苹果分给两个人怎么办。孩子们算得东倒西歪，笑成一团。车在颠，字在跳，没人觉得苦。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bte4a']) } },
+      { label: '帮着搬货，换一个靠里的座位', hint: '体力 +1 · 食物 +1', risk: 'safe',
+        success: { text: '你搬了一下午的货，换到车厢最里头。靠里的座位颠得轻，你还多分到半个窝头。', fx: fx({ stamina: 1 }, { food: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bte5', title: '检查站', tag: '命线', weight: 1, regions: ['wilderness'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '车队卡在一道检查站，持枪的人要所有人报名字、写字据。一车的人大多不识字，急得团团转。\n那张登记表，摊在你面前。',
+    choices: [
+      { label: '替不识字的人一个一个写名字', hint: '精神 +2 · 荒野声望 +3', risk: 'safe',
+        success: { text: '你挨个问，挨个写。写完最后一个名字，持枪的人看了你一眼，把栏杆抬了起来。没人谢你，可从那天起，车上的人都记得你。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bte5a']) } },
+      { label: '只写自己的，快些过关', hint: '食物 +1', risk: 'safe',
+        success: { text: '你飞快写完自己的名字，钻回车里。车开动时，后面还有人在跟检查站的人比划，声音越来越小。', fx: fx({}, { food: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bte6', title: '丢了的书', tag: '命线', weight: 1, regions: ['wilderness'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '车上一个男孩用一本破旧的课本，跟路边的人换了半块饼。他啃着饼，眼睛却一直往那条路上瞟。\n那是整支车队唯一的一本书。',
+    choices: [
+      { label: '追回去，把书换回来', hint: '食物 -1 · 旧书 +1 · 精神 +2', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你用半份干粮把书换了回来，塞回男孩怀里。他抱着书，饼也不吃了，说以后再饿也不换书了。', fx: fx({ mind: 2 }, { book: 1 }, {}, ['bt_bte6a']) } },
+      { label: '算了，一本书换半块饼，不算亏', hint: '体力 +1', risk: 'safe',
+        success: { text: '你拍拍男孩的肩，没说什么。他低头啃饼，吃得很慢，好像那半块饼有多硬似的。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  /* 第 3 章 · 山川 · 矿上的夜校（第 7～9 天） */
+  {
+    id: 'bte7', title: '矿灯下的字', tag: '命线', weight: 1, regions: ['mountain'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '矿洞里还有孩子在背石头。掌子面挂着一盏矿灯，灯下用炭写着一行字：今天学「出」。\n你问是谁写的，孩子们说，上一个会写字的人塌方时没出来，字还留在墙上。',
+    choices: [
+      { label: '借矿灯，在这面墙下上一课', hint: '精神 +2 · 山川声望 +4', risk: 'safe',
+        success: { text: '你把矿灯举高，一笔一画教他们写「出」。有个孩子问，会写了这个字，能不能出这个洞。你说，先会写，再想出去的。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bte7a']) } },
+      { label: '把矿洞里所有的字都抄下来', hint: '体力 -1 · 旧书 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你循着矿灯，抄了一整条巷道。字越往后越歪，最后几行几乎连不成句，像是有人在黑暗里急着把话留下。', fx: fx({ mind: 1 }, { book: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bte8', title: '塌方之后', tag: '命线', weight: 1, regions: ['mountain'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '半夜一声闷响，东边的巷道塌了，还有人在底下。洞口乱成一团，没人知道该怎么喊话，底下的人只会听见一片乱叫。\n你忽然想起，你认字，也认得出哪块石头敲着是空的。',
+    choices: [
+      { label: '守在洞口，一句一句往下喊话稳人心', hint: '体力 -1 · 精神 +2 · 山川声望 +4', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你对着缝隙一句一句地喊，问几个还活着，让他们敲管子回应。底下的人慢慢从乱喊变成了有节奏的敲击，一声，两声，三声。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bte8a']) } },
+      { label: '跟着大伙一起搬石头', hint: '健康 -1 · 体力 +1', risk: 'cost', cost: { stats: { health: 1 } },
+        success: { text: '你搬石头搬到手掌全是血泡。天快亮时，洞口透出一线光，底下的人一个一个被拉了出来。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bte9', title: '安全帽上的名字', tag: '命线', weight: 1, regions: ['mountain'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '矿工下井前都要戴安全帽，可很多帽子上没有名字——出了事，认不出是谁。\n工头拎来一桶白漆和一支破笔，问你愿不愿意帮个忙。',
+    choices: [
+      { label: '一个一个问名字，一个一个写', hint: '精神 +2 · 旧书 +1 · 山川声望 +5', risk: 'safe',
+        success: { text: '你一个一个问，一个一个写。写完，满洞的安全帽上都顶着一个字，像一排会走的灯。管事的站在洞口，什么也没说。', fx: fx({ mind: 2 }, { book: 1 }, { here: 5 }, ['bt_bte9a']) } },
+      { label: '教工头写，让他以后自己来', hint: '精神 +1 · 山川声望 +2', risk: 'safe',
+        success: { text: '你握着工头的手，教他写下自己的名字。他写得歪，却一遍遍练到天黑，最后说：“我娘的姓，我也会写了。”', fx: fx({ mind: 1 }, {}, { here: 2 }, []) } }
+    ]
+  },
+  /* 第 4 章 · 丛林 · 叶子底下的黑板（第 10～11 天） */
+  {
+    id: 'bte10', title: '树皮黑板', tag: '命线', weight: 1, regions: ['jungle'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '一块掏空的树皮当黑板，上面用树汁写着半行拼音。一个会说半句汉话的老人守着它，说上一个人答应回来教「火」字，一直没回来。\n孩子们把树皮举过头顶给你看，树汁还没干透。',
+    choices: [
+      { label: '用树汁把最后那个字补上', hint: '精神 +2 · 丛林声望 +4', risk: 'safe',
+        success: { text: '你蘸着树汁，把「火」字的最后一点按上去。孩子们围着看，手指跟着在空气里画。老人念了三遍，念到第三遍，声音有点抖。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bte10a']) } },
+      { label: '把树皮卷起来带走，这里不需要老师', hint: '精神 -1 · 丛林声望 -2', risk: 'safe',
+        success: { text: '你把树皮卷起来离开。走出很远，还听见孩子们在后面念那几个拼音，念得七零八落，却一个也没停。', fx: fx({ mind: -1 }, {}, { here: -2 }, []) } }
+    ]
+  },
+  {
+    id: 'bte11', title: '火字', tag: '命线', weight: 1, regions: ['jungle'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '孩子们学会了写「火」，就想把它写得到处都是。他们问，能不能给他们每人一片写过字的叶子。\n你手里没有纸，只有一地刚落下来的大叶子。',
+    choices: [
+      { label: '在每片叶子上写一个火字，分给他们', hint: '精神 +2 · 丛林声望 +4', risk: 'safe',
+        success: { text: '你蹲在地上，一片一片地写。写完，孩子们举着叶子跑进林子里，林子深处一下一下亮着火字，像很多个藏在叶间的灶。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bte11a']) } },
+      { label: '教他们用手指在地上比划', hint: '精神 +1 · 食物 +1', risk: 'safe',
+        success: { text: '你教他们用树枝在泥地上写，写完给雨冲掉，再写。他们学得很起劲，泥地上一片火，被雨一冲，又干净了。', fx: fx({ mind: 1 }, { food: 1 }, {}, []) } }
+    ]
+  },
+  /* 第 5 章 · 沙漠 · 沙里的字（第 12～13 天） */
+  {
+    id: 'bte12', title: '沙暴埋的墙', tag: '命线', weight: 1, regions: ['desert'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '沙暴把一座村子埋了一半，露出半截石墙，墙上刻满没人认得的字。风每吹一夜，字就被磨掉一层。\n一个牧人赶着羊在墙下转，说这是他家的经，找他爷爷的爷爷传下来的。',
+    choices: [
+      { label: '蹲下来，一个字一个字拓下来', hint: '体力 -1 · 旧书 +1 · 精神 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你用湿布一块块拓，拓到天黑，拓满了一整本。最后一行缺了半边，你照着残笔补了两笔，不知道对不对，可它总算留下来了。', fx: fx({ mind: 2 }, { book: 1 }, {}, ['bt_bte12a']) } },
+      { label: '教牧人认其中几个字再走', hint: '精神 +2 · 沙漠声望 +4', risk: 'safe',
+        success: { text: '你教他认「水」「家」「等」。他学得很慢，羊跑了也不管。临走他指着墙说：“这上面的字，我以后每天来认一个。”', fx: fx({ mind: 2 }, {}, { here: 4 }, []) } }
+    ]
+  },
+  {
+    id: 'bte13', title: '最后一行', tag: '命线', weight: 1, regions: ['desert'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '最后那行字，眼看再一夜风就磨没了。牧人说，这是他祖先的名字，磨没了，就再没人叫得出来了。\n旁边有一块背风的黑石，硬得刀都难刻。',
+    choices: [
+      { label: '把最后一行字凿到黑石上', hint: '体力 -1 · 精神 +2 · 沙漠声望 +5', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你找了块背风的黑石，把最后一行一笔一笔凿上去。凿完，手抖得握不住刀。牧人说，这块石头能比村子活得久。', fx: fx({ mind: 2 }, {}, { here: 5 }, ['bt_bte13a']) } },
+      { label: '在沙地上重写一遍，让风记住', hint: '精神 +1', risk: 'safe',
+        success: { text: '你把那行字在沙地上写得很大，风一吹，沙慢慢盖了上去。牧人蹲在一边看，说风记得住。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  /* 第 6 章 · 大海 · 船上的字（第 14～15 天） */
+  {
+    id: 'bte14', title: '潮汐表', tag: '命线', weight: 1, regions: ['sea'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '船上挂着一张写满了字的潮汐表，可船上的水手一个也不认得。他们只凭潮水的气味猜水位，猜错过好几次。\n船长听说你识字，把表摘下来递给你。',
+    choices: [
+      { label: '把潮汐表一句一句念给他们听，教他们认', hint: '精神 +2 · 大海声望 +4', risk: 'safe',
+        success: { text: '你把那些字拆开，教他们认“涨”“退”“午”“夜”。到第三天，有个水手已经能自己念出明天的潮时了。船靠岸那天，他念得比船长还准。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bte14a']) } },
+      { label: '自己把表抄一份留着', hint: '体力 -1 · 旧书 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你抄了一整夜，抄得比原表还工整。合上本子时，你忽然有点想笑：这世上最难的书，原来是潮水写的。', fx: fx({ mind: 1 }, { book: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bte15', title: '暴风前', tag: '命线', weight: 1, regions: ['sea'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '暴风来的前一晚，一个年轻水手找到你，说他娘教过他写自己的名字，可他一直没学会。\n“要是明天没回来，”他说，“船上得有个人知道我叫什么。”',
+    choices: [
+      { label: '教他握笔，写下自己的名字', hint: '精神 +2 · 大海声望 +4', risk: 'safe',
+        success: { text: '你握着他的手，一笔一画写下他的名字。写到最后一笔，他笑了：“原来我叫这个。”他把那张纸叠好，塞进了贴着胸口的口袋。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bte15a']) } },
+      { label: '替他写好，让他去忙', hint: '精神 +1 · 食物 +1', risk: 'safe',
+        success: { text: '你替他写好名字，塞进他手里。他道了谢就跑开了，那张纸攥得皱巴巴的，像攥着一个不敢细看的念想。', fx: fx({ mind: 1 }, { food: 1 }, {}, []) } }
+    ]
+  },
+  /* 第 7 章 · 孤岛 · 海边的教室（第 16～18 天） */
+  {
+    id: 'bte16', title: '沙滩上的字', tag: '命线', weight: 1, regions: ['island'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '海边聚着一群岛上的孩子，对你说话的口音很好奇。有人用树枝在沙上画了个圈，问你那是什么。\n潮水就在脚边，涨上来，字就没了。',
+    choices: [
+      { label: '用树枝在沙上教他们写"海"', hint: '精神 +2 · 孤岛声望 +3', risk: 'safe',
+        success: { text: '你一笔一画写给他们看，写完了，潮水涌上来，字不见了。孩子们不恼，抢着用脚把沙抹平，让你再写一个。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bte16a']) } },
+      { label: '跟着他们学岛上的歌', hint: '精神 +1 · 食物 +1', risk: 'safe',
+        success: { text: '你跟着他们一遍遍唱，词唱错了他们就笑。唱到天黑，你居然能完整唱下一首了，腔调还是自己的。', fx: fx({ mind: 1 }, { food: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bte17', title: '鼓与字', tag: '命线', weight: 1, regions: ['island'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '岛上管鼓的老人听说你会写字，抱着那面祖传的鼓来找你。鼓面蒙得紧紧的，鼓身空着，什么也没有。\n他说，想在鼓上写下自己的名字，可岛上没人会写。',
+    choices: [
+      { label: '把名字端端正正写在鼓面上', hint: '精神 +2 · 孤岛声望 +4', risk: 'safe',
+        success: { text: '你沾着颜料，一笔一画写下他的名字。老人摸了摸那几个字，像在摸一件很久以前丢了的东西。那天他敲鼓，敲得格外响。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bte17a']) } },
+      { label: '只在鼓底刻一个小小的记号', hint: '隐蔽 +1', risk: 'safe',
+        success: { text: '你怕写在鼓面上会被潮气吃掉，就在鼓底刻了个小记号。老人看不懂，可他知道，那记号是他的了。', fx: fx({ stealth: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bte18', title: '海边的旗', tag: '命线', weight: 1, regions: ['island'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '沙滩上插着一面破旗，上面写满了没人认得的字，是很多年前漂上岸的。岛上的人把它当神明，却不知道写的是什么。\n旗角被海风吹得卷起来，露出最后一行。',
+    choices: [
+      { label: '把旗上的字念给所有人听', hint: '精神 +2 · 孤岛声望 +5', risk: 'safe',
+        success: { text: '你一个一个念出声来，原来是一艘船的求救信，写了满旗的“我们还在等”。岛上的人听完，沉默了很久，有人哭了。那晚，他们对着海敲了一整夜鼓。', fx: fx({ mind: 2 }, {}, { here: 5 }, ['bt_bte18a']) } },
+      { label: '把旗收起来，留作教材', hint: '布料 +2 · 精神 +1', risk: 'safe',
+        success: { text: '你把旗仔细叠好收起来。它不再是神，只是一段荒唐的字，你要带回去，教给下一个愿意学的人。', fx: fx({ mind: 1 }, { cloth: 2 }, {}, []) } }
+    ]
+  },
+  /* 第 8 章 · 洞穴 · 洞壁上的名字（第 19～21 天） */
+  {
+    id: 'bte19', title: '洞壁上的名字', tag: '命线', weight: 1, regions: ['cave'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '洞里深处有一面石壁，密密麻麻刻满了名字。有人用炭在上面继续添，添得歪歪扭扭。\n看洞的人说，这些都是没能出去的人，名字再不念，就真没人知道了。',
+    choices: [
+      { label: '把每个名字都念出声', hint: '精神 +2 · 洞穴声望 +3', risk: 'safe',
+        success: { text: '你一行一行念下去，念到嗓子发哑。黑暗里只有你的声音，一个一个名字落进去，像有人接住了它们。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bte19a']) } },
+      { label: '把它们抄进自己的书里', hint: '体力 -1 · 旧书 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你借着火光抄了一整夜，抄得手指发抖。抄完合上书，那面墙上的名字，就算跟着你出去了。', fx: fx({ mind: 1 }, { book: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bte20', title: '最后一个孩子', tag: '命线', weight: 1, regions: ['cave'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '洞里还剩一个孩子，谁问她要不要学，她都摇头。烛光下，你看见她把冻僵的手摊在膝上，掌心全是老茧。\n“学了有什么用，”她说，“这洞里又不用写字。”',
+    choices: [
+      { label: '握着她的手，一笔一画教完', hint: '精神 +2 · 洞穴声望 +4', risk: 'safe',
+        success: { text: '你握着她的手，一笔一画，把她的名字写在石壁上。写完，她盯着那几个字看了很久，忽然说：“出去以后，我要教别人写。”', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bte20a']) } },
+      { label: '让她跟着念，不强求写', hint: '精神 +1 · 食物 +1', risk: 'safe',
+        success: { text: '你不逼她写，只一遍遍念她的名字。念到第三遍，她跟着念了。声音很小，在洞里绕了几圈才散。', fx: fx({ mind: 1 }, { food: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bte21', title: '课还没上完', tag: '命线', weight: 1, regions: ['cave'], classes: ['teacher'], storyOnly: true, beat: true,
+    desc: '你在这座洞里、这座城、这条船上教过的每一张脸，一夜之间都回到眼前。明天就是最后一天，最后一课还没备。\n你在烛光下摊开那本抄满名字的书，笔尖悬在纸上。',
+    choices: [
+      { label: '把二十一天里遇见的每个名字都写下来', hint: '精神 +2 · 旧书 +1', risk: 'safe',
+        success: { text: '你一个一个写，写到烛泪堆满了石板。最后一个名字落笔时，你忽然懂了：最后一课要讲的，不是字，是这二十一天里，谁陪你走过。', fx: fx({ mind: 2 }, { book: 1 }, {}, ['bt_bte21a']) } },
+      { label: '只写自己的名字，合上书', hint: '精神 +1', risk: 'safe',
+        success: { text: '你在扉页写下自己的名字，合上书。窗外风很大，吹得洞口的火光一闪一闪，像有人在翻一页还没讲完的课。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  }
+,
+  /* ============================================================
+   *  老板 · 海上的账
+   * ============================================================ */
+  /* 第 1 章 · 大海 · 钱只够买三天（第 1～3 天） */
+  {
+    id: 'bbs1', title: '走私船', tag: '命线', weight: 1, regions: ['sea'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '你抱着防水箱漂上海岸的第三天，一条走私船靠了过来。船夫卖水，一桶开价抵你海上三天的花销。\n“先付钱，”他说，“海上的账，欠不得。”',
+    choices: [
+      { label: '按公道价买，还多给他一份', hint: '钱 -30 · 淡水 +2 · 精神 +1 · 大海声望 +3', risk: 'cost', req: { money: 30 }, cost: { money: 30 },
+        success: { text: '你数出钱，又多加了一份。船夫愣了一下，把船靠得更近了些：“这海上的买卖，头一回有人让我赚得心里不亏。”', fx: fx({ mind: 1 }, { water: 2 }, { here: 3 }, ['bt_bbs1a']) } },
+      { label: '压价压到底，一分不多给', hint: '钱 -15 · 淡水 +2 · 大海声望 -1', risk: 'cost', cost: { money: 15 },
+        success: { text: '你磨破了嘴皮子，把价压到最低。船夫收了钱，把水桶踢给你，临走啐了一口。水是甜的，心里的味道有点咸。', fx: fx({}, { water: 2 }, { here: -1 }, []) } }
+    ]
+  },
+  {
+    id: 'bbs2', title: '雇船夫', tag: '命线', weight: 1, regions: ['sea'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '去下一处地方得有人划船。码头边坐着一个断了三根手指的老人，船旧，人倒是稳当。\n他没别的规矩，只问你怎么付。',
+    choices: [
+      { label: '先付一半，说到了再付一半', hint: '钱 -20 · 精神 +1 · 大海声望 +3', risk: 'cost', req: { money: 20 }, cost: { money: 20 },
+        success: { text: '老人收了半价，点点头：“一半先给，说明你信我。”他划了一整夜，天亮时，又划回来把后一半的价钱退给你，说路好走，不值这些。', fx: fx({ mind: 1 }, {}, { here: 3 }, ['bt_bbs2a']) } },
+      { label: '让他赊账，到了再说', hint: '体力 +1', risk: 'safe',
+        success: { text: '老人看了你半天，什么也没说，撑着船就走了。划到半路，他忽然撂下桨：“到了岸你再付，我信你一回。”', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bbs3', title: '三天', tag: '命线', weight: 1, regions: ['sea'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '夜里你坐在礁石上，把防水箱里的游戏币一沓沓数出来，又数回去。十二万，够你在这片海上买三天。\n浪打上来，有几枚滚进了石缝，你伸手去捡，又停住了。',
+    choices: [
+      { label: '把一沓游戏币扔进海里，认了这个账', hint: '精神 +2', risk: 'safe',
+        success: { text: '你一沓一沓往海里扔，扔到最后一沓，手停了很久，还是松开了。海没给你找零，可你心里那本乱账，清晰了一点。', fx: fx({ mind: 2 }, {}, {}, ['bt_bbs3a']) } },
+      { label: '一枚一枚捡回来，留着还有用', hint: '钱 +20', risk: 'safe',
+        success: { text: '你趴在地上捡了半个钟头，把滚进石缝的都抠了出来。钱在手里沉甸甸的，像什么都能买，又像什么都买不到。', fx: fx({}, {}, {}, [], 20) } }
+    ]
+  },
+  /* 第 2 章 · 城市 · 岸上的画廊（第 4～6 天） */
+  {
+    id: 'bbs4', title: '岸上的画廊', tag: '命线', weight: 1, regions: ['city'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '城里一栋没塌的楼，底层是间画廊，玻璃碎了，墙上还挂着你从前卖出去的画。\n画框歪着，画上的山还是那么干净。你在画前站了很久，久到天都暗了。',
+    choices: [
+      { label: '在画前站到天黑，一张一张看完', hint: '精神 +2', risk: 'safe',
+        success: { text: '你一张一张看过去，看到最后一张，才发现画的角落有自己当年的签名。那时候画山，是因为山不用算计任何人。', fx: fx({ mind: 2 }, {}, {}, ['bt_bbs4a']) } },
+      { label: '把画摘下来卷走，还能换钱', hint: '钱 +80', risk: 'safe',
+        success: { text: '你把画一张张摘下来，卷好捆紧。卷到那张干净的山时，手停了一下，还是卷了进去。', fx: fx({}, {}, {}, [], 80) } }
+    ]
+  },
+  {
+    id: 'bbs5', title: '画商', tag: '命线', weight: 1, regions: ['city'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '一个收旧货的画商盯上了你手里的画，开出很高的价。他说这片废墟里只剩字和画还值点东西，纸比人活得久。\n他等着你点头，手指已经摸上了钱袋。',
+    choices: [
+      { label: '拒绝出售，把画留在画廊', hint: '精神 +2 · 城市声望 +3', risk: 'safe',
+        success: { text: '你把画挂回墙上，一张张挂正。画商骂你是不是疯了，你没理他。有些东西一卖出去，就再没人知道它本来画的是什么了。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bbs5a']) } },
+      { label: '全部卖掉，换成实打实的钱', hint: '钱 +300 · 精神 -1', risk: 'safe',
+        success: { text: '你把画全卖了，钱数得比画还快。画商抱着画走远时，你忽然想不起那些山长什么样了。', fx: fx({ mind: -1 }, {}, {}, [], 300) } }
+    ]
+  },
+  {
+    id: 'bbs6', title: '一间空画廊', tag: '命线', weight: 1, regions: ['city'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '画商走后，画廊空得能听见回声。楼里逃难的人问你，这地方能不能给他们住一晚。\n你站在那扇碎了的门前，手里还攥着剩下最后一张没卖的画。',
+    choices: [
+      { label: '把门刷上新漆，把画挂回墙上，让大家住', hint: '钱 -80 · 精神 +2 · 城市声望 +4', risk: 'cost', req: { money: 80 }, cost: { money: 80 },
+        success: { text: '你买了漆，把卷帘门刷成新的颜色，把画挂回正位，又在墙上钉了块招牌：“今晚这里有床，也有画。”那晚画廊的灯亮到很晚。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bbs6a']) } },
+      { label: '锁上门，继续赶路', hint: '体力 +1', risk: 'safe',
+        success: { text: '你给门上加了把锁，把钥匙收好。走出老远，回头看了一眼，那扇黑着的窗户，像一只闭上的眼。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  /* 第 3 章 · 荒野 · 荒地上的买卖（第 7～8 天） */
+  {
+    id: 'bbs7', title: '荒地上的买卖', tag: '命线', weight: 1, regions: ['wilderness'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '一队逃难的人在废砖窑落脚，缺盐、缺铁、什么都缺。领头的是个精瘦女人，她说，这里没有钱，只有货。\n“你要是能弄来盐，”她说，“这窑里的人，往后都记你的账。”',
+    choices: [
+      { label: '花钱换盐，赊给窑里所有人', hint: '钱 -40 · 精神 +2 · 荒野声望 +4', risk: 'cost', req: { money: 40 }, cost: { money: 40 },
+        success: { text: '你把盐分下去，女人在旁边记账。她记的不是钱，是每家几口人。你忽然发现，这本账比你海上那本，好算得多。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bbs7a']) } },
+      { label: '把盐按十倍价卖，先赚一笔', hint: '钱 +80 · 食物 +2 · 精神 -1 · 荒野声望 -2', risk: 'safe',
+        success: { text: '你把价钱开到十倍，真的有人买。女人没拦，只是把账本合上，看你的眼神变了。那天夜里，窑里没有一个人到你这边来烤火。', fx: fx({ mind: -1 }, { food: 2 }, { here: -2 }, [], 80) } }
+    ]
+  },
+  {
+    id: 'bbs8', title: '两本账', tag: '命线', weight: 1, regions: ['wilderness'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '夜里女人把你的账本和她自己的账本并排摆开。她那本记着谁家几口人、谁病着、谁快断粮；你那本记着进项、出项、欠款。\n“你这两本，哪天能算成一本，”她说，“你就不是个老板了。”',
+    choices: [
+      { label: '把自己的账本撕了，帮她记人头', hint: '精神 +2 · 荒野声望 +3', risk: 'safe',
+        success: { text: '你把账本一页页撕进火里。火苗舔上来，那些数字先烧没了，然后是名字。撕完，你拿起她的笔：“下一户，叫什么？”', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bbs8a']) } },
+      { label: '借她的账本看看门道', hint: '精神 +1 · 食物 +1', risk: 'safe',
+        success: { text: '你把她的账本翻了一遍，记住几个门道。她看在眼里，什么也没说，只把账本收了回去。', fx: fx({ mind: 1 }, { food: 1 }, {}, []) } }
+    ]
+  },
+  /* 第 4 章 · 山川 · 石头里的矿（第 9～10 天） */
+  {
+    id: 'bbs9', title: '买矿', tag: '命线', weight: 1, regions: ['mountain'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '山里有座小铁矿，一群矿工实在挖不动了，想整个把矿卖给过路的老板，换笔钱散伙。\n开价不高，低得像是打折卖命。',
+    choices: [
+      { label: '不买断，改用工钱雇他们继续干', hint: '钱 -100 · 精神 +2 · 铁片 +2 · 山川声望 +3', risk: 'cost', req: { money: 100 }, cost: { money: 100 },
+        success: { text: '你不买矿，只按天付工钱，剩下挖出来的仍归他们。矿工们面面相觑，最后那个老的先拿起镐：“头一回有人雇我们，不是买我们。”', fx: fx({ mind: 2 }, { metal: 2 }, { here: 3 }, ['bt_bbs9a']) } },
+      { label: '压到最低价买断，图个痛快', hint: '钱 -40 · 铁片 +3 · 山川声望 -2', risk: 'cost', cost: { money: 40 },
+        success: { text: '你把价压到最低，矿工们还是招了，拿着钱各自散去。矿归你了，只是从此没人肯再替你下井。', fx: fx({}, { metal: 3 }, { here: -2 }, []) } }
+    ]
+  },
+  {
+    id: 'bbs10', title: '矿塌', tag: '命线', weight: 1, regions: ['mountain'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '矿塌了，底下埋着七个人。工头跑来问你：救不救？救，得先垫钱买木料支巷道，还不一定挖得出来。\n他站在你面前，两只手搓得发白。',
+    choices: [
+      { label: '把身上能动的钱全拿出来救人', hint: '钱 -150 · 精神 +2 · 山川声望 +5', risk: 'cost', cost: { money: 150 },
+        success: { text: '你数出钱，一句话没多说。木料运上来时，工头看你的眼神变了。三天后，七个人全挖了出来，没有一个死。', fx: fx({ mind: 2 }, {}, { here: 5 }, ['bt_bbs10a']) } },
+      { label: '先把矿里的铁运走，救人的事再说', hint: '铁片 +3 · 精神 -1 · 山川声望 -3', risk: 'safe',
+        success: { text: '你先指挥人把矿石运出去，铁一块没少。等你想起来底下还有人的时候，巷道已经彻底封死，工头蹲在洞口，一夜白了头。', fx: fx({ mind: -1 }, { metal: 3 }, { here: -3 }, []) } }
+    ]
+  },
+  /* 第 5 章 · 沙漠 · 白骨城的拍品（第 11～13 天） */
+  {
+    id: 'bbs11', title: '白骨城的拍品', tag: '命线', weight: 1, regions: ['desert'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '沙里埋着一座死在很多年前的城，城中央还摆着拍卖台。有人不知从哪翻出一张水权凭据，正举着锤子叫价。\n围着的人不多，眼睛却都直勾勾的。',
+    choices: [
+      { label: '出高价买下水权，再按人头分', hint: '钱 -120 · 精神 +2 · 沙漠声望 +4', risk: 'cost', req: { money: 120 }, cost: { money: 120 },
+        success: { text: '你出的价比谁都高，锤子落下。转头你就把水权分了，按的是这城里还剩几口人，不是谁出得起钱。有人当场给你跪下，你扶他起来：“这水本就不是我的。”', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bbs11a']) } },
+      { label: '低价买下，转手卖给肯出高价的', hint: '钱 +200 · 精神 -1 · 沙漠声望 -2', risk: 'safe',
+        success: { text: '你捡了个漏，转手就翻了一倍。水还是那些水，只是围着的人，一个个都走了。', fx: fx({ mind: -1 }, {}, { here: -2 }, [], 200) } }
+    ]
+  },
+  {
+    id: 'bbs12', title: '对手', tag: '命线', weight: 1, regions: ['desert'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '拍卖台上还站着一个对手——一个比你还不肯松手的老商人，眼睛熬得通红，显然已经在这座死城里耗了很多天。\n锤子一抬，他就加价。',
+    choices: [
+      { label: '让给他，去跟他谈一笔合作', hint: '精神 +2 · 沙漠声望 +3', risk: 'safe',
+        success: { text: '你收了手，走过去跟他谈：他要的那张凭据，你要的是它能救的人。谈了一夜，你们各让一步。他临走说：“会做买卖的，最后都学会了不做买卖。”', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bbs12a']) } },
+      { label: '抬价到底，把他逼垮', hint: '钱 +150 · 精神 -1 · 沙漠声望 -1', risk: 'safe',
+        success: { text: '你把价一路抬上去，抬到老商人再也举不动牌。他瘫在椅子上，看着你成交。你赢了，只是不知为什么，赢了也没那么痛快。', fx: fx({ mind: -1 }, {}, { here: -1 }, [], 150) } }
+    ]
+  },
+  {
+    id: 'bbs13', title: '空锤', tag: '命线', weight: 1, regions: ['desert'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '第二件拍品抬上来，是个蒙着布的空匣子。卖家说里面是什么，全凭买家信不信。\n你举了牌，锤子落下，布掀开——空的，只有一张写满字的旧纸。',
+    choices: [
+      { label: '把拍下的东西退回去，钱也不要了', hint: '精神 +2 · 沙漠声望 +3', risk: 'safe',
+        success: { text: '你把空匣子推回去，说这买卖不做了。卖家急了，你摆摆手：“有些账，从一开始就不该记。”你走的时候，沙漠的风把那张旧纸吹得哗哗响。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bbs13a']) } },
+      { label: '收下，转手说是古董卖出去', hint: '钱 +100 · 精神 -1', risk: 'safe',
+        success: { text: '你把空匣子当成宝贝转了出去。买家打开时是什么表情，你没看。你只是数着钱，头一次觉得这钱比匣子还空。', fx: fx({ mind: -1 }, {}, {}, [], 100) } }
+    ]
+  },
+  /* 第 6 章 · 孤岛 · 骨币（第 14～16 天） */
+  {
+    id: 'bbs14', title: '骨币', tag: '命线', weight: 1, regions: ['island'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '岛上的部落用打磨过的骨头当钱，一串骨币换一筐鱼，一口袋骨币换一条船。规矩很多，但不认你口袋里那些花花绿绿的纸。\n你站在市集上，第一次成了个“没钱的人”。',
+    choices: [
+      { label: '学他们的规矩，用货换货', hint: '精神 +1 · 食物 +2 · 孤岛声望 +3', risk: 'safe',
+        success: { text: '你把随身的东西一件件摆出来，跟着部落的规矩一件件换。换到最后，一个老人拍拍你：“你学得快，比那些只撒钱的外来者强。”', fx: fx({ mind: 1 }, { food: 2 }, { here: 3 }, ['bt_bbs14a']) } },
+      { label: '拿钱砸，出双倍价', hint: '钱 -60 · 食物 +3 · 孤岛声望 -1', risk: 'cost', req: { money: 60 }, cost: { money: 60 },
+        success: { text: '你出双倍的钱，市集上的人愣了一下，还是把东西卖给了你。可掌摊的人看着手里的钱，像看着一件发了霉的旧东西。', fx: fx({}, { food: 3 }, { here: -1 }, []) } }
+    ]
+  },
+  {
+    id: 'bbs15', title: '十二万', tag: '命线', weight: 1, regions: ['island'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '部落的孩子围着你，看你那箱游戏币。他们不知道怎么玩，把圆片片当石子丢着玩，笑得很开心。\n你抱着这一箱“钱”，忽然觉得它轻了。',
+    choices: [
+      { label: '把游戏币分给孩子们当玩具', hint: '精神 +2 · 孤岛声望 +4', risk: 'safe',
+        success: { text: '你把一沓沓圆片片塞进孩子们手里。他们把它插在头发上、串成项链、往海里扔着数水花。你在旁边看着，第一次觉得这箱子，总算派上过用场。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bbs15a']) } },
+      { label: '埋起来，谁也别想拿', hint: '体力 +1', risk: 'safe',
+        success: { text: '你抱着箱子找了个背风的沙窝埋了，压上石头，记好位置。走的时候回头看了一眼，也不知道将来还有没有机会再挖出来。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bbs16', title: '一笔交易', tag: '命线', weight: 1, regions: ['island'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '部落愿意出让一件圣物，换你帮他们做成一件事——把一批存粮安全运到过冬的石屋里。路途凶险，酬劳就是那件圣物。\n他们看着你，等一个答复。',
+    choices: [
+      { label: '答应下来，用自己的人脉把粮送到', hint: '精神 +2 · 圣物 +1 · 孤岛声望 +3', risk: 'safe',
+        success: { text: '你动用了这一路上攒下的所有关系，一车粮平安运进石屋。部落把圣物交到你手上时，首领说：“你这本事，留在海上可惜了。”', fx: fx({ mind: 2 }, { relic: 1 }, { here: 3 }, ['bt_bbs16a']) } },
+      { label: '出高价直接买下圣物', hint: '钱 -100 · 圣物 +1', risk: 'cost', req: { money: 100 }, cost: { money: 100 },
+        success: { text: '你不用费力气，一箱钱就换回了圣物。部落收下钱，转身就把粮分给了邻里。你攥着圣物，觉得它比想象中沉。', fx: fx({}, { relic: 1 }, {}, []) } }
+    ]
+  },
+  /* 第 7 章 · 丛林 · 林中的买主（第 17～18 天） */
+  {
+    id: 'bbs17', title: '树上的买主', tag: '命线', weight: 1, regions: ['jungle'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '一个买主在树冠间搭了吊桥，专卖一种能退烧的草。林子里的人病倒一片时，这草的价格就跟着烧上去。\n他递给你一小包，说可以给你个好价钱，让你帮他在这片林子里收。',
+    choices: [
+      { label: '只收成本价，把药赊给林子里的人', hint: '药品 -1 · 精神 +2 · 丛林声望 +4', risk: 'cost', req: { items: { medicine: 1 } }, cost: { items: { medicine: 1 } },
+        success: { text: '你把身上的药按原价赊了出去，买主的脸色难看到了极点。可烧退下去的那些人，从那天起，见了你都把家里的好东西往你怀里塞。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bbs17a']) } },
+      { label: '按买主开的价成交', hint: '钱 +180 · 精神 -1', risk: 'safe',
+        success: { text: '你按买主的价做了几笔，钱来得比种什么都快。只是林子里的咳嗽声没停，你听着，数钱的手慢了下来。', fx: fx({ mind: -1 }, {}, {}, [], 180) } }
+    ]
+  },
+  {
+    id: 'bbs18', title: '一条命的价', tag: '命线', weight: 1, regions: ['jungle'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '林子里一个孩子烧得快死了，他家人捧着一小把干果来求你手里最后一包药。买主在树上看着，抱着手，说这包药他能出十倍的价。\n孩子的呼吸越来越急。',
+    choices: [
+      { label: '撕了报价单，把药给孩子', hint: '药品 -1 · 精神 +2 · 丛林声望 +5', risk: 'cost', req: { items: { medicine: 1 } }, cost: { items: { medicine: 1 } },
+        success: { text: '你把报价单撕了，药塞进孩子他娘手里。孩子退了烧，第二天就能坐起来。买主在树上啧了一声，收起吊桥走了，再没回来。', fx: fx({ mind: 2 }, {}, { here: 5 }, ['bt_bbs18a']) } },
+      { label: '照单收钱，药价高者得', hint: '钱 +120 · 精神 -1', risk: 'safe',
+        success: { text: '你把药给了出得起十倍价的人。孩子的哭声在夜里停了，你没去看。那笔钱你数了很久，还是觉得少了点什么。', fx: fx({ mind: -1 }, {}, {}, [], 120) } }
+    ]
+  },
+  /* 第 8 章 · 洞穴 · 见不得光的账（第 19～21 天） */
+  {
+    id: 'bbs19', title: '黑市账本', tag: '命线', weight: 1, regions: ['cave'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '洞穴黑市的账房把一本册子推到你面前，上面记着你这几年所有的生意，也记着你欠过、赖过、赖掉的人。\n“一笔一笔都得还，”账房说，“这是道上的规矩。”',
+    choices: [
+      { label: '把自己欠的账一笔一笔还上', hint: '钱 -100 · 精神 +2 · 洞穴声望 +3', risk: 'cost', cost: { money: 100 },
+        success: { text: '你一笔一笔往下点，点到最后一笔，钱袋空了，心里却忽然轻了。账房合上册子：“这么多年，头一个还清了才走的。”', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bbs19a']) } },
+      { label: '烧了账本，一笔勾销', hint: '精神 -1', risk: 'safe',
+        success: { text: '你一把火把账本烧了。灰落进火盆里，那些名字呼气就散了。账房看着火没拦，只是又把另一本册子从袖子里抽了出来。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bbs20', title: '债主', tag: '命线', weight: 1, regions: ['cave'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '债主来了，是个瘸了一条腿的走私头子。他不吵不闹，只把一沓借据摊在石桌上，一张一张推到你面前。\n“我不逼你，”他说，“你自己看着办。”',
+    choices: [
+      { label: '把账摊开，一笔一笔算给他听', hint: '精神 +2 · 洞穴声望 +2', risk: 'safe',
+        success: { text: '你不躲，把每张借据的来龙去脉摊开讲了一遍，哪笔该还，哪笔早就两清。讲到最后一页，债主笑了：“是个明白人。”他把借据收走，一瘸一拐地走了。', fx: fx({ mind: 2 }, {}, { here: 2 }, ['bt_bbs20a']) } },
+      { label: '连夜从后洞溜走', hint: '体力 +1 · 洞穴声望 -2', risk: 'safe',
+        success: { text: '你趁着夜色从后洞溜了出去，靴子踩得碎石直响。这话道上有话：账可以赖，人不能赖。你走得比谁都快。', fx: fx({ stamina: 1 }, {}, { here: -2 }, []) } }
+    ]
+  },
+  {
+    id: 'bbs21', title: '最后一笔', tag: '命线', weight: 1, regions: ['cave'], classes: ['boss'], storyOnly: true, beat: true,
+    desc: '走完这一路，你手里的钱又攒到了一些。有人劝你：该收手了，拿这些钱买条船，当个真正的船主。\n也有人劝你：你还差最后一步，才能把那些人的名字，从账本里划掉。',
+    choices: [
+      { label: '把钱全投进船队，替岛上的人跑一趟粮', hint: '钱 -80 · 精神 +2 · 洞穴声望 +4', risk: 'cost', cost: { money: 80 },
+        success: { text: '你把钱押进了船队，只留一张船票。这趟买卖算下来是亏的，可你算的是另一本账：那船上载的粮，够几十户人家过冬。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bbs21a']) } },
+      { label: '收好钱，谁的账也不欠', hint: '精神 +1', risk: 'safe',
+        success: { text: '你把钱仔细收好，层层裹进防水布。这钱干干净净，谁也不欠。你摸着它，心想这辈子头一回，睡觉不必留着一只眼睛。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+
+  /* ============================================================
+   *  小偷 · 一双手的归处
+   * ============================================================ */
+  /* 第 1 章 · 洞穴 · 另一双手（第 1～3 天） */
+  {
+    id: 'bth1', title: '石缝里的箱子', tag: '命线', weight: 1, regions: ['cave'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '你醒在洞口的石缝里，手先摸向口袋——空的。石缝里卡着一只锁得很好的箱子，锁头锃亮，像主人每天擦。\n这种锁，你闭着眼都能开。可这箱子从哪来，为什么偏偏在你手边？',
+    choices: [
+      { label: '先不撬，看看锁上是谁的记号', hint: '精神 +1 · 洞穴声望 +2', risk: 'safe',
+        success: { text: '你凑近了看，锁上一道极浅的刻痕，是个只有道上人才认得的记号——同行留的。你忽然明白，这箱子不是给你开，是留给你看的。', fx: fx({ mind: 1 }, {}, { here: 2 }, ['bt_bth1a']) } },
+      { label: '直接撬开，管他谁的东西', hint: '食物 +2 · 钱 +20', risk: 'safe',
+        success: { text: '你三两下撬开，里面是些干粮和几枚零钱。你塞进怀里，心里有点空：这么容易，反而不像给贼准备的。', fx: fx({}, { food: 2 }, {}, [], 20) } }
+    ]
+  },
+  {
+    id: 'bth2', title: '另一双手的记号', tag: '命线', weight: 1, regions: ['cave'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '顺着锁上的记号，你在洞里找到一处被石板挡住的暗格。暗格里放着别人的东西：一包烟、一张全家照、一小袋盐。\n这些东西不值钱，却显然是有人拼了命藏起来的。',
+    choices: [
+      { label: '照着记号找到主人，把东西还回去', hint: '精神 +2 · 洞穴声望 +3', risk: 'safe',
+        success: { text: '你抱着这些东西在洞里找了一整天，最后交到一个独眼女人手里。她没道谢，只把那张全家照塞回你手心：“这张，替我扔进海里。”你没扔。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bth2a']) } },
+      { label: '顺手收下，反正没人看见', hint: '钱 +50 · 精神 -1', risk: 'safe',
+        success: { text: '你把东西收进怀里，石板推回去。走出几步，你回头看了一眼那处暗格——它安静得像是在替你守着什么见不得人的事。', fx: fx({ mind: -1 }, {}, {}, [], 50) } }
+    ]
+  },
+  {
+    id: 'bth3', title: '洞口的白蘑菇', tag: '命线', weight: 1, regions: ['cave'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '洞口长着一圈白蘑菇，一个男人靠坐在旁边，脸色灰败。他说他吃了不该吃的，走不动了，求你分他一口水。\n他的脚边，扔着一只鼓鼓囊囊的钱袋。',
+    choices: [
+      { label: '分他一半水和口粮，守住那只钱袋', hint: '食物 -1 · 淡水 -1 · 精神 +2 · 洞穴声望 +4', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你把水和干粮分给他，又默默守了一夜。他的钱袋你一次没碰。天亮时他能走了，站起来对你鞠了一躬，说这世上竟然还有人。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bth3a']) } },
+      { label: '绕开他走，别沾这趟浑水', hint: '体力 +1', risk: 'safe',
+        success: { text: '你绕开那圈蘑菇快步走了。走出很远，回头看，洞口那一点人影还在。你摸了摸自己的口袋，脚步更快了。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  /* 第 2 章 · 城市 · 换个名字（第 4～6 天） */
+  {
+    id: 'bth4', title: '一沓证件', tag: '命线', weight: 1, regions: ['city'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '废墟的邮局里散落着一沓证件，主人大概再也用不上了。凭这些纸，你随时可以变成另一个名字、另一个人。\n难的是，变成谁，去哪儿。',
+    choices: [
+      { label: '把证件送回最近的登记处，物归原主', hint: '精神 +2 · 城市声望 +3', risk: 'safe',
+        success: { text: '你抱着那沓证件走了两个街区，交到一个还在办公的旧窗口里。登记员翻了翻，忽然抬头看你：“你这样的人，现在不多了。”', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bth4a']) } },
+      { label: '挑一张像自己的，换个身份', hint: '隐蔽 +1', risk: 'safe',
+        success: { text: '你挑了一张脸差不多、名字好记的，揣进贴身的口袋。有了它，你随时能从那扇门里，以另一个人的样子走出去。', fx: fx({ stealth: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bth5', title: '小巷里的孩子', tag: '命线', weight: 1, regions: ['city'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '一群孩子堵在小巷里，手法生疏，却足够机灵。领头的认出了你手上的老茧，说想跟你学两招。\n“学会了，”他说，“我们就饿不死了。”',
+    choices: [
+      { label: '教他们怎么不偷也能活', hint: '精神 +2 · 城市声望 +3', risk: 'safe',
+        success: { text: '你不教他们开锁，带他们去捡能卖钱的东西，教他们怎么跟人开口换吃的。第三天，领头的孩子跑来跟你说，他今天没偷，也吃饱了。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bth5a']) } },
+      { label: '收他们当帮手，分一笔钱', hint: '钱 +40 · 食物 +2 · 城市声望 -1', risk: 'safe',
+        success: { text: '你把活分下去，孩子们干得又快又好。晚上分钱时他们笑得灿烂，你却想起自己当年也是这么笑着，把第一次偷的东西交出去。', fx: fx({}, { food: 2 }, { here: -1 }, [], 40) } }
+    ]
+  },
+  {
+    id: 'bth6', title: '通缉令', tag: '命线', weight: 1, regions: ['city'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '城墙上贴着一张画着你脸的通缉令，画得不太像，只有那双眼睛有几分神似。\n围着看的人议论，说这人专偷富户。你站在人群后面，手插在口袋里，摸到了那把开锁器。',
+    choices: [
+      { label: '把它揭下来，撕个粉碎', hint: '精神 +2', risk: 'safe',
+        success: { text: '你趁没人注意，一把揭下通缉令，撕成碎片扔进了风里。碎片打着旋儿飘远，像一群终于自由了的白鸟。', fx: fx({ mind: 2 }, {}, {}, ['bt_bth6a']) } },
+      { label: '留着它，提醒自己别忘', hint: '精神 +1 · 隐蔽 +1', risk: 'safe',
+        success: { text: '你等人都散了，把通缉令悄悄揭下来，折好塞进怀里。它不重，却像一块小石头，硌着你的胸口。', fx: fx({ mind: 1 }, { stealth: 1 }, {}, []) } }
+    ]
+  },
+  /* 第 3 章 · 大海 · 漂来的锁（第 7～8 天） */
+  {
+    id: 'bth7', title: '漂来的箱子', tag: '命线', weight: 1, regions: ['sea'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '海面上漂来一只箱子，锁着，还拴着一截断了的绳。不远处，一具尸体半沉在水里。\n箱子里装的是什么不知道，可这个人拼了命也没放手的东西，不会太轻。',
+    choices: [
+      { label: '先把人捞上来，再去找他的家人', hint: '精神 +2 · 大海声望 +3', risk: 'safe',
+        success: { text: '你把尸体拖上岸，在箱子上找主人的信息，一路问到了渔村。失主是个老妇人，她抱着箱子哭了很久，打开来只有几件旧衣服。她说：“我男人，到死都想着把这些带回家。”', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bth7a']) } },
+      { label: '撬开箱子，里面的东西归你', hint: '钱 +80 · 精神 -1', risk: 'safe',
+        success: { text: '你三两下撬开锁，里面的钱够你走很远的路。漂在水里的那个人，你没再看第二眼。', fx: fx({ mind: -1 }, {}, {}, [], 80) } }
+    ]
+  },
+  {
+    id: 'bth8', title: '海上的锁', tag: '命线', weight: 1, regions: ['sea'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '沙滩上搁着一只上了锁的铁匣，锁做得很讲究，没有钥匙孔——只能砸。周围的渔民说，这是从沉船里冲上来的。\n砸开它，要花一整天，也可能什么也没有。',
+    choices: [
+      { label: '花一整天把它砸开，只为里面那封信', hint: '体力 -1 · 精神 +2 · 旧书 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你叮叮当当砸了一天，匣子里只有一封没寄出的信。信上写着一个人的名字，说等风停了就回家。你把信收好，想着哪天替它走完这一程。', fx: fx({ mind: 2 }, { book: 1 }, {}, ['bt_bth8a']) } },
+      { label: '扔回海里，不是你的东西', hint: '精神 +1', risk: 'safe',
+        success: { text: '你把铁匣推回浪里，看着它起起落落，慢慢沉下去。你拍拍手上的沙，转身走了。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  /* 第 4 章 · 沙漠 · 沙下的一扇门（第 9～11 天） */
+  {
+    id: 'bth9', title: '沙下的一扇门', tag: '命线', weight: 1, regions: ['desert'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '沙丘被风掀开一角，露出一扇石门，门上刻着密密麻麻的字，被沙磨得只剩几道。\n门缝很细，你拿一根细铁丝就能探进去。可那些字，像是有人特意留在门前，给后来的人看的。',
+    choices: [
+      { label: '先把沙清干净，看清门上的字', hint: '体力 -1 · 精神 +2 · 沙漠声望 +3', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你清了一整天的沙，字渐渐露出来，是一句劝告：留下名字的人，都被记住了；带走东西的人，都被忘了。你在门前站了很久。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bth9a']) } },
+      { label: '直接找缝撬开，字有什么好看的', hint: '铁片 +2', risk: 'safe',
+        success: { text: '你把铁丝探进门缝，摸索着，撬开了。门后一片漆黑，迎面一股陈年的味道。你侧身挤了进去。', fx: fx({}, { metal: 2 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bth10', title: '守门人', tag: '命线', weight: 1, regions: ['desert'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '门后坐着一个守陵的老人，瘦得只剩一把骨头，眼睛却还亮。他说这扇门他守了一辈子，守的是里面一个人，不是里面的东西。\n“你要进去，”他说，“先告诉我，你来找什么。”',
+    choices: [
+      { label: '跟他讲清来意，站着等他让路', hint: '精神 +2 · 沙漠声望 +4', risk: 'safe',
+        success: { text: '你老老实实说了，说你想看看里面，也想弄明白自己这双手到底该拿什么。老人听了很久，慢慢挪开身子：“进去吧。看完了，替我关好门。”', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bth10a']) } },
+      { label: '趁他打瞌睡溜进去', hint: '钱 +60 · 沙漠声望 -2', risk: 'safe',
+        success: { text: '你等老人的呼吸慢下来，猫着腰溜进了门。里面确实有东西，可你出来时，老人睁着眼坐在门口，一句话也没说，比骂你还难受。', fx: fx({}, {}, { here: -2 }, [], 60) } }
+    ]
+  },
+  {
+    id: 'bth11', title: '门后的东西', tag: '命线', weight: 1, regions: ['desert'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '门后是一间不大的石室，石台上摆着陪葬的器物，金子、珠子、一把没锈的刀。角落里还刻着一行字：愿你带走的是够用的，不是所有的。\n你蹲在石室中央，手停在半空。',
+    choices: [
+      { label: '只拿够活命的，剩下的放回原处', hint: '食物 +2 · 钱 +40 · 精神 +2', risk: 'safe',
+        success: { text: '你拿了够吃几天的粮和一点零钱，把金珠一颗颗放回石台，摆正。出门时，你把门轻轻带上，像替人盖上一床被。', fx: fx({ mind: 2 }, { food: 2 }, {}, ['bt_bth11a'], 40) } },
+      { label: '全都搬走，来都来了', hint: '钱 +150 · 精神 -1', risk: 'safe',
+        success: { text: '你把石室搬了个空，连那把刀都没落下。沉甸甸走出沙漠时，你数了好几遍金珠，越数越没滋味。', fx: fx({ mind: -1 }, {}, {}, [], 150) } }
+    ]
+  },
+  /* 第 5 章 · 山川 · 老锁匠（第 12～13 天） */
+  {
+    id: 'bth12', title: '老锁匠', tag: '命线', weight: 1, regions: ['mountain'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '山腰的破屋里住着教你这双手的老人。他如今手抖得做不了活，屋里挂满做了一半的锁。\n他看见你，先笑了，然后看见你的手，笑意淡下去：“你偷东西了。”',
+    choices: [
+      { label: '跪下认错，把偷的第一把锁还给他', hint: '精神 +2 · 山川声望 +4', risk: 'safe',
+        success: { text: '你跪下，把一直带在身上的那把锁——你偷的第一样东西——放回他手里。老人摸着锁看了很久，叹了口气：“锁是锁门的，不是锁心的。你总算还记得回来。”', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bth12a']) } },
+      { label: '装作不认识，转身就走', hint: '精神 -1 · 开锁器 +1', risk: 'safe',
+        success: { text: '你没认他，快步出了门。走到山路转弯处，听见身后有锤子一下一下敲，敲得很慢，像是敲给你听的。', fx: fx({ mind: -1 }, { lockpick: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bth13', title: '最后一把锁', tag: '命线', weight: 1, regions: ['mountain'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '老人从柜子里摸出一把小锁，说这是他这辈子做的最后一把锁，里面刻着他老伴的名字。“我打不开了，”他说，“手抖。”\n锁就放在桌上，等你。这一刻，开锁是为了看清，不是为了拿走。',
+    choices: [
+      { label: '陪他一起开，一开开到天亮', hint: '体力 -1 · 精神 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你握着老人的手，一把一把试，断了好几根铁丝。天快亮时，锁“咔”一声开了，里面果然刻着一个名字。老人把锁和名字都塞给你：“替我记得。”', fx: fx({ mind: 2 }, {}, {}, ['bt_bth13a']) } },
+      { label: '记下这锁的机关，以后自己用', hint: '开锁器 +1 · 精神 +1', risk: 'safe',
+        success: { text: '你把锁的机关摸得一清二楚，记住了。老人看着你的手，没说什么，只把锁轻轻收了回去，像收回一件再也用不上的旧东西。', fx: fx({ mind: 1 }, { lockpick: 1 }, {}, []) } }
+    ]
+  },
+  /* 第 6 章 · 孤岛 · 还给海（第 14～16 天） */
+  {
+    id: 'bth14', title: '骨龛', tag: '命线', weight: 1, regions: ['island'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '岛上的部落有一座骨龛，供着他们认为最重要的东西。龛上留着一个小小的空位——那是被人偷走的东西，空缺了很多年。\n你兜里的圣物，贴在腿上，忽然有点发烫。',
+    choices: [
+      { label: '把圣物放回骨龛的空位里', hint: '圣物 -1 · 精神 +2 · 孤岛声望 +4', risk: 'cost', req: { items: { relic: 1 } }, cost: { items: { relic: 1 } },
+        success: { text: '你走过去，把圣物安回那个空位。部落的人齐齐安静下来。首领盯着你看了很久，说了一句你听不懂的话，但你明白，那是在说你被原谅了。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bth14a']) } },
+      { label: '留着，还没到时候', hint: '精神 +1', risk: 'safe',
+        success: { text: '你把手从兜里抽出来，退回了人群。圣物还在你身上，那份烫，也跟着留着。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bth15', title: '潮前的祭', tag: '命线', weight: 1, regions: ['island'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '退潮只剩半刻钟，部落要在礁石缝里开祭龛。锁的老了，钥匙早丢，眼看潮水就要涨回来。\n首领听说你会开锁，把一把细铁丝递到你手里。',
+    choices: [
+      { label: '用偷来的手艺帮他们开祭龛', hint: '精神 +2 · 孤岛声望 +3 · 食物 +2', risk: 'safe',
+        success: { text: '你蹲在礁石缝里，三下两下开了锁。潮水刚要漫上来，祭龛里的东西稳稳抬了出来。首领拍着你的肩，第一次没问你会不会偷。', fx: fx({ mind: 2 }, { food: 2 }, { here: 3 }, ['bt_bth15a']) } },
+      { label: '袖手旁观，这不是你的活', hint: '体力 +1', risk: 'safe',
+        success: { text: '你站在一边看他们手忙脚乱，最后潮水涌来，祭龛只救出了一半。首领拍了拍身上的水，看你的眼神，客气里有了点别的。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bth16', title: '海浪里的手', tag: '命线', weight: 1, regions: ['island'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '海边传来哭喊。一个孩子被暗流卷了出去，他娘在浅水里扑腾，够不着。\n你会水，可你也清楚，一条腿抽筋，这条命多半也就交代在这片海里了。',
+    choices: [
+      { label: '跳下去，把孩子拖回来', hint: '健康 -1 · 体力 -2 · 精神 +2 · 孤岛声望 +5', risk: 'cost', cost: { stats: { health: 1 } },
+        success: { text: '你一头扎进浪里，把孩子死死夹在胳膊下往回游。浪一次次把你压下去，你又冒出来。上岸时你趴在沙里咳了很久，孩子的娘抱着你哭。', fx: fx({ mind: 2 }, {}, { here: 5 }, ['bt_bth16a']) } },
+      { label: '大声喊人来救', hint: '精神 +1', risk: 'safe',
+        success: { text: '你招呼了会水的渔民，几个人合力把孩子捞了上来。你没下水，站在岸上看着，长出一口气。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  /* 第 7 章 · 荒野 · 替人守夜（第 17～18 天） */
+  {
+    id: 'bth17', title: '夜里的营地', tag: '命线', weight: 1, regions: ['wilderness'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '夜里你借宿在一片逃难者的营地。后半夜，你听见有人轻手轻脚摸到了别人的包袱边——那不是你。\n月光下，你认出那姿势，跟自己从前一模一样。',
+    choices: [
+      { label: '抓住他，却放他走', hint: '精神 +2 · 荒野声望 +4', risk: 'safe',
+        success: { text: '你按住他的手腕，他吓得不敢出声。你看清他兜里那半块面包，松了手，塞给他一把干粮：“手脚干净点，日子才能长。”他愣了愣，点点头，跑了。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bth17a']) } },
+      { label: '把东西拿回来，不声张', hint: '食物 +2 · 钱 +20', risk: 'safe',
+        success: { text: '你等那人走了，把被偷的东西悄悄放回原主包袱里。第二天整个营地都在传“有贼”，你低头喝粥，没说话。', fx: fx({}, { food: 2 }, {}, [], 20) } }
+    ]
+  },
+  {
+    id: 'bth18', title: '守到天亮', tag: '命线', weight: 1, regions: ['wilderness'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '营地缺一个守夜的人，可没人愿意信一个来历不明的外人。最后他们还是把这份活交给你了——反正丢了东西，认你是贼。\n这一夜很长，火快灭了。',
+    choices: [
+      { label: '守完一整夜，谁也没丢东西', hint: '健康 -1 · 精神 +2 · 荒野声望 +3', risk: 'cost', cost: { stats: { health: 1 } },
+        success: { text: '你抱着膝盖坐了一夜，给火堆添了三次柴。天亮时，营地里一件东西没少。有人递给你一碗热汤，第一次叫你“兄弟”。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bth18a']) } },
+      { label: '打个盹，反正天亮还早', hint: '体力 +1', risk: 'safe',
+        success: { text: '你靠着树打了个盹，醒来时火边少了一床旧毯子。没人问你，可大家的眼神，还是让你有点坐不住。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  /* 第 8 章 · 丛林 · 一只手（第 19～21 天） */
+  {
+    id: 'bth19', title: '一只手的守庙人', tag: '命线', weight: 1, regions: ['jungle'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '林子深处的庙门口坐着一个守庙人，只剩一只手。他用唯一的手在修庙门，门板歪着，关不严。\n他抬头看你，忽然说：“你这双手，看着就闲不住。”',
+    choices: [
+      { label: '帮他修庙门，把门板扶正', hint: '体力 -1 · 精神 +1 · 丛林声望 +3', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你扶着门板，他单手递给你木楔，两个人凑合着把门修好了。关上时严丝合缝，他笑起来，眼角的褶子比庙龄还深。', fx: fx({ mind: 1 }, {}, { here: 3 }, ['bt_bth19a']) } },
+      { label: '问他那只手怎么没的', hint: '精神 +1 · 草药 +1', risk: 'safe',
+        success: { text: '他说年轻时也偷过东西，被逮住剁了一只手。他说完笑了笑，从怀里摸出把草药递给你：“手没了，话还在。多听一句，少走一步。”', fx: fx({ mind: 1 }, { herb: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bth20', title: '双手的考验', tag: '命线', weight: 1, regions: ['jungle'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '守庙人要你在庙里待一整夜，什么也不许碰。庙里供着的东西很值钱，烛光够亮，足够看清每一件。\n“待得住，”他说，“这庙才肯认你。”',
+    choices: [
+      { label: '在庙里坐一整夜，什么也不拿', hint: '精神 +2 · 丛林声望 +4', risk: 'safe',
+        success: { text: '你坐着，看烛火一寸寸烧短。手好几次摸向那些东西，又收回来。天亮时，守庙人推门进来，看了看原封不动的供台，说：“这庙认你了。”', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bth20a']) } },
+      { label: '顺手带走一个供果路上吃', hint: '食物 +2 · 精神 -1', risk: 'safe',
+        success: { text: '你偷了个供果，咬了一口，甜得很。天亮时守庙人照常开门，没看少了什么，只是再没提“认庙”的话。', fx: fx({ mind: -1 }, { food: 2 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bth21', title: '收手', tag: '命线', weight: 1, regions: ['jungle'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '明天就是最后一天。你坐在庙后，把那把跟了你二十年的开锁器拿出来，在手里翻来覆去。\n它的每一道磨损你都认得，就像认得自己掌心那道疤。',
+    choices: [
+      { label: '把开锁器埋进土里，从此收手', hint: '开锁器 -1 · 精神 +2', risk: 'cost', req: { items: { lockpick: 1 } }, cost: { items: { lockpick: 1 } },
+        success: { text: '你在庙后挖了个浅坑，把开锁器放进去，一捧一捧把土盖回去。埋完你拍了拍手上的泥，忽然发现两只手空落落的，却很轻。', fx: fx({ mind: 2 }, {}, {}, ['bt_bth21a']) } },
+      { label: '留着开锁器，也留着后路', hint: '精神 +1 · 体力 +1', risk: 'safe',
+        success: { text: '你把它擦干净，收回贴身的口袋。有些路，总得留一条后路，哪怕这辈子都用不上。', fx: fx({ mind: 1, stamina: 1 }, {}, {}, []) } }
+    ]
+  }
+,
+  /* ============================================================
+   *  炊事兵 · 锅往哪儿抬
+   * ============================================================ */
+  /* 第 1 章 · 荒野 · 第一锅粥（第 1～3 天） */
+  {
+    id: 'bck1', title: '他们叫你班长', tag: '命线', weight: 1, regions: ['wilderness'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '你醒在荒野的废弃营地里，手里还握着半截锅铲。三顶帐篷外站着几个人，都看着你，等你开口。\n他们叫你“班长”。你摸着脸上的疤，知道他们认错了人——可他们真的很饿。',
+    choices: [
+      { label: '先架锅，给他们煮一锅粥', hint: '食物 -2 · 精神 +2 · 荒野声望 +3', risk: 'cost', req: { items: { food: 2 } }, cost: { items: { food: 2 } },
+        success: { text: '你一句话没说，升火、淘米、下锅。粥香飘起来时，几个人围过来，眼里的慌劲儿慢慢平了。有人小声说：“班长，你手艺没丢。”你没纠正。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bck1a']) } },
+      { label: '说认错人了，扛着锅自己走', hint: '体力 +1', risk: 'safe',
+        success: { text: '你说认错人了，把锅铲别在腰上就走。走出很远，还能感觉到那几道目光钉在背上，又饿又不敢追。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bck2', title: '一口冷锅', tag: '命线', weight: 1, regions: ['wilderness'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '火石打湿了，灶膛里只有冷灰。几个人抱着腿坐在锅边，谁也不说话，眼睛却都往锅盖上瞟。\n你手里那半截锅铲，敲石头能敲出火星来，可你得敲很久。',
+    choices: [
+      { label: '用半截锅铲敲石取火，敲到火星落下来', hint: '体力 -1 · 火种 +1 · 精神 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你蹲在灶前一下一下地敲，手背崩出了血。第一颗火星落进引火的草里时，几个人同时“嗬”了一声，像看见什么了不起的东西。', fx: fx({ mind: 1 }, { fire: 1 }, {}, ['bt_bck2a']) } },
+      { label: '去四周捡现成的干柴', hint: '木料 +1', risk: 'safe',
+        success: { text: '你在营地外转了一圈，抱回一小捆干柴，还在柴堆底下翻出一块没烧透的炭。重新生火虽然慢，锅总算热起来了。', fx: fx({}, { wood: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bck3', title: '分粥', tag: '命线', weight: 1, regions: ['wilderness'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '一锅粥煮好了，稀得能照见人影。几个人端着碗围上来，眼睛都盯着锅里最后那点稠的。\n你手里握着勺子，知道自己这一勺怎么舀，别人就怎么活。',
+    choices: [
+      { label: '每人一样多，自己最后舀', hint: '食物 -1 · 精神 +2 · 荒野声望 +4', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你一碗一碗舀平，最后轮到自己，锅里只剩一层米汤。你端起来喝了，抬头看见几双眼睛都在看你，看你把空碗放下，笑了笑。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bck3a']) } },
+      { label: '多给自己留一勺稠的', hint: '食物 +1 · 精神 -1', risk: 'safe',
+        success: { text: '你给自己舀了最稠的一勺，吃完抹抹嘴。没人说什么，可那天晚上，没人再叫你“班长”。', fx: fx({ mind: -1 }, { food: 1 }, {}, []) } }
+    ]
+  },
+  /* 第 2 章 · 城市 · 进城的锅（第 4～5 天） */
+  {
+    id: 'bck4', title: '城里的粥棚', tag: '命线', weight: 1, regions: ['city'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '你背着锅进了城，在废墟边支起一个粥棚。来的人越来越多，锅却只有一口。\n有人劝你：把队排好，先给自己人盛，外人给半碗就行。',
+    choices: [
+      { label: '把锅抬到路口，谁都给一碗', hint: '食物 -2 · 精神 +2 · 城市声望 +4', risk: 'cost', req: { items: { food: 2 } }, cost: { items: { food: 2 } },
+        success: { text: '你把粥棚挪到了最热闹的路口，不论谁来了都给一勺。粥很快见底，可排队的人没有一个插队，有人还帮着你招呼后面的。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bck4a']) } },
+      { label: '只给本子上的自己人', hint: '钱 +30', risk: 'safe',
+        success: { text: '你按本子上的名字盛粥，外人排到一半就被劝走了。那晚你多收了些钱，锅里的粥却剩了不少，没人愿意多吃一口。', fx: fx({}, {}, {}, [], 30) } }
+    ]
+  },
+  {
+    id: 'bck5', title: '偷食的孩子', tag: '命线', weight: 1, regions: ['city'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '粥棚快收摊时，你看见一个孩子从灶边摸走了一块饼。他瘦得只剩一双眼睛，跑起来两条腿直打颤。\n你手里的勺子还举着，粥还剩小半锅。',
+    choices: [
+      { label: '装作没看见，多给他盛一勺', hint: '食物 -1 · 精神 +2 · 城市声望 +3', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你背过身去，假装擦锅，等他跑远了，才把那小半锅粥盛进碗里，放在他常蹲的墙角。第二天早上，碗是空的。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bck5a']) } },
+      { label: '抓住他，把东西找回来', hint: '食物 +1', risk: 'safe',
+        success: { text: '你一把揪住他的后领，把饼夺了回来。孩子没哭，只是抬头看你，那眼神让你手里的饼突然变得很难咽下去。', fx: fx({}, { food: 1 }, {}, []) } }
+    ]
+  },
+  /* 第 3 章 · 山川 · 矿工的那口锅（第 6～8 天） */
+  {
+    id: 'bck6', title: '矿工排队', tag: '命线', weight: 1, regions: ['mountain'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '你在矿口的灶台上架起锅，下工的矿工排成长队，一个个黑得像从煤堆里扒出来。\n粮只够煮今天的。你把勺子往上抬一点，还是往下压一点，全看心。',
+    choices: [
+      { label: '每一碗都盛满，粮不够就添水', hint: '食物 -2 · 精神 +2 · 山川声望 +3', risk: 'cost', req: { items: { food: 2 } }, cost: { items: { food: 2 } },
+        success: { text: '你把每一碗都盛得冒尖，粮不够就往锅里再添水，最后连米汤都算上。矿工们吃得满头大汗，有人抹着嘴角说，这是塌方后头一顿像样的饭。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bck6a']) } },
+      { label: '煮稀一点，能多撑几天', hint: '食物 +1', risk: 'safe',
+        success: { text: '你把粥煮得很稀，多撑了两天。矿工们没说啥，一碗接一碗地喝，只是喝完，看了看空锅，又看了看你。', fx: fx({}, { food: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bck7', title: '塌方送饭', tag: '命线', weight: 1, regions: ['mountain'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '东边巷道塌了，人还困在里头。救援的人一时下不去，只听见底下有人没力气地喊渴。\n你手里还端着一锅刚熬好的粥，热气腾腾。',
+    choices: [
+      { label: '提着锅钻进去，一口一口喂进去', hint: '健康 -1 · 体力 -2 · 精神 +2 · 山川声望 +5', risk: 'cost', cost: { stats: { health: 1 } },
+        success: { text: '你端着锅侧身挤过塌落的碎石，粥洒了一半。底下的人抬起头，眼睛里全是泪。你蹲下去，一口一口喂，喂到最后一碗，手抖得端不稳了。', fx: fx({ mind: 2 }, {}, { here: 5 }, ['bt_bck7a']) } },
+      { label: '在洞口等他们被救出来再盛', hint: '体力 +1', risk: 'safe',
+        success: { text: '你在洞口守着锅，粥热了一遍又一遍。人被救出来时，每人一碗，你端着碗的手，比矿工还抖。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bck8', title: '最后一碗', tag: '命线', weight: 1, regions: ['mountain'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '锅见了底，最后还剩一碗。最小的那个孩子抱着空碗站在最前面，眼巴巴看着；你自己一天没吃东西了。\n勺子就悬在半空。',
+    choices: [
+      { label: '把最后一碗给那个孩子', hint: '食物 -1 · 精神 +2 · 山川声望 +3', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你把最后一碗给孩子，他捧着碗，先舔了舔碗边，才舍得吃。旁边的老矿工低头把自己碗里的拨出一半，悄悄倒回锅里：“班长，你也吃点。”', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bck8a']) } },
+      { label: '自己吃掉，你饿得手都在抖', hint: '食物 +1 · 体力 +1', risk: 'safe',
+        success: { text: '你把最后一碗吃了，手这才不抖。孩子站了一会儿，抱着空碗慢慢走开了，背影小得像要给风刮跑。', fx: fx({}, { food: 1 }, {}, []) } }
+    ]
+  },
+  /* 第 4 章 · 孤岛 · 岛上的鼓与锅（第 9～11 天） */
+  {
+    id: 'bck9', title: '鼓声里的锅', tag: '命线', weight: 1, regions: ['island'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '岛上的部落办祭日的宴席，鼓声一响，家家把攒的好东西都端出来。管事的人给了你一口大锅，让你掌勺。\n按规矩，最好的那一份要先供上去，然后才轮到活人。',
+    choices: [
+      { label: '先把最好的供上去，再分给众人', hint: '食物 -2 · 精神 +2 · 孤岛声望 +4', risk: 'cost', req: { items: { food: 2 } }, cost: { items: { food: 2 } },
+        success: { text: '你按规矩挑出最好的一大碗，端端正正供上，剩下的才舍得下锅。部落的人看着你，眼里慢慢有了敬意——他们见过太多外来者，第一勺总是先捞给自己。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bck9a']) } },
+      { label: '自己先尝一口，看咸淡合不合', hint: '食物 +1 · 孤岛声望 -1', risk: 'safe',
+        success: { text: '你先盛了一勺尝咸淡，被管事的老人看在眼里。他没说什么，只是往后上供的时候，把你那份挪到了最远的位置。', fx: fx({}, { food: 1 }, { here: -1 }, []) } }
+    ]
+  },
+  {
+    id: 'bck10', title: '岛上能吃的东西', tag: '命线', weight: 1, regions: ['island'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '岛上的东西你大多不认识，有些吃了要命，有些是禁忌。部落的人不主动说，只冷眼看着你这个外来厨子怎么办。\n灶台上的锅已经热了。',
+    choices: [
+      { label: '跟着部落的人学哪样能吃', hint: '精神 +2 · 食物 +2 · 孤岛声望 +3', risk: 'safe',
+        success: { text: '你放下架子，一样一样问，一样一样学。学到最后，连哪种贝壳要先用海水养一夜都知道。掌事的老妇终于点头：“这锅，给你掌。”', fx: fx({ mind: 2 }, { food: 2 }, { here: 3 }, ['bt_bck10a']) } },
+      { label: '只做自己认识的那几样', hint: '食物 -1', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你只把认识的东西下了锅。饭是熟的，可岛上的人吃得很慢，像在忍着什么。', fx: fx({}, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bck11', title: '一锅给全岛', tag: '命线', weight: 1, regions: ['island'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '祭日那天全岛的人都来，一口锅根本不够分。部落说可以再借你两口，但柴火要你自己想办法。\n鼓声已经起来了，人越聚越多。',
+    choices: [
+      { label: '一个人架起三口锅，从天亮忙到天黑', hint: '体力 -2 · 精神 +2 · 孤岛声望 +5', risk: 'cost', cost: { stats: { stamina: 2 } },
+        success: { text: '你守着三口锅，添柴、撇沫、尝咸淡，忙得后背全湿。鼓声里，一口锅接一口锅见了底，每张脸上都带着油光。有个孩子举着空碗冲你笑，那一下，比什么都值。', fx: fx({ mind: 2 }, {}, { here: 5 }, ['bt_bck11a']) } },
+      { label: '只给亲近的几家盛', hint: '食物 -1 · 孤岛声望 -1', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你挑着相熟的几家先盛，远处的锅迟迟没热。鼓声敲了一夜，有些人最终饿着走了。', fx: fx({}, {}, { here: -1 }, []) } }
+    ]
+  },
+  /* 第 5 章 · 大海 · 船上最后一锅（第 12～14 天） */
+  {
+    id: 'bck12', title: '船上的灶', tag: '命线', weight: 1, regions: ['sea'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '你搭船出海，船上的灶是口老铁锅，被烟熏得发亮。船长把最后半袋米交到你手里，说这船上十几条命，靠你了。\n风向不对，这一程可能比预计的久。',
+    choices: [
+      { label: '把最后一袋米全下锅，先吃顿饱的', hint: '食物 -3 · 精神 +2 · 大海声望 +4', risk: 'cost', req: { items: { food: 3 } }, cost: { items: { food: 3 } },
+        success: { text: '你把米全倒进锅，煮了一大锅。船员吃得直咂嘴，一个个眼里又有了光。船长看着空米袋，什么也没说，只是把舵握得更紧了点。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bck12a']) } },
+      { label: '省着煮，能撑一天是一天', hint: '体力 +1', risk: 'safe',
+        success: { text: '你把米分成小份，一天一小锅。船员没说什么，只是每天喝完粥，都要舔舔碗。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bck13', title: '风浪里的饭', tag: '命线', weight: 1, regions: ['sea'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '风浪一起，船晃得站不住脚，可甲板上还有人在轮班掌舵，冻得嘴唇发紫。灶上的水刚开。\n你要不要冒着被浪卷走的险，把那锅热的送上甲板？',
+    choices: [
+      { label: '系着绳子，也要把热饭送到甲板', hint: '健康 -1 · 精神 +2 · 大海声望 +5', risk: 'cost', cost: { stats: { health: 1 } },
+        success: { text: '你腰间系了绳，一手抱锅一手扶栏，一个浪打在脸上，差点松手。人到甲板时，锅里的热汤就剩小半。掌舵的水手一口喝完，冲你喊：“有这一口，能撑到天亮！”', fx: fx({ mind: 2 }, {}, { here: 5 }, ['bt_bck13a']) } },
+      { label: '等风停了再开火', hint: '体力 +1', risk: 'safe',
+        success: { text: '你把火压小，蹲在灶边等风停。甲板上的人换了一班又一班，等热气腾腾的饭端上去时，最冷的那阵已经过去了。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bck14', title: '船长的口粮', tag: '命线', weight: 1, regions: ['sea'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '你发现船长把自己的口粮省下来锁在柜子里，说是留着到了岸再分。可舱里已经有人饿得躺下了。\n柜子的钥匙，此刻就在你手里。',
+    choices: [
+      { label: '把自己的那份让给病号，不动船长的柜子', hint: '食物 -1 · 精神 +2 · 大海声望 +3', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你把自己的那份悄悄拨进病号的碗，柜子没动。船长看在眼里，第二天开柜，把自己的那份也分了。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bck14a']) } },
+      { label: '收下船长分的那份，各人有各人的命', hint: '食物 +1', risk: 'safe',
+        success: { text: '你收下自己那份，吃得很饱。舱里躺着的那个病号，你去看了一眼，他闭上眼，像睡着了。', fx: fx({}, { food: 1 }, {}, []) } }
+    ]
+  },
+  /* 第 6 章 · 沙漠 · 沙里的最后一锅（第 15～16 天） */
+  {
+    id: 'bck15', title: '缺水', tag: '命线', weight: 1, regions: ['desert'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '沙漠里没有水，锅却是干的。几个逃难的人渴得说不出话，你从仙人掌里刮出水，勉强能熬一锅。\n苦得很，可总比没有强。孩子们先喝，还是先紧着自己？',
+    choices: [
+      { label: '用仙人掌熬出汤，先给孩子', hint: '体力 -1 · 健康 -1 · 食物 +2 · 精神 +2 · 沙漠声望 +4', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你熬了小半天，汤又苦又稠。先给孩子灌下去，他们皱着脸喝完了。等轮到你，锅底只剩一层苦渣，你刮了刮，也喝了。', fx: fx({ mind: 2 }, { food: 2 }, { here: 4 }, ['bt_bck15a']) } },
+      { label: '自己先喝，撑住了才有力气熬下一锅', hint: '食物 +1', risk: 'safe',
+        success: { text: '你先喝了一大口，苦得直皱眉，可身上确实有了力气。孩子们眼巴巴看着，你把锅盖一盖：“下一锅。”', fx: fx({}, { food: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bck16', title: '沙里的最后一锅', tag: '命线', weight: 1, regions: ['desert'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '水快见底，粮只剩一把，这一锅是这条路上最后一顿了。几个人围坐着，谁也没催，火苗舔着锅底。\n有人发烧，烧得直说胡话。',
+    choices: [
+      { label: '分给所有人，锅底刮干净', hint: '食物 -1 · 精神 +2 · 沙漠声望 +4', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你把最后一锅分下去，连锅底那层锅巴都用勺子刮进了碗里。发烧的人喝了半碗，把碗推回来，你们一人一半。天亮时，他退了烧。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bck16a']) } },
+      { label: '留一点锅底的，自己撑着赶路', hint: '食物 +1 · 精神 -1', risk: 'safe',
+        success: { text: '你把锅底那点刮进自己碗里，吃得很慢。发烧的人闭着眼，没再要。', fx: fx({ mind: -1 }, { food: 1 }, {}, []) } }
+    ]
+  },
+  /* 第 7 章 · 丛林 · 绿叶下的粥（第 17～18 天） */
+  {
+    id: 'bck17', title: '叶子当锅', tag: '命线', weight: 1, regions: ['jungle'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '林子里没有锅，只有大得能包住人的叶子。部落的人蹲在地上，用叶子包着生米和树汁吃。\n你看着他们，心里发痒：这样吃，多可惜。',
+    choices: [
+      { label: '教他们搭灶、用叶子包着煮', hint: '精神 +2 · 丛林声望 +3', risk: 'safe',
+        success: { text: '你刨了个浅坑，架上石头，教他们起火、包叶、上锅。第一锅热粥揭盖时，香气窜出去，林子里的人都围了过来。有个老妇人尝了一口，眼泪掉进了碗里。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bck17a']) } },
+      { label: '只煮自己那锅，随他们去', hint: '食物 +1', risk: 'safe',
+        success: { text: '你只管煮自己那锅，热乎乎吃完了。旁边的人还蹲着嚼生米，见你吃完，才怯生生地问：能不能借个火。', fx: fx({}, { food: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bck18', title: '树汁调味', tag: '命线', weight: 1, regions: ['jungle'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '部落的人递给你一小碗绿色的树汁，说这是他们煮粥时必放的东西，味道怪，却是他们从小吃到大的味道。\n他们看着你，等你尝。',
+    choices: [
+      { label: '尝一口，说好吃，请他们再教', hint: '精神 +2 · 食物 +1 · 丛林声望 +4', risk: 'safe',
+        success: { text: '你尝了一口，苦里带甜，像是从没吃过的东西。你说好吃，请他们教你怎么放。他们笑起来，一句一句地教，把你当自家人了。', fx: fx({ mind: 2 }, { food: 1 }, { here: 4 }, ['bt_bck18a']) } },
+      { label: '婉拒，怕吃不惯', hint: '体力 +1', risk: 'safe',
+        success: { text: '你笑着摆手，说不习惯。他们也没勉强，把树汁收了回去，只是从那天起，看你的眼神隔了一层。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  /* 第 8 章 · 洞穴 · 黑暗里的灶（第 19～21 天） */
+  {
+    id: 'bck19', title: '黑暗里的灶', tag: '命线', weight: 1, regions: ['cave'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '洞里黑，你支起一口锅，火光照亮一小圈人的脸。有些看不见的人，也在这口锅边。\n有人悄悄说：锅边总少一碗，不知道谁吃了。',
+    choices: [
+      { label: '给看不见的人也留一碗热的', hint: '食物 -1 · 精神 +2 · 洞穴声望 +4', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你每天多盛一碗，摆在锅边的暗处。第二天碗总是空的，碗底干干净净。洞里的人看你的眼神变了，说你是个会把死人喂饱的厨师。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bck19a']) } },
+      { label: '先喂饱自己人，别管那碗', hint: '食物 +1', risk: 'safe',
+        success: { text: '你没多留那碗。夜里锅边的暗处很静，静得你能听见自己的心跳，一下一下。', fx: fx({}, { food: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'bck20', title: '多出来的一碗', tag: '命线', weight: 1, regions: ['cave'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '连着好些天，你多留的那碗饭第二天都是空的。有人劝你别再留了，说不干净。\n今晚，锅边的黑暗比往常更深。',
+    choices: [
+      { label: '每天多留一碗，留到它不再来', hint: '食物 -1 · 精神 +2', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你还是多留了一碗。一天，两天，一整月。后来碗不再空了，也不再被吃——某天早上，碗边压了一片叶子，像是道别。你把叶子收进了口袋。', fx: fx({ mind: 2 }, {}, {}, ['bt_bck20a']) } },
+      { label: '不再留了，这里面的事说不清', hint: '体力 +1', risk: 'safe',
+        success: { text: '你把那碗撤了，锅边从此只有活人的热气。夜里好像安静了，可你总觉得，还有谁在黑暗里坐着，没走。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'bck21', title: '锅往哪儿抬', tag: '命线', weight: 1, regions: ['cave'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '明天就是最后一天。你坐在灶边，把这口陪了你一路的锅擦了又擦。有人问你，为什么一个从没上过前线的人，要管这么多人的肚子。\n你手里的抹布停了一下。',
+    choices: [
+      { label: '承认自己没打过仗，只会做饭，可饭救过人', hint: '精神 +2', risk: 'safe',
+        success: { text: '你说，别人认错了，你不是班长，是炊事班的。脸上这道疤是厨房里烫的。可你救的人，比很多扛过枪的都多。说完，你觉得心里那口气，终于落对了地方。', fx: fx({ mind: 2 }, {}, {}, ['bt_bck21a']) } },
+      { label: '把锅擦干净，扛回背上，不解释', hint: '精神 +1 · 体力 +1', risk: 'safe',
+        success: { text: '你什么也没说，把锅擦得能照见火光，往背上一扛。明天还有一顿饭要煮，煮给谁，明天再说。', fx: fx({ mind: 1, stamina: 1 }, {}, {}, []) } }
+    ]
+  }
+];
+EVENTS.push(...STORY_BEAT_EVENTS);
 
 </script>
 <script>
@@ -8136,8 +9238,9 @@ function m_progSyncSaved(sv) {
   const flags = Array.isArray(sv.flags) ? sv.flags : [];
   const line = sv.cls && typeof STORY_LINES !== 'undefined' ? STORY_LINES[sv.cls] : null;
   if (line) {
-    const chapters = (line.chapters || []).filter(c => !c.final);
-    const done = chapters.length > 0 && chapters.every(c => flags.indexOf('story_ch_' + c.event) !== -1);
+    const beats = (typeof storyBeatsFor === 'function') ? storyBeatsFor(sv.cls) : [];
+    const done = flags.indexOf('story_main_done') !== -1 ||
+      (beats.length > 0 && (sv.storyBeat || 0) >= beats.length);
     if (done && !p.mainDone[sv.cls]) { p.mainDone[sv.cls] = true; changed = true; }
     (line.alts || []).forEach(a => {
       const k = sv.cls + ':' + a.key;
@@ -8787,10 +9890,15 @@ function m_advanceHooks() {
 }
 function m_afterMorning() {
   if (!S || S.ended) return;
+  // 命线优先：新的一天先上演今天那一段小剧情，玩家会被带到它所在的地图
+  if (typeof startStoryBeat === 'function') startStoryBeat();
+  // 篝火特质叠在命线场景之上，选完特质仍回到今天的命线
   if (S.pendingTrait) { S.pendingTrait = false; m_openTraitChoose(); }
 }
 function m_afterIntro() {
   if (!S) return;
+  // 第一天的那一段命线先摆好，规则手册盖在上面；关掉规则就看见它
+  if (typeof startStoryBeat === 'function') startStoryBeat();
   m_openRules(true);
 }
 
@@ -8808,7 +9916,7 @@ function m_openRules(first) {
     <h3>异潮</h3>
     <p>那一直在涨、却没人说得清是什么的东西，是这里的人唯一肯给「它」的名字。别把它当成水——水不会记得谁说过要回来，又没有回来。它只是每天多一分，把看得见的东西一点点交给看不见的：路会改道，人会变脸，昨天还稳的事，今天就开始替你拿主意。潮位越高，日子越紧；帮本地人做好事、应对得当，能临时把它压下去一点，但退得永远比涨得慢。</p>
     <h3>地图与命线</h3>
-    <p>打开【地图】能看到黄色实线——那是你这条主线要走的地区；虚线是支线。走完命线，结局才算真正属于你。</p>
+    <p>【地图】上八座城用不同颜色的圆标出：金圈是这条命线要走的章节，青圈是藏着支线的地方，想去哪儿直接点，不再要求相邻。命线分 8 章、共 21 段小剧情，每天早晨自动上演一段，顺序固定、不会重复——每熬过一夜，都有一页新的故事等着你。走完命线，结局才算真正属于你。</p>
     <h3>因果与特质</h3>
     <p>你帮过、坑过的人，过些天会回来找你。第 5 / 10 / 15 天的早晨，可以在篝火边选一个特质，它从此跟着你。</p>
     <h3>苦行与结局</h3>
@@ -9022,7 +10130,7 @@ function m_showFinaleChecklist(cb) {
   m_pendingFinaleCb = cb || null;
   const home = CLASSES[S.cls].startRegion;
   const rep = S.rep[home] || 0;
-  const total = storyChapters().length;
+  const total = storyBeats().length;
   const done = storyDoneCount();
   const alts = storyAltArcs().filter(storyAltDone).map(a => a.endingTitle || a.title);
   const traitNames = (S.traits || []).map(id => (m_traitById(id) || {}).name).filter(Boolean);
@@ -9066,7 +10174,7 @@ function m_lowestStat() {
 function m_deathRecapHTML() {
   if (!S) return '';
   const cause = S.deathCause || '你没能撑过这一程。';
-  const total = storyChapters().length;
+  const total = storyBeats().length;
   const done = storyDoneCount();
   const remain = total - done;
   const low = m_lowestStat();
@@ -10097,6 +11205,7 @@ function makeState(clsId, subject) {
     visionDay: 0,
     visionRecent: [],
     classEventDay: 0,
+    storyBeat: 0,
     foodStep: 0,
     starveStep: 0,
     bizUsed: {},
@@ -10169,6 +11278,10 @@ function continueGame() {
     if (!Array.isArray(S.recentNodes)) S.recentNodes = [];
     if (typeof S.classEventDay !== 'number') S.classEventDay = 0;
     if (typeof S.starveStep !== 'number') S.starveStep = 0;
+    if (typeof S.storyBeat !== 'number') {
+      const totalBeats = (typeof storyBeatsFor === 'function') ? storyBeatsFor(S.cls).length : 0;
+      S.storyBeat = Math.max(0, Math.min((S.day || 1) - 1, totalBeats));
+    }
     if (!S.todayEvents) S.todayEvents = {};
     if (!S.openNodes) S.openNodes = snapshotOpenNodes();
     if (!hasFlag('visited_' + S.region)) addFlag('visited_' + S.region);
@@ -11166,7 +12279,9 @@ function pickChoice(c, ctx) {
     openSpecial(c.special);
     return;
   }
-  if (S.ap <= 0) { toast('行动点用完了，点击【结束今天】。'); return; }
+  const beatEv = ctx && ctx.type === 'event' ? findEventById(ctx.id) : null;
+  const isBeat = !!(beatEv && beatEv.beat);
+  if (S.ap <= 0 && !isBeat) { toast('行动点用完了，点击【结束今天】。'); return; }
   exploreFoodPaid = false;
 
   if (c.classAction) {
@@ -11185,7 +12300,7 @@ function pickChoice(c, ctx) {
 
   busy = true;
   pendingCosts = c.cost ? payCost(c.cost) : [];
-  S.ap--;
+  if (!isBeat) S.ap--;
   markNode(ctx);
   if (exhaustionTick()) { busy = false; pendingCosts = []; return; }
   addLog(`在${ctx && ctx.type === 'node' ? NODES[ctx.id].title : '遭遇中'}：${c.label}。`);
@@ -11407,45 +12522,26 @@ function resolveClassAction(ctx) {
 function openMap() {
   if (!S || S.ended) return;
   const cur = S.region;
-  const adj = neighbors(cur);
-  // 底层邻接线：只用来暗示“走得到哪儿”，不再承载剧情
-  let edgesHTML = '';
-  S.edges.forEach(([a, b]) => {
-    const pa = MAP_POS[a], pb = MAP_POS[b];
-    let cls = 'map-edge';
-    if (a === cur || b === cur) cls += ' active';
-    edgesHTML += `<line class="${cls}" x1="${pa.x}" y1="${pa.y}" x2="${pb.x}" y2="${pb.y}"/>`;
-  });
-  // 命线：金色实线沿真实邻接关系串起整条路；已走过的更亮
-  let routeHTML = '';
-  storyRouteEdges().forEach(e => {
-    const a = MAP_POS[e.a], b = MAP_POS[e.b];
-    if (!a || !b) return;
-    routeHTML += `<line class="map-route${e.walked ? ' walked' : ''}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`;
-  });
-  // 支线：青色虚线，通向最近的命线区域
-  let altHTML = '';
-  storyAltLinks().forEach(l => {
-    const a = MAP_POS[l.from], b = MAP_POS[l.to];
-    if (!a || !b) return;
-    altHTML += `<line class="map-alt-link${l.done ? ' done' : ''}" x1="${a.x}" y1="${a.y}" x2="${b.x}" y2="${b.y}"/>`;
-  });
-  // 节点：更大的圆、更清楚的区域名；角标标出“你在”“命/支/已走完”
+  // 不再画任何连线：地图由彩色圆点组成，走到哪里点哪里
+  const nx = storyNext();
   let nodesHTML = '';
   REGION_IDS.forEach(id => {
     const p = MAP_POS[id];
     const st = storyMapStatus(id);
     const cls = ['map-node'];
     if (id === cur) cls.push('current');
-    else if (adj.includes(id)) cls.push('adjacent');
-    if (st.chapter) cls.push('on-route');
-    if (st.alt) cls.push('on-alt');
-    if (st.pendCh && storyNext() === st.pendCh) cls.push('story-goal');
+    if (st.chapter) cls.push('story-main');
+    if (st.alt) cls.push('story-alt');
+    if (st.pendCh && nx && nx.chapter === st.pendCh) cls.push('story-goal');
     if (st.done) cls.push('story-done');
+    const altRing = st.alt
+      ? `<circle class="map-alt-ring${st.pendAlt ? '' : ' done'}" cx="${p.x}" cy="${p.y}" r="46" pointer-events="none"></circle>`
+      : '';
     const curTag = id === cur
-      ? `<g class="map-cur-tag" pointer-events="none"><rect x="${p.x - 18}" y="${p.y - 56}" width="36" height="22" rx="7"></rect><text x="${p.x}" y="${p.y - 40}">你在</text></g>`
+      ? `<g class="map-cur-tag" pointer-events="none"><rect x="${p.x - 18}" y="${p.y - 72}" width="36" height="22" rx="7"></rect><text x="${p.x}" y="${p.y - 56}">你在</text></g>`
       : '';
     nodesHTML += `<g class="${cls.join(' ')}" onclick="mapTravel('${id}')">
+      ${altRing}
       <circle cx="${p.x}" cy="${p.y}" r="36"></circle>
       <text x="${p.x}" y="${p.y + 5}" class="map-node-name">${REGIONS[id].name}</text>
       ${storyMapBadgeSVG(id)}
@@ -11453,7 +12549,7 @@ function openMap() {
       ${curTag}
     </g>`;
   });
-  const svg = `<div class="map-wrap"><svg class="map-svg" viewBox="0 0 760 560" width="100%">${edgesHTML}${altHTML}${routeHTML}${nodesHTML}</svg></div>`;
+  const svg = `<div class="map-wrap"><svg class="map-svg" viewBox="0 0 760 560" width="100%">${nodesHTML}</svg></div>`;
   const cards = REGIONS[cur].nodes.map(nid => {
     const n = NODES[nid];
     let state = '可探索';
@@ -11465,26 +12561,21 @@ function openMap() {
     return `<div class="${cls}"${click}><div class="nc-name">${n.title}</div><div class="nc-sub">${n.sub || ''} · ${state}</div></div>`;
   }).join('');
   const curRep = S.rep[cur] || 0;
-  const gateNote = curRep >= 60
-    ? ' · 已「熟络」：相邻区域会在探索中递来邀请'
-    : curRep >= 40 ? '' : ' · 声望未到「熟悉」，暂时走不出去';
-  const nx = storyNext();
-  const nxDist = nx ? storyDistance(nx.region) : null;
   const storyTravel = nx
-    ? `<div class="travel-story">命线下一站「${REGIONS[nx.region].name}」${nxDist === 0 ? ' · 你就在这里，去探索' : nxDist !== null ? ` · 约 ${nxDist} 步` : ''}${S.day >= nx.day ? ' · 现在就能走' : ` · 第 ${nx.day} 天起`}。沿命线走，声望不够时它会替你让路。</div>`
-    : '';
+    ? `<div class="travel-story">命线下一章「${nx.chapter.label}」在「${REGIONS[nx.region].name}」${S.day >= nx.day ? ' · 今天早晨就会开始' : ` · 第 ${nx.day} 天起`}。地图不再要求相邻，任一城都可直接前往。</div>`
+    : `<div class="travel-story">二十一段命线都走完了。回到「${REGIONS[storyFinalChapter().region].name}」，等第 ${TOTAL_DAYS} 夜的终局。</div>`;
   const tideNow = S.tide || 0, tideNowT = tideTier(tideNow);
   const tideWarn = tideNowT.key === 'flood'
     ? ' · 低处已经待不住人了'
     : tideNowT.key === 'overflow' ? ' · 今夜没有营地，健康会被潮气啃掉' : '';
   const body = `${svg}
-    <div class="map-legend"><span><i class="lg-route"></i>命线路线</span><span><i class="lg-alt"></i>支线</span><span><i class="lg-done"></i>剧情已走完</span><span><i class="lg-letter"></i>未寄出的信</span><span><i class="lg-cur"></i>你在这里</span></div>
+    <div class="map-legend"><span><i class="lg-main"></i>命线章</span><span><i class="lg-alt"></i>支线</span><span><i class="lg-done"></i>剧情已走完</span><span><i class="lg-letter"></i>未寄出的信</span><span><i class="lg-cur"></i>你在这里</span></div>
     <div class="travel-tide" onclick="explainTide()">异潮 ${tideNow} · ${tideNowT.label}${tideWarn}<i>看详情 →</i></div>
     ${m_letterMapRow(cur)}
     ${storyMapPanel()}
     <h3>${REGIONS[cur].name} · 可探索地点</h3>
     <div class="region-nodes">${cards}</div>
-    <div class="travel-row"><span>跨区域：本地声望需 ≥ 40「熟悉」，每次 1 行动点（剩余 ${S.ap}）${gateNote}</span><span>当前「${REGIONS[cur].name}」：${repTier(curRep)}（${curRep}）</span></div>
+    <div class="travel-row"><span>跨区域：任意前往，不再要求相邻，每次 1 行动点（剩余 ${S.ap}）</span><span>当前「${REGIONS[cur].name}」：${repTier(curRep)}（${curRep}）</span></div>
     ${storyTravel}`;
   openModal(modalHead('地图', '八域图', `第 ${S.day} 天 · 当前：${REGIONS[cur].name}`) + body, { wide: true });
 }
@@ -11505,12 +12596,6 @@ function selectNode(nid) {
 function mapTravel(id) {
   if (!S || S.ended || S.combat) return;
   if (id === S.region) { toast('你已经在这片区域了。'); return; }
-  if (!neighbors(S.region).includes(id)) { toast('必须先前往相邻区域。'); return; }
-  // 命线引路：若这一跳正走在通往下一站的最短路上，声望不足也放行
-  if ((S.rep[S.region] || 0) < 40) {
-    applyStoryGuide(id);
-    if ((S.rep[S.region] || 0) < 40) { openTravelRefuse(id); return; }
-  }
   if (S.ap <= 0) { toast('行动点不足，先结束今天。'); return; }
   const from = S.region;
   S.ap--;
@@ -13101,8 +14186,8 @@ function finaleDataBase() {
   const rep = S.rep[home] || 0;
   const homeName = REGIONS[home].name;
   const sub = (extra) => `第 ${S.day} 天 · ${homeName}声望 ${repTier(rep)}（${rep}）${extra || ''}`;
-  /* 命线走完 = 每一站都留下了标记；作为「最好那条结局」的硬门槛写进 req */
-  const mainFlags = storyChapters().map(ch => 'story_ch_' + ch.event);
+  /* 命线走完 = 二十一段每日小剧情全部走完；作为「最好那条结局」的硬门槛写进 req */
+  const mainFlags = ['story_main_done'];
   if (cls === 'model') {
     return {
       tag: '终局 · 部落审判', title: '骨椅', sub: sub(),
@@ -13197,12 +14282,17 @@ function finaleData() {
   const f = finaleDataBase();
   const line = storyLine();
   if (!line) return f;
-  const total = storyChapters().length;
+  const total = storyBeats().length;
   const done = storyDoneCount();
   f.sub = (f.sub || '') + ` · 命线 ${done}/${total}`;
   f.desc = (f.desc || '') + `\n\n${done >= total
     ? '你一步一步，把这条命线走到了这里。'
     : '你的命线还没走完——有些选择，得等你走得更远才配得上。'}`;
+  /* 最好那条结局：二十一段里，多数关键处都没有退让，才配得上 */
+  const best = f.choices && f.choices[0];
+  if (best && best.req) {
+    best.req.flagsAny = (best.req.flagsAny || []).concat(['story_good_heart']);
+  }
   // 五封没寄出的信集齐：多出一个不属于任何人的终局
   const hiddenChoices = [];
   if (m_hasAllPages()) {
@@ -13377,7 +14467,7 @@ function recordEndingArchive() {
   const chapters = (line ? line.chapters.filter(ch => !ch.final) : []).map(ch => ({
     label: ch.label,
     region: REGIONS[ch.region] ? REGIONS[ch.region].name : '',
-    done: hasFlag('story_ch_' + ch.event)
+    done: storyDone(ch)
   }));
   const alts = (line ? line.alts : []).filter(a => hasFlag('story_alt_' + a.key))
     .map(a => ({ key: a.key, title: a.endingTitle || a.title }));
@@ -13395,7 +14485,7 @@ function recordEndingArchive() {
     date: new Date().toISOString().slice(0, 10),
     cls, clsName: CLASSES[cls].name, person: CLASSES[cls].person,
     mainName: line ? line.name : '', mainTagline: line ? line.tagline : '',
-    mainDone: storyDoneCount(), mainTotal: chapters.length, mainComplete: storyMainDone(),
+    mainDone: storyDoneCount(), mainTotal: (typeof storyBeats === 'function' ? storyBeats().length : chapters.length), mainComplete: storyMainDone(),
     chapters, alts, keyChoices,
     hook: fake ? '' : m_hookFor(cls, key),
     epilogue: key === 'dead' || fake ? [] : m_epilogueLines(cls, key),
