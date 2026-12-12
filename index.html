@@ -7475,32 +7475,40 @@ function storyFinalChapter() {
   if (!line) return null;
   return { region: line.finaleRegion, label: line.finaleLabel || '终局', final: true };
 }
-/* 已走过的段数（S.storyBeat 是跨天累计的进度计数器） */
+/* 这一段是否已经走过（按段记旗标，不再靠一个进度前缀） */
+function storyBeatDone(id) {
+  return hasFlag('story_beat_' + id);
+}
+/* 第 N 天固定讲第 N 段：每一天都换新的，绝不重复 */
+function storyBeatForDay(day) {
+  const all = storyBeats();
+  if (!all.length) return null;
+  const d = Math.max(1, day || (S && S.day) || 1);
+  return all[Math.min(d, all.length) - 1] || null;
+}
+/* 已走过的段数 */
 function storyDoneCount() {
-  const total = storyBeats().length;
-  return Math.min(Math.max(0, (S && S.storyBeat) || 0), total);
+  return storyBeats().filter(b => storyBeatDone(b.event)).length;
 }
 function storyMainDone() {
   const total = storyBeats().length;
   return total > 0 && storyDoneCount() >= total;
 }
+/* 还在前面的那一段：今天没走的优先，其次明天的（跳过的不再回头） */
 function storyNext() {
-  return storyBeats()[storyDoneCount()] || null;
+  const all = storyBeats();
+  const today = (S && S.day) || 1;
+  return all.find(b => b.day >= today && !storyBeatDone(b.event)) || null;
 }
-/* 某章是否整章走完：本章所有段都已过 */
+/* 某章是否整章走完 */
 function storyDone(ch) {
   const beats = storyBeats().filter(b => b.chapter === ch);
-  if (!beats.length) return false;
-  const done = storyDoneCount();
-  const idx = storyBeats();
-  return beats.every(b => idx.indexOf(b) < done);
+  return beats.length > 0 && beats.every(b => storyBeatDone(b.event));
 }
 /* 本章已走过几段 / 共几段 */
 function storyChapterProgress(ch) {
-  const all = storyBeats();
-  const here = all.filter(b => b.chapter === ch);
-  const done = storyDoneCount();
-  const passed = here.filter(b => all.indexOf(b) < done).length;
+  const here = storyBeats().filter(b => b.chapter === ch);
+  const passed = here.filter(b => storyBeatDone(b.event)).length;
   return { passed, total: here.length };
 }
 /* 「最好那条结局」的加分旗标：每天小剧情里那个“投入”的选项 */
@@ -7522,12 +7530,12 @@ function isStoryEvent(id) {
   return line.alts.some(a => a.events.indexOf(id) !== -1);
 }
 
-/* 今天该来的那一段（顺序固定、绝不重复） */
+/* 今天该来的那一段（固定按天，当天不走就过去，次日必是新的一段） */
 function storyBeatDue() {
   if (!S || S.ended) return null;
-  const b = storyNext();
+  const b = storyBeatForDay(S.day);
   if (!b) return null;
-  return S.day >= b.day ? b : null;
+  return storyBeatDone(b.event) ? null : b;
 }
 /* 开始今天的命线小剧情：先把玩家带到该章地图，再当场讲这一段 */
 function startStoryBeat() {
@@ -7535,7 +7543,7 @@ function startStoryBeat() {
   const b = storyBeatDue();
   if (!b) return false;
   const ev = findEventById(b.event);
-  if (!ev) { addLog('（命线段落缺失：' + b.event + '）'); S.storyBeat = storyDoneCount() + 1; return false; }
+  if (!ev) { addLog('（命线段落缺失：' + b.event + '）'); addFlag('story_beat_' + b.event); S.storyBeat = storyDoneCount(); return false; }
   if (S.region !== b.region) {
     S.region = b.region;
     addFlag('visited_' + b.region);
@@ -7611,38 +7619,36 @@ function storyAfterEvent(ctx) {
   const line = storyLine();
   if (!line) return;
   const all = storyBeats();
-  const done = storyDoneCount();
   const bi = all.findIndex(b => b.event === id);
   if (bi !== -1) {
-    if (bi === done) {
-      S.storyBeat = done + 1;
-      addFlag('story_beat_' + id);
-      addFlag('seen_' + id);
-      S.rep[S.region] = Math.max(S.rep[S.region] || 0, 20);
-      /* 二十一段里大多数关键处都没退让，才给「最好那条结局」留门 */
-      const goodN = storyBeatGoodFlags().filter(hasFlag).length;
-      if (goodN >= 14 && !hasFlag('story_good_heart')) {
-        addFlag('story_good_heart');
-        addLog('二十一段里，你大半都没有退让。');
-        if (typeof toast === 'function') toast('命线 · 心头那点火，一直没灭', 3600);
-      }
-      addLog('命线推进：' + all[bi].chapter.label + '（' + S.storyBeat + '/' + all.length + '）。');
-      if (S.storyBeat >= all.length) {
-        addFlag('story_main_done');
-        if (typeof m_progAddMainDone === 'function') m_progAddMainDone(S.cls);
-        queueRitual({
-          tone: 'fate', kicker: '命线 · 到头', title: line.name,
-          text: `二十一段路，你都走完了。\n\n回到 ${REGIONS[storyFinalChapter().region].name}，等第 ${TOTAL_DAYS} 夜的终局。`
-        });
-      } else if (storyDone(all[bi].chapter)) {
-        const ci = storyChapters().indexOf(all[bi].chapter);
-        const reveal = (typeof m_chapterReveal === 'function') ? m_chapterReveal(S.cls, ci + 1) : '';
-        queueRitual({
-          tone: 'fate', kicker: `命线 · 第 ${ci + 1} 章`, title: all[bi].chapter.label,
-          text: `「${all[bi].chapter.label}」这一章走完了（第 ${S.storyBeat}/${all.length} 段）。\n下一段在${REGIONS[all[bi + 1 < all.length ? bi + 1 : bi].region].name}，明天天亮自己会找上来。` +
-            (reveal ? `\n\n——\n你又读懂了一点：${reveal}` : '')
-        });
-      }
+    if (storyBeatDone(id)) return;   // 同一天重进、重复结算都不再算一次
+    addFlag('story_beat_' + id);
+    addFlag('seen_' + id);
+    S.storyBeat = storyDoneCount();
+    S.rep[S.region] = Math.max(S.rep[S.region] || 0, 20);
+    /* 二十一段里大多数关键处都没退让，才给「最好那条结局」留门 */
+    const goodN = storyBeatGoodFlags().filter(hasFlag).length;
+    if (goodN >= 14 && !hasFlag('story_good_heart')) {
+      addFlag('story_good_heart');
+      addLog('二十一段里，你大半都没有退让。');
+      if (typeof toast === 'function') toast('命线 · 心头那点火，一直没灭', 3600);
+    }
+    addLog('命线推进：' + all[bi].chapter.label + '（' + S.storyBeat + '/' + all.length + '）。');
+    if (storyMainDone()) {
+      addFlag('story_main_done');
+      if (typeof m_progAddMainDone === 'function') m_progAddMainDone(S.cls);
+      queueRitual({
+        tone: 'fate', kicker: '命线 · 到头', title: line.name,
+        text: `二十一段路，你都走完了。\n\n回到 ${REGIONS[storyFinalChapter().region].name}，等第 ${TOTAL_DAYS} 夜的终局。`
+      });
+    } else if (storyDone(all[bi].chapter)) {
+      const ci = storyChapters().indexOf(all[bi].chapter);
+      const reveal = (typeof m_chapterReveal === 'function') ? m_chapterReveal(S.cls, ci + 1) : '';
+      queueRitual({
+        tone: 'fate', kicker: `命线 · 第 ${ci + 1} 章`, title: all[bi].chapter.label,
+        text: `「${all[bi].chapter.label}」这一章走完了（第 ${S.storyBeat}/${all.length} 段）。\n下一段在${REGIONS[all[bi + 1 < all.length ? bi + 1 : bi].region].name}，明天天亮自己会找上来。` +
+          (reveal ? `\n\n——\n你又读懂了一点：${reveal}` : '')
+      });
     }
     return;
   }
@@ -7710,6 +7716,7 @@ function storyMapPanel() {
   const all = storyBeats();
   const total = all.length;
   const done = storyDoneCount();
+  const due = storyBeatDue();
   const next = storyNext();
   const alts = storyAltArcs();
   const altDoneN = alts.filter(storyAltDone).length;
@@ -7718,7 +7725,7 @@ function storyMapPanel() {
     const isDone = pr.total > 0 && pr.passed >= pr.total;
     const isNext = next && next.chapter === ch;
     const state = isDone ? `已走完 ${pr.total}/${pr.total} 段`
-      : isNext ? `今天 · 第 ${pr.passed + 1}/${pr.total} 段`
+      : isNext ? `${due && due.chapter === ch ? '今天' : '接着'} · 第 ${pr.passed + 1}/${pr.total} 段`
       : pr.passed > 0 ? `第 ${pr.passed}/${pr.total} 段` : `${pr.total} 段 · 随日子推进`;
     return `<div class="story-ch ${isDone ? 'done' : isNext ? 'next' : 'locked'}">
       <div class="sc-index">${isDone ? '✓' : isNext ? '›' : i + 1}</div>
@@ -7740,10 +7747,14 @@ function storyMapPanel() {
     </div>`;
   }).join('');
   let lead = '';
-  if (next) {
-    lead = `今天 · ${next.chapter.label}（${REGIONS[next.region].name}）第 ${storyChapterProgress(next.chapter).passed + 1}/${next.chapter.beats.length} 段，早晨自动开始`;
-  } else {
+  if (due) {
+    lead = `今天 · ${due.chapter.label}（${REGIONS[due.region].name}）第 ${storyChapterProgress(due.chapter).passed + 1}/${due.chapter.beats.length} 段，今天还没走`;
+  } else if (storyMainDone()) {
     lead = `二十一段命线都走完了 · 回 <b>${REGIONS[final.region].name}</b>，第 ${TOTAL_DAYS} 夜面对终局`;
+  } else if (next) {
+    lead = `下一段 · ${next.chapter.label}（${REGIONS[next.region].name}）· 明早天亮开始`;
+  } else {
+    lead = '能走的命线都过去了 · 剩下的，看你手里攥住了什么';
   }
   const mainLeft = total - done;
   const altLeft = alts.length - altDoneN;
@@ -7768,12 +7779,17 @@ function storyQuestHTML() {
   const all = storyBeats();
   const total = all.length;
   const done = storyDoneCount();
+  const due = storyBeatDue();
+  const nx = storyNext();
   let sub;
-  if (done >= total) {
+  if (storyMainDone()) {
     sub = `回${REGIONS[storyFinalChapter().region].name}，第 ${TOTAL_DAYS} 夜面对终局`;
+  } else if (due) {
+    sub = `今天的「${due.chapter.label}」在${REGIONS[due.region].name} · 还没走`;
+  } else if (nx) {
+    sub = `下一段「${nx.chapter.label}」在${REGIONS[nx.region].name} · 明早开始`;
   } else {
-    const nx = storyNext();
-    sub = `今天的「${nx.chapter.label}」在${REGIONS[nx.region].name} · 早晨开始`;
+    sub = '今天没有新的命线了';
   }
   return `<li class="fate-li" onclick="openMap()"><span class="qmark">◆</span><span><b>命线 ${done}/${total} 段</b> · ${sub}</span></li>`;
 }
@@ -7788,11 +7804,13 @@ function storySceneHint() {
   const nx = storyNext();
   let out = '';
   if (due) {
-    out = `今天的命线还悬着：第 ${due.day} 段「${due.chapter.label}」在${REGIONS[due.region].name}——点上面的「命线」，随时回去把它走完。`;
-  } else if (!nx) {
+    out = `今天的命线还悬着：第 ${due.day} 段「${due.chapter.label}」在${REGIONS[due.region].name}——点上面的「命线」，今天就把它走完；过了今夜，这一段就过去了。`;
+  } else if (storyMainDone()) {
     out = `二十一段命线都走完了。回「${REGIONS[storyFinalChapter().region].name}」，等第 ${TOTAL_DAYS} 夜的终局。`;
-  } else {
+  } else if (nx) {
     out = `命线第 ${nx.day} 段「${nx.chapter.label}」· 明早${REGIONS[nx.region].name}见。`;
+  } else {
+    out = '这一段命线走到这里了，剩下的路，看你自己。';
   }
   const arc = storyAltArcs().find(a => a.region === S.region && !storyAltDone(a));
   if (arc) out += `这条岔路上还藏着一个结局：${arc.title}。`;
@@ -9242,8 +9260,9 @@ function m_progSyncSaved(sv) {
   const line = sv.cls && typeof STORY_LINES !== 'undefined' ? STORY_LINES[sv.cls] : null;
   if (line) {
     const beats = (typeof storyBeatsFor === 'function') ? storyBeatsFor(sv.cls) : [];
+    const beatDoneN = beats.filter(b => flags.indexOf('story_beat_' + b.event) !== -1).length;
     const done = flags.indexOf('story_main_done') !== -1 ||
-      (beats.length > 0 && (sv.storyBeat || 0) >= beats.length);
+      (beats.length > 0 && beatDoneN >= beats.length);
     if (done && !p.mainDone[sv.cls]) { p.mainDone[sv.cls] = true; changed = true; }
     (line.alts || []).forEach(a => {
       const k = sv.cls + ':' + a.key;
@@ -9919,7 +9938,7 @@ function m_openRules(first) {
     <h3>异潮</h3>
     <p>那一直在涨、却没人说得清是什么的东西，是这里的人唯一肯给「它」的名字。别把它当成水——水不会记得谁说过要回来，又没有回来。它只是每天多一分，把看得见的东西一点点交给看不见的：路会改道，人会变脸，昨天还稳的事，今天就开始替你拿主意。潮位越高，日子越紧；帮本地人做好事、应对得当，能临时把它压下去一点，但退得永远比涨得慢。</p>
     <h3>地图与命线</h3>
-    <p>【地图】上八座城用不同颜色的圆标出：金圈是这条命线要走的章节，青圈是藏着支线的地方，想去哪儿直接点，不再要求相邻。命线分 8 章、共 21 段小剧情，每天早晨自动上演一段，顺序固定、不会重复——每熬过一夜，都有一页新的故事等着你。走完命线，结局才算真正属于你。</p>
+    <p>【地图】上八座城用不同颜色的圆标出：金圈是这条命线要走的章节，青圈是藏着支线的地方，想去哪儿直接点，不再要求相邻。命线分 8 章、共 21 段小剧情，第几天就讲第几段，每天早晨自动上演一段，绝不重复——每熬过一夜，都有一页新的故事等着你。当天的这一段日落前没走，就翻过去了，再也补不回来；想把命线走完、拿到最好的结局，就得当天把它走完。</p>
     <h3>因果与特质</h3>
     <p>你帮过、坑过的人，过些天会回来找你。第 5 / 10 / 15 天的早晨，可以在篝火边选一个特质，它从此跟着你。</p>
     <h3>苦行与结局</h3>
@@ -11281,10 +11300,9 @@ function continueGame() {
     if (!Array.isArray(S.recentNodes)) S.recentNodes = [];
     if (typeof S.classEventDay !== 'number') S.classEventDay = 0;
     if (typeof S.starveStep !== 'number') S.starveStep = 0;
-    if (typeof S.storyBeat !== 'number') {
-      const totalBeats = (typeof storyBeatsFor === 'function') ? storyBeatsFor(S.cls).length : 0;
-      S.storyBeat = Math.max(0, Math.min((S.day || 1) - 1, totalBeats));
-    }
+    // 命线进度以「走没走过这一段」的旗标为准；旧档没有旗标就从 0 计
+    if (typeof storyDoneCount === 'function') S.storyBeat = storyDoneCount();
+    else if (typeof S.storyBeat !== 'number') S.storyBeat = 0;
     if (!S.todayEvents) S.todayEvents = {};
     if (!S.openNodes) S.openNodes = snapshotOpenNodes();
     if (!hasFlag('visited_' + S.region)) addFlag('visited_' + S.region);
@@ -13790,6 +13808,9 @@ function afterCombatWin() {
 function endDay() {
   if (!S || S.ended || S.combat || busy) return;
   if (hasFlag('trial_done')) return;
+  // 今天的命线按天固定：日落前不走，这一段就再也补不回来，先问一句
+  const dueBeat = (typeof storyBeatDue === 'function') ? storyBeatDue() : null;
+  if (dueBeat && !window.confirm(`今天的命线（第 ${dueBeat.day} 段「${dueBeat.chapter.label}」）还没走完。\n结束今天，这一段就再也补不回来了。确定吗？`)) return;
   // 行动点耗尽时不再插入幻境：幻境掉精神会推高压力、又触发更高档幻境，
   // 而此刻玩家已无行动可做，只能反复结束今天挨代价，容易一路滚到死。
   if (S.ap > 0 && checkStress()) return;
