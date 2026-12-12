@@ -7671,13 +7671,14 @@ function storyAfterEvent(ctx) {
         text: `二十一段路，你都走完了。\n\n回到 ${REGIONS[storyFinalChapter().region].name}，等第 ${TOTAL_DAYS} 夜的终局。`
       });
     } else if (storyDone(all[bi].chapter)) {
+      // 整章走完只给一条贴栏提示：全屏命线页每天只有一页，就是第二天早晨那段题头，别和它撞车
       const ci = storyChapters().indexOf(all[bi].chapter);
       const reveal = (typeof m_chapterReveal === 'function') ? m_chapterReveal(S.cls, ci + 1) : '';
-      queueRitual({
-        tone: 'fate', kicker: `命线 · 第 ${ci + 1} 章`, title: all[bi].chapter.label,
-        text: `「${all[bi].chapter.label}」这一章走完了（第 ${S.storyBeat}/${all.length} 段）。\n下一段在${REGIONS[all[bi + 1 < all.length ? bi + 1 : bi].region].name}，明天天亮自己会找上来。` +
-          (reveal ? `\n\n——\n你又读懂了一点：${reveal}` : '')
-      });
+      addLog(`命线 · 第 ${ci + 1} 章「${all[bi].chapter.label}」走完了。`);
+      if (typeof toastHTML === 'function') {
+        toastHTML(`<b>命线 · 第 ${ci + 1} 章「${all[bi].chapter.label}」走完了（${S.storyBeat}/${all.length}）</b>` +
+          (reveal ? `<br>你又读懂了一点：${reveal}` : ''), 7000);
+      }
     }
     return;
   }
