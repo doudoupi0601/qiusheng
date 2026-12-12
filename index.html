@@ -9918,12 +9918,11 @@ function m_advanceHooks() {
   if (!S) return;
   // 特质：第 5 / 10 / 15 天早晨，篝火边选一个
   if ([5, 10, 15].includes(S.day)) S.pendingTrait = true;
-  // 潮汛预告：当天入夜是潮汛夜
+  // 潮汛预告：当天入夜是潮汛夜（贴栏提示即可，全屏留给异潮跨档）
   if (M_TIDE_NIGHTS.includes(S.day) && !hasFlag('tidenight_' + S.day)) {
-    queueRitual({
-      tone: 'flood', kicker: '潮汛', title: '今晚，异潮会来',
-      text: '潮位比昨天又高了一点。今晚的异潮会涨到最凶——天黑前，把能守的准备做好。'
-    });
+    if (typeof toastHTML === 'function') {
+      toastHTML('<b>潮汛 · 今晚，异潮会来</b><br>潮位比昨天又高了一点。今晚的异潮会涨到最凶——天黑前，把能守的准备做好。', 6000);
+    }
   }
   // 老秤的临别礼：第 19 天，若帮过他
   if (S.day === 19 && hasFlag('laoch_help') && !hasFlag('laoch_gift19')) {
@@ -10813,8 +10812,8 @@ function crossTravel(to) {
   renderAll();
   syncDailyQuest(true);
   autosave();
-  showCeremony({
-    tone: 'arrival', kicker: first ? '初到 · 一方水土' : '折返 · 旧地',
+  showCeremonyToast({
+    kicker: first ? '初到 · 一方水土' : '折返 · 旧地',
     title: REGIONS[to].name,
     text: `${text}\n\n${REGIONS[to].name}声望：${repTier(rep)}（${rep}）`,
     cb: () => flushRitual()
@@ -10852,8 +10851,8 @@ function routeLeave(c) {
   renderAll();
   syncDailyQuest(false);
   autosave();
-  showCeremony({
-    tone: 'arrival', kicker: `离开 · ${REGIONS[from].name}`,
+  showCeremonyToast({
+    kicker: `离开 · ${REGIONS[from].name}`,
     title: REGIONS[to].name,
     text: `${br.text}\n\n${crossArrivalText(from, to)}\n\n${REGIONS[to].name}声望：${repTier(rep)}（${rep}）`,
     cb: () => flushRitual()
@@ -12702,8 +12701,8 @@ function mapTravel(id) {
   checkNodeUnlocks();
   renderAll();
   autosave();
-  showCeremony({
-    tone: 'arrival', kicker: first ? '初到 · 一方水土' : '折返 · 旧地',
+  showCeremonyToast({
+    kicker: first ? '初到 · 一方水土' : '折返 · 旧地',
     title: REGIONS[id].name,
     text: `${text}\n\n${REGIONS[id].name}声望：${repTier(rep)}（${rep}）`,
     cb: () => flushRitual()
@@ -14078,7 +14077,10 @@ function advanceDay() {
   const nightLine = nightDeltas.length ? `\n\n昨夜结算：${nightDeltas.map(d => d.label).join(' · ')}` : '';
   const tt = tideTier(S.tide);
   const tideLine = `异潮 ${S.tide} · ${tt.label}`;
-  showDayOverlay(`第 ${S.day} 天 · 晨`, `${getMorning(S.day)}\n\n${tideLine}${nightLine}`, () => flushRitual(() => m_afterMorning()));
+  // 晨报不再占全屏：贴在顶部自己收起，全屏留给当天的命线题头
+  const morningBody = `${getMorning(S.day)}\n\n${tideLine}${nightLine}`.replace(/\n/g, '<br>');
+  toastHTML(`<b>第 ${S.day} 天 · 晨</b><br>${morningBody}`, 6000);
+  flushRitual(() => m_afterMorning());
   toastDeltas(nightDeltas, '昨夜结算');
 }
 
@@ -14789,6 +14791,13 @@ function showDayOverlay(label, text, cb) {
 }
 function showCeremony(o) {
   openCeremonyOverlay(o.kicker || '', o.title || '', o.text || '', o.tone || '', o.cb, o);
+}
+/* 轻量仪式：不占全屏，只在顶部贴一条会自己收起的提示（换区、潮汛这类高频信息用它） */
+function showCeremonyToast(o) {
+  const head = [o.kicker, o.title].filter(Boolean).join(' · ');
+  const body = String(o.text || '').replace(/\n/g, '<br>');
+  toastHTML(`<b>${head}</b>${body ? `<br>${body}` : ''}`, (o && o.hold) || 5200);
+  if (o && o.cb) o.cb();
 }
 
 /* ---------------- 新地点解锁 ---------------- */
