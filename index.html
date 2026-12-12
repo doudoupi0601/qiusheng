@@ -7784,9 +7784,12 @@ function storySceneHint() {
   if (!line) return '';
   const all = storyBeats();
   const done = storyDoneCount();
+  const due = storyBeatDue();
   const nx = storyNext();
   let out = '';
-  if (!nx) {
+  if (due) {
+    out = `今天的命线还悬着：第 ${due.day} 段「${due.chapter.label}」在${REGIONS[due.region].name}——点上面的「命线」，随时回去把它走完。`;
+  } else if (!nx) {
     out = `二十一段命线都走完了。回「${REGIONS[storyFinalChapter().region].name}」，等第 ${TOTAL_DAYS} 夜的终局。`;
   } else {
     out = `命线第 ${nx.day} 段「${nx.chapter.label}」· 明早${REGIONS[nx.region].name}见。`;
@@ -12019,6 +12022,15 @@ function renderRegionScene() {
   $('scene-desc').textContent = `${head}${stressLine}${storyLineTxt}`.trimEnd();
   $('choice-list').innerHTML = '';
   const wrap = $('scene-actions');
+  // 今天这段命线被跳过也没关系：当日随时可以从这里回去接着走
+  const dueBeat = (typeof storyBeatDue === 'function') ? storyBeatDue() : null;
+  if (dueBeat && !S.ended) {
+    const bf = document.createElement('button');
+    bf.className = 'btn primary';
+    bf.textContent = `命线 · 第 ${dueBeat.day} 段「${dueBeat.chapter.label}」`;
+    bf.onclick = () => { if (typeof startStoryBeat === 'function') startStoryBeat(); };
+    wrap.append(bf);
+  }
   const b2 = document.createElement('button'); b2.className = 'btn ghost'; b2.textContent = '地图'; b2.onclick = openMap;
   if (S.ap <= 0 && !S.ended) {
     // 行动点用完：探索点了也只会空转，直接给出能走下去的出口
@@ -12075,7 +12087,11 @@ function renderEventScene() {
   renderProductBanner(ev);
   renderChoices(ev.choices, { type: 'event', id: ev.id }, !isStoryEvent(ev.id));
   const wrap = $('scene-actions');
-  const back = document.createElement('button'); back.className = 'btn ghost'; back.textContent = '离开'; back.onclick = () => { S.scene = { type: 'region' }; renderAll(); };
+  const dueNow = (typeof storyBeatDue === 'function') ? storyBeatDue() : null;
+  const todayBeat = !!(ev.beat && dueNow && dueNow.event === ev.id);
+  const back = document.createElement('button'); back.className = 'btn ghost';
+  back.textContent = todayBeat ? '离开 · 今天还能回来' : '离开';
+  back.onclick = () => { S.scene = { type: 'region' }; renderAll(); };
   wrap.appendChild(back);
 }
 
