@@ -802,6 +802,8 @@ body.mind-episode[data-mind-fx="3"] .modal-d22-live .d22-mind{animation:mindPuls
 .day-overlay[data-tone="flood"] .day-overlay-kicker{color:#d97563}
 .day-overlay[data-tone="flood"] .do-line{background:linear-gradient(90deg,transparent,rgba(217,117,99,.55))}
 .day-overlay[data-tone="flood"] .do-line:last-child{background:linear-gradient(90deg,rgba(217,117,99,.55),transparent)}
+/* 自动收起的仪式：停留后整体淡出，再让出画面 */
+.day-overlay.is-leaving{animation:fadeOut .7s ease both;pointer-events:none}
 
 /* misc */
 .ending-title{font-family:var(--display);font-size:40px;letter-spacing:.08em;color:var(--gold-2);margin:6px 0 10px}
@@ -832,6 +834,7 @@ body.mind-episode[data-mind-fx="3"] .modal-d22-live .d22-mind{animation:mindPuls
 
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes fadeOut{from{opacity:1}to{opacity:0}}
 @keyframes modalIn{from{opacity:0;transform:translateY(18px) scale(.985)}to{opacity:1;transform:none}}
 @keyframes toastIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
 @keyframes diceRoll{0%{transform:rotate(-16deg) scale(.82);opacity:.2}55%{transform:rotate(8deg) scale(1.12);opacity:1}100%{transform:none}}
@@ -7562,6 +7565,32 @@ function startStoryBeat() {
   return true;
 }
 
+/* 命线开演前的一页题头：第 N 章 · 小段名，全屏仪式淡入淡出后自己收起，
+   让玩家一眼就知道今天有一段新的命线上演了。每段只报一次幕。 */
+function storyAnnounceBeat(after) {
+  if (!S || S.ended) return false;
+  const b = storyBeatDue();
+  if (!b) return false;
+  const ev = findEventById(b.event);
+  if (!ev) return false;
+  if (hasFlag('beat_news_' + b.event)) return false;
+  addFlag('beat_news_' + b.event);
+  const total = storyBeats().length;
+  const ci = (typeof b.chapterIndex === 'number' ? b.chapterIndex : 0) + 1;
+  const text = (b.chapter.label && b.chapter.label !== ev.title) ? `「${b.chapter.label}」` : `第 ${b.day} 段 · 共 ${total} 段`;
+  if (typeof showCeremony !== 'function') { if (after) after(); return false; }
+  showCeremony({
+    tone: 'fate',
+    kicker: `命线 · 第 ${ci} 章 · 第 ${b.day} 段 / 共 ${total} 段`,
+    title: ev.title,
+    text,
+    auto: true,
+    hold: 3200,
+    cb: () => { if (after) after(); }
+  });
+  return true;
+}
+
 /* 命线引路：玩家要去下一段所在的地图时，本地声望不足也让路 */
 function applyStoryGuide(to) {
   const nx = storyNext();
@@ -9912,16 +9941,25 @@ function m_advanceHooks() {
 }
 function m_afterMorning() {
   if (!S || S.ended) return;
-  // 命线优先：新的一天先上演今天那一段小剧情，玩家会被带到它所在的地图
-  if (typeof startStoryBeat === 'function') startStoryBeat();
-  // 篝火特质叠在命线场景之上，选完特质仍回到今天的命线
-  if (S.pendingTrait) { S.pendingTrait = false; m_openTraitChoose(); }
+  const enterBeat = () => {
+    // 命线优先：新的一天先上演今天那一段小剧情，玩家会被带到它所在的地图
+    if (typeof startStoryBeat === 'function') startStoryBeat();
+    // 篝火特质叠在命线场景之上，选完特质仍回到今天的命线
+    if (S.pendingTrait) { S.pendingTrait = false; m_openTraitChoose(); }
+  };
+  // 先放一页题头（第 N 章 · 小段名），淡入淡出后自动进入这一段命线
+  if (typeof storyAnnounceBeat === 'function' && storyAnnounceBeat(enterBeat)) return;
+  enterBeat();
 }
 function m_afterIntro() {
   if (!S) return;
-  // 第一天的那一段命线先摆好，规则手册盖在上面；关掉规则就看见它
-  if (typeof startStoryBeat === 'function') startStoryBeat();
-  m_openRules(true);
+  const enterBeat = () => {
+    // 第一天的那一段命线先摆好，规则手册盖在上面；关掉规则就看见它
+    if (typeof startStoryBeat === 'function') startStoryBeat();
+    m_openRules(true);
+  };
+  if (typeof storyAnnounceBeat === 'function' && storyAnnounceBeat(enterBeat)) return;
+  enterBeat();
 }
 
 /* ------------------------------------------------------------------
@@ -14712,34 +14750,44 @@ function flushRitual(cb) {
   if (!r) { if (cb) cb(); return; }
   showCeremony(Object.assign({}, r, { cb: () => flushRitual(cb) }));
 }
-function openCeremonyOverlay(kicker, label, text, tone, cb) {
+function openCeremonyOverlay(kicker, label, text, tone, cb, opts) {
   const ov = $('day-overlay');
   const kick = $('day-overlay-kicker');
   if (kick) kick.textContent = kicker || '';
   ov.dataset.tone = tone || '';
   $('day-overlay-day').textContent = label;
   $('day-overlay-text').textContent = text || '';
-  ov.classList.remove('hidden');
+  ov.classList.remove('hidden', 'is-leaving');
   let done = false;
-  const finish = () => {
-    if (done) return;
-    done = true;
+  const hide = () => {
     ov.classList.add('hidden');
-    ov.onclick = null;
+    ov.classList.remove('is-leaving');
     ov.dataset.tone = '';
-    if (overlayTimer) { clearTimeout(overlayTimer); overlayTimer = null; }
     if (cb) cb();
     kickMindFx(700 + Math.random() * 700);
   };
-  ov.onclick = finish;
-  // 不自动关闭：内容要读完，点击任意处继续
+  const finish = (fade) => {
+    if (done) return;
+    done = true;
+    ov.onclick = null;
+    if (overlayTimer) { clearTimeout(overlayTimer); overlayTimer = null; }
+    if (fade) {
+      // 淡出后再真正消失
+      ov.classList.add('is-leaving');
+      overlayTimer = setTimeout(() => { overlayTimer = null; hide(); }, 700);
+    } else hide();
+  };
+  const auto = !!(opts && opts.auto);
+  ov.onclick = () => finish(auto);
   if (overlayTimer) { clearTimeout(overlayTimer); overlayTimer = null; }
+  // 默认不自动关闭（内容要读完，点击任意处继续）；auto 的仪式停留一会儿自己淡出
+  if (auto) overlayTimer = setTimeout(() => { overlayTimer = null; finish(true); }, (opts && opts.hold) || 2600);
 }
 function showDayOverlay(label, text, cb) {
   openCeremonyOverlay('', label, text, 'day', cb);
 }
 function showCeremony(o) {
-  openCeremonyOverlay(o.kicker || '', o.title || '', o.text || '', o.tone || '', o.cb);
+  openCeremonyOverlay(o.kicker || '', o.title || '', o.text || '', o.tone || '', o.cb, o);
 }
 
 /* ---------------- 新地点解锁 ---------------- */
