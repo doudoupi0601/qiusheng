@@ -263,6 +263,7 @@ button{font-family:inherit;color:inherit}
 .stat:last-child{border-radius:0 3px 3px 0}
 .stat-top{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--sans);font-size:10px;letter-spacing:.08em;color:var(--parch-faint)}
 .stat-val{font-family:var(--serif);font-size:15px;color:var(--parch)}
+.stat-cap{font-size:10px;color:var(--parch-faint);letter-spacing:.02em}
 .stat-bar{height:4px;background:rgba(255,255,255,.07);margin-top:6px;overflow:hidden;border-radius:2px}
 .stat-fill{height:100%;width:50%;transition:width .45s cubic-bezier(.22,.8,.25,1),background .3s}
 .stat[data-stat="stamina"] .stat-fill{background:var(--jade)}
@@ -1689,7 +1690,7 @@ const CLASSES = {
     truth: '降临第一天就断了一条腿，只剩一件单薄衬衣。疼得整夜睡不着——她漂亮得不像话，也碎得不像话。',
     passive: '低耗：每日饱食消耗 -1。楚楚可怜：精神的回涨额外 +1，但精神本就比别人脆弱。',
     action: { name: '就地躲避', stat: 'stealth', bonus: 2, desc: '借助掩体脱身，看隐蔽 +2。' },
-    stats: { stamina: 4, food: 6, health: 7, mind: -3, stealth: 6 },
+    stats: { stamina: 4, food: 12, health: 7, mind: -3, stealth: 6 },
     money: 0, foodDrain: 0, startRegion: 'island',
     startItems: { cloth: 1 },
     blueprints: ['campfire', 'cane'],
@@ -1704,7 +1705,7 @@ const CLASSES = {
     truth: '在这座城里你最没用；但你是唯一能读懂异世界文字的人，也是心里最稳的那个。',
     passive: '阅读：书籍类节点额外获得 1 本旧书。心定：精神偏高，但不善潜行。',
     action: { name: '逃跑', stat: 'stamina', bonus: 2, desc: '转身就跑，别回头。看体力 +2。' },
-    stats: { stamina: 4, food: 5, health: 8, mind: 7, stealth: 3 },
+    stats: { stamina: 4, food: 10, health: 8, mind: 7, stealth: 3 },
     money: 0, foodDrain: 1, startRegion: 'city',
     startItems: { cloth: 1 },
     blueprints: ['campfire', 'purifier', 'tea'],
@@ -1719,7 +1720,7 @@ const CLASSES = {
     truth: '他确实有钱，也确实画得一手好画——可画画只是他情绪的出口，不是身份。',
     passive: '钞能力：进项 +20%，可用钱解决部分遭遇；每日饱食消耗 +1。情绪大起大落：大悲时精神跌得更狠，大喜时涨得更猛。',
     action: { name: '闭眼碰运气', stat: 'mind', bonus: 0, desc: '先砸钱，再赌命。花费 20 钱可直接脱身；没钱则看精神。' },
-    stats: { stamina: 3, food: 6, health: 8, mind: 6, stealth: 4 },
+    stats: { stamina: 3, food: 12, health: 8, mind: 6, stealth: 4 },
     startStress: 5,
     money: 120, foodDrain: 2, startRegion: 'sea',
     startItems: { medicine: 1, food: 2 },
@@ -1735,7 +1736,7 @@ const CLASSES = {
     truth: '二十年的老偷，开锁、扒窃、潜行样样精通；胜利条件却是被人信任。',
     passive: '潜行本能：隐蔽的提升额外 +1；洞穴声望起始为陌生。',
     action: { name: '潜行', stat: 'stealth', bonus: 2, desc: '把自己变成墙的一部分。看隐蔽 +2。' },
-    stats: { stamina: 4, food: 5, health: 8, mind: 5, stealth: 7 },
+    stats: { stamina: 4, food: 10, health: 8, mind: 5, stealth: 7 },
     money: 0, foodDrain: 1, startRegion: 'cave',
     startItems: { lockpick: 1, food: 1 },
     blueprints: ['campfire', 'trap', 'grapple'],
@@ -1750,7 +1751,7 @@ const CLASSES = {
     truth: '炊事班的，没上过前线；脸上的疤是厨房事故。会做饭比会打架更能救命。',
     passive: '炊事：食物类节点额外 +1 食物；可用食材制作安全餐食。体力雄厚，但不擅潜行。',
     action: { name: '硬扛', stat: 'stamina', bonus: 2, desc: '不躲了，扛过去。看体力 +2，失败伤害 -1。' },
-    stats: { stamina: 7, food: 6, health: 7, mind: 6, stealth: 2 },
+    stats: { stamina: 7, food: 12, health: 7, mind: 6, stealth: 2 },
     money: 0, foodDrain: 1, startRegion: 'wilderness',
     startItems: { knife: 1, food: 2 },
     blueprints: ['campfire', 'herb_medicine', 'jerky'],
@@ -1769,8 +1770,8 @@ const START_PLACES = {
 };
 
 const ITEMS = {
-  food:     { name: '食物', icon: '食', desc: '恢复饱食 +2。', use: { stats: { food: 2 } } },
-  water:    { name: '淡水', icon: '水', desc: '恢复饱食 +1，缓解口渴。', use: { stats: { food: 1 } } },
+  food:     { name: '食物', icon: '食', desc: '恢复饱食 +5。', use: { stats: { food: 5 } } },
+  water:    { name: '淡水', icon: '水', desc: '恢复饱食 +2，缓解口渴。', use: { stats: { food: 2 } } },
   cloth:    { name: '布料', icon: '布', desc: '制作材料。', material: true },
   wood:     { name: '木料', icon: '木', desc: '制作材料。', material: true },
   metal:    { name: '铁片', icon: '铁', desc: '制作材料；升级营地设施的主料。', material: true },
@@ -1796,7 +1797,7 @@ const ITEMS = {
   bone_knife:{ name: '骨刀', icon: '骨', desc: '战斗伤害 +1。', tool: true },
   prosthetic_plan:{ name: '假肢图纸', icon: '图', desc: '制作假肢的关键图纸。', quest: true },
   three_color_umbrella:{ name: '三色伞', icon: '伞', desc: '骨柄三色伞。持有它，入睡时若精神 ≤4，则精神 +1。', tool: true },
-  jerky:    { name: '肉干', icon: '干', desc: '使用后饱食 +3、体力 +2，比生食顶饿。', use: { stats: { food: 3, stamina: 2 } } },
+  jerky:    { name: '肉干', icon: '干', desc: '使用后饱食 +10、体力 +3，最顶饿的一种。', use: { stats: { food: 10, stamina: 3 } } },
   tea:      { name: '安神茶', icon: '茶', desc: '使用后精神 +4。', use: { stats: { mind: 4 } } },
   salve:    { name: '金疮药', icon: '膏', desc: '使用后健康 +5。', use: { stats: { health: 5 } } },
   grapple:  { name: '铁爪绳', icon: '爪', desc: '逃跑时更容易脱身（+1）。', tool: true }
@@ -1811,7 +1812,7 @@ const RECIPES = [
   { id: 'trap', name: '简易陷阱', cost: { wood: 1, rope: 1, metal: 1 }, desc: '得到 1 个陷阱，探索食物节点额外 +2 食物。', fx: fx({}, { trap: 1 }) },
   { id: 'pigment', name: '调制颜料', cost: { herb: 2, cloth: 1 }, desc: '得到 1 罐颜料，可用于伪装或部落仪式。', fx: fx({}, { pigment: 1 }) },
   { id: 'herb_medicine', name: '草药膏', cost: { herb: 2, fire: 1 }, desc: '得到 1 份药品，使用后健康 +3。', fx: fx({}, { medicine: 1 }) },
-  { id: 'jerky', name: '肉干', cost: { food: 2, fire: 1 }, desc: '得到 1 份肉干，使用后饱食 +3、体力 +2，比生食顶饿。', fx: fx({}, { jerky: 1 }) },
+  { id: 'jerky', name: '肉干', cost: { food: 2, fire: 1 }, desc: '得到 1 份肉干，使用后饱食 +10、体力 +3，最顶饿的一种。', fx: fx({}, { jerky: 1 }) },
   { id: 'tea', name: '安神茶', cost: { herb: 1, water: 1, fire: 1 }, desc: '得到 1 份安神茶，使用后精神 +4。', fx: fx({}, { tea: 1 }) },
   { id: 'salve', name: '金疮药', cost: { herb: 3, fire: 1 }, desc: '得到 1 份金疮药，使用后健康 +5，比药品更顶用。', fx: fx({}, { salve: 1 }) },
   { id: 'grapple', name: '铁爪绳', cost: { rope: 2, metal: 1 }, desc: '得到 1 副铁爪绳，逃跑时更容易脱身（+1）。', fx: fx({}, { grapple: 1 }) },
@@ -8240,8 +8241,8 @@ const SHOPS = {
     items: [
       { id: 'medicine', price: 25, desc: '健康 +3' },
       { id: 'bandage',  price: 15, desc: '健康 +2' },
-      { id: 'food',     price: 12, desc: '饱食 +2' },
-      { id: 'water',    price: 8,  desc: '饱食 +1' },
+      { id: 'food',     price: 12, desc: '饱食 +5' },
+      { id: 'water',    price: 8,  desc: '饱食 +2' },
       { id: 'cloth',    price: 10, desc: '制作材料' },
       { id: 'wood',     price: 8,  desc: '制作材料' },
       { id: 'metal',    price: 15, desc: '制作材料' },
@@ -8259,8 +8260,8 @@ const SHOPS = {
     items: [
       { id: 'medicine', price: 28, desc: '健康 +3' },
       { id: 'bandage',  price: 16, desc: '健康 +2' },
-      { id: 'food',     price: 11, desc: '饱食 +2' },
-      { id: 'water',    price: 7,  desc: '饱食 +1' },
+      { id: 'food',     price: 11, desc: '饱食 +5' },
+      { id: 'water',    price: 7,  desc: '饱食 +2' },
       { id: 'cloth',    price: 9,  desc: '制作材料' },
       { id: 'wood',     price: 7,  desc: '制作材料' },
       { id: 'metal',    price: 14, desc: '制作材料' },
@@ -8278,8 +8279,8 @@ const SHOPS = {
     always: ['food', 'water'], vary: 3,
     items: [
       { id: 'medicine', price: 30, desc: '健康 +3' },
-      { id: 'food',     price: 10, desc: '饱食 +2' },
-      { id: 'water',    price: 6,  desc: '饱食 +1' },
+      { id: 'food',     price: 10, desc: '饱食 +5' },
+      { id: 'water',    price: 6,  desc: '饱食 +2' },
       { id: 'fire',     price: 15, desc: '制作材料' },
       { id: 'cloth',    price: 8,  desc: '制作材料' },
       { id: 'wood',     price: 9,  desc: '制作材料' },
@@ -13195,6 +13196,9 @@ function snapshotStep() {
 
 /* ---------------- 基础工具 ---------------- */
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+// 各属性上限：饱食单独放宽到 20，减少反复翻背包进食
+const STAT_MAX = { stamina: 10, food: 20, health: 10, stealth: 10 };
+function statMax(k) { return STAT_MAX[k] || 10; }
 function pick(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
 function htmlEsc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function roll6() { return Math.floor(Math.random() * 6) + 1; }
@@ -13235,6 +13239,20 @@ function removeItem(id, n) {
 function hasItems(req) {
   if (!req) return true;
   return Object.entries(req).every(([id, n]) => itemCount(id) >= n);
+}
+
+// 饱食见底时自动吃一份背包里的食物，省掉“开背包→找食物→使用”的来回
+const AUTO_EAT_ORDER = ['food', 'water', 'jerky'];
+function autoEatIfStarving() {
+  if (!S || S.ended || S.combat || S.stats.food > 0) return null;
+  const id = AUTO_EAT_ORDER.find(x => itemCount(x) > 0);
+  if (!id) return null;
+  const it = ITEMS[id];
+  const st = (it && it.use && it.use.stats) || {};
+  removeItem(id, 1);
+  const deltas = applyFx(fx(st, {}, {}, []));
+  addLog(`肚子空了，你顺手从背包里吃了 1 份${it.name}。`);
+  return deltas;
 }
 
 function repTier(v) {
@@ -13674,7 +13692,7 @@ function applyFx(f) {
     // 潮气压心：漫溢之后，从人或事里找回的那点精神会被潮气吃掉
     if (k === 'mind' && d > 0) d = Math.max(0, d - tideMindPress());
     const before = S.stats[k];
-    S.stats[k] = k === 'mind' ? clampMind(before + d) : clamp(before + d, 0, 10);
+    S.stats[k] = k === 'mind' ? clampMind(before + d) : clamp(before + d, 0, statMax(k));
     const diff = S.stats[k] - before;
     if (!diff) continue;
     if (k === 'mind' && diff < 0) S.stress = clamp((S.stress || 0) + Math.abs(diff) * 10, 0, 100);
@@ -13769,7 +13787,7 @@ function payCost(cost) {
   if (cost.stats) {
     for (const k in cost.stats) {
       const before = S.stats[k];
-      S.stats[k] = clamp(S.stats[k] - cost.stats[k], 0, 10);
+      S.stats[k] = clamp(S.stats[k] - cost.stats[k], 0, statMax(k));
       const diff = S.stats[k] - before;
       if (diff) out.push({ cls: 'down', label: `${STAT_NAMES[k]} ${diff}`, stat: k, amt: diff });
     }
@@ -13805,13 +13823,16 @@ function chargeExploreFood() {
   const cost = exploreFoodCost();
   if (day <= 3) S.foodStep = (S.foodStep || 0) + 1;
   const before = S.stats.food;
-  S.stats.food = clamp(before - cost, 0, 10);
+  S.stats.food = clamp(before - cost, 0, statMax('food'));
   const took = before - S.stats.food;
   const deltas = [];
   if (took > 0) {
     addLog(`这一趟走下来，肚子又空了些：饱食 -${took}。`);
     deltas.push({ cls: 'down', label: `探索耗力 · 饱食 -${took}`, stat: 'food', amt: -took });
   }
+  // 饿到见底时自动吃一份背包里的食物，不用再翻背包
+  const ate = autoEatIfStarving();
+  if (ate) deltas.push(...ate);
   // 空腹赶路：饱食见底后，每两次行动磨掉 1 点精神，并额外再磨 1 点健康（两者并存，不互相替换）
   if (S.stats.food <= 0) {
     S.starveStep = (S.starveStep || 0) + 1;
@@ -14210,8 +14231,8 @@ const UPG = {
     { txt: '潮位 ≥58 时存粮少坏 1 份（吞没档 2 份减到 1 份）。', spoil: 1, drain: 0, food: 0 },
     { txt: '存粮少坏 1 份；潮位 ≥58 的夜里，饱食少耗 1 份。', spoil: 1, drain: 1, food: 0 },
     { txt: '存粮不再坏；潮位 ≥58 的夜里，饱食少耗 1 份。', spoil: 2, drain: 1, food: 0 },
-    { txt: '存粮不再坏；潮夜饱食少耗 1 份；每夜存粮还剩 1–6 份时，晾出 1 份干粮（食物 +1）。', spoil: 2, drain: 1, food: 1 },
-    { txt: '存粮不再坏；潮夜饱食少耗 2 份；每夜存粮还剩 1–6 份时，晾出 1 份干粮（食物 +1）。', spoil: 2, drain: 2, food: 1 }
+    { txt: '存粮不再坏；潮夜饱食少耗 1 份；每夜存粮还剩 1–8 份时，晾出 2 份干粮（食物 +2）。', spoil: 2, drain: 1, food: 2 },
+    { txt: '存粮不再坏；潮夜饱食少耗 2 份；每夜存粮还剩 1–8 份时，晾出 2 份干粮（食物 +2）。', spoil: 2, drain: 2, food: 2 }
   ],
   purifier: [null,
     { txt: '水边的「用净水器过滤」选项可用（产物联动事件里也一样）。', water: 0, health: 0 },
@@ -14361,7 +14382,7 @@ function explainTide() {
   openModal(modalHead('异潮', `${tt.label} · ${tv}`, '它一直在涨') +
     `<p>没人说得清它是什么，大家只肯叫它「异潮」。它不像水，却守着水的规矩：每天多一点，退得永远比涨得慢。你能看见的东西越来越少，替你拿主意的、看不见的东西越来越多——这就是它涨的意思。</p>
      <div class="tide-rule-list">${rows}</div>
-     <p class="recipe-hint">涨势也吃人力：每完成一次探索都要实实在在耗掉饱食——第 1–3 天每探两次才耗 1 点，第 4–10 天每趟 1 点，第 11 天起每趟 2 点。饱食见底后还在赶路，每两次行动精神 -1、健康也 -1。</p>
+     <p class="recipe-hint">涨势也吃人力：饱食上限 20，每完成一次探索都要实实在在耗掉它——第 1–3 天每探两次才耗 1 点，第 4–10 天每趟 1 点，第 11 天起每趟 2 点。饿空时会自动从背包吃一份（顺序：食物 → 淡水 → 肉干）；一点吃的都没有还在赶路，每两次行动精神 -1、健康也 -1。</p>
      <p class="recipe-hint">异潮不只吃身子，也吃心：上涨（30）起夜里精神 -1，漫溢（58）再 -1，吞没（75）再 -1；漫溢之后，你从人或事里找回的那点精神，也会被潮气压下一截；越往后，越容易被拖进「幻境」。</p>
      <p class="recipe-hint">遭遇里的选择、帮过的人，能让它一时退一点；但一天最多压下 6 点，涨势永远比退势快。</p>
      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
@@ -14550,7 +14571,7 @@ function renderStats() {
   let html = '';
   [['stamina', '体力'], ['food', '饱食'], ['health', '健康'], ['mind', '精神'], ['stealth', '隐蔽']].forEach(([k, name]) => {
     const v = S.stats[k];
-    const warn = v <= (k === 'health' ? 3 : 2);
+    const warn = v <= (k === 'health' ? 3 : k === 'food' ? 5 : 2);
     const exhaustChip = k === 'stamina' && v <= 0 && !S.ended
       ? `<span class="mind-chip exhaust-chip" onclick="event.stopPropagation();explainStat('stamina')" title="点开看看这是怎么回事">力竭</span>`
       : '';
@@ -14562,9 +14583,11 @@ function renderStats() {
     else if (k === 'stamina') label = `<span class="stat-name">${name}${exhaustChip}</span>`;
     else if (k === 'health') label = `<span class="stat-name">${name}${healthChip}</span>`;
     else label = `<span>${name}</span>`;
+    const max = statMax(k);
+    const valTxt = max > 10 ? `${v}<span class="stat-cap">/${max}</span>` : `${v}`;
     html += `<div class="stat${warn ? ' warn' : ''}" data-stat="${k}" onclick="explainStat('${k}')" title="点击查看">
-      <div class="stat-top">${label}<span class="stat-val">${v}</span></div>
-      <div class="stat-bar"><div class="stat-fill" style="width:${Math.max(0, v * 10)}%"></div></div>
+      <div class="stat-top">${label}<span class="stat-val">${valTxt}</span></div>
+      <div class="stat-bar"><div class="stat-fill" style="width:${Math.max(0, Math.min(100, v / max * 100))}%"></div></div>
     </div>`;
   });
   html += `<div class="stat money-stat" data-stat="money" onclick="explainStat('money')" title="点击查看">
@@ -14587,10 +14610,10 @@ function explainStat(key) {
     },
     food: {
       name: '饱食',
-      meaning: '每天的热量：每过一夜按职业消耗（模特几乎不耗，老板 2，其余 1；异潮变强后额外 +1）。每完成一次探索也要耗力——第 1–3 天每探两次才耗 1 点，第 4–10 天每趟 1 点，第 11 天起每趟 2 点。靠进食补充。',
+      meaning: '每天的热量，上限 20：每过一夜按职业消耗（模特几乎不耗，老板 2，其余 1；异潮变强后额外 +1）。每完成一次探索也要耗力——第 1–3 天每探两次才耗 1 点，第 4–10 天每趟 1 点，第 11 天起每趟 2 点。食物 +5、淡水 +2、肉干 +10。饱食见底时会自动从背包吃一份，不用再翻背包，顺序是：食物 → 淡水 → 肉干。',
       bad: v <= 0
-        ? '饱食见底——每过一夜体力 -2、健康 -1；饿着赶路时，每两次行动还会磨掉 1 点精神、1 点健康，撑不住就会倒下。赶紧吃东西。'
-        : (v <= 2 ? '饱食将尽——随时可能挨饿，先找点吃的。' : '')
+        ? '饱食见底——背包里要是有吃的，会自动吃一份垫上；一点吃的都没有时，每过一夜体力 -2、健康 -1；饿着赶路时，每两次行动还会磨掉 1 点精神、1 点健康，撑不住就会倒下。'
+        : (v <= 5 ? '饱食将尽——随时可能挨饿，先找点吃的。' : '')
     },
     health: {
       name: '健康',
@@ -16087,7 +16110,7 @@ function closeModal() {
 /* 三个常驻补给点：都是「可恢复的消耗品」，不碰进度/属性上限/结局。
    点开→拉起视频→看完才发放；真实广告 SDK 接入时只需实现 window.__rewardAdAdapter.watch(id, cb)。 */
 const SUPPLY_POINTS = [
-  { id: 'meal', stat: 'food',   amt: 3, name: '一碗热面', icon: '食', flavor: '街角有人支了个面摊，热气和油香一起涌上来。一碗下肚，胃里终于有了底。' },
+  { id: 'meal', stat: 'food',   amt: 6, name: '一碗热面', icon: '食', flavor: '街角有人支了个面摊，热气和油香一起涌上来。一碗下肚，胃里终于有了底。' },
   { id: 'med',  stat: 'health', amt: 2, name: '寻医包扎', icon: '药', flavor: '破药铺里还有个会包扎的人。他替你换了药，手法糙，却管用。' },
   { id: 'calm', stat: 'mind',   amt: 2, name: '火边安神', icon: '静', flavor: '你讨了一壶温酒，坐在火边慢慢啜。那些在脑子里打转的东西，暂时安静下去。' }
 ];
@@ -16108,7 +16131,7 @@ function supplyWatch(i) {
   if (!p || !S || S.ended) return;
   const why = supplyBlockedReason();
   if (why) { toast(why + '，这会儿用不了补给。'); return; }
-  if (S.stats[p.stat] >= 10) { toast(`${SUPPLY_LABEL[p.stat]}已经满了，这一份先留着。`); return; }
+  if (S.stats[p.stat] >= statMax(p.stat)) { toast(`${SUPPLY_LABEL[p.stat]}已经满了，这一份先留着。`); return; }
   openModal(modalHead('看一段视频', p.name, '看完这一段，补给就送到你手上。') +
     `<div class="ad-box"><div class="ad-spinner"></div><div class="ad-note" id="ad-note">正在拉起视频…</div></div>
      <div class="ad-actions"><button class="btn ghost" type="button" onclick="closeModal()">先不用了</button></div>`);
@@ -16153,7 +16176,7 @@ function syncSupplyEntry() {
   dock.querySelectorAll('.supply-dock-btn').forEach(btn => {
     const p = SUPPLY_POINTS[+btn.getAttribute('data-supply')];
     if (!p || !S) return;
-    const maxed = (S.stats[p.stat] || 0) >= 10;
+    const maxed = (S.stats[p.stat] || 0) >= statMax(p.stat);
     btn.disabled = maxed;
     btn.classList.toggle('is-maxed', maxed);
     const eff = btn.querySelector('.sd-effect');
@@ -16358,7 +16381,7 @@ function useItem(id) {
   if (!it || !it.use || itemCount(id) < 1) return;
   // 属性已经到顶就别再用，免得白白浪费道具
   const ups = Object.keys(it.use.stats || {}).filter(k => it.use.stats[k] > 0);
-  if (ups.length && ups.every(k => S.stats[k] >= 10)) {
+  if (ups.length && ups.every(k => S.stats[k] >= statMax(k))) {
     toast(`${ups.map(k => STAT_NAMES[k] || k).join('、')}已经达到上限，${it.name}先留着吧。`);
     return;
   }
@@ -16809,12 +16832,12 @@ function combatDefend() {
 
 function combatUseItem() {
   if (!S || !S.combat || busy || S.ended) return;
-  const order = ['medicine', 'bandage', 'herb', 'food', 'water'];
+  const order = ['medicine', 'bandage', 'herb', 'food', 'jerky', 'water'];
   // 只看还有收益的道具：属性已满的那些跳过，别在战斗中白白浪费
   const usable = id => {
     const st = (ITEMS[id].use && ITEMS[id].use.stats) || {};
     const ups = Object.keys(st).filter(k => st[k] > 0);
-    return !ups.length || ups.some(k => S.stats[k] < 10);
+    return !ups.length || ups.some(k => S.stats[k] < statMax(k));
   };
   const id = order.find(x => itemCount(x) > 0 && usable(x));
   if (!id) { toast('属性已经达到上限，没有能用的东西。'); return; }
@@ -16822,7 +16845,7 @@ function combatUseItem() {
   const c = S.combat;
   removeItem(id, 1);
   const stats = (ITEMS[id].use && ITEMS[id].use.stats) || {};
-  for (const k in stats) S.stats[k] = clamp(S.stats[k] + stats[k], 0, 10);
+  for (const k in stats) S.stats[k] = clamp(S.stats[k] + stats[k], 0, statMax(k));
   if (stats.health > 0) addFlag('wound_treated');
   c.log.push(`你用了 1 份${ITEMS[id].name}。`);
   enemyTurn();
@@ -16984,23 +17007,25 @@ function advanceDay() {
   if (tide >= 58) drain += 1;                 // 漫溢：潮气蚀得人更虚
   if (tide >= 75) drain += 1;                 // 吞没：一夜抵两夜
   if (tide >= 58 && dsU && dsU.drain) drain = Math.max(0, drain - dsU.drain); // 干货架：潮夜少耗
-  if (drain) S.stats.food = clamp(S.stats.food - drain, 0, 10);
+  if (drain) S.stats.food = clamp(S.stats.food - drain, 0, statMax('food'));
   // 存粮变质：潮水漫上来，没吃完的东西先坏；干货架能少坏一份
   if (tide >= 58 && S.stats.food > 0) {
     let spoil = Math.min(S.stats.food, tide >= 75 ? 2 : 1);
     const spoilCut = (dsU ? dsU.spoil : 0) + (cfU ? cfU.dry : 0);
     if (spoilCut) spoil = Math.max(0, spoil - spoilCut);
     if (spoil > 0) {
-      S.stats.food = clamp(S.stats.food - spoil, 0, 10);
+      S.stats.food = clamp(S.stats.food - spoil, 0, statMax('food'));
       addLog(`潮气浸了存粮，坏了 ${spoil} 份食物。`);
     } else {
       addLog('架高的存粮一点没坏，灶火也把潮气烘干了。');
     }
   }
-  if (dsU && dsU.food && S.stats.food > 0 && S.stats.food <= 6) {
-    S.stats.food = clamp(S.stats.food + dsU.food, 0, 10);
-    addLog('干货架上晾着的干粮收了：食物 +1。');
+  if (dsU && dsU.food && S.stats.food > 0 && S.stats.food <= 8) {
+    S.stats.food = clamp(S.stats.food + dsU.food, 0, statMax('food'));
+    addLog(`干货架上晾着的干粮收了：食物 +${dsU.food}。`);
   }
+  // 早上醒来若已经饿空，自动吃一份背包里的食物再开始这一天
+  autoEatIfStarving();
   if (S.stats.food <= 0) {
     const starveHurt = tide >= 58 ? 2 : 1;
     S.stats.stamina = clamp(S.stats.stamina - 2, 0, 10);
