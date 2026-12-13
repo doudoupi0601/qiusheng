@@ -7576,7 +7576,7 @@ function startStoryBeat() {
 
 /* 当天晨报 + 命线题头合成一页全屏：第 N 天 · 晨 · 第 M 段，
    晨报正文从 window.__morningText 取（advanceDay / startGame 放进来）。
-   第 1 天要读职业介绍，改为点击继续；其余天停留一会儿自己淡出。每段只报一次幕。 */
+   整页仪式页一律手动点击继续，不自动跳页。每段只报一次幕。 */
 function storyAnnounceBeat(after) {
   if (!S || S.ended) return false;
   const b = storyBeatDue();
@@ -7596,8 +7596,6 @@ function storyAnnounceBeat(after) {
     kicker: `第 ${S.day} 天 · 晨 · 命线 · 第 ${ci} 章`,
     title: `第 ${b.day} 段 · ${ev.title}`,
     text,
-    auto: S.day > 1,
-    hold: 4600,
     cb: () => { if (after) after(); }
   });
   return true;
@@ -10905,31 +10903,65 @@ function syncToastTop() {
   root.style.top = `${visible ? Math.round(rect.bottom + 8) : 64}px`;
   return root;
 }
-function toast(msg) {
+/* ---------------- Toast 规范（见 UI交互规范.md） ----------------
+   不打断：到时自动消失；点 toast 以外任意处立即收掉。
+   属性数值不走 toast（走属性栏飘字）。
+   全屏仪式页显示期间不弹、排队，页关后依次补发；同屏最多 3 条。 */
+const TOAST_MAX = 3;
+let toastQueue = [];
+function overlayIsUp() {
+  const ov = $('day-overlay');
+  return !!(ov && !ov.classList.contains('hidden'));
+}
+function clearToastsNow() {
+  const root = $('toast-root');
+  if (root) root.querySelectorAll('.toast').forEach(t => t.remove());
+}
+function renderToast(node, ms) {
   const root = syncToastTop();
   if (!root) return;
-  const t = document.createElement('div');
-  t.className = 'toast';
-  t.textContent = msg;
-  root.appendChild(t);
+  // 堆叠上限：超出先收掉最旧的一条
+  const live = Array.from(root.querySelectorAll('.toast')).filter(t => !t.dataset.dismissing);
+  while (live.length >= TOAST_MAX) {
+    const old = live.shift();
+    old.dataset.dismissing = '1';
+    old.style.transition = 'opacity .3s';
+    old.style.opacity = '0';
+    setTimeout(() => old.remove(), 320);
+  }
+  root.appendChild(node);
   setTimeout(() => {
-    t.style.transition = 'opacity .3s';
-    t.style.opacity = '0';
-    setTimeout(() => t.remove(), 320);
+    node.style.transition = 'opacity .3s';
+    node.style.opacity = '0';
+    setTimeout(() => node.remove(), 320);
+  }, ms);
+}
+function enqueueToast(make, ms) {
+  if (overlayIsUp()) { toastQueue.push({ make, ms }); return; }
+  renderToast(make(), ms);
+}
+function flushToastQueue() {
+  if (!toastQueue.length) return;
+  const q = toastQueue; toastQueue = [];
+  q.forEach((item, i) => setTimeout(() => {
+    if (overlayIsUp()) { toastQueue.push(item); return; } // 期间又开了全屏页，重新排队
+    renderToast(item.make(), item.ms);
+  }, i * 220));
+}
+function toast(msg) {
+  enqueueToast(() => {
+    const t = document.createElement('div');
+    t.className = 'toast';
+    t.textContent = msg;
+    return t;
   }, 2100);
 }
-
 function toastHTML(html, ms) {
-  const root = syncToastTop();
-  if (!root) return;
-  const t = document.createElement('div');
-  t.className = 'toast toast-info';
-  t.innerHTML = html;
-  root.appendChild(t);
-  setTimeout(() => {
-    t.style.transition = 'opacity .3s';
-    t.style.opacity = '0';
-    setTimeout(() => t.remove(), 320);
+  enqueueToast(() => {
+    const t = document.createElement('div');
+    t.className = 'toast toast-info';
+    t.innerHTML = html;
+    return t;
   }, ms || 3600);
 }
 
@@ -10946,9 +10978,8 @@ function deltaLineHTML(deltas) {
 /* 属性数值升降：从属性栏对应数值的位置向上浮起淡出，1.5 秒 */
 function floatStatDelta(key, amount) {
   if (!amount) return;
-  const ov = $('day-overlay');
-  // 全屏仪式页盖住时先不飘：数字已经写在那页上，别在背后空放动画
-  if (ov && !ov.classList.contains('hidden')) return;
+  // 全屏仪式页盖住时不飘：数字已经写在那页上，别在背后空放动画
+  if (overlayIsUp()) return;
   const val = document.querySelector(`#stats-bar .stat[data-stat="${key}"] .stat-val`) ||
     document.querySelector(`#stats-bar .stat[data-stat="${key}"]`);
   const r = val ? val.getBoundingClientRect() : null;
@@ -14801,6 +14832,8 @@ function openCeremonyOverlay(kicker, label, text, tone, cb, opts) {
   $('day-overlay-day').textContent = label;
   $('day-overlay-text').textContent = text || '';
   ov.classList.remove('hidden', 'is-leaving');
+  // 全屏页是唯一的"打断层"：先把还挂着的 toast 收掉，期间新 toast 排队
+  clearToastsNow();
   let done = false;
   const hide = () => {
     ov.classList.add('hidden');
@@ -14808,23 +14841,16 @@ function openCeremonyOverlay(kicker, label, text, tone, cb, opts) {
     ov.dataset.tone = '';
     if (cb) cb();
     kickMindFx(700 + Math.random() * 700);
+    flushToastQueue();
   };
-  const finish = (fade) => {
+  // 整页仪式页一律手动关闭（页脚固定「轻触任意处继续」），绝不自动跳页
+  const finish = () => {
     if (done) return;
     done = true;
     ov.onclick = null;
-    if (overlayTimer) { clearTimeout(overlayTimer); overlayTimer = null; }
-    if (fade) {
-      // 淡出后再真正消失
-      ov.classList.add('is-leaving');
-      overlayTimer = setTimeout(() => { overlayTimer = null; hide(); }, 700);
-    } else hide();
+    hide();
   };
-  const auto = !!(opts && opts.auto);
-  ov.onclick = () => finish(auto);
-  if (overlayTimer) { clearTimeout(overlayTimer); overlayTimer = null; }
-  // 默认不自动关闭（内容要读完，点击任意处继续）；auto 的仪式停留一会儿自己淡出
-  if (auto) overlayTimer = setTimeout(() => { overlayTimer = null; finish(true); }, (opts && opts.hold) || 2600);
+  ov.onclick = finish;
 }
 function showDayOverlay(label, text, cb) {
   openCeremonyOverlay('', label, text, 'day', cb);
