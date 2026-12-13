@@ -1811,14 +1811,14 @@ const RECIPES = [
 ];
 
 const REGIONS = {
-  island:   { name: '孤岛', sub: '潮声与鼓声', color: '#7fa38a', desc: '岛不大，鼓声却像从地底传上来。潮水每天退两次，露出更多骨头。', nodes: ['comm_island', 'beach', 'wreck', 'grove', 'stream', 'mud', 'cave', 'reef', 'border', 'village', 'sacred'] },
-  city:     { name: '末日城市', sub: '霓虹熄灭之后', color: '#8a94a6', desc: '楼还站着，人已经散了。黑市在旧地铁口，钱比命便宜。', nodes: ['comm_city', 'market', 'school', 'slum', 'clinic', 'dock', 'wall'] },
-  wilderness:{ name: '荒野', sub: '风穿过骨头', color: '#9a8a6a', desc: '草长到腰，风里有一股铁锈味。有什么东西一直跟着你。', nodes: ['comm_wild', 'forest', 'oldcamp', 'trail', 'ford'] },
-  sea:      { name: '大海', sub: '没有岸的蓝', color: '#5f7f9a', desc: '海不关心你是谁。它只负责把东西冲上来，再冲走。', nodes: ['comm_sea', 'shore', 'boat', 'fishing', 'smuggler'] },
-  mountain: { name: '山川', sub: '石头也会累', color: '#7d7f86', desc: '山脊像一条睡着的脊背。泥石流过后，石头缝里会露出东西。', nodes: ['comm_mtn', 'cliff', 'spring', 'mudslide'] },
-  desert:   { name: '沙漠', sub: '金子与白骨', color: '#b08a5a', desc: '白天烫脚，夜里冻骨。这里没有食物，只有埋着的东西。', nodes: ['comm_desert', 'dunes', 'ruins_desert'] },
-  jungle:   { name: '丛林', sub: '绿色在呼吸', color: '#5f8f6a', desc: '叶子比你手掌大，虫子比你手指长。安静得不像有活物。', nodes: ['comm_jungle', 'canopy', 'bog', 'temple'] },
-  cave:     { name: '洞穴', sub: '黑暗有重量', color: '#6a6478', desc: '洞口像一张没闭上的嘴。里面很富，也很容易迷路。', nodes: ['comm_cave', 'cavemouth', 'deepcave', 'lake'] }
+  island:   { name: '孤岛', sub: '潮声与鼓声', color: '#7fa38a', desc: '岛不大，鼓声却像从地底传上来。潮水每天退两次，露出更多骨头。', nodes: ['comm_island', 'beach', 'wreck', 'grove', 'stream', 'mud', 'cave', 'reef', 'border', 'village', 'sacred', 'lighthouse', 'turtle_beach', 'mangrove', 'canoe_bay', 'drum_altar', 'bone_beach', 'bird_cliff', 'tide_stones', 'rain_hollow'] },
+  city:     { name: '末日城市', sub: '霓虹熄灭之后', color: '#8a94a6', desc: '楼还站着，人已经散了。黑市在旧地铁口，钱比命便宜。', nodes: ['comm_city', 'market', 'school', 'slum', 'clinic', 'dock', 'wall', 'subway', 'viaduct', 'supermarket', 'hospital', 'radio', 'firehouse', 'playground', 'apartment', 'gasstation', 'overpass', 'garage', 'pharmacy', 'park'] },
+  wilderness:{ name: '荒野', sub: '风穿过骨头', color: '#9a8a6a', desc: '草长到腰，风里有一股铁锈味。有什么东西一直跟着你。', nodes: ['comm_wild', 'forest', 'oldcamp', 'trail', 'ford', 'cornfield', 'barn', 'logbridge', 'truck', 'beehive', 'hunterhut', 'stonecircle', 'burntfield', 'deer_valley', 'pitfall', 'mill', 'tower', 'rain_shelter', 'graveyard', 'creek_mouth'] },
+  sea:      { name: '大海', sub: '没有岸的蓝', color: '#5f7f9a', desc: '海不关心你是谁。它只负责把东西冲上来，再冲走。', nodes: ['comm_sea', 'shore', 'boat', 'fishing', 'smuggler', 'lighthouse_reef', 'sandbar', 'cofferdam', 'sea_cave', 'fishingvillage', 'lifeboat', 'buoy', 'tidepool', 'dockyard', 'seagrass', 'reef_shed', 'freighter', 'sail_shadow', 'driftwood', 'kelp_camp'] },
+  mountain: { name: '山川', sub: '石头也会累', color: '#7d7f86', desc: '山脊像一条睡着的脊背。泥石流过后，石头缝里会露出东西。', nodes: ['comm_mtn', 'cliff', 'spring', 'mudslide', 'switchback', 'rockslide', 'eagle_nest', 'mine', 'hotspring', 'stonehouse', 'ropeway', 'snowline', 'goat_trail', 'observatory', 'windgap', 'quarry', 'prayer_flags', 'cave_spring', 'ridge_camp', 'peak_cross'] },
+  desert:   { name: '沙漠', sub: '金子与白骨', color: '#b08a5a', desc: '白天烫脚，夜里冻骨。这里没有食物，只有埋着的东西。', nodes: ['comm_desert', 'dunes', 'ruins_desert', 'oasis', 'caravan', 'buried_city', 'well', 'dunes_bones', 'saltflat', 'caravan_grave', 'mirage_gate', 'tent_camp', 'dry_river', 'scorpion_rock', 'sunken_ship', 'sandstorm_hut', 'ruins_tower', 'caravan_road', 'dead_tree', 'star_dune'] },
+  jungle:   { name: '丛林', sub: '绿色在呼吸', color: '#5f8f6a', desc: '叶子比你手掌大，虫子比你手指长。安静得不像有活物。', nodes: ['comm_jungle', 'canopy', 'bog', 'temple', 'waterfall', 'hanging_bridge', 'vine_ruins', 'fruit_grove', 'monkey_temple', 'mud_pool', 'treehut', 'orchid_garden', 'snake_path', 'ancient_well', 'canopy_walk', 'firefly_glade', 'stone_idol', 'sinkhole', 'bamboo_grove', 'lost_camp'] },
+  cave:     { name: '洞穴', sub: '黑暗有重量', color: '#6a6478', desc: '洞口像一张没闭上的嘴。里面很富，也很容易迷路。', nodes: ['comm_cave', 'cavemouth', 'deepcave', 'lake', 'crystal_grotto', 'bat_chamber', 'underground_river', 'old_mine', 'mushroom_hall', 'bone_pit', 'narrow_crack', 'deep_lake', 'shaman_den', 'lost_pilgrim', 'echo_hall', 'warm_vent', 'treasure_nook', 'wishing_pool', 'collapsed_tunnel', 'tide_cave'] }
 };
 
 const MAP_POS = {
@@ -2583,6 +2583,1420 @@ const NODES = {
     ]
   }
 };
+
+/* ============ v81 · 各地图固定节点扩充（每图补到 20 条） ============ */
+
+/* ---- 孤岛 +9 ---- */
+Object.assign(NODES, {
+  lighthouse: {
+    id: 'lighthouse', region: 'island', title: '灯塔', sub: '锈梯 · 灯油 · 铁门',
+    tag: '探索', once: true,
+    desc: '灯塔的灯早灭了，铁门锈成一片暗红。塔身上那道梯子还能爬，风从上面灌下来，呜呜地响。',
+    choices: [
+      { label: '爬上塔顶看潮', hint: '体力 -1 · 精神 +2 · 认清水路', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你爬到顶，整片海铺在脚下。退潮时露出的浅路，你一条条数清了，记在心里。', fx: fx({ mind: 2 }, {}, {}, ['island_sealane']) } },
+      { label: '拆下灯室的铜件', hint: '看体力 · 铁片 +2', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你拧下几块铜片和一只铜环。梯子晃得厉害，你抱紧了才下去。', fx: fx({}, { metal: 2 }, {}, []) },
+        fail: { text: '你脚下一滑，半边身子挂在梯子上，手掌磨掉一层皮。只摸到半截锈铁。', fx: fx({ health: -1 }, { metal: 1 }, {}, []) } },
+      { label: '在塔底的角落歇一夜', hint: '体力 +1 · 精神 +1', risk: 'safe',
+        success: { text: '你关上门，风被挡在外面。墙角有人留下的干草，还温着太阳的味道。', fx: fx({ stamina: 1, mind: 1 }, {}, {}, ['shelter']) } }
+    ]
+  },
+  turtle_beach: {
+    id: 'turtle_beach', region: 'island', title: '海龟滩', sub: '沙坑 · 慢吞吞的影子 · 夜里的产卵',
+    tag: '探索', once: true,
+    desc: '一整片沙滩被挖出一个一个小坑，坑边全是慢吞吞的拖痕。夜里会有东西爬上来，把蛋埋回去。',
+    choices: [
+      { label: '蹲在沙里等它们上岸', hint: '精神 +2', risk: 'safe',
+        success: { text: '你等到后半夜。一只海龟慢慢爬上来，挖坑、下蛋、填沙，慢得像一段舍不得结束的话。', fx: fx({ mind: 2 }, {}, {}, []) } },
+      { label: '挖一窝蛋', hint: '食物 +2 · 精神 -1', risk: 'safe',
+        success: { text: '你挖出几枚温热的蛋，壳软软的。回头看了一眼那片沙，你把浅的那几枚又埋了回去。', fx: fx({ mind: -1 }, { food: 2 }, {}, []) } },
+      { label: '捡些冲上来的海草', hint: '食物 +1 · 精神 +1', risk: 'safe',
+        success: { text: '海草里裹着几条搁浅的小鱼。你把它们挑出来，又把海草摊开晾上。', fx: fx({ mind: 1 }, { food: 1 }, {}, []) } }
+    ]
+  },
+  mangrove: {
+    id: 'mangrove', region: 'island', title: '红树林', sub: '蟹洞 · 盘根 · 浑水',
+    tag: '探索', once: true,
+    desc: '树根从泥里伸出来，像一排抓着地面不放的手。水很浑，泥面上全是小小的圆洞。',
+    choices: [
+      { label: '蹲下来摸螃蟹', hint: '看隐蔽 · 食物 +2', risk: 'cost', check: { stat: 'stealth', dc: 5 },
+        success: { text: '你一动不动等了很久，一只青蟹从洞里探出来。你一把按住，它钳子夹得你直咧嘴。', fx: fx({}, { food: 2 }, {}, []) },
+        fail: { text: '蟹钳在你手指上夹了一下，钻进泥里没影了。你甩着手，半天使不上劲。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '砍几根红木背回去', hint: '体力 -1 · 木料 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '红木又硬又直，你砍了半天才弄下两根。扛在肩上，沉，但心里踏实。', fx: fx({}, { wood: 2 }, {}, []) } },
+      { label: '听林子里的动静', hint: '精神 +1 · 记住潮路', risk: 'safe',
+        success: { text: '潮水在根须间进出，声音像很多人在低声说话。你顺着声音记住了哪边水浅。', fx: fx({ mind: 1 }, {}, {}, ['tide_known']) } }
+    ]
+  },
+  canoe_bay: {
+    id: 'canoe_bay', region: 'island', title: '独木舟湾', sub: '搁浅的舟 · 船头的脸 · 半个桨',
+    tag: '探索', once: true,
+    desc: '三条独木舟横在湾里，船头都刻着同一张脸。其中一条翻扣着，船底有个洞。',
+    choices: [
+      { label: '修好那条翻扣的', hint: '木料 -1 / 绳子 -1 · 精神 +2 · 会划船了', risk: 'cost', req: { items: { wood: 1, rope: 1 } }, cost: { items: { wood: 1, rope: 1 } },
+        success: { text: '你把洞补上，又绑了只新桨。推到水里试了试，它晃晃悠悠，却听你的。', fx: fx({ mind: 2 }, {}, {}, ['canoe_ready']) } },
+      { label: '拆一条当材料', hint: '木料 +2 · 铁片 +1 · 部落声望 -2', risk: 'cost',
+        success: { text: '斧头下去，船头的脸被劈成两半。材料是好材料，可你总觉得那双眼睛一直在看你。', fx: fx({}, { wood: 2, metal: 1 }, { island: -2 }, []) } },
+      { label: '在船边坐下来歇脚', hint: '体力 +1 · 精神 +1', risk: 'safe',
+        success: { text: '你把背靠在船身上，看潮水一寸寸涨上来。没人来找船，也没人来赶你。', fx: fx({ stamina: 1, mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  drum_altar: {
+    id: 'drum_altar', region: 'island', title: '鼓台', sub: '整张兽皮 · 鼓槌 · 一双没有眼珠的眼睛',
+    tag: '探索', once: true,
+    desc: '林间空地上架着一面半人高的鼓，鼓面绷得发亮。鼓边挂着一前一后两根鼓槌，和一张涂了白泥的脸。',
+    choices: [
+      { label: '献上一点食物', hint: '食物 -1 · 部落声望 +4', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你把食物放在鼓下，后退三步。白泥的脸没有动，可你退到第三阶时，鼓面轻轻响了一下。', fx: fx({}, {}, { island: 4 }, ['heard_drum']) } },
+      { label: '接过鼓槌敲一下', hint: '看精神 · 成则声望 +2 / 败则被当成冒犯', risk: 'cost', check: { stat: 'mind', dc: 6 },
+        success: { text: '你握着鼓槌，按心跳的节奏敲了一下。白泥的脸点了点，替你把第二下补上。', fx: fx({ mind: 2 }, {}, { island: 2 }, ['heard_drum']) },
+        fail: { text: '鼓声又急又乱，白泥的脸猛地转过来。你放下鼓槌，退进林子里，背后一直没有鼓声。', fx: fx({ mind: -1 }, {}, { island: -2 }, []) } },
+      { label: '拿走一根鼓槌', hint: '看隐蔽 · 骨制护符 +1', risk: 'deadly', check: { stat: 'stealth', dc: 7 },
+        success: { text: '你趁他转身，把鼓槌塞进怀里。走出一段路才敢看：槌柄上缠着一枚骨符，凉得像水。', fx: fx({}, { charm: 1 }, {}, []) },
+        fail: { text: '你的手刚碰到鼓槌，骨杖就敲到了你肩上。你把东西扔回去，连滚带爬地跑了。', fx: fx({ health: -1, mind: -1 }, {}, { island: -4 }, []) } }
+    ]
+  },
+  bone_beach: {
+    id: 'bone_beach', region: 'island', title: '白骨滩', sub: '半埋的骨 · 潮线 · 一截铁钉',
+    tag: '探索', once: true,
+    desc: '这片沙滩的白得反常，踩下去才知道全是碎骨。潮水一退，又冲上来一些，像有人一直在往这里送。',
+    choices: [
+      { label: '挑几根整骨带走', hint: '铁片 +1 · 骨刀 +1 · 简易陷阱图纸', risk: 'safe',
+        success: { text: '你挑了两根直的，在石头上磨出刃。磨的时候，你想起墙根下也在磨骨头的那些人，也想起他们怎么用木条和绳捆出个夹子。这副夹子的做法，你记下了。', fx: fx({}, { metal: 1, bone_knife: 1 }, {}, ['bp_trap']) } },
+      { label: '往下挖，看沙子埋了什么', hint: '体力 -1 · 钱 +15', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你挖到一层湿沙，里面嵌着几枚生锈的硬币和一只铁扣。骨头太多，你没敢再往下。', fx: fx({}, {}, {}, [], 15) } },
+      { label: '站在滩上看看海', hint: '精神 +1', risk: 'safe',
+        success: { text: '海很平。你站着，听骨头在你脚底下被浪推来推去，声音像很轻的雨。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  bird_cliff: {
+    id: 'bird_cliff', region: 'island', title: '鸟巢崖', sub: '崖缝里的巢 · 尖叫 · 蛋壳',
+    tag: '探索', once: true,
+    desc: '崖壁上密密麻麻挂着鸟巢。你走近，一群海鸟腾起来，叫声像把整座崖都掀翻。',
+    choices: [
+      { label: '爬上崖缝掏鸟蛋', hint: '看体力 · 食物 +2 / 失败受伤', risk: 'deadly', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你贴着崖壁挪过去，够到一窝蛋。鸟在头顶尖叫，你一顶帽子也没顾上戴。', fx: fx({}, { food: 2 }, {}, []) },
+        fail: { text: '一块风化的石头碎了。你顺着崖面滑了一段，手肘破了，蛋也碎在怀里。', fx: fx({ health: -2 }, {}, {}, []) } },
+      { label: '坐在崖底看它们飞', hint: '精神 +2', risk: 'safe',
+        success: { text: '鸟群绕着崖顶一圈一圈地飞，像有人在放一只很大很大的风筝。你看到太阳偏西。', fx: fx({ mind: 2 }, {}, {}, []) } },
+      { label: '捡落下来的羽毛和蛋壳', hint: '布料 +1 · 精神 +1', risk: 'safe',
+        success: { text: '你捡了一捧还干净的羽毛，和几片完整的蛋壳。羽毛可以做引火，壳可以盛水。', fx: fx({ mind: 1 }, { cloth: 1 }, {}, []) } }
+    ]
+  },
+  tide_stones: {
+    id: 'tide_stones', region: 'island', title: '潮线石阵', sub: '立着的石 · 刻痕 · 一块一块数潮',
+    tag: '探索', once: true,
+    desc: '一溜石头沿着潮线立着，每块石的腰上都刻着一道横。最新的那道，刻到一半就停了。',
+    choices: [
+      { label: '顺着石阵看潮水', hint: '精神 +2 · 认清潮汛', risk: 'safe',
+        success: { text: '你一块一块看过去，读懂了那些横代表什么。潮水涨到哪一块，还要几天，你心里有了数。', fx: fx({ mind: 2 }, {}, {}, ['tide_known']) } },
+      { label: '搬开最靠水的一块看底下', hint: '体力 -1 · 铁片 +1 · 钱 +10', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '石头底下压着一只锈铁盒，里面是几枚钱和一小截刻刀。你把石头搬回原位，只当没动过。', fx: fx({}, { metal: 1 }, {}, [], 10) } },
+      { label: '替那道没刻完的横补上', hint: '精神 +1 · 部落声望 +1', risk: 'safe',
+        success: { text: '你捡了块尖石，替它刻完。刻完才发现，这道横比前面的都深。', fx: fx({ mind: 1 }, {}, { island: 1 }, []) } }
+    ]
+  },
+  rain_hollow: {
+    id: 'rain_hollow', region: 'island', title: '雨洼', sub: '积着的雨水 · 倒影 · 一片没有脚印的泥',
+    tag: '探索', once: true,
+    desc: '洼地里积着一汪雨水，清得能当镜子。泥地上没有脚印，干净得不太对劲。',
+    choices: [
+      { label: '喝饱，再灌满容器', hint: '淡水 +2 · 健康 +1', risk: 'safe',
+        success: { text: '雨水比溪水软。你喝饱了，又把能装水的都装上。', fx: fx({ health: 1 }, { water: 2 }, {}, ['water']) } },
+      { label: '用水把伤口冲干净', hint: '淡水 -1 · 健康 +1 · 处理伤口', risk: 'cost', req: { items: { water: 1 } }, cost: { items: { water: 1 } },
+        success: { text: '你卷起袖子，一点点把泥和血冲掉。水浑了，伤口却终于看得清。', fx: fx({ health: 1 }, {}, {}, ['wound_treated']) } },
+      { label: '蹲下来看自己的倒影', hint: '看精神 · 心里亮一下或更闷', risk: 'cost', check: { stat: 'mind', dc: 5 },
+        success: { text: '水里的那个人虽然狼狈，眼神还亮着。你冲他挑了挑眉，他也冲你挑了挑眉。', fx: fx({ mind: 1 }, {}, {}, []) },
+        fail: { text: '你盯着水里的脸看了太久，越看越不像自己。一片叶子落下来，把那张脸打散了。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  }
+});
+
+/* ---- 城市 +13 ---- */
+Object.assign(NODES, {
+  subway: {
+    id: 'subway', region: 'city', title: '地铁隧道', sub: '停住的车厢 · 轨道 · 黑暗的深处',
+    tag: '探索', once: true,
+    desc: '地铁口往下，站台黑着。一列车停在原地，车门半开，轨道伸进更深的黑里，偶尔有风。',
+    choices: [
+      { label: '摸黑搜车厢', hint: '体力 -1 · 布料 +1 · 铁片 +1 · 钱 +10', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你一节一节摸过去，座椅底下摸到一卷布、一块铁片，还有几枚滚进缝里的硬币。', fx: fx({}, { cloth: 1, metal: 1 }, {}, [], 10) } },
+      { label: '沿轨道往里走一段', hint: '看精神 · 记住这条暗路', risk: 'cost', check: { stat: 'mind', dc: 6 },
+        success: { text: '黑暗里你的呼吸声很大。走了很久，前面的黑才透出一点灰，你记住了这条能穿城的隧道。', fx: fx({ mind: 1 }, {}, {}, ['subway_path']) },
+        fail: { text: '你分不清自己走了多远，回头时连来路都黑了。你摸着墙退回来，一身冷汗。', fx: fx({ mind: -2, health: -1 }, {}, {}, []) } }
+    ]
+  },
+  viaduct: {
+    id: 'viaduct', region: 'city', title: '高架桥', sub: '桥墩 · 车顶上的雨 · 断掉的护栏',
+    tag: '探索', once: true,
+    desc: '高架桥断了一截，桥面上横着几辆烧空的车。桥墩下面干燥，能听见上面风穿过空车的声音。',
+    choices: [
+      { label: '在桥墩下躲雨', hint: '精神 +1 · 体力 +1', risk: 'safe',
+        success: { text: '雨顺着桥面流下去，你坐在干爽的水泥地上，听头顶的车被风吹得轻轻响。', fx: fx({ stamina: 1, mind: 1 }, {}, {}, ['shelter']) } },
+      { label: '拆一段护栏铁条', hint: '体力 -1 · 铁片 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你撬下两根细铁条，弯了弯，能当钉子用。桥下的人抬头看了一眼，又低下去。', fx: fx({}, { metal: 2 }, {}, []) } },
+      { label: '翻上桥面，看整座城', hint: '精神 +2', risk: 'safe',
+        success: { text: '你从断口爬上去。整座城铺在眼下，一半亮着残灯，一半黑着。你看了很久。', fx: fx({ mind: 2 }, {}, {}, []) } }
+    ]
+  },
+  supermarket: {
+    id: 'supermarket', region: 'city', title: '生鲜超市', sub: '倒下的货架 · 锈罐头 · 积水',
+    tag: '探索', once: true,
+    desc: '超市的自动门卡在半开。货架倒了一半，地上积着黑水，深处有几罐还没被撬开的东西。',
+    choices: [
+      { label: '一趟趟翻货架', hint: '看精神 · 食物 +2', risk: 'cost', check: { stat: 'mind', dc: 5 },
+        success: { text: '你挑出几盒没胀罐的，又翻到两包没受潮的饼干。手上有灰，心里有底。', fx: fx({}, { food: 2 }, {}, []) },
+        fail: { text: '你闻到一股甜腥味，掀开一箱全是烂泥一样的东西。你扶着货架干呕了一会儿。', fx: fx({ health: -1, mind: -1 }, { food: 1 }, {}, []) } },
+      { label: '清点还能吃的，分给街口的人', hint: '食物 -1 · 城市声望 +3 · 精神 +1', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你把能吃的分出去。有人接过罐头时，先擦了擦盖子才拧。', fx: fx({ mind: 1 }, {}, { city: 3 }, []) } }
+    ]
+  },
+  hospital: {
+    id: 'hospital', region: 'city', title: '医院', sub: '空药柜 · 白布 · 一排没有名字的床',
+    tag: '探索', once: true,
+    desc: '走廊里一排病床，床单还是白的。药柜全空了，只有最下面一层锁着，锁是新的。',
+    choices: [
+      { label: '想办法打开那把锁', hint: '体力 -1 · 药品 +1 · 绷带 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你撬了很久，锁开了，里面只剩一盒药和半卷绷带。藏东西的人一定很怕别人拿。', fx: fx({}, { medicine: 1, bandage: 1 }, {}, []) } },
+      { label: '把病床上的白布都收起来', hint: '布料 +2 · 精神 -1', risk: 'safe',
+        success: { text: '布还是干净的。你叠好塞进包里，路过最后一张床时，脚步不自觉放轻了。', fx: fx({ mind: -1 }, { cloth: 2 }, {}, []) } },
+      { label: '找间病房处理自己的伤口', hint: '健康 +1 · 精神 +1 · 处理伤口', risk: 'safe',
+        success: { text: '你用还能出的水冲净伤口，找了块干净纱布包好。这是很久以来，你第一次正经处理伤口。', fx: fx({ health: 1, mind: 1 }, {}, {}, ['wound_treated']) } }
+    ]
+  },
+  radio: {
+    id: 'radio', region: 'city', title: '广播站', sub: '发射机 · 调频旋钮 · 沙沙声',
+    tag: '探索', once: true,
+    desc: '广播站的机器还立着，旋钮拧到底只有沙沙声。天线从楼顶垂下来，断了两股。',
+    choices: [
+      { label: '把天线接回去，试试开机', hint: '体力 -1 · 铁片 -1 · 精神 +2', risk: 'cost', req: { items: { metal: 1 } }, cost: { stats: { stamina: 1 }, items: { metal: 1 } },
+        success: { text: '你把线接上，推上电闸。沙沙声里翻出一个很弱的人声，重复着一段没头没尾的话。你守着它听到天黑。', fx: fx({ mind: 2 }, {}, {}, ['signal_fixed']) } },
+      { label: '拆机器里的铜线', hint: '铁片 +2 · 精神 -1', risk: 'safe',
+        success: { text: '铜线一圈圈抽出来，机器越来越轻。最后一声沙响断掉时，你手里全是能换东西的重量。', fx: fx({ mind: -1 }, { metal: 2 }, {}, []) } }
+    ]
+  },
+  firehouse: {
+    id: 'firehouse', region: 'city', title: '消防站', sub: '红色的门 · 卷起来的水带 · 一辆空车',
+    tag: '探索', once: true,
+    desc: '消防车库的门半开，车还停着，轮胎瘪了。墙上挂着一排卷紧的水带和几把斧头。',
+    choices: [
+      { label: '把水带割成绳子', hint: '绳子 +2', risk: 'safe',
+        success: { text: '水带又韧又长，你割了两截，打结很牢。剩下的还挂在墙上，像没人来取的纪念。', fx: fx({}, { rope: 2 }, {}, []) } },
+      { label: '拆车上的铁件', hint: '体力 -1 · 铁片 +2 · 火种 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你卸下几块铁，又在驾驶室里翻出一只还给得动的打火石。', fx: fx({}, { metal: 2, fire: 1 }, {}, []) } }
+    ]
+  },
+  playground: {
+    id: 'playground', region: 'city', title: '学校操场', sub: '秋千 · 裂开的跑道 · 一只没人要的球',
+    tag: '探索', once: true,
+    desc: '操场的跑道裂成一块一块，球架歪着。秋千还能荡，铁链上的锈划过地面，发出很轻的声音。',
+    choices: [
+      { label: '坐上秋千，荡一会儿', hint: '精神 +2', risk: 'safe',
+        success: { text: '你荡得不高，铁链吱呀吱呀。风从耳边过，有一刻你忘了自己在逃命。', fx: fx({ mind: 2 }, {}, {}, []) } },
+      { label: '拆球架上的铁管', hint: '体力 -1 · 铁片 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你把一根铁管卸下来，比想象中轻。扛走的时候，回头看了一眼空荡荡的球场。', fx: fx({}, { metal: 1 }, {}, []) } }
+    ]
+  },
+  apartment: {
+    id: 'apartment', region: 'city', title: '居民楼', sub: '虚掩的门 · 楼道里的饭香 · 锁着的抽屉',
+    tag: '探索', once: true,
+    desc: '一栋楼的单元门虚掩着。三楼有户人家门缝里透出一点光，楼道里飘着淡淡的、煮东西的味道。',
+    choices: [
+      { label: '敲门，问能不能借住一晚', hint: '体力 +1 · 精神 +1 · 城市声望 +1', risk: 'safe',
+        success: { text: '开门的是个老太太。她看了你半天，让开半步：“鞋脱在门外。”那是你这几天睡得最好的一觉。', fx: fx({ stamina: 1, mind: 1 }, {}, { city: 1 }, ['shelter']) } },
+      { label: '撬开一间没人的门', hint: '看隐蔽 · 食物 +1 · 钱 +20 / 失败被人发现', risk: 'deadly', check: { stat: 'stealth', dc: 6 },
+        success: { text: '门锁很旧。你在一只铁盒里翻到一些钱和几包没拆的东西，退出来时把门带上了。', fx: fx({}, { food: 1 }, {}, [], 20) },
+        fail: { text: '门轴响了一声。对门探出一个头，大声问你干什么。你只能快步下楼。', fx: fx({ mind: -1 }, {}, { city: -2 }, []) } }
+    ]
+  },
+  gasstation: {
+    id: 'gasstation', region: 'city', title: '加油站', sub: '收银台 · 空油枪 · 一地的纸巾',
+    tag: '探索', once: true,
+    desc: '加油站的顶棚塌了一角，油枪全空了。收银台的抽屉半开，地上散着被雨泡透的纸巾。',
+    choices: [
+      { label: '翻收银台和货架', hint: '钱 +15 · 布料 +1', risk: 'safe',
+        success: { text: '抽屉里有几枚硬币和一张没用完的纸巾包。货架上的抹布还干着。', fx: fx({}, { cloth: 1 }, {}, [], 15) } },
+      { label: '找能点的东西', hint: '看体力 · 火种 +1 / 失败伤到手', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你在修理间翻出一盒火柴和一小罐灯油。划一根，火苗在风里抖了抖，没灭。', fx: fx({}, { fire: 1 }, {}, []) },
+        fail: { text: '油桶锈死了，你扳的时候把手划开一道口子。最后只捡到几根受潮的火柴。', fx: fx({ health: -1 }, {}, {}, []) } }
+    ]
+  },
+  overpass: {
+    id: 'overpass', region: 'city', title: '天桥', sub: '车流停了 · 桥上的风 · 一张挡雨的塑料布',
+    tag: '探索', once: true,
+    desc: '天桥横在断掉的马路上面，桥下是烧空的车壳。桥栏上还挂着一条褪色的横幅，字被雨冲掉了。',
+    choices: [
+      { label: '靠着桥栏看日出', hint: '精神 +2', risk: 'safe',
+        success: { text: '太阳从楼缝里挤出来，把桥面的积水照成一片金。你靠着栏，什么也没想。', fx: fx({ mind: 2 }, {}, {}, []) } },
+      { label: '给过路的人指一回路', hint: '城市声望 +2 · 精神 +1', risk: 'safe',
+        success: { text: '一个找不着北的人拦住你。你把他送到路口，他非要塞给你半块饼。你没要，他塞得更紧。', fx: fx({ mind: 1 }, {}, { city: 2 }, []) } },
+      { label: '扯下横幅，做块遮雨布', hint: '布料 +1', risk: 'safe',
+        success: { text: '布上还留着半行字。你扯下来叠好，晚上能替自己挡一场雨。', fx: fx({}, { cloth: 1 }, {}, []) } }
+    ]
+  },
+  garage: {
+    id: 'garage', region: 'city', title: '地下车库', sub: '一排车 · 没锁的门 · 顶灯还在闪',
+    tag: '探索', once: true,
+    desc: '地下车库里停着十几辆车，顶棚的灯还一闪一闪。最里面那辆的车门虚掩着。',
+    choices: [
+      { label: '一辆一辆拉车门', hint: '看精神 · 钱 +30', risk: 'cost', check: { stat: 'mind', dc: 5 },
+        success: { text: '大部分车都锁着。最里面那辆没锁，手套箱里有几沓还没烂透的钱。', fx: fx({}, {}, {}, [], 30) },
+        fail: { text: '你拉开一扇门，里面的人影子晃了一下——是个缩在座位上睡着的人。你退出来，一分钱没拿。', fx: fx({ mind: -1 }, {}, {}, []) } },
+      { label: '找辆车，躺进去睡一觉', hint: '体力 +1 · 精神 +1', risk: 'safe',
+        success: { text: '座椅放平，车顶的灯一明一暗。你睡得很沉，醒来时灯还在闪，像整夜都有人替你守着。', fx: fx({ stamina: 1, mind: 1 }, {}, {}, ['shelter']) } }
+    ]
+  },
+  pharmacy: {
+    id: 'pharmacy', region: 'city', title: '药店', sub: '空货架 · 锁着的抽屉 · 一张处方',
+    tag: '探索', once: true,
+    desc: '药店的货架几乎搬空了，只有收银台下面的抽屉还锁着。柜台上压着一张折起来的处方。',
+    choices: [
+      { label: '撬开抽屉', hint: '体力 -1 · 药品 +1 · 绷带 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '抽屉里还剩一点没被搬走的药和两卷绷带。你把处方也带上，上面写着一个名字。', fx: fx({}, { medicine: 1, bandage: 1 }, {}, []) } },
+      { label: '把货架上散落的纱布收起来', hint: '绷带 +1', risk: 'safe',
+        success: { text: '几卷纱布从架子上滚下来，没被水泡过。你收进包里，顺手把倒下的药盒摆正。', fx: fx({}, { bandage: 1 }, {}, []) } }
+    ]
+  },
+  park: {
+    id: 'park', region: 'city', title: '街心公园', sub: '长椅 · 鸽子 · 一棵没倒的大树',
+    tag: '探索', once: true,
+    desc: '公园里居然还有鸽子，灰扑扑地在地上啄。长椅断了一根条，大树还站着，树冠遮住半个广场。',
+    choices: [
+      { label: '坐在长椅上喂鸽子', hint: '精神 +2', risk: 'safe',
+        success: { text: '你把仅剩的一点碎粮撒出去。鸽子围过来，咕咕地叫。你坐着，看它们抢，看它们飞。', fx: fx({ mind: 2 }, {}, {}, []) } },
+      { label: '挖树根下的干柴', hint: '体力 -1 · 木料 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '树根下有被风刮断的枯枝，堆了不知道多久。你挑了几根直的，抱着一路走回去。', fx: fx({}, { wood: 2 }, {}, []) } }
+    ]
+  }
+});
+
+/* ---- 荒野 +15 ---- */
+Object.assign(NODES, {
+  cornfield: {
+    id: 'cornfield', region: 'wilderness', title: '玉米地', sub: '齐人高的秆 · 沙沙的响 · 半截断路',
+    tag: '探索', once: true,
+    desc: '玉米秆比人高，风一过，整片地沙沙地响，像有人在里面走。地上掉着些没掰完的棒子。',
+    choices: [
+      { label: '钻进地里掰几根玉米', hint: '食物 +2', risk: 'safe',
+        success: { text: '你掰了几根还硬着的玉米，剥开叶子，颗粒老了，但还顶饿。袋子沉了一点。', fx: fx({}, { food: 2 }, {}, []) } },
+      { label: '停下，听一听风声', hint: '看精神 · 精神 +1 / 失败精神 -1', risk: 'cost', check: { stat: 'mind', dc: 5 },
+        success: { text: '风从秆子间穿过，沙沙有声，像很多人在低声说话。你听了很久，没觉得怕，倒不那么难过了。', fx: fx({ mind: 1 }, {}, {}, []) },
+        fail: { text: '你越听越觉得有人在里头走。拨开秆子找了半天，什么也没有。手心全是汗。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  barn: {
+    id: 'barn', region: 'wilderness', title: '谷仓', sub: '塌了的门 · 干草堆 · 锈掉的农具',
+    tag: '探索', once: true,
+    desc: '谷仓的门塌了一扇，干草从里往外淌。梁上挂着几把锈死的农具，风一吹，轻轻碰。',
+    choices: [
+      { label: '翻干草堆', hint: '钱 +10 · 布料 +1', risk: 'safe',
+        success: { text: '草堆里翻出一卷旧布和几枚硬币，像是谁落下的。你拍了拍灰，收好。', fx: fx({}, { cloth: 1 }, {}, [], 10) } },
+      { label: '拆下能用的一截铁', hint: '体力 -1 · 铁片 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你把一根锈得最轻的农具撬下来，铁刃还能用。扛着走的时候，它在你肩上一路叮当。', fx: fx({}, { metal: 1 }, {}, []) } }
+    ]
+  },
+  logbridge: {
+    id: 'logbridge', region: 'wilderness', title: '独木桥', sub: '一步之外的水 · 晃 · 对岸',
+    tag: '探索', once: true,
+    desc: '一根粗木头横在河上，两头垫着石头。桥下的水不急，但很深。对岸的草比这边绿。',
+    choices: [
+      { label: '扶着走过独木桥', hint: '看体力 · 成功荒野声望 +1 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '木头被踩得吱呀，你一步一步挪过去，脚底稳住了。对岸有人在喊，像在夸你。', fx: fx({}, {}, { wilderness: 1 }, []) },
+        fail: { text: '木头滚了一下，你踩空半只脚，膝盖磕在石头上，湿了半条裤腿才爬上来。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '绕到下游的浅滩过河', hint: '饱食 -1', risk: 'cost', cost: { stats: { food: 1 } },
+        success: { text: '多走了半里地，鞋全湿了，但稳稳当当到了对岸。远一点，总比摔下去强。', fx: fx({}, {}, {}, []) } }
+    ]
+  },
+  truck: {
+    id: 'truck', region: 'wilderness', title: '翻倒的货车', sub: '车头陷在土里 · 散落的箱子 · 一股柴油味',
+    tag: '探索', once: true,
+    desc: '一辆大货车侧翻在路边，车头插进土里。后车厢的门开了，纸箱撒了一地，被雨泡软。',
+    choices: [
+      { label: '撬开车厢找东西', hint: '看体力 · 铁片 +1 · 钱 +15 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你扳开车门，里面还剩几箱没烂透的东西。压在最底下的铁工具箱也归你了。', fx: fx({}, { metal: 1 }, {}, [], 15) },
+        fail: { text: '车厢一歪，铁皮划过来。你躲得快，胳膊还是蹭掉一层皮。最后只捞出几枚硬币。', fx: fx({ health: -1 }, {}, {}, [], 5) } },
+      { label: '搜驾驶室', hint: '钱 +10 · 食物 +1', risk: 'safe',
+        success: { text: '储物格里有一包没开封的饼干和几张票子。驾驶座上的安全带还扣着，像没人来解过。', fx: fx({}, { food: 1 }, {}, [], 10) } }
+    ]
+  },
+  beehive: {
+    id: 'beehive', region: 'wilderness', title: '野蜂巢', sub: '树杈上的蜂巢 · 蜜香 · 嗡嗡声',
+    tag: '探索', once: true,
+    desc: '一截断树杈上挂着个脸盆大的蜂巢，蜜香混着树脂味飘过来。蜂在巢口进进出出。',
+    choices: [
+      { label: '熏开蜂群取蜜', hint: '看体力 · 食物 +2 · 精神 +1 / 失败健康 -1', risk: 'deadly', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你点起一小把湿草，烟把蜂群熏开，掰下一块带蜜的巢。甜是甜的，甜得人想哭。', fx: fx({ mind: 1 }, { food: 2 }, {}, []) },
+        fail: { text: '烟没压住蜂。你抱着头跑开，脖子和手背上挨了七八下，肿了一片。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '就站在树下看它们飞', hint: '精神 +1', risk: 'safe',
+        success: { text: '你什么也没拿，看那些小小的影子在光里来回。看了好一会儿，心里那股急劲松下去了。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  hunterhut: {
+    id: 'hunterhut', region: 'wilderness', title: '猎人小屋', sub: '一张狼皮 · 冷了的炉 · 墙上的枪架',
+    tag: '探索', once: true,
+    desc: '小屋是圆木搭的，门没锁。墙上钉着一张发硬的狼皮，枪架空着。炉子里的灰还是黑的。',
+    choices: [
+      { label: '翻猎人的储备', hint: '食物 +1 · 药品 +1', risk: 'safe',
+        success: { text: '柜子底下有腌肉、一小瓶止血药。你留了一半，剩下的原样放回，把柜门关好。', fx: fx({}, { food: 1, medicine: 1 }, {}, []) } },
+      { label: '在炉边歇一歇', hint: '体力 +1 · 精神 +1', risk: 'safe',
+        success: { text: '你生了小半炉火，身子一暖，眼皮就沉。醒来的时候火快灭了，可你睡沉了。', fx: fx({ stamina: 1, mind: 1 }, {}, {}, ['shelter']) } }
+    ]
+  },
+  stonecircle: {
+    id: 'stonecircle', region: 'wilderness', title: '石圈', sub: '立着的石 · 圆的空地 · 刻痕',
+    tag: '探索', once: true,
+    desc: '一圈立石围出一片空地，中间的草被踩平了。石头上有旧刻痕，被风磨得只剩轮廓。',
+    choices: [
+      { label: '在石圈中间静坐', hint: '精神 +2', risk: 'safe',
+        success: { text: '石头把风挡在外面，圈里格外静。你坐着，很久没有这样安静过。', fx: fx({ mind: 2 }, {}, {}, []) } },
+      { label: '擦去刻痕上的土', hint: '精神 +1 · 荒野声望 +1', risk: 'safe',
+        success: { text: '刻痕有些像人，有些像浪。你用手把泥土抹开，像替谁把话重新说了出来。', fx: fx({ mind: 1 }, {}, { wilderness: 1 }, []) } }
+    ]
+  },
+  burntfield: {
+    id: 'burntfield', region: 'wilderness', title: '烧过的田', sub: '焦土 · 黑烟早散了 · 一根没烧透的桩',
+    tag: '探索', once: true,
+    desc: '整片田被烧成了焦土，黑灰里还立着一根没烧透的木桩。风过的时候，灰会飞起来一小片。',
+    choices: [
+      { label: '在焦土里翻检', hint: '体力 -1 · 铁片 +1 · 钱 +10', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '灰里翻出一块变形的铁片和几枚烧黑的钱。你把它们擦干净，装进袋子。', fx: fx({}, { metal: 1 }, {}, [], 10) } },
+      { label: '捡那根没烧透的桩', hint: '木料 +1 · 火种 +1', risk: 'safe',
+        success: { text: '木桩外面焦了，芯里还是干的。劈开能引火。你抱着它走，手上沾了一层黑。', fx: fx({}, { wood: 1, fire: 1 }, {}, []) } }
+    ]
+  },
+  deer_valley: {
+    id: 'deer_valley', region: 'wilderness', title: '鹿谷', sub: '浅浅的谷 · 一群鹿 · 草没过蹄',
+    tag: '探索', once: true,
+    desc: '山谷里的草没过鹿蹄，一群鹿在低头吃草。它们抬头看了看你，没有立刻跑。',
+    choices: [
+      { label: '悄悄靠近', hint: '看隐蔽 · 食物 +2 · 精神 +1 / 失败精神 -1', risk: 'cost', check: { stat: 'stealth', dc: 6 },
+        success: { text: '你贴着下风走，鹿群直到近前才惊起，落下一头老的。你取了肉，给这片谷留了个礼。', fx: fx({ mind: 1 }, { food: 2 }, {}, []) },
+        fail: { text: '枯枝在你脚下断了一声。鹿群瞬间散进林子，只剩你站在原地，看着草地慢慢回弹。', fx: fx({ mind: -1 }, {}, {}, []) } },
+      { label: '远远看着它们吃草', hint: '精神 +2', risk: 'safe',
+        success: { text: '你蹲在坡上看了很久。鹿把脑袋低下去又抬起来，慢得像这里从来没出过事。', fx: fx({ mind: 2 }, {}, {}, []) } }
+    ]
+  },
+  pitfall: {
+    id: 'pitfall', region: 'wilderness', title: '深坑陷阱', sub: '半掩的草 · 坑底 · 断枝',
+    tag: '探索', once: true,
+    desc: '草丛里有个盖着枯枝的大坑，是旧陷阱。坑底隐约有东西，旁边插着一根标记的木棍。',
+    choices: [
+      { label: '下到坑底看看', hint: '体力 -1 · 食物 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '坑底是一头早没了气息的野兽，肉还冻着。你割了一点，又爬上来。', fx: fx({}, { food: 1 }, {}, []) } },
+      { label: '把坑盖回去，免得别人踩空', hint: '精神 +1 · 荒野声望 +1', risk: 'safe',
+        success: { text: '你重新把枯枝铺好，又把标记的棍子扶正。走的时候想，也许下一个路过的人会看清它。', fx: fx({ mind: 1 }, {}, { wilderness: 1 }, []) } }
+    ]
+  },
+  mill: {
+    id: 'mill', region: 'wilderness', title: '风车磨坊', sub: '转不动的风车 · 满地的粉 · 石磨',
+    tag: '探索', once: true,
+    desc: '风车的叶轮卡住了，斜在半空。磨坊里满地是陈年的面粉，石磨还在，缝隙里塞着麦壳。',
+    choices: [
+      { label: '把石磨里的粉扫出来', hint: '食物 +1 · 布料 +1', risk: 'safe',
+        success: { text: '粉有些受潮，但筛一筛还能吃。你顺手把墙上一块没烂的粗布也收了下来。', fx: fx({}, { food: 1, cloth: 1 }, {}, []) } },
+      { label: '拆下风车的一根铁轴', hint: '体力 -1 · 铁片 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '铁轴卡得死，你撬了半天才松动。掉下来的时候砸起一团粉尘，你咳着把它扛走。', fx: fx({}, { metal: 1 }, {}, []) } }
+    ]
+  },
+  tower: {
+    id: 'tower', region: 'wilderness', title: '瞭望塔', sub: '木梯 · 顶上的视野 · 一面旧旗',
+    tag: '探索', once: true,
+    desc: '一座木头瞭望塔，木梯断了两级。塔顶插着一面褪色的旧旗，风把它吹得只剩布条。',
+    choices: [
+      { label: '爬上塔顶看方向', hint: '体力 -1 · 精神 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你踩着断梯爬上去。从塔顶能看见好远，山、河、路的走向都在眼前。心里一下子踏实了。', fx: fx({ mind: 2 }, {}, {}, []) } },
+      { label: '扯下旧旗，取些布', hint: '布料 +2', risk: 'safe',
+        success: { text: '旗子一扯就散了边，可结实的部分还能用。你把它们叠好，揣进怀里。', fx: fx({}, { cloth: 2 }, {}, []) } }
+    ]
+  },
+  rain_shelter: {
+    id: 'rain_shelter', region: 'wilderness', title: '避雨窝棚', sub: '几根木头顶的棚 · 地上干草 · 雨声',
+    tag: '探索', once: true,
+    desc: '几根木头斜撑着，顶上盖着厚厚的草，搭成个能容两个人的窝棚。地上铺着干草。',
+    choices: [
+      { label: '钻进棚里避雨', hint: '体力 +1 · 精神 +1', risk: 'safe',
+        success: { text: '雨砸在棚顶，你在里头听。草是干的，身下也干。你缩着，听雨，慢慢睡着了。', fx: fx({ stamina: 1, mind: 1 }, {}, {}, ['shelter']) } },
+      { label: '用草把漏的地方堵上', hint: '荒野声望 +1', risk: 'safe',
+        success: { text: '你爬上去补了两处漏雨的缝。这棚子要是还有下一个路过的人，就能少淋一点。', fx: fx({}, {}, { wilderness: 1 }, []) } }
+    ]
+  },
+  graveyard: {
+    id: 'graveyard', region: 'wilderness', title: '无名坟', sub: '一排土包 · 插着的木牌 · 风',
+    tag: '探索', once: true,
+    desc: '坡上排着一列土包，每个前头插一块木牌，字被雨冲没了。风在坟间穿过，很轻。',
+    choices: [
+      { label: '给无名坟培一培土', hint: '精神 +2 · 荒野声望 +1', risk: 'safe',
+        success: { text: '你把塌下去的土一捧一捧补回去。不知道该说什么，就在心里一个个念：我不知道你是谁。', fx: fx({ mind: 2 }, {}, { wilderness: 1 }, []) } },
+      { label: '翻找坟前留下的东西', hint: '看精神 · 钱 +25 / 失败精神 -2', risk: 'deadly', check: { stat: 'mind', dc: 6 },
+        success: { text: '供着的东西里有些钱，还有些没烂的小物件。你拿了钱，把物件又放了回去。', fx: fx({}, {}, {}, [], 25) },
+        fail: { text: '你弯下腰，忽然觉得自己正在做一件很脏的事。手停在半空，最后什么也没拿，快步走了。', fx: fx({ mind: -2 }, {}, {}, []) } }
+    ]
+  },
+  creek_mouth: {
+    id: 'creek_mouth', region: 'wilderness', title: '溪口', sub: '溪汇进河的地方 · 浅滩 · 鱼',
+    tag: '探索', once: true,
+    desc: '一条溪在这里汇进大河，水浅，看得见底下游的鱼。岸边堆着被水冲来的枯叶。',
+    choices: [
+      { label: '在浅滩摸鱼', hint: '看体力 · 食物 +2 / 空手而归', risk: 'cost', check: { stat: 'stamina', dc: 5 },
+        success: { text: '你脱了鞋下水，手在水底慢慢合拢。一条鱼在你掌心里扑。你几乎笑出声来。', fx: fx({}, { food: 2 }, {}, []) },
+        fail: { text: '水太凉，鱼太快。你摸了半天，只摸到一手滑腻的水草，最后哆嗦着上了岸。', fx: fx({ stamina: -1 }, {}, {}, []) } },
+      { label: '取一口活水', hint: '淡水 +1', risk: 'safe',
+        success: { text: '溪水清，你灌满了一壶。喝一口，凉得舌头都木了。', fx: fx({}, { water: 1 }, {}, []) } }
+    ]
+  }
+});
+
+/* ---- 大海 +15 ---- */
+Object.assign(NODES, {
+  lighthouse_reef: {
+    id: 'lighthouse_reef', region: 'sea', title: '灯塔礁', sub: '半沉的红白塔 · 浪拍 · 一道锈死的光',
+    tag: '探索', once: true,
+    desc: '一座红白相间的灯塔斜插在礁石里，下半截泡在水里。塔顶的灯罩锈死了，白天也透出一点光。',
+    choices: [
+      { label: '趁退潮爬进塔里', hint: '体力 -1 · 药品 +1 · 布料 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '塔里潮气重，墙角却有人留下的补给，用油布包着。你扛着它退回岸上。', fx: fx({}, { medicine: 1, cloth: 1 }, {}, []) } },
+      { label: '坐在礁石上看远处', hint: '精神 +1', risk: 'safe',
+        success: { text: '浪打在礁石上，碎成白沫又退回去。你看得很久，觉得自己也不过是一朵浪。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  sandbar: {
+    id: 'sandbar', region: 'sea', title: '沙洲', sub: '退潮才露出的沙 · 搁浅的骨 · 远处一条小船',
+    tag: '探索', once: true,
+    desc: '一片沙洲只在退潮时露出来，沙上搁着几截白骨。更远处有艘小船，看不清有没有人。',
+    choices: [
+      { label: '走到沙洲尽头', hint: '看体力 · 钱 +20 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 5 },
+        success: { text: '你踩着湿沙一路走到尽头，捡到几个被浪磨圆的东西，还有一只泡胀的钱袋。', fx: fx({}, {}, {}, [], 20) },
+        fail: { text: '沙底软，你陷进去半截腿，费了好大劲才拔出来，脚踝扭得生疼。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '在沙里挖一挖', hint: '体力 -1 · 铁片 +1 · 钱 +15', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '沙子底下埋着船板的锈钉，一挖一把。还翻出一枚被冲上岸的钱。', fx: fx({}, { metal: 1 }, {}, [], 15) } }
+    ]
+  },
+  cofferdam: {
+    id: 'cofferdam', region: 'sea', title: '废弃围堰', sub: '水泥的坝 · 一潭死水 · 闸门',
+    tag: '探索', once: true,
+    desc: '一道水泥围堰拦住了一片水，里面是一潭绿得发闷的死水。闸门半开着，锈成了红色。',
+    choices: [
+      { label: '绕到闸门后面', hint: '看隐蔽 · 药品 +1 / 失败精神 -1', risk: 'cost', check: { stat: 'stealth', dc: 6 },
+        success: { text: '闸门后有人搭过窝，留下一只箱子，里面有些没坏的药。你拿了，把箱子盖好。', fx: fx({}, { medicine: 1 }, {}, []) },
+        fail: { text: '你踩在湿滑的铁上，脚下打滑，心跳到了嗓子眼。稳住时，浑身冷透了。', fx: fx({ mind: -1 }, {}, {}, []) } },
+      { label: '坐在坝上看海', hint: '精神 +2', risk: 'safe',
+        success: { text: '坝上映着天光，海在另一头慢慢起伏。你坐着，什么也不做，让风把汗吹干。', fx: fx({ mind: 2 }, {}, {}, []) } }
+    ]
+  },
+  sea_cave: {
+    id: 'sea_cave', region: 'sea', title: '海蚀洞', sub: '浪灌进来 · 回声 · 洞壁的螺壳',
+    tag: '探索', once: true,
+    desc: '一道洞口开在礁壁下端，浪涌进来又退出去，洞里全是回声。洞壁上嵌满了螺壳。',
+    choices: [
+      { label: '趁浪退钻进去', hint: '看体力 · 铁片 +1 · 钱 +15 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你在两次浪之间钻进洞。里面积着被冲来的杂物，铁片和几枚钱卡在石缝里。', fx: fx({}, { metal: 1 }, {}, [], 15) },
+        fail: { text: '浪比你想的大，一下子灌进洞里。你被拍在石壁上，退出来时耳朵嗡嗡响。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '站在洞口听回声', hint: '精神 +1', risk: 'safe',
+        success: { text: '你喊了一声，洞把它还给你，一遍一遍。听着听着，你就没再喊了。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  fishingvillage: {
+    id: 'fishingvillage', region: 'sea', title: '渔村残骸', sub: '倒了的木屋 · 晾网的杆 · 咸味',
+    tag: '探索', once: true,
+    desc: '十几间木屋塌了大半，只剩几根晾渔网的杆子还立着。空气里是化不开的咸味和鱼腥。',
+    choices: [
+      { label: '翻倒屋', hint: '食物 +1 · 布料 +1', risk: 'safe',
+        success: { text: '一间屋的梁下压着晒干的鱼和一卷网布。你小心地把梁垫高，把东西抽出来。', fx: fx({}, { food: 1, cloth: 1 }, {}, []) } },
+      { label: '收起晾着的渔网', hint: '绳子 +1 · 大海声望 +1', risk: 'safe',
+        success: { text: '网眼碎了几处，可绳还结实。你拆开收拾好，又把杆子扶直了。', fx: fx({}, { rope: 1 }, { sea: 1 }, []) } }
+    ]
+  },
+  lifeboat: {
+    id: 'lifeboat', region: 'sea', title: '救生艇', sub: '翻扣的艇 · 艇底的字 · 一支桨',
+    tag: '探索', once: true,
+    desc: '一艘救生艇翻扣在滩上，艇底用漆写着字和名字。艇边卡着一支断桨。',
+    choices: [
+      { label: '读一读艇底的名字', hint: '精神 +1', risk: 'safe',
+        success: { text: '漆写的名字被浪泡花了大半。你一个字一个字认，念出了三个。念完，你替他们站了一会儿。', fx: fx({ mind: 1 }, {}, {}, []) } },
+      { label: '把艇拖到高处藏好', hint: '体力 -1 · 大海声望 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '艇不轻，你拖得满头汗。拖上来的时候，你想到哪天有人需要它，也许还赶得上。', fx: fx({}, {}, { sea: 1 }, []) } }
+    ]
+  },
+  buoy: {
+    id: 'buoy', region: 'sea', title: '浮标', sub: '漂着的红浮标 · 绳 · 底下吊着什么',
+    tag: '探索', once: true,
+    desc: '一只红浮标漂在浅水里，被绳拴在一块石头上。绳子绷着，底下好像吊着什么沉东西。',
+    choices: [
+      { label: '把绳子拉上来', hint: '看体力 · 铁片 +1 · 绳子 +1 / 失败体力 -1', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '底下吊着一只浸透的筐，筐里有铁件和一段完好的绳。你解开绳，把能用的收下。', fx: fx({}, { metal: 1, rope: 1 }, {}, []) },
+        fail: { text: '绳一绷一松，差点把你拽下水。你松开手，浮标又晃回原处，像在笑你。', fx: fx({ stamina: -1 }, {}, {}, []) } },
+      { label: '就坐着看它起落', hint: '精神 +1', risk: 'safe',
+        success: { text: '浮标随浪一起一伏，红得刺眼。你数着它起了多少回，数到后面就不数了。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  tidepool: {
+    id: 'tidepool', region: 'sea', title: '潮池', sub: '石头围的水洼 · 蟹 · 海星',
+    tag: '探索', once: true,
+    desc: '礁石间积着一洼洼退潮留下的水，里头有蟹，有贴着的海星，还有被浪推进来的小鱼。',
+    choices: [
+      { label: '在潮池里找吃的', hint: '食物 +1', risk: 'safe',
+        success: { text: '你翻开几块石头，抠出几只小蟹和一只海胆。够一顿，不算多。', fx: fx({}, { food: 1 }, {}, []) } },
+      { label: '看水洼里的小生命', hint: '精神 +1', risk: 'safe',
+        success: { text: '水洼像一小片缩紧的海，什么都有。你蹲着看，忘了自己有多饿。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  dockyard: {
+    id: 'dockyard', region: 'sea', title: '废船坞', sub: '搁浅的船架 · 龙门吊 · 铁锈',
+    tag: '探索', once: true,
+    desc: '船坞里架着几艘造到一半的船，龙骨朝天。龙门吊锈死了，吊钩垂在半空，一下也不动。',
+    choices: [
+      { label: '拆船架上的木料', hint: '体力 -1 · 木料 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你撬下几块还直的船板，沉是沉的，可结实。扛回去能搭半个屋子。', fx: fx({}, { wood: 2 }, {}, []) } },
+      { label: '找能用的工具', hint: '铁片 +1 · 绳子 +1', risk: 'safe',
+        success: { text: '工具箱里的东西大半锈了，你挑出几块刃口还好的铁和一段干绳。', fx: fx({}, { metal: 1, rope: 1 }, {}, []) } }
+    ]
+  },
+  seagrass: {
+    id: 'seagrass', region: 'sea', title: '海草滩', sub: '齐膝的海草 · 水 · 鸟',
+    tag: '探索', once: true,
+    desc: '一片浅滩长满齐膝的海草，踩下去沙沙的。有几只长腿的鸟在草里踱，见人也不慌。',
+    choices: [
+      { label: '在草里趟一趟', hint: '食物 +1 · 布料 +1', risk: 'safe',
+        success: { text: '草里藏着被浪冲来的贝壳和小鱼。你还捞起一块被草缠住的布。', fx: fx({}, { food: 1, cloth: 1 }, {}, []) } },
+      { label: '把湿透的鞋脱下来晾晾', hint: '体力 +1 · 精神 +1', risk: 'safe',
+        success: { text: '你光脚踩在草上坐下，风吹干了裤脚。鸟在你身边走，不躲人。你难得地松了口气。', fx: fx({ stamina: 1, mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  reef_shed: {
+    id: 'reef_shed', region: 'sea', title: '礁上棚屋', sub: '礁石上搭的棚 · 一张破网 · 鱼干',
+    tag: '探索', once: true,
+    desc: '礁石高处有人搭过一间棚，用破网和木板拼的。棚檐下挂着一串晒硬的鱼干。',
+    choices: [
+      { label: '收下鱼干', hint: '食物 +2', risk: 'safe',
+        success: { text: '鱼干咸得发苦，可顶饿。你收了半串，把剩下的重新挂好，留给可能回来的人。', fx: fx({}, { food: 2 }, {}, []) } },
+      { label: '补一补那张破网', hint: '精神 +1 · 大海声望 +1', risk: 'safe',
+        success: { text: '你蹲着把网眼一个个接上，慢得像在做一件正经事。补完时，天边已经泛白。', fx: fx({ mind: 1 }, {}, { sea: 1 }, []) } }
+    ]
+  },
+  freighter: {
+    id: 'freighter', region: 'sea', title: '搁浅货轮', sub: '斜插在沙里的巨轮 · 舷梯 · 集装箱',
+    tag: '探索', once: true,
+    desc: '一艘货轮斜插在浅滩上，甲板仰向天空。舷梯还连着，舱门后堆着一排锈色的集装箱。',
+    choices: [
+      { label: '沿舷梯爬上船', hint: '看体力 · 药品 +1 · 食物 +1 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '舷梯锈得厉害，可还承得住人。你在舱里翻到一箱没进水的东西，够吃够用一阵。', fx: fx({}, { medicine: 1, food: 1 }, {}, []) },
+        fail: { text: '爬到一半，一级梯板断了。你死死抓住扶手，滑下来半截，手和腿都磨破了。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '撬开一只集装箱', hint: '看隐蔽 · 钱 +40 / 失败大海声望 -2', risk: 'deadly', check: { stat: 'stealth', dc: 6 },
+        success: { text: '集装箱锁着，你用家伙撬了半天。门一开，是一批被忘了的货，最上头压着几沓钱。', fx: fx({}, {}, {}, [], 40) },
+        fail: { text: '箱子里全是很重的东西，一翻就发出巨响。远处的船上有人站起来朝这边看。', fx: fx({ mind: -1 }, {}, { sea: -2 }, []) } }
+    ]
+  },
+  sail_shadow: {
+    id: 'sail_shadow', region: 'sea', title: '帆影', sub: '远处一条帆 · 看不清是敌是友 · 礁石',
+    tag: '探索', once: true,
+    desc: '海平线上有一叶帆，慢慢移动。看不清上面的人，也说不准是往你这边靠，还是路过。',
+    choices: [
+      { label: '点起火堆招呼', hint: '看精神 · 大海声望 +3 · 精神 +1 / 船没看见你', risk: 'cost', check: { stat: 'mind', dc: 6 },
+        success: { text: '你点起火，朝帆的方向挥。那条帆偏了一下，朝这边来了。有人在上面朝你挥手。', fx: fx({ mind: 1 }, {}, { sea: 3 }, []) },
+        fail: { text: '火烧起来了，帆却慢慢移向另一头，最后缩成一个白点。你坐在火边，看了很久。', fx: fx({ mind: -1 }, {}, {}, []) } },
+      { label: '躲到礁石后等它过去', hint: '体力 +1', risk: 'safe',
+        success: { text: '你缩在礁石后头，听帆船远远滑过去。等它没了影，你才出来，心还在跳。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  driftwood: {
+    id: 'driftwood', region: 'sea', title: '漂木堆', sub: '被冲上岸的木 · 缠着的绳 · 一截船名',
+    tag: '探索', once: true,
+    desc: '海浪把一大片木头冲上岸，堆成一座小山，缠着散绳和渔网，还有一截写着船名的木板。',
+    choices: [
+      { label: '挑干燥的好木料', hint: '木料 +2', risk: 'safe',
+        success: { text: '你一根根翻，挑出几块被太阳晒干的。抱回去够烧好几晚。', fx: fx({}, { wood: 2 }, {}, []) } },
+      { label: '读一读船名', hint: '精神 +1', risk: 'safe',
+        success: { text: '木板上只剩两个字，你认出了其中一个。不知道那船还在不在，念一遍，就当点名。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  kelp_camp: {
+    id: 'kelp_camp', region: 'sea', title: '海带营地', sub: '渔民的临时营地 · 一堆海带 · 火堆灰',
+    tag: '探索', once: true,
+    desc: '礁边有人用石头围了个灶，堆着晒干的海带。灰还是新的，人却不见了。',
+    choices: [
+      { label: '在营地歇脚', hint: '体力 +1 · 精神 +1', risk: 'safe',
+        success: { text: '你靠着石头坐下，海带在风里咯咯响。这里有人气，你睡得比前几天都沉。', fx: fx({ stamina: 1, mind: 1 }, {}, {}, ['shelter']) } },
+      { label: '用灰里的锅煮点海带', hint: '食物 +1 · 大海声望 +1', risk: 'safe',
+        success: { text: '锅还架着，你添了把干海带煮开。热汤下肚，人从里往外缓过来。', fx: fx({}, { food: 1 }, { sea: 1 }, []) } }
+    ]
+  }
+});
+
+/* ---- 山川 +16 ---- */
+Object.assign(NODES, {
+  switchback: {
+    id: 'switchback', region: 'mountain', title: '盘山路', sub: '一层层的弯 · 崖 · 远处的谷',
+    tag: '探索', once: true,
+    desc: '山路在崖壁上一层一层折上来，像谁把一条绳子随手缠在石头上。底下是看不见底的谷。',
+    choices: [
+      { label: '抄近路从石坡上切', hint: '看体力 · 山川声望 +1 · 精神 +1 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你手脚并用爬上石坡，省了一大段弯。上到路那头，回头一看，心跳得厉害，也痛快。', fx: fx({ mind: 1 }, {}, { mountain: 1 }, []) },
+        fail: { text: '坡上的碎石一滑，你连滚带爬下了一截，手掌和膝盖全磨破了，最后还是绕回了大路。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '顺着盘山路慢慢走', hint: '体力 -1 · 精神 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '路是长的，可每一步都稳。走到高处时，你发现自己的喘匀了，心也稳了。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  rockslide: {
+    id: 'rockslide', region: 'mountain', title: '落石坡', sub: '松动的石 · 一道新塌的痕 · 风',
+    tag: '探索', once: true,
+    desc: '整面坡都是松动的碎石，中间一道新塌下来的痕。风一过，就有小石子从上面滚下来。',
+    choices: [
+      { label: '盯着落石，趁机爬过去', hint: '看体力 · 铁片 +1 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你算着石子的节奏穿过去，顺手扒住一块嵌得牢的铁矿石。坡那头，你松了一大口气。', fx: fx({}, { metal: 1 }, {}, []) },
+        fail: { text: '一块石头在头顶松了。你扑向一边，肩膀还是挨了一下，爬起来时半边身子发麻。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '等落石停稳再走', hint: '饱食 -1 · 精神 +1', risk: 'cost', cost: { stats: { food: 1 } },
+        success: { text: '你蹲在石下等了很久，饿着肚子，看石子一颗颗停住。等坡终于静了，你才起身。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  eagle_nest: {
+    id: 'eagle_nest', region: 'mountain', title: '鹰巢崖', sub: '崖上的巢 · 盘旋的影 · 一阵风',
+    tag: '探索', once: true,
+    desc: '一面笔直的崖壁上卡着个巨大的鹰巢。一只鹰在头顶盘旋，影子一遍遍掠过你脚下。',
+    choices: [
+      { label: '攀上崖壁看看巢', hint: '看体力 · 食物 +1 · 精神 +1 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你贴着崖缝爬上去，巢里有蛋，还有鹰叼回来的猎物。你没多拿，只取了一点。', fx: fx({ mind: 1 }, { food: 1 }, {}, []) },
+        fail: { text: '鹰俯冲下来，翅膀扫过你的脸。你松了手，顺着坡滑下去，惊出一身冷汗。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '抬起头，看鹰盘旋', hint: '精神 +2', risk: 'safe',
+        success: { text: '鹰一圈一圈地转，翅膀几乎不动。你看得入了神，忽然觉得困住自己的那些事，其实也没多大。', fx: fx({ mind: 2 }, {}, {}, []) } }
+    ]
+  },
+  mine: {
+    id: 'mine', region: 'mountain', title: '废矿', sub: '塌了的矿口 · 矿车 · 一股铁腥',
+    tag: '探索', once: true,
+    desc: '矿口塌了一半，几辆矿车翻在轨道上。风从矿洞里吹出来，带着铁锈和湿土的味道。',
+    choices: [
+      { label: '打着头灯走进矿道', hint: '看精神 · 铁片 +1 · 钱 +20 / 失败精神 -1', risk: 'cost', check: { stat: 'mind', dc: 5 },
+        success: { text: '矿道不深，你摸到一截还立着的矿柱，底下压着点东西。你搬开石头，收下就走。', fx: fx({}, { metal: 1 }, {}, [], 20) },
+        fail: { text: '矿道越走越黑，身后的光也没了。你心跳如鼓，转身就往回跑。出来时腿还在抖。', fx: fx({ mind: -1 }, {}, {}, []) } },
+      { label: '捡矿车旁散落的矿', hint: '体力 -1 · 铁片 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '车斗里还剩些没运走的矿石，砸开能取铁。你装了一兜，沉甸甸地扛走。', fx: fx({}, { metal: 1 }, {}, []) } }
+    ]
+  },
+  hotspring: {
+    id: 'hotspring', region: 'mountain', title: '温泉', sub: '冒白汽的水 · 石头围的池 · 暖',
+    tag: '探索', once: true,
+    desc: '石缝间渗出一汪温泉，白汽袅袅。池底铺着光滑的石头，四周被石头围成个天然的池子。',
+    choices: [
+      { label: '泡进温泉里', hint: '体力 +2 · 健康 +1', risk: 'safe',
+        success: { text: '热水漫到胸口，那股冷了好几天的劲一下化开了。你靠着石头，闭眼，什么也不想。', fx: fx({ stamina: 2, health: 1 }, {}, {}, []) } },
+      { label: '用泉水洗洗伤口', hint: '健康 +1 · 精神 +1', risk: 'safe',
+        success: { text: '你把伤口浸进热水，最开始疼，慢慢就不疼了。水是干净的，你知道它不会让你更糟。', fx: fx({ health: 1, mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  stonehouse: {
+    id: 'stonehouse', region: 'mountain', title: '石屋', sub: '石头垒的墙 · 半扇木门 · 屋顶的草',
+    tag: '探索', once: true,
+    desc: '一间用整块石头垒起的小屋，屋顶长满了草。木门缺了半扇，风从里面穿过去。',
+    choices: [
+      { label: '在石屋里过夜', hint: '体力 +1 · 精神 +1', risk: 'safe',
+        success: { text: '石墙挡风，比帐篷稳当多了。你躺在里头，听风在墙外打转，一觉睡到天亮。', fx: fx({ stamina: 1, mind: 1 }, {}, {}, ['shelter']) } },
+      { label: '翻石屋留下的旧物', hint: '体力 -1 · 布料 +1 · 钱 +10', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '床底有只旧木箱，里头是些旧布和几枚钱。屋主人走了很久了，东西留着也没用了。', fx: fx({}, { cloth: 1 }, {}, [], 10) } }
+    ]
+  },
+  ropeway: {
+    id: 'ropeway', region: 'mountain', title: '索道', sub: '两根钢索 · 一个吊篮 · 谷上的风',
+    tag: '探索', once: true,
+    desc: '两道钢索从这一头拉过深谷，中间挂着一只锈吊篮。鼓起来的风让钢索嗡嗡地响。',
+    choices: [
+      { label: '坐吊篮滑到对面', hint: '看体力 · 精神 +2 · 山川声望 +1 / 失败受伤', risk: 'deadly', check: { stat: 'stamina', dc: 6 },
+        success: { text: '吊篮晃得人心慌，可你死死抓住钢索，谷底越来越远。到对岸时，你笑出了声。', fx: fx({ mind: 2 }, {}, { mountain: 1 }, []) },
+        fail: { text: '吊篮卡在半空，你只能在风里吊了很久，才一点一点挪回来。手心磨出了血。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '拆索道上的铁件', hint: '体力 -1 · 铁片 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你卸下缆绳上的几个铁扣，沉甸甸的。钢索在你手里颤，你不敢多拆。', fx: fx({}, { metal: 2 }, {}, []) } }
+    ]
+  },
+  snowline: {
+    id: 'snowline', region: 'mountain', title: '雪线', sub: '雪从这儿开始 · 风更硬 · 远处的白',
+    tag: '探索', once: true,
+    desc: '再往上就是雪了。风更硬，脚下的石头覆着一层薄白。云在和你一样的高度。',
+    choices: [
+      { label: '踩着雪继续往上', hint: '看体力 · 精神 +2 / 失败健康 -2', risk: 'deadly', check: { stat: 'stamina', dc: 7 },
+        success: { text: '雪没到脚踝，每一步都沉。等你站到雪线之上，回头一看，云都在脚下了。', fx: fx({ mind: 2 }, {}, {}, []) },
+        fail: { text: '雪下藏着冰，你脚底一滑，整个人在雪坡上滑出很远。爬起来时，手指已经没知觉了。', fx: fx({ health: -2 }, {}, {}, []) } },
+      { label: '在雪线前折回', hint: '饱食 -1 · 精神 +1', risk: 'cost', cost: { stats: { food: 1 } },
+        success: { text: '你看了看那片白，决定不逞强。退回雪线下的时候，心里反倒轻松。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  goat_trail: {
+    id: 'goat_trail', region: 'mountain', title: '羊肠小道', sub: '贴着崖的小径 · 一只野羊的影 · 无栏杆',
+    tag: '探索', once: true,
+    desc: '一条只容一脚宽的小径贴着崖壁横过去，没有栏杆。崖上方的石头上，有只野羊在看你。',
+    choices: [
+      { label: '贴着崖壁走过去', hint: '看隐蔽 · 山川声望 +1 / 失败精神 -1', risk: 'cost', check: { stat: 'stealth', dc: 5 },
+        success: { text: '你侧着身，一步一步挪过去，屏着呼吸。过了那段，才发现后背全湿了。', fx: fx({}, {}, { mountain: 1 }, []) },
+        fail: { text: '脚下的石头松了一下，你贴紧崖壁，好久不敢动。最后还是原路退了回来。', fx: fx({ mind: -1 }, {}, {}, []) } },
+      { label: '在崖边歇一歇', hint: '精神 +1', risk: 'safe',
+        success: { text: '你在能被山风托住的地方坐下，腿悬在外头晃。远处的山一层一层，淡得像画。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  observatory: {
+    id: 'observatory', region: 'mountain', title: '山顶观测站', sub: '白色的圆顶 · 一架旧望远镜 · 落满灰',
+    tag: '探索', once: true,
+    desc: '山顶上有个白色的圆顶观测站，门没锁。里头立着一架老望远镜，镜筒落满了灰。',
+    choices: [
+      { label: '擦干净望远镜往里看', hint: '看精神 · 尺规 +1 · 精神 +1 / 失败精神 -1', risk: 'cost', check: { stat: 'mind', dc: 5 },
+        success: { text: '镜筒里先是糊的，擦干净后，远处的星星一下子凑近了。角落还留着观测用的尺规。', fx: fx({ mind: 1 }, { ruler: 1 }, {}, []) },
+        fail: { text: '你摆弄了半天，镜筒还是黑的。越想越烦，最后把镜子一推，坐在地上发呆。', fx: fx({ mind: -1 }, {}, {}, []) } },
+      { label: '等天黑看星星', hint: '精神 +2', risk: 'safe',
+        success: { text: '天黑透的时候，星星多得吓人。你躺在圆顶下面看，觉得自己小得刚刚好。', fx: fx({ mind: 2 }, {}, {}, []) } }
+    ]
+  },
+  windgap: {
+    id: 'windgap', region: 'mountain', title: '风口', sub: '两道山夹着一道缝 · 风从里头灌 · 帽子要飞',
+    tag: '探索', once: true,
+    desc: '两座山之间夹着一道狭窄的缝，风从里头穿出来，吹得人站不稳。缝那边的天更亮。',
+    choices: [
+      { label: '顶着风穿过去', hint: '看体力 · 精神 +1 · 山川声望 +1 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你压着身子一点点挪，风把你推得踉跄，但你过去了。缝那头，风忽然就小了。', fx: fx({ mind: 1 }, {}, { mountain: 1 }, []) },
+        fail: { text: '一阵横风把你掀歪，膝盖磕在石头上。你只好退回来，坐在背风处喘。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '在背风的石窝里歇脚', hint: '体力 +1', risk: 'safe',
+        success: { text: '石窝恰好挡住风。你缩在里头，听着外面的呼啸，像听一场与你无关的雨。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  quarry: {
+    id: 'quarry', region: 'mountain', title: '采石场', sub: '切开的岩面 · 半截石阶 · 一堆碎石',
+    tag: '探索', once: true,
+    desc: '整座山被切开一个整齐的截面，凿痕一格一格的。碎石堆成小山，半截石阶通到半空就断了。',
+    choices: [
+      { label: '从碎石里撬能用的料', hint: '体力 -1 · 铁片 +1 · 山川声望 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你在碎石里翻出几块切好的石料和带铁的东西。扛走的时候，脚步比来时沉。', fx: fx({}, { metal: 1 }, {}, [], 0) } },
+      { label: '找爆破留下的东西', hint: '看隐蔽 · 钱 +20 / 失败被碎石划伤', risk: 'cost', check: { stat: 'stealth', dc: 5 },
+        success: { text: '工人歇脚的棚子里，藏着一只装工钱的铁盒。你打开，里面还有些钱。', fx: fx({}, {}, {}, [], 20) },
+        fail: { text: '你踩到一堆不稳的碎石，脚下一空，碎石哗啦啦砸下来，小腿被划开了几道口子。', fx: fx({ health: -1 }, {}, {}, []) } }
+    ]
+  },
+  prayer_flags: {
+    id: 'prayer_flags', region: 'mountain', title: '经幡', sub: '一道长绳 · 无数块布 · 风把它们吹成一条河',
+    tag: '探索', once: true,
+    desc: '两道山石之间拉着一道长绳，绳上挂满了褪色的布，颜色被风雨洗淡。风一大，它们就一起响。',
+    choices: [
+      { label: '在经幡下歇息', hint: '精神 +2', risk: 'safe',
+        success: { text: '布在头顶哗啦啦响，像有很多人在低声念。你的心跟着那个节奏，慢慢静了下来。', fx: fx({ mind: 2 }, {}, {}, []) } },
+      { label: '整理被风吹乱的经幡', hint: '精神 +1 · 山川声望 +1', risk: 'safe',
+        success: { text: '你爬上石堆，把缠成一团的布一节节理开。系好最后一角时，风正好吹过。', fx: fx({ mind: 1 }, {}, { mountain: 1 }, []) } }
+    ]
+  },
+  cave_spring: {
+    id: 'cave_spring', region: 'mountain', title: '岩缝泉', sub: '石缝渗出的泉 · 苔 · 一个接水的空罐',
+    tag: '探索', once: true,
+    desc: '泉水从岩缝里一滴一滴渗出来，落进底下一个小坑，清得能看见坑底的沙。旁边放着一只空罐。',
+    choices: [
+      { label: '接一壶泉水', hint: '淡水 +1', risk: 'safe',
+        success: { text: '等了好久才接满一壶。水是凉的，带着石头的味道，喝下去，五脏六腑都舒开。', fx: fx({}, { water: 1 }, {}, []) } },
+      { label: '就着泉水洗把脸', hint: '健康 +1 · 精神 +1', risk: 'safe',
+        success: { text: '凉水扑在脸上，把这几天的灰和累都冲掉了一点。你抬起头，连天都清亮了。', fx: fx({ health: 1, mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  ridge_camp: {
+    id: 'ridge_camp', region: 'mountain', title: '山脊营地', sub: '一处背风的平地 · 石头压着的帐篷 · 远处的灯',
+    tag: '探索', once: true,
+    desc: '山脊上有块背风的平地，压着石头的帐篷早塌了，可地方是好的，能看见远处有灯在亮。',
+    choices: [
+      { label: '在营地过夜', hint: '体力 +1 · 精神 +1', risk: 'safe',
+        success: { text: '你重新撑起帐篷，搬石头压好角。夜里远处那盏灯一直在亮，像有人在替你守夜。', fx: fx({ stamina: 1, mind: 1 }, {}, {}, ['shelter']) } },
+      { label: '收拾营地留下的东西', hint: '体力 -1 · 食物 +1 · 布料 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '塌帐篷底下有些没坏的干货和一块防雨布。你拍了拍灰，都收进了包里。', fx: fx({}, { food: 1, cloth: 1 }, {}, []) } }
+    ]
+  },
+  peak_cross: {
+    id: 'peak_cross', region: 'mountain', title: '峰顶铁架', sub: '山顶的铁三角 · 缠着的布条 · 云在脚下',
+    tag: '探索', once: true,
+    desc: '山峰顶上立着一个锈了的铁三脚架，架子上缠着些褪色的布条。云在脚下慢慢流过。',
+    choices: [
+      { label: '一口气爬到峰顶', hint: '看体力 · 精神 +3 · 山川声望 +2 / 失败健康 -2', risk: 'deadly', check: { stat: 'stamina', dc: 7 },
+        success: { text: '最后一段几乎是手脚并用。站到铁架下，整个世界都在脚下。你在风里站了很久，笑了起来。', fx: fx({ mind: 3 }, {}, { mountain: 2 }, []) },
+        fail: { text: '离峰顶还差一截，你的腿就不听使唤了。你靠在石头上，喘得眼前发黑，只好退下去。', fx: fx({ health: -2 }, {}, {}, []) } },
+      { label: '在铁架上系一条自己的布', hint: '精神 +1 · 山川声望 +1', risk: 'safe',
+        success: { text: '你从衣角撕下一条布，系在铁架上。它被风吹得直起来，像替你在高处站岗。', fx: fx({ mind: 1 }, {}, { mountain: 1 }, []) } }
+    ]
+  }
+});
+
+/* ---- 沙漠 +17 ---- */
+Object.assign(NODES, {
+  oasis: {
+    id: 'oasis', region: 'desert', title: '绿洲', sub: '一汪水 · 棕榈 · 鸟',
+    tag: '探索', once: true,
+    desc: '沙丘之间藏着一汪水，几棵棕榈斜着长在边上，鸟在水面掠过。你几乎不敢相信自己的眼睛。',
+    choices: [
+      { label: '喝饱水，灌满壶', hint: '淡水 +1 · 饱食 +1', risk: 'safe',
+        success: { text: '你把脸埋进水里喝，喝到肚子发胀，又把壶灌满。水是甜的，甜得不像这片沙漠里的东西。', fx: fx({ food: 1 }, { water: 1 }, {}, []) } },
+      { label: '在棕榈下歇脚', hint: '体力 +1 · 精神 +1', risk: 'safe',
+        success: { text: '棕榈的影子落在地上，凉得能躺人。你靠着树干，闭眼，听水轻轻响。', fx: fx({ stamina: 1, mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  caravan: {
+    id: 'caravan', region: 'desert', title: '商队骸骨', sub: '倒下的驼 · 散落的货 · 风沙',
+    tag: '探索', once: true,
+    desc: '几峰骆驼的骨架半埋在沙里，货箱散了，风沙正一点点把它们盖起来。绳头还系着，没人来解。',
+    choices: [
+      { label: '翻散落的货', hint: '体力 -1 · 布料 +1 · 钱 +20', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '货箱里还有些没烂的布和一小袋钱。你把能用的收走，剩下的重新埋回沙里。', fx: fx({}, { cloth: 1 }, {}, [], 20) } },
+      { label: '把骨头掩埋起来', hint: '精神 +1 · 沙漠声望 +1', risk: 'safe',
+        success: { text: '你用手把沙一捧一捧堆上骨头。风很快又会吹开，可你做了能做的那一点。', fx: fx({ mind: 1 }, {}, { desert: 1 }, []) } }
+    ]
+  },
+  buried_city: {
+    id: 'buried_city', region: 'desert', title: '半埋的城', sub: '露出的屋角 · 沙下的街 · 一扇门',
+    tag: '探索', once: true,
+    desc: '一整座城埋在沙下，只露出几处屋角和一扇半开的门。门后是黑，风把沙灌进去又吹出来。',
+    choices: [
+      { label: '钻进露出的屋角', hint: '看隐蔽 · 钱 +30 · 铁片 +1 / 失败精神 -1', risk: 'cost', check: { stat: 'stealth', dc: 6 },
+        success: { text: '屋里还留着些旧物，墙缝里塞着钱和铁件。你不敢多待，收好就退了出来。', fx: fx({}, { metal: 1 }, {}, [], 30) },
+        fail: { text: '沙子从背后塌下来，把门堵了一半。你在黑里挣扎了好一阵才爬出来，心跳得发慌。', fx: fx({ mind: -1 }, {}, {}, []) } },
+      { label: '在城边听风', hint: '精神 +1', risk: 'safe',
+        success: { text: '风穿过半埋的街，声音像有人在很远的地方说话。你听着，想象这座城市曾经有多热闹。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  well: {
+    id: 'well', region: 'desert', title: '枯井', sub: '石头砌的井 · 绳 · 井底的响',
+    tag: '探索', once: true,
+    desc: '一口石头砌的井，井口的辘轳还在。你往井里喊了一声，过一会儿，底下传来闷闷的回响。',
+    choices: [
+      { label: '把桶放下去试试', hint: '看体力 · 淡水 +1 / 失败体力 -1', risk: 'cost', check: { stat: 'stamina', dc: 5 },
+        success: { text: '桶沉下去很久，提上来时果然带了点水，浑浊，可还在渗清。井没干透。', fx: fx({}, { water: 1 }, {}, []) },
+        fail: { text: '桶卡在井壁的石头缝里，你摇了半天也拽不动。最后只好放弃，手臂酸得抬不起来。', fx: fx({ stamina: -1 }, {}, {}, []) } },
+      { label: '看井底的倒影', hint: '精神 +1', risk: 'safe',
+        success: { text: '你趴在井口往下看，水面上是自己的脸，被井口框成一小块天。看了很久，才直起身。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  dunes_bones: {
+    id: 'dunes_bones', region: 'desert', title: '沙丘白骨', sub: '半埋的骨 · 一只镯子 · 沙动的声',
+    tag: '探索', once: true,
+    desc: '一座沙丘的迎风面上露出些白骨，还有一只没褪色的镯子。风一刮，沙就在骨间流动。',
+    choices: [
+      { label: '拾起那只镯子', hint: '看精神 · 钱 +15 / 失败精神 -1', risk: 'cost', check: { stat: 'mind', dc: 5 },
+        success: { text: '你把镯子从沙里抠出来，擦干净。它值些钱，你把它收好，冲那副骨低了低头。', fx: fx({}, {}, {}, [], 15) },
+        fail: { text: '手刚碰到镯子，你忽然觉得那副骨在看你。你缩回手，快步离开，走出很远才敢回头。', fx: fx({ mind: -1 }, {}, {}, []) } },
+      { label: '给白骨堆一座小沙坟', hint: '精神 +1 · 沙漠声望 +1', risk: 'safe',
+        success: { text: '你用手把沙推拢，盖住那副骨，又插了根干枝当标记。风会把它抹平，可你尽力了。', fx: fx({ mind: 1 }, {}, { desert: 1 }, []) } }
+    ]
+  },
+  saltflat: {
+    id: 'saltflat', region: 'desert', title: '盐碱滩', sub: '白得晃眼的盐 · 硬壳 · 裂开的纹',
+    tag: '探索', once: true,
+    desc: '一整片白得晃眼的盐滩，踩上去硬邦邦的，表面裂成一块块规则的纹。太阳照得人睁不开眼。',
+    choices: [
+      { label: '采些盐带走', hint: '钱 +10', risk: 'safe',
+        success: { text: '你敲下几块干净的盐结晶，包好。这玩意儿在能落脚的地方是硬通货，换顿饭不成问题。', fx: fx({}, {}, {}, [], 10) } },
+      { label: '在盐壳上走一段', hint: '精神 +1', risk: 'safe',
+        success: { text: '你沿着裂纹慢慢走，四周白得没有尽头。走到后来，脑子也跟着空了，一种奇怪的轻。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  caravan_grave: {
+    id: 'caravan_grave', region: 'desert', title: '驼队坟', sub: '一排木桩 · 挂着的铃 · 无风也响',
+    tag: '探索', once: true,
+    desc: '沙丘背风处排着一列木桩，每根上挂着只铜铃。没什么风，偶尔却有一两声铃响。',
+    choices: [
+      { label: '摇一摇那只铃', hint: '精神 +1 · 沙漠声望 +1', risk: 'safe',
+        success: { text: '你伸手碰了一下铃。它响得清亮，很久才停。你替这些再没人送行的旅人，响了一次。', fx: fx({ mind: 1 }, {}, { desert: 1 }, []) } },
+      { label: '翻坟边的行囊', hint: '看精神 · 钱 +25 / 失败精神 -2', risk: 'deadly', check: { stat: 'mind', dc: 6 },
+        success: { text: '行囊里有些钱，还有块刻了名字的牌子。你拿走钱，把牌子重新挂回木桩上。', fx: fx({}, {}, {}, [], 25) },
+        fail: { text: '你翻着翻着，忽然铃响了一声，就在你耳边。你吓得坐倒在地，最后什么也没拿。', fx: fx({ mind: -2 }, {}, {}, []) } }
+    ]
+  },
+  mirage_gate: {
+    id: 'mirage_gate', region: 'desert', title: '幻门', sub: '热浪里的门 · 走过就散 · 门后的影子',
+    tag: '探索', once: true,
+    desc: '热浪里浮着一扇门的形状，门后好像有人站着朝你招手。你一动，它就跟着晃。',
+    choices: [
+      { label: '朝那扇门走过去', hint: '看精神 · 精神 +2 / 失败健康 -1', risk: 'cost', check: { stat: 'mind', dc: 6 },
+        success: { text: '你走到近前，那门散了，可门后站着的原来是你自己。你笑了一下，转身，路就在脚下。', fx: fx({ mind: 2 }, {}, {}, []) },
+        fail: { text: '你越走越远，直到口渴得走不动，才明白根本没有门。往回走时，太阳已经偏了。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '低下头，不看它', hint: '精神 +1', risk: 'safe',
+        success: { text: '你低着头往前走，任那扇门在余光里晃。走着走着，它就不见了。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  tent_camp: {
+    id: 'tent_camp', region: 'desert', title: '帐篷营地', sub: '一顶破帐篷 · 炭火 · 半袋水',
+    tag: '探索', once: true,
+    desc: '一顶被风沙磨破的帐篷支在沙丘背后，帐篷里还留着个炭火坑和半袋水。人不知去了哪里。',
+    choices: [
+      { label: '在帐篷里过夜', hint: '体力 +1 · 精神 +1', risk: 'safe',
+        success: { text: '帐篷挡着风，炭火坑里还能生一点火。你缩在里头，第一次觉得沙漠的夜没那么冷。', fx: fx({ stamina: 1, mind: 1 }, {}, {}, ['shelter']) } },
+      { label: '看营地留下的东西', hint: '淡水 +1', risk: 'safe',
+        success: { text: '那半袋水没被晒坏，还是干净的。你喝了几口，把剩下的系好带在身上。', fx: fx({}, { water: 1 }, {}, []) } }
+    ]
+  },
+  dry_river: {
+    id: 'dry_river', region: 'desert', title: '干河床', sub: '干的河 · 卵石 · 一段断桥',
+    tag: '探索', once: true,
+    desc: '一条早干了的河从沙里穿过，河床全是圆滚滚的卵石。一座断桥横在中间，桥下没有水。',
+    choices: [
+      { label: '在卵石下翻找', hint: '体力 -1 · 铁片 +1 · 钱 +10', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你翻开几块大石头，底下压着被水冲来的杂物，有锈铁，也有几枚钱。', fx: fx({}, { metal: 1 }, {}, [], 10) } },
+      { label: '沿河床找水眼', hint: '看精神 · 淡水 +1 / 失败体力 -1', risk: 'cost', check: { stat: 'mind', dc: 5 },
+        success: { text: '你在河床最低处挖沙，挖到深处，沙子潮了，再往下，渗出一汪浑水。滤一滤能喝。', fx: fx({}, { water: 1 }, {}, []) },
+        fail: { text: '你挖了半天，越挖越干。手磨破了，只剩一坑更干的热沙。', fx: fx({ stamina: -1 }, {}, {}, []) } }
+    ]
+  },
+  scorpion_rock: {
+    id: 'scorpion_rock', region: 'desert', title: '蝎子岩', sub: '红色的岩 · 石缝 · 摆动的尾',
+    tag: '探索', once: true,
+    desc: '一块红色的巨岩卧在沙里，石缝里有什么在动，一条尾巴慢慢抬起来，又慢慢放下。',
+    choices: [
+      { label: '抓住那只蝎子', hint: '看体力 · 食物 +1 / 失败健康 -1', risk: 'deadly', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你用石头压住它的尾，又准又快地把它挑进罐子。蝎子够吃一顿，也够换点东西。', fx: fx({}, { food: 1 }, {}, []) },
+        fail: { text: '你的手慢了半拍，尾巴扎进手背。火烧一样的疼，你把它甩开，手肿了一大块。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '在岩下的阴影里歇脚', hint: '体力 +1', risk: 'safe',
+        success: { text: '红岩的影子凉，你缩在里头避了半天的日头。蝎子的尾巴还在缝里动，你们相安无事。', fx: fx({ stamina: 1 }, {}, {}, []) } }
+    ]
+  },
+  sunken_ship: {
+    id: 'sunken_ship', region: 'desert', title: '沙埋的船', sub: '船头露出沙 · 桅杆的影 · 夸张的寂寞',
+    tag: '探索', once: true,
+    desc: '沙漠中间露出一截船头，桅杆的影子斜斜地投在沙上。很久以前，这里大概还有水。',
+    choices: [
+      { label: '从船头挖进去', hint: '看体力 · 布料 +1 · 钱 +25 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你挖开船舱，里头是被沙封住的旧物，布还结实，箱底还压着些钱。', fx: fx({}, { cloth: 1 }, {}, [], 25) },
+        fail: { text: '船板被沙晒朽了，你一用力，整片塌下来，压住了半个身子。你挣扎了半天才爬出来。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '看桅杆上的刻痕', hint: '精神 +1', risk: 'safe',
+        success: { text: '桅杆上刻着日期和名字，还有一句“快到了”。你不知道他们最后到没到，替他们念了一遍。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  sandstorm_hut: {
+    id: 'sandstorm_hut', region: 'desert', title: '沙暴小屋', sub: '半塌的土屋 · 沙垒到门 · 躲风的人',
+    tag: '探索', once: true,
+    desc: '一间土坯屋半塌着，沙垒到了门槛。屋里有块挖出来的空地，像有人在这里躲过很久的风。',
+    choices: [
+      { label: '躲进土屋避沙暴', hint: '体力 +1 · 精神 +1', risk: 'safe',
+        success: { text: '沙暴在外头刮，屋里却静。你靠着土墙坐下，等风过去，竟然打了个盹。', fx: fx({ stamina: 1, mind: 1 }, {}, {}, ['shelter']) } },
+      { label: '把门口的沙清开', hint: '体力 -1 · 沙漠声望 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你挖了半天，把门重新露出来。要是还有别人被沙暴困在这一带，至少能找到个门。', fx: fx({}, {}, { desert: 1 }, []) } }
+    ]
+  },
+  ruins_tower: {
+    id: 'ruins_tower', region: 'desert', title: '残塔', sub: '半截石塔 · 螺旋的梯 · 塔顶的天',
+    tag: '探索', once: true,
+    desc: '一座石塔断在半腰，里头有一圈螺旋的台阶通到塌口。从塔下往上看，能看见一小块蓝。',
+    choices: [
+      { label: '爬到塔顶的塌口', hint: '看体力 · 精神 +2 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '台阶窄，塔身晃，可你一直往上。从塌口钻出去，整片沙漠在脚下，天那么近。', fx: fx({ mind: 2 }, {}, {}, []) },
+        fail: { text: '台阶塌了一段，你踩空，顺着塔壁滑下几级。膝盖磕破，只能原路下塔。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '在塔底找东西', hint: '体力 -1 · 铁片 +1 · 钱 +15', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '塔底的沙里埋着些铁件和钱，还有块刻着字的石头。你认出那是很久以前的地名。', fx: fx({}, { metal: 1 }, {}, [], 15) } }
+    ]
+  },
+  caravan_road: {
+    id: 'caravan_road', region: 'desert', title: '驼道', sub: '沙上的脚印 · 断了的旗 · 一直往北',
+    tag: '探索', once: true,
+    desc: '沙上有一串往北去的脚印，旁边插着断掉的指路旗。脚印不深，像不久以前才留下的。',
+    choices: [
+      { label: '顺着驼道走一段', hint: '看体力 · 绳子 +1 · 钱 +15 / 失败体力 -1', risk: 'cost', check: { stat: 'stamina', dc: 5 },
+        success: { text: '你跟着脚印走，半路捡到从驼背上掉下来的东西，是几枚钱和一段绳。', fx: fx({}, { rope: 1 }, {}, [], 15) },
+        fail: { text: '脚印越走越淡，最后散进沙里。你白走了半里，脚底磨出泡。', fx: fx({ stamina: -1 }, {}, {}, []) } },
+      { label: '在路边插一根指路旗', hint: '沙漠声望 +1', risk: 'safe',
+        success: { text: '你把断旗扶正，又绑了根布条上去。下个走这条道的人，也许就不会走岔。', fx: fx({}, {}, { desert: 1 }, []) } }
+    ]
+  },
+  dead_tree: {
+    id: 'dead_tree', region: 'desert', title: '枯树', sub: '焦黑的树 · 空心 · 一根钉子',
+    tag: '探索', once: true,
+    desc: '一棵枯死的树孤零零立在沙里，树干空心，里头塞着沙和几根钉子。它应该活过很久。',
+    choices: [
+      { label: '在树下坐一坐', hint: '精神 +1', risk: 'safe',
+        success: { text: '树没有叶子，影子却不小。你坐在影子边上，想它年轻的时候，这里是不是也有过绿。', fx: fx({ mind: 1 }, {}, {}, []) } },
+      { label: '劈开枯树取柴', hint: '体力 -1 · 木料 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '枯木干透，一劈就开。你捆好两捆，扛着走，沙子从树心的洞里漏出来。', fx: fx({}, { wood: 2 }, {}, []) } }
+    ]
+  },
+  star_dune: {
+    id: 'star_dune', region: 'desert', title: '星下沙丘', sub: '最高的沙丘 · 满天星 · 沙的凉',
+    tag: '探索', once: true,
+    desc: '这一带最高的沙丘，爬上去什么都挡不住天。夜里沙是凉的，满天星星压得很低。',
+    choices: [
+      { label: '躺在沙上看星', hint: '精神 +2', risk: 'safe',
+        success: { text: '你仰面躺在沙上，星星多得装不下。看着看着，你分不清哪些是星，哪些是自己眼睛里的光。', fx: fx({ mind: 2 }, {}, {}, []) } },
+      { label: '在沙丘上生一堆火', hint: '精神 +1 · 沙漠声望 +1', risk: 'safe',
+        success: { text: '火在沙丘顶上亮起来，很远都能看见。你不知道谁会看见它，可你想让这堆火替你说句话。', fx: fx({ mind: 1 }, {}, { desert: 1 }, []) } }
+    ]
+  }
+});
+
+/* ---- 丛林 +16 ---- */
+Object.assign(NODES, {
+  waterfall: {
+    id: 'waterfall', region: 'jungle', title: '瀑布', sub: '白练 · 潭 · 水汽里的虹',
+    tag: '探索', once: true,
+    desc: '一道瀑布从崖上砸下来，底下的潭腾着水汽。太阳一照，水雾里浮着一小段彩虹。',
+    choices: [
+      { label: '在潭里洗个澡', hint: '体力 +1 · 健康 +1 · 精神 +1', risk: 'safe',
+        success: { text: '你脱了衣服跳进潭里，水凉得刺骨，却把这几天的汗和泥都冲干净了。出来时，人轻了好几斤。', fx: fx({ stamina: 1, health: 1, mind: 1 }, {}, {}, []) } },
+      { label: '绕到瀑布后面找洞', hint: '看体力 · 钱 +25 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '瀑布后头真有个小洞，被水帘挡着，里头很干，还有人放过的旧物，藏了些钱。', fx: fx({}, {}, {}, [], 25) },
+        fail: { text: '石头湿滑，你贴在水帘后头进退不得，被水砸得生疼，最后跌跌撞撞退了出来。', fx: fx({ health: -1 }, {}, {}, []) } }
+    ]
+  },
+  hanging_bridge: {
+    id: 'hanging_bridge', region: 'jungle', title: '藤桥', sub: '藤编的桥 · 晃 · 桥下的深谷',
+    tag: '探索', once: true,
+    desc: '一座用藤蔓编成的桥横跨深谷，走上去就晃。桥下雾蒙蒙的，看不清有多深。',
+    choices: [
+      { label: '走过藤桥', hint: '看体力 · 丛林声望 +1 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '藤桥晃得厉害，你扶着两边的藤，一步一步挪。到对岸时，腿软了，可你过去了。', fx: fx({}, {}, { jungle: 1 }, []) },
+        fail: { text: '一节藤在脚下断了，你抓住另一节，整个人吊在半空晃。费了千辛万苦才爬回桥面。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '加固桥上的绳结', hint: '精神 +1 · 丛林声望 +1', risk: 'safe',
+        success: { text: '你把松了的藤节一节节重新缠紧。哪个走这条路的人，都会比来的时候稳一点。', fx: fx({ mind: 1 }, {}, { jungle: 1 }, []) } }
+    ]
+  },
+  vine_ruins: {
+    id: 'vine_ruins', region: 'jungle', title: '藤蔓遗迹', sub: '藤缠的石柱 · 半张脸的石像 · 光斑',
+    tag: '探索', once: true,
+    desc: '几根石柱被藤蔓缠满，柱间立着半张脸的石像。阳光从叶缝里漏下来，在石像上跳。',
+    choices: [
+      { label: '拨开藤蔓看石像', hint: '精神 +1 · 钱 +10', risk: 'safe',
+        success: { text: '你扯开藤，露出石像的眼睛。它看着一个很久以前的世界。脚边有前人供下的一枚钱。', fx: fx({ mind: 1 }, { }, {}, [], 10) } },
+      { label: '在遗迹里翻找', hint: '体力 -1 · 铁片 +1 · 布料 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '碎石里翻出些生了锈的铁和没烂透的布。这地方比看上去更有人来过。', fx: fx({}, { metal: 1, cloth: 1 }, {}, []) } }
+    ]
+  },
+  fruit_grove: {
+    id: 'fruit_grove', region: 'jungle', title: '野果林', sub: '压弯的枝 · 熟透的果 · 鸟',
+    tag: '探索', once: true,
+    desc: '一片果树的枝叶压得很低，果子熟透了，落了一地。鸟在树间跳，见了人也不飞远。',
+    choices: [
+      { label: '摘一兜野果', hint: '食物 +2', risk: 'safe',
+        success: { text: '果子甜，汁水顺着手腕往下流。你摘了满满一兜，边摘边吃，吃到牙都酸了。', fx: fx({}, { food: 2 }, {}, []) } },
+      { label: '摇一摇树枝', hint: '看体力 · 食物 +1 · 精神 +1 / 被果砸到', risk: 'cost', check: { stat: 'stamina', dc: 5 },
+        success: { text: '你抱住树干使劲摇，果子噼里啪啦往下掉，像下了一场甜的雨。', fx: fx({ mind: 1 }, { food: 1 }, {}, []) },
+        fail: { text: '你摇得太猛，一颗硬果砸在脑门上，眼前一黑，坐在地上缓了半天。', fx: fx({ stamina: -1 }, {}, {}, []) } }
+    ]
+  },
+  monkey_temple: {
+    id: 'monkey_temple', region: 'jungle', title: '猴庙', sub: '石阶上的猴 · 供台 · 拿走又放回的东西',
+    tag: '探索', once: true,
+    desc: '一座废弃的小庙，石阶上坐满了猴。供台上摆着些东西，猴子拿起来看看，又放回去。',
+    choices: [
+      { label: '向猴子讨回被拿走的包', hint: '看精神 · 钱 +15 · 精神 +1 / 啥也没讨回', risk: 'cost', check: { stat: 'mind', dc: 5 },
+        success: { text: '一只猴叼着个旧布包蹲在檐上。你不慌不忙地"讨"，它竟然扔了下来，里头还有钱。', fx: fx({ mind: 1 }, {}, {}, [], 15) },
+        fail: { text: '你朝一只猴伸手，它怪叫一声，一群猴全朝你龇牙。你只好作罢，退了出去。', fx: fx({ mind: -1 }, {}, {}, []) } },
+      { label: '坐在庙前看猴', hint: '精神 +2', risk: 'safe',
+        success: { text: '猴子在石阶上互相捉虱子，打架，抢食。你坐着看，觉得它们比很多人诚实。', fx: fx({ mind: 2 }, {}, {}, []) } }
+    ]
+  },
+  mud_pool: {
+    id: 'mud_pool', region: 'jungle', title: '泥潭', sub: '冒泡的泥 · 一层灰气 · 陷进去的骨',
+    tag: '探索', once: true,
+    desc: '一潭浓稠的泥咕嘟咕嘟冒着泡，表面浮着一层灰气，泥里露出半截白骨的形状。',
+    choices: [
+      { label: '快走绕过泥潭', hint: '看体力 · 丛林声望 +1 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你踩着结实的草根，绕开冒泡的地方，稳稳地过去了。回头看一眼，那潭泥还在冒泡。', fx: fx({}, {}, { jungle: 1 }, []) },
+        fail: { text: '一脚踩进软泥，泥没过膝盖，吸着你往下沉。你趴下来，一点一点把腿拔出来。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '挖点泥敷在伤口上', hint: '健康 +1', risk: 'safe',
+        success: { text: '你把泥敷在划破的口子上，凉凉的，居然止住了血。丛林里的人大概早就知道这个法子。', fx: fx({ health: 1 }, {}, {}, []) } }
+    ]
+  },
+  treehut: {
+    id: 'treehut', region: 'jungle', title: '树上小屋', sub: '架在树杈上的屋 · 绳梯 · 一盏灯',
+    tag: '探索', once: true,
+    desc: '一棵巨树的树杈上架着一间小屋，垂下一段绳梯。屋里挂着盏没点亮的灯，像在等谁回来。',
+    choices: [
+      { label: '爬上去过夜', hint: '体力 +1 · 精神 +1', risk: 'safe',
+        success: { text: '树上比地面安全，风从叶间过，像一首歌。你点上那盏灯，睡得很安稳。', fx: fx({ stamina: 1, mind: 1 }, {}, {}, ['shelter']) } },
+      { label: '翻屋里的旧物', hint: '体力 -1 · 食物 +1 · 布料 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '屋里收拾得很整齐，留着一罐干果和几块结实的布。屋主人像是出了趟远门。', fx: fx({}, { food: 1, cloth: 1 }, {}, []) } }
+    ]
+  },
+  orchid_garden: {
+    id: 'orchid_garden', region: 'jungle', title: '兰花地', sub: '一片兰 · 香气 · 藏在叶下的小径',
+    tag: '探索', once: true,
+    desc: '一片林间空地上开满了兰花，香气浓得化不开。叶子底下藏着一条被踩出来的小径。',
+    choices: [
+      { label: '采一把兰花', hint: '草药 +1', risk: 'safe',
+        success: { text: '你只挑了几株开得最好的，连根带叶收好。这地方的兰，说不定能治点什么。', fx: fx({}, { herb: 1 }, {}, []) } },
+      { label: '顺着小径走下去', hint: '看隐蔽 · 钱 +15 / 失败精神 -1', risk: 'cost', check: { stat: 'stealth', dc: 5 },
+        success: { text: '小径通向一片更深的花丛，尽头落着一只包裹，里头有些值钱的东西。', fx: fx({}, {}, {}, [], 15) },
+        fail: { text: '小径忽然断了，四周全是密得透不进光的叶。你转了好一会儿才找回来，心里发毛。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  snake_path: {
+    id: 'snake_path', region: 'jungle', title: '蛇径', sub: '草里沙沙的响 · 一道蜕皮 · 走着走着就到了',
+    tag: '探索', once: true,
+    desc: '一条几乎看不出的小道穿进草里，草叶上挂着新鲜的蛇蜕。沙沙声一直跟着你。',
+    choices: [
+      { label: '顺着蛇径快走', hint: '看体力 · 丛林声望 +1 · 精神 +1 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你放轻脚步，顺着蛇走过的路穿过去。它带你避开了更难走的地方。', fx: fx({ mind: 1 }, {}, { jungle: 1 }, []) },
+        fail: { text: '脚踝一阵刺痛，你低头，一条蛇正游进草丛。伤口很快肿了起来。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '绕开草丛走硬地', hint: '饱食 -1', risk: 'cost', cost: { stats: { food: 1 } },
+        success: { text: '你多绕了很远，饿着肚子，可脚底全是硬土。慢一点，总比被咬强。', fx: fx({}, {}, {}, []) } }
+    ]
+  },
+  ancient_well: {
+    id: 'ancient_well', region: 'jungle', title: '古井', sub: '树根缠着的井 · 井底的水声 · 一块刻字',
+    tag: '探索', once: true,
+    desc: '一口老井被树根缠住，井里还有水声。井沿上刻着字，被苔藓盖住了一半。',
+    choices: [
+      { label: '打一桶井水', hint: '淡水 +1 · 健康 +1', risk: 'safe',
+        success: { text: '水很凉，很清。你喝了一口，又喝一口，觉得这口井大概比这片林子里的人都老。', fx: fx({ health: 1 }, { water: 1 }, {}, []) } },
+      { label: '照着井水看自己', hint: '精神 +1', risk: 'safe',
+        success: { text: '你趴在井沿往下看，水里的人瘦了，也黑了一圈，眼睛却还亮着。你冲他点了点头。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  canopy_walk: {
+    id: 'canopy_walk', region: 'jungle', title: '树冠栈道', sub: '高处的木栈道 · 一层层的叶 · 脚下的空',
+    tag: '探索', once: true,
+    desc: '一条木板栈道架在树冠之间，有的板已经烂了。脚下是层层叠叠的叶，看不见地。',
+    choices: [
+      { label: '沿栈道走到高处', hint: '看体力 · 精神 +2 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你踩着还结实的板子往前，走出树冠，眼前豁然一片绿的海。', fx: fx({ mind: 2 }, {}, {}, []) },
+        fail: { text: '一块板子在脚下一软，你半个身子漏下去，抓住边梁才没掉下去。爬上来时手抖得厉害。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '摘高处的果子', hint: '食物 +1', risk: 'safe',
+        success: { text: '栈道边的树上挂着果子，伸手就能摘到。它们晒足了太阳，甜得很。', fx: fx({}, { food: 1 }, {}, []) } }
+    ]
+  },
+  firefly_glade: {
+    id: 'firefly_glade', region: 'jungle', title: '萤火空地', sub: '成片的萤火 · 夜的绿光 · 安静',
+    tag: '探索', once: true,
+    desc: '入夜后，这片空地上浮满了萤火，绿莹莹的，一明一灭，像整片空地都在呼吸。',
+    choices: [
+      { label: '坐在萤火中间', hint: '精神 +3', risk: 'safe',
+        success: { text: '你不动，萤火就落在你的手背上、膝头。四周安静极了，你听见自己心里那根紧绷的弦，松了。', fx: fx({ mind: 3 }, {}, {}, []) } },
+      { label: '捉几只萤火装进小罐', hint: '精神 +1', risk: 'safe',
+        success: { text: '你捉了几只放进随身的小罐，绿光在里头一明一灭。夜路一下子没那么黑了。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  stone_idol: {
+    id: 'stone_idol', region: 'jungle', title: '石像', sub: '半身的石像 · 捧着的手 · 手心的水',
+    tag: '探索', once: true,
+    desc: '一尊半身的石像立在林间，双手捧在胸前，手心积着一汪接来的雨水。石像的脸已经风化了。',
+    choices: [
+      { label: '捧起石像手心的水喝', hint: '淡水 +1 · 精神 +1', risk: 'safe',
+        success: { text: '水是干净的。你喝下去，冲石像点了下头。不管它原本受谁的供奉，这一刻它分了你一口水。', fx: fx({ mind: 1 }, { water: 1 }, {}, []) } },
+      { label: '拂去石像上的苔', hint: '精神 +1 · 丛林声望 +1', risk: 'safe',
+        success: { text: '苔藓底下，石像的脸渐渐露出来，很安静。你把它的轮廓擦干净，像替它把眼睛睁开。', fx: fx({ mind: 1 }, {}, { jungle: 1 }, []) } }
+    ]
+  },
+  sinkhole: {
+    id: 'sinkhole', region: 'jungle', title: '天坑', sub: '圆形的大坑 · 底下的树冠 · 雾',
+    tag: '探索', once: true,
+    desc: '林子中间陷下去一个巨大的圆坑，坑壁长满植物，坑底是另一片树冠，雾气在里面打转。',
+    choices: [
+      { label: '下到坑底去', hint: '看体力 · 草药 +2 · 精神 +1 / 失败健康 -2', risk: 'deadly', check: { stat: 'stamina', dc: 7 },
+        success: { text: '你抓着藤根一路往下，坑底自成一方天地，空气湿润，长满了没见过的草药。', fx: fx({ mind: 1 }, { herb: 2 }, {}, []) },
+        fail: { text: '下到一半，藤根断了。你顺着坑壁滚了几圈，浑身是伤，好在没摔到底。', fx: fx({ health: -2 }, {}, {}, []) } },
+      { label: '在坑边往下看', hint: '精神 +1', risk: 'safe',
+        success: { text: '你趴在坑沿往下看，雾在树冠间慢慢流动，像一个会呼吸的世界。看久了，人会犯晕。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  bamboo_grove: {
+    id: 'bamboo_grove', region: 'jungle', title: '竹林', sub: '密密的竹 · 风的响 · 一根断竹',
+    tag: '探索', once: true,
+    desc: '一片密不透风的竹林，风穿过空心竹竿，发出"呜——"的长音，像有人在里头吹笛。',
+    choices: [
+      { label: '砍几根竹子', hint: '体力 -1 · 木料 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '竹子有韧劲，砍下来能搭架子，能当杆子。你捆了一抱，扛着走，一路叮叮当当。', fx: fx({}, { wood: 2 }, {}, []) } },
+      { label: '在竹林里听风', hint: '精神 +2', risk: 'safe',
+        success: { text: '你闭上眼，听风在竹竿里来回。那声音又空又长，把你的心事也吹得空了一点。', fx: fx({ mind: 2 }, {}, {}, []) } }
+    ]
+  },
+  lost_camp: {
+    id: 'lost_camp', region: 'jungle', title: '失落的营地', sub: '熄灭的营火 · 散落的行李 · 一张照片',
+    tag: '探索', once: true,
+    desc: '一片被踩平的空地上，营火早就灭了，行李散了一地，一张照片半埋在落叶里。人不见了。',
+    choices: [
+      { label: '翻失落的行李', hint: '食物 +1 · 钱 +15', risk: 'safe',
+        success: { text: '行李里有没坏的干粮和些钱。你把照片也捡起来，想再看看上头的脸，又轻轻放下了。', fx: fx({}, { food: 1 }, {}, [], 15) } },
+      { label: '把照片放回原处，鞠一躬', hint: '精神 +1 · 丛林声望 +1', risk: 'safe',
+        success: { text: '你把照片插回土里，像立了块小小的碑。你不知道他们去哪了，可你替他们记了一下。', fx: fx({ mind: 1 }, {}, { jungle: 1 }, []) } }
+    ]
+  }
+});
+
+/* ---- 洞穴 +16 ---- */
+Object.assign(NODES, {
+  crystal_grotto: {
+    id: 'crystal_grotto', region: 'cave', title: '水晶洞', sub: '满壁的晶 · 幽蓝的光 · 滴水',
+    tag: '探索', once: true,
+    desc: '洞壁上长满幽蓝的水晶，自己发着光，把整座洞照成一片水下似的蓝。水从晶尖一滴一滴落。',
+    choices: [
+      { label: '敲下一块水晶', hint: '体力 -1 · 铁片 +1 · 钱 +25', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你敲下一块晶，光在它里头流动。外头的人从没见过这样的东西，能换不少钱。', fx: fx({}, { metal: 1 }, {}, [], 25) } },
+      { label: '在水晶光里静坐', hint: '精神 +2', risk: 'safe',
+        success: { text: '蓝光一起一落，像在呼吸。你坐在光里，觉得心里那些乱糟糟的念头，都被照得透明了。', fx: fx({ mind: 2 }, {}, {}, []) } }
+    ]
+  },
+  bat_chamber: {
+    id: 'bat_chamber', region: 'cave', title: '蝙蝠厅', sub: '倒挂的蝙蝠 · 气味 · 地下更深的黑',
+    tag: '探索', once: true,
+    desc: '一个巨大的石厅，顶上倒挂着密密麻麻的蝙蝠，空气里一股陈旧的味道。尽头还有更深的黑。',
+    choices: [
+      { label: '快速穿过大厅', hint: '看体力 · 钱 +15 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你屏息快走，蝙蝠骚动了一下又安静。尽头的地上散着前人掉下的东西，有几枚钱。', fx: fx({}, {}, {}, [], 15) },
+        fail: { text: '你踩到一地的蝙蝠粪，脚下一滑，惊起一片。群蝠扑脸而来，你抱着头冲了出来。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '等蝙蝠安静下来', hint: '精神 +1', risk: 'safe',
+        success: { text: '你贴着墙站定，一动不动。很久以后，蝙蝠重新挂好，整座厅静了下来。你才敢往前走。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  underground_river: {
+    id: 'underground_river', region: 'cave', title: '地下河', sub: '黑水里的一点光 · 石岸 · 水声',
+    tag: '探索', once: true,
+    desc: '一条地下暗河从黑暗里流出来又流回去，水面偶尔泛起一点光。石岸窄，脚下就是水。',
+    choices: [
+      { label: '沿地下河往前走', hint: '看体力 · 铁片 +1 · 精神 +1 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你贴着石岸走，河水在脚边流。半路捡到块被水磨亮的矿石，还能往前看见一线亮。', fx: fx({ mind: 1 }, { metal: 1 }, {}, []) },
+        fail: { text: '石岸的泥一滑，你半个身子落进冰冷的水里，呛了好几口，狼狈地爬回岸上。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '喝一口地下河的水', hint: '淡水 +1', risk: 'safe',
+        success: { text: '水凉得透心，很干净。你灌满一壶。这水在这黑里流了不知道多久，还是清的。', fx: fx({}, { water: 1 }, {}, []) } }
+    ]
+  },
+  old_mine: {
+    id: 'old_mine', region: 'cave', title: '旧矿道', sub: '撑木 · 矿车 · 一道被封的药',
+    tag: '探索', once: true,
+    desc: '一条很老的矿道，撑着木梁，一辆矿车停在角落。尽头有一处用木板封起来的地方。',
+    choices: [
+      { label: '推着矿车找残矿', hint: '体力 -1 · 铁片 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '矿车还能推。你顺着轨道走了一段，车斗里积着些没运走的矿，够你带走不少铁。', fx: fx({}, { metal: 2 }, {}, []) } },
+      { label: '找矿工留下的东西', hint: '看隐蔽 · 药品 +1 · 钱 +15 / 失败受伤', risk: 'cost', check: { stat: 'stealth', dc: 5 },
+        success: { text: '矿道边有个休息龛，藏着些药和几枚钱。大概是谁怕出事，提前备下的。', fx: fx({}, { medicine: 1 }, {}, [], 15) },
+        fail: { text: '你挪动一块封板，头顶的碎石哗啦啦落下来，砸在肩上。你赶紧退了回去。', fx: fx({ health: -1 }, {}, {}, []) } }
+    ]
+  },
+  mushroom_hall: {
+    id: 'mushroom_hall', region: 'cave', title: '蘑菇厅', sub: '齐膝的蘑菇 · 孢子雾 · 一点绿光',
+    tag: '探索', once: true,
+    desc: '一整个石厅里长满了齐膝高的蘑菇，脚下腾起淡淡的孢子雾，雾里浮着一点一点绿光。',
+    choices: [
+      { label: '采能吃的蘑菇', hint: '看精神 · 食物 +2 / 失败健康 -1', risk: 'cost', check: { stat: 'mind', dc: 5 },
+        success: { text: '你认得那种白伞、内里带褶的。收了满满一兜，晚上能好好吃一顿。', fx: fx({}, { food: 2 }, {}, []) },
+        fail: { text: '你摘的里头混了有毒的。煮了吃下去，很快开始冒冷汗、想吐。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '屏息穿过孢子雾', hint: '看体力 · 精神 +1 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你拿布捂住口鼻，一口气穿过最浓的雾。出来时头晕，可没大碍，还看见了雾后的路。', fx: fx({ mind: 1 }, {}, {}, []) },
+        fail: { text: '雾太浓，你还是一口吸了进去。肺里像烧起来，眼前发花，扶着石壁咳了半天。', fx: fx({ health: -1 }, {}, {}, []) } }
+    ]
+  },
+  bone_pit: {
+    id: 'bone_pit', region: 'cave', title: '骨坑', sub: '堆到腰的白骨 · 一具完整的 · 风从缝里过',
+    tag: '探索', once: true,
+    desc: '一个天然的石头坑，堆满了白骨，堆到齐腰高。正中间有一具完整的骨架，摆得端端正正。',
+    choices: [
+      { label: '翻骨堆找遗物', hint: '看精神 · 钱 +30 · 铁片 +1 / 失败精神 -2', risk: 'deadly', check: { stat: 'mind', dc: 6 },
+        success: { text: '骨头间卡着些旧物和钱。你拿得很轻，走的时候冲那具完整的骨架行了个礼。', fx: fx({}, { metal: 1 }, {}, [], 30) },
+        fail: { text: '你一动，整座骨堆发出哗啦的响，白骨垮下来盖住了你的腿。你尖叫着把它拨开。', fx: fx({ mind: -2 }, {}, {}, []) } },
+      { label: '把骨头重新码好', hint: '精神 +1 · 洞穴声望 +1', risk: 'safe',
+        success: { text: '你把散落的骨头一根根放回去，摆整齐。不知道这是不是他们想要的，可你觉得欠点礼数。', fx: fx({ mind: 1 }, {}, { cave: 1 }, []) } }
+    ]
+  },
+  narrow_crack: {
+    id: 'narrow_crack', region: 'cave', title: '窄缝', sub: '只容侧身的缝 · 后头的气流 · 一点光',
+    tag: '探索', once: true,
+    desc: '一道只容侧身通过的岩缝，背后有风吹出来，说明缝的那头是通的。缝深处透出一点光。',
+    choices: [
+      { label: '侧身挤过去', hint: '看体力 · 钱 +20 · 精神 +1 / 失败健康 -2', risk: 'deadly', check: { stat: 'stamina', dc: 7 },
+        success: { text: '你吸着肚子，一寸一寸挪。石壁贴着你的胸口和后背。挤过去时，眼前的光一下子铺开了。', fx: fx({ mind: 1 }, {}, {}, [], 20) },
+        fail: { text: '你挤到一半，卡住了。越挣越紧，胸口喘不上气。好半天才退出来，整个人虚脱。', fx: fx({ health: -2 }, {}, {}, []) } },
+      { label: '在缝口听听风声', hint: '精神 +1', risk: 'safe',
+        success: { text: '风从缝里出来，带着另一头的气味。你贴着石壁听了很久，像在听一个很远的消息。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  deep_lake: {
+    id: 'deep_lake', region: 'cave', title: '深湖', sub: '地下的大湖 · 水黑得像墨 · 远处有光点',
+    tag: '探索', once: true,
+    desc: '一个巨大的地下湖，水黑得像墨，静得没有一丝波纹。湖的对岸有一点微光，像是出口。',
+    choices: [
+      { label: '掬湖水喝', hint: '淡水 +1 · 健康 +1', risk: 'safe',
+        success: { text: '水是凉的、静的，没有味道。你喝下去，又灌满一壶。这湖底下的世界，看着可怕，水却是清的。', fx: fx({ health: 1 }, { water: 1 }, {}, []) } },
+      { label: '沿湖岸走一圈', hint: '看精神 · 精神 +2 / 失败体力 -1', risk: 'cost', check: { stat: 'mind', dc: 5 },
+        success: { text: '走着走着，那点光越来越近。你在黑暗里走了很久，却一点不慌。', fx: fx({ mind: 2 }, {}, {}, []) },
+        fail: { text: '岸边石头又湿又滑，你越走越不确定方向，腿也软了，只好停在原地。', fx: fx({ stamina: -1 }, {}, {}, []) } }
+    ]
+  },
+  shaman_den: {
+    id: 'shaman_den', region: 'cave', title: '萨满巢', sub: '骨与羽的窝 · 烟熏的墙 · 一顶面具',
+    tag: '探索', once: true,
+    desc: '一处被烟火熏黑的洞穴，墙上挂着骨串和羽毛，火塘的灰还有温度。正中摆着一顶面具。',
+    choices: [
+      { label: '拿走那顶面具', hint: '看隐蔽 · 面具 +1 / 失败精神 -2', risk: 'deadly', check: { stat: 'stealth', dc: 6 },
+        success: { text: '你屏着呼吸取下面具。它很轻，戴上去，洞里的黑暗好像都退了一步。', fx: fx({}, { mask: 1 }, {}, []) },
+        fail: { text: '你刚碰到面具，洞深处传来一声低哼。你僵在原地，退出来时腿都软了。', fx: fx({ mind: -2 }, {}, {}, []) } },
+      { label: '在火塘边坐下', hint: '精神 +1', risk: 'safe',
+        success: { text: '火塘的余温烘着手。墙上的骨串轻轻响，像这洞在跟你说话，说些你听不太懂的话。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  lost_pilgrim: {
+    id: 'lost_pilgrim', region: 'cave', title: '迷路的朝圣者', sub: '蹲着火边的人 · 干裂的唇 · 一句问路',
+    tag: '探索', once: true,
+    desc: '一个瘦得脱形的人蹲在一小堆火边，嘴唇干裂。他看着你，半天才挤出一句：“出口……往哪走？”',
+    choices: [
+      { label: '分他半壶水', hint: '淡水 -1 · 精神 +2 · 骨制护符 +1 · 洞穴声望 +2', risk: 'cost', req: { items: { water: 1 } }, cost: { items: { water: 1 } },
+        success: { text: '他捧着水壶，手一直在抖，喝了很久。临走前，他把随身的护符塞给你，说这个能带来好运。', fx: fx({ mind: 2 }, { charm: 1 }, { cave: 2 }, []) } },
+      { label: '给他指一条路', hint: '精神 +1 · 洞穴声望 +1', risk: 'safe',
+        success: { text: '你把自己走过的路仔仔细细说了一遍，还用石子在地上画。他一遍遍点头，眼里重新有了光。', fx: fx({ mind: 1 }, {}, { cave: 1 }, []) } }
+    ]
+  },
+  echo_hall: {
+    id: 'echo_hall', region: 'cave', title: '回声厅', sub: '巨大的石厅 · 一喊就还 · 头顶的钟乳',
+    tag: '探索', once: true,
+    desc: '一座高得看不见顶的石厅，头顶垂着钟乳，你喊一声，声音会在四壁来回跑很久才散。',
+    choices: [
+      { label: '对着石厅大喊一声', hint: '精神 +2', risk: 'safe',
+        success: { text: '你鼓足劲喊了一声，声音撞在石壁上，一遍一遍回来。喊到后来，你也不知道自己在喊什么了，只觉得胸口空出来一块。', fx: fx({ mind: 2 }, {}, {}, []) } },
+      { label: '听回声辨认方向', hint: '精神 +1 · 洞穴声望 +1', risk: 'safe',
+        success: { text: '你换着方向喊，听回声的长短，摸清了哪边有路，哪边是死墙。石厅把答案还给了你。', fx: fx({ mind: 1 }, {}, { cave: 1 }, []) } }
+    ]
+  },
+  warm_vent: {
+    id: 'warm_vent', region: 'cave', title: '热泉口', sub: '冒热气的缝 · 硫磺味 · 一汪热泉',
+    tag: '探索', once: true,
+    desc: '一道岩缝里冒出热气，硫磺味呛人。缝下积着一汪热水，白汽把四周都熏得暖烘烘的。',
+    choices: [
+      { label: '泡进热泉里', hint: '体力 +2 · 健康 +1', risk: 'safe',
+        success: { text: '热水一泡，骨头缝里的寒气全被逼了出来。你闭着眼靠在石壁上，舒服得差点睡着。', fx: fx({ stamina: 2, health: 1 }, {}, {}, []) } },
+      { label: '在热泉边烘干衣服', hint: '体力 +1 · 精神 +1', risk: 'safe',
+        success: { text: '你把湿透的衣服摊在热气上，自己缩在旁边。衣服干的时候，人也从里到外暖和了。', fx: fx({ stamina: 1, mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  treasure_nook: {
+    id: 'treasure_nook', region: 'cave', title: '宝藏角', sub: '锁着的箱 · 一堆旧物 · 没人守',
+    tag: '探索', once: true,
+    desc: '洞穴深处一个不起眼的角落，堆着旧物，正中放着一只锁得很好的箱子，落了厚灰，没人看守。',
+    choices: [
+      { label: '撬开那只箱子', hint: '看隐蔽 · 钱 +50 · 药品 +1 / 失败洞穴声望 -2', risk: 'deadly', check: { stat: 'stealth', dc: 6 },
+        success: { text: '锁很结实，你花了半天才撬开。箱子里是攒了很久的财富，还有一包没坏的药。', fx: fx({}, { medicine: 1 }, {}, [], 50) },
+        fail: { text: '锁比你想的硬，你用力过猛，工具发出一声脆响。远处的洞穴里传来骚动，你赶紧走。', fx: fx({}, {}, { cave: -2 }, []) } },
+      { label: '只看，不动', hint: '精神 +1', risk: 'safe',
+        success: { text: '你蹲下来看了很久，最后什么也没拿。有些东西不是你的，拿了会睡不着。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  wishing_pool: {
+    id: 'wishing_pool', region: 'cave', title: '许愿池', sub: '安静的水池 · 水底的硬币 · 一个念头',
+    tag: '探索', once: true,
+    desc: '洞穴里一汪极静的水池，水底沉着些看不清的东西，像是很多年前的硬币。',
+    choices: [
+      { label: '对着水池许个愿', hint: '精神 +1', risk: 'safe',
+        success: { text: '你闭上眼，在心里说了一句话。水面没有回应，可说完，心里松了一块。', fx: fx({ mind: 1 }, {}, {}, []) } },
+      { label: '喝一口池水', hint: '健康 +1 · 精神 +1', risk: 'safe',
+        success: { text: '水极清，喝下去五脏六腑都跟着静了。你在水边坐了很久，觉得时间在这里流得很慢。', fx: fx({ health: 1, mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  collapsed_tunnel: {
+    id: 'collapsed_tunnel', region: 'cave', title: '塌方隧道', sub: '塌下的土石 · 缝里透风 · 一条爬痕',
+    tag: '探索', once: true,
+    desc: '隧道塌了一大段，土石堆到顶，只在上头留着一道缝，缝里透进风。地上有一条爬过去的痕迹。',
+    choices: [
+      { label: '从塌方缝里钻出去', hint: '看体力 · 钱 +20 · 精神 +1 / 失败健康 -2', risk: 'deadly', check: { stat: 'stamina', dc: 7 },
+        success: { text: '你手脚并用往上爬，土块不停往下掉。从缝里钻出去的时候，整个人像重生了一次。', fx: fx({ mind: 1 }, {}, {}, [], 20) },
+        fail: { text: '你刚爬上去，一整块土松了，砸在你的背上。你滑下来，咳出满嘴的土。', fx: fx({ health: -2 }, {}, {}, []) } },
+      { label: '找塌方处能用的木撑', hint: '体力 -1 · 木料 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '塌下来的撑木有的还结实。你抽出几根没断的，扛着走，能派上用场。', fx: fx({}, { wood: 2 }, {}, []) } }
+    ]
+  },
+  tide_cave: {
+    id: 'tide_cave', region: 'cave', title: '潮洞', sub: '水涨进来的洞 · 湿的壁 · 一条旧船',
+    tag: '探索', once: true,
+    desc: '一个和外面水系相连的洞穴，潮水会涨进洞里。此刻水退着，露出湿滑的洞底和一条搁浅的旧船。',
+    choices: [
+      { label: '趁潮退搜那条旧船', hint: '看体力 · 布料 +1 · 钱 +25 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '船里还有些没烂的布和几只被水泡胀的箱子，最底下压着些钱。你抢在潮水回来前收了走。', fx: fx({}, { cloth: 1 }, {}, [], 25) },
+        fail: { text: '潮水比你想的回来得快，你一脚踩进水里，滑倒在湿石上，膝盖磕破了才跑出来。', fx: fx({ health: -1 }, {}, {}, []) } },
+      { label: '坐上旧船划一划', hint: '精神 +2', risk: 'safe',
+        success: { text: '船没有桨，可你坐在里头，听水面轻轻拍着船底。像回到了某个更简单的时候。', fx: fx({ mind: 2 }, {}, {}, []) } }
+    ]
+  }
+});
+
+/* v81-nodes-end */
 
 </script>
 <script>
@@ -5451,7 +6865,7 @@ const MIRROR_EVENTS = [
       { label: '替他挡一下', hint: '精神 +2 · 声望 +2', risk: 'safe',
         success: { text: '你往前站了一步，说：“他饿。”那两个人对视了一眼，骂骂咧咧地走了。瘦子把面包掰了一半给你，你没要。', fx: fx({ mind: 2 }, {}, { here: 2 }, ['mirror_thief']) } },
       { label: '让他分你一半再说', hint: '食物 +1 · 精神 -1', risk: 'safe',
-        success: { text: '他犹豫了一下，把大的那半给了你，自己揣着小的钻进巷子。你捏着面包，忽然不太想吃。', fx: fx({ mind: -1 }, { food: 1 }, {}, ['mirror_thief']) } },
+        success: { text: '他犹豫了一下，把大的那半给了你，自己揣着小的跑远了。你捏着面包，忽然不太想吃。', fx: fx({ mind: -1 }, { food: 1 }, {}, ['mirror_thief']) } },
       { label: '让开，不关我的事', hint: '精神 -1', risk: 'safe',
         success: { text: '你侧过身。那两个人把他按住，搜走了面包。他在地上蜷着，没喊。你认出了那种不喊——喊了，丢的就不只是面包。', fx: fx({ mind: -1 }, {}, {}, ['mirror_thief']) } }
     ]
@@ -5883,21 +7297,21 @@ const DAILY_EVENTS = [
     ]
   },
   {
-    id: 'x_bs_child', title: '码头上的孩子', tag: '职业', weight: 2, classes: ['boss'],
+    id: 'x_bs_child', title: '跟在身后的孩子', tag: '职业', weight: 2, classes: ['boss'],
     desc: '一个孩子在空箱子之间跑，看见你，停下来，学你的样子背着手。',
     choices: [
       { label: '教他背手走一段', hint: '精神 +2 · 声望 +1', risk: 'safe',
-        success: { text: '你背着手指点他，他就一板一眼地跟着。走到码头尽头，他忽然问：“你这样走，是不是就不怕掉下去了？”', fx: fx({ mind: 2 }, {}, { sea: 1 }, []) } },
+        success: { text: '你背着手指点他，他就一板一眼地跟着。走到路的尽头，他忽然问：“你这样走，是不是就不怕掉下去了？”', fx: fx({ mind: 2 }, {}, { sea: 1 }, []) } },
       { label: '让人把他领走', hint: '声望 -1', risk: 'safe',
         success: { text: '工人把孩子抱走了。你站在原地，手还背在身后，忽然觉得这个姿势有点空。', fx: fx({}, {}, { sea: -1 }, []) } }
     ]
   },
   {
     id: 'x_bs_rain', title: '雨天歇工', tag: '职业', weight: 1, classes: ['boss'],
-    desc: '雨太大，码头停了。工人们蹲在棚下，谁也没提工钱。',
+    desc: '雨太大，活停了。工人们蹲在棚下，谁也没提工钱。',
     choices: [
       { label: '照发一天的工钱', hint: '钱 -20 · 声望 +4 · 精神 +1', risk: 'cost', cost: { money: 20 },
-        success: { text: '账房不太情愿，还是照发了。棚下有人吹了声口哨，接着所有人都笑了起来。', fx: fx({ mind: 1 }, {}, { sea: 4 }, []) } },
+        success: { text: '管账的不太情愿，还是照发了。棚下有人吹了声口哨，接着所有人都笑了起来。', fx: fx({ mind: 1 }, {}, { sea: 4 }, []) } },
       { label: '陪他们蹲到雨停', hint: '体力 -1 · 精神 +2 · 声望 +3', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你挤进棚子，挨着最湿的那个位置蹲下。雨停在半夜，你们谁也没先走。', fx: fx({ mind: 2 }, {}, { sea: 3 }, []) } }
     ]
@@ -5910,18 +7324,18 @@ const DAILY_EVENTS = [
     choices: [
       { label: '关门，铺纸，画到天黑', hint: '体力 -1 · 精神 大涨', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你什么也没画成，只是把墨一遍遍调淡又调浓。天黑时，纸上只有一团灰。你站起来，发现能喘上气了。', fx: fx({ mind: 4 }, {}, {}, []) } },
-      { label: '撑着去码头，把事办完', hint: '精神 大跌 · 钱 +30 · 声望 +2', risk: 'deadly',
-        success: { text: '你把每件事都办得很漂亮。回程的路上，你站在船头，忽然觉得这片海跟你有仇。夜里你没睡。', fx: fx({ mind: -3 }, {}, { sea: 2 }, [], 30) } }
+      { label: '撑着头，把事办完', hint: '精神 大跌 · 钱 +30 · 声望 +2', risk: 'deadly',
+        success: { text: '你把每件事都办得很漂亮。回程的路上，你站在檐下，忽然觉得这地方跟你有仇。夜里你没睡。', fx: fx({ mind: -3 }, {}, { sea: 2 }, [], 30) } }
     ]
   },
   {
     id: 'x_bs_high', title: '停不下来', tag: '职业', weight: 2, classes: ['boss'],
-    desc: '不知从哪一刻起，你忽然觉得什么都拦不住你。夜里你翻完三本旧账，又想把整座码头刷一遍漆。手在抖，脑子却亮得吓人。',
+    desc: '不知从哪一刻起，你忽然觉得什么都拦不住你。夜里你翻完三本旧账，又想把整条街刷一遍漆。手在抖，脑子却亮得吓人。',
     choices: [
       { label: '由着这股劲，把该做的都做了', hint: '体力 -2 · 钱 +40 · 之后精神大跌', risk: 'cost', cost: { stats: { stamina: 2 } },
         success: { text: '你连着干了两天两夜，所有人都说你像换了个人。劲过去以后，你在台阶上坐了很久，连抬手的力气都没有。', fx: fx({ mind: -3 }, {}, { sea: 1 }, [], 40) } },
-      { label: '搬把椅子，坐在海边等风停', hint: '精神 +2 · 体力 +1', risk: 'safe',
-        success: { text: '你什么也没做，只是看潮水一涨一落。天亮时，那股火自己退了，留下一点空，不难受。', fx: fx({ mind: 2, stamina: 1 }, {}, {}, []) } }
+      { label: '搬把椅子，坐在门口等风停', hint: '精神 +2 · 体力 +1', risk: 'safe',
+        success: { text: '你什么也没做，只是坐着，看天色一点点亮。天亮时，那股火自己退了，留下一点空，不难受。', fx: fx({ mind: 2, stamina: 1 }, {}, {}, []) } }
     ]
   },
   {
@@ -5958,7 +7372,7 @@ const DAILY_EVENTS = [
   },
   {
     id: 'x_th_locksmith', title: '没关门的锁匠铺', tag: '职业', weight: 1, classes: ['thief'],
-    desc: '巷子里有个锁匠还没关门。他抬头看你一眼，又低下头磨锁，什么也没问。',
+    desc: '路口有个锁匠还没关门。他抬头看你一眼，又低下头磨锁，什么也没问。',
     choices: [
       { label: '让他看看你的手', hint: '隐蔽 +1 · 精神 +1 · 声望 +2', risk: 'safe',
         success: { text: '他捏着你的手指翻来覆去看了看，说了句“是干这行的”，然后指给你看锁芯里最怕碰的那一处。', fx: fx({ stealth: 1, mind: 1 }, {}, { here: 2 }, []) } },
@@ -6003,12 +7417,12 @@ const DAILY_EVENTS = [
   {
     id: 'x_model_mirror', title: '镜子碎片', tag: '职业', weight: 2, classes: ['model'],
     cond: () => S && S.day >= 2,
-    desc: '一块镜子碎片斜插在沙里，映出半张脸，和一条空裤管。',
+    desc: '一块镜子碎片斜插在地里，映出半张脸，和一条空裤管。',
     choices: [
       { label: '照一照，把头发拢好', hint: '精神 +2 · 声望 +1', risk: 'safe',
         success: { text: '你把头发拢到耳后，冲镜子里的人笑了一下。她比你记忆里瘦，眼睛却还认得你。', fx: fx({ mind: 2 }, {}, { here: 1 }, []) } },
       { label: '把镜子扣过去', hint: '精神 +1', risk: 'safe',
-        success: { text: '你把它照片朝下扣进沙里。有些脸，不看也知道还在。', fx: fx({ mind: 1 }, {}, {}, []) } }
+        success: { text: '你把它照片朝下扣进土里。有些脸，不看也知道还在。', fx: fx({ mind: 1 }, {}, {}, []) } }
     ]
   },
   {
@@ -6036,10 +7450,10 @@ const DAILY_EVENTS = [
   {
     id: 'x_model_children', title: '一条腿的比赛', tag: '职业', weight: 2, classes: ['model'],
     cond: () => S && S.day >= 13,
-    desc: '两个孩子在退潮的沙地上比赛用一条腿跳。输的那个摔了，爬起来还要再比。',
+    desc: '两个孩子在空地上比赛用一条腿跳。输的那个摔了，爬起来还要再比。',
     choices: [
       { label: '教他们怎么找平衡', hint: '体力 -1 · 声望 +2 · 精神 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
-        success: { text: '你示范了几次提膝、落脚。孩子们学得快，摔得也欢。到最后，你们三个并排跳过了整片湿沙。', fx: fx({ mind: 2 }, {}, { here: 2 }, []) } },
+        success: { text: '你示范了几次提膝、落脚。孩子们学得快，摔得也欢。到最后，你们三个并排跳到了空地另一头。', fx: fx({ mind: 2 }, {}, { here: 2 }, []) } },
       { label: '坐在一边看着笑', hint: '精神 +2', risk: 'safe',
         success: { text: '你没过去。驼着背笑的时候，你想起自己从前最怕的就是别人这样看你走路。', fx: fx({ mind: 2 }, {}, {}, []) } }
     ]
@@ -6091,7 +7505,7 @@ const DAILY_EVENTS = [
   {
     id: 'x_bs_orphan', title: '抱着空罐的孩子', tag: '职业', weight: 2, classes: ['boss'],
     cond: () => S && S.day >= 2,
-    desc: '一个死了的欠债人，他的孩子抱着一个空罐子站在码头边上，仰头等你说话。',
+    desc: '一个死了的欠债人，他的孩子抱着一个空罐子站在路口，仰头等你说话。',
     choices: [
       { label: '把欠条当面烧了', hint: '精神 +3 · 声望 +2', risk: 'safe',
         success: { text: '火苗卷上纸角的时候，孩子一直盯着。烧完，他把空罐子放在你脚边，跑远了。', fx: fx({ mind: 3 }, {}, { sea: 2 }, ['burned_debt']) } },
@@ -6113,7 +7527,7 @@ const DAILY_EVENTS = [
   {
     id: 'x_bs_buckle', title: '一枚铜扣', tag: '职业', weight: 2, classes: ['boss'],
     cond: () => S && S.day >= 9,
-    desc: '老船工说要下船了，临走从衣襟上摘下一枚铜扣，放在你掌心。',
+    desc: '老伙计说要走了，临走从衣襟上摘下一枚铜扣，放在你掌心。',
     choices: [
       { label: '收下，别在衣领上', hint: '精神 +2 · 声望 +2', risk: 'safe',
         success: { text: '铜扣还带着他的体温。你把它别好，扣子比原来那枚亮，也比它旧。', fx: fx({ mind: 2 }, {}, { sea: 2 }, ['kept_buckle']) } },
@@ -6166,7 +7580,7 @@ const DAILY_EVENTS = [
     ]
   },
   {
-    id: 'x_th_echo', title: '洞里的回声', tag: '职业', weight: 2, classes: ['thief'],
+    id: 'x_th_echo', title: '洞里的回声', tag: '职业', weight: 2, regions: ['cave'], classes: ['thief'],
     cond: () => S && S.day >= 13,
     desc: '洞里的回声把你的脚步一句句还回来，像有人隔着几步跟着。',
     choices: [
@@ -7161,6 +8575,577 @@ EVENTS.push(
     ]
   }
 );
+
+/* ---------------- v81 · 新增职业专属通用事件（每职业 +10） ---------------- */
+const NEW_CLASS_EVENTS = [
+  /* ==== 模特 ==== */
+  {
+    id: 'x_model_scar', title: '两深一浅的脚印', tag: '职业', weight: 2, classes: ['model'],
+    cond: () => S && S.day >= 2,
+    desc: '太阳照着你走过的路，脚印两深一浅，一步一步，一直跟着你走了很远。',
+    choices: [
+      { label: '蹲下，把浅的那边抹平', hint: '精神 -1', risk: 'safe',
+        success: { text: '你用手把浅的那一半抹平。站起来时，你已经想不起刚才为什么要这么做。', fx: fx({ mind: -1 }, {}, {}, []) } },
+      { label: '照着脚印，倒退着走一遍', hint: '精神 +2', risk: 'safe',
+        success: { text: '你倒退着踩回每一个坑，深的地方踩实，浅的地方补一脚。走完回头，那串脚印终于像一个人走出来的。', fx: fx({ mind: 2 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_model_veil', title: '递来的面纱', tag: '职业', weight: 2, classes: ['model'],
+    cond: () => S && S.day >= 4,
+    desc: '一个老妇人把一块洗得发白的布递给你，示意你围在脸上：“神使的脸，不该让谁都看。”',
+    choices: [
+      { label: '围上，冲她低头', hint: '声望 +3 · 精神 +1', risk: 'safe',
+        success: { text: '布上有晒过太阳的味道。你围好，她看了很久，像终于放心了。', fx: fx({ mind: 1 }, {}, { here: 3 }, []) } },
+      { label: '递回去，说脸还想晒晒太阳', hint: '精神 +2 · 声望 +1', risk: 'safe',
+        success: { text: '她把布收回怀里，没生气，只是笑：“也对，神也得见光。”', fx: fx({ mind: 2 }, {}, { here: 1 }, []) } }
+    ]
+  },
+  {
+    id: 'x_model_dancer', title: '火边跳舞的姑娘', tag: '职业', weight: 2, classes: ['model'],
+    cond: () => S && S.day >= 6,
+    desc: '火堆边，一个姑娘在跳舞，跳得笨拙，却一直跳。她看见你，停下来，问你那条腿疼不疼。',
+    choices: [
+      { label: '教她怎么用一条腿转圈', hint: '体力 -1 · 精神 +2 · 声望 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你撑着木棍示范，她学得认真。最后一个圈她没站稳，却笑得直不起腰。', fx: fx({ mind: 2 }, {}, { here: 2 }, []) } },
+      { label: '说：疼，但还能跳', hint: '精神 +1', risk: 'safe',
+        success: { text: '她点点头，把火拨旺了些，又跳起来。你坐在暗处，看火光在她脚踝上绕圈。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_model_offer', title: '“让我也断一条腿”', tag: '职业', weight: 2, classes: ['model'],
+    cond: () => S && S.day >= 8,
+    desc: '一个年轻人跪在你面前，说他想被神选中，求你也拿走他一条腿。他眼睛亮得不正常。',
+    choices: [
+      { label: '把他扶起来，讲清楚', hint: '精神 +2 · 声望 +2', risk: 'safe',
+        success: { text: '你让他摸你撑着走路的木棍，摸你走一天路磨破的手心。他听着听着，眼睛里的光一点点灭了，却也稳了。', fx: fx({ mind: 2 }, {}, { here: 2 }, []) } },
+      { label: '顺着他说：神会来挑', hint: '声望 +3 · 精神 -2', risk: 'cost',
+        success: { text: '他欢天喜地地走了。你看着他的背影，忽然觉得自己手里那根木棍很沉。', fx: fx({ mind: -2 }, {}, { here: 3 }, []) } }
+    ]
+  },
+  {
+    id: 'x_model_paintface', title: '画脸的孩子', tag: '职业', weight: 2, classes: ['model'],
+    cond: () => S && S.day >= 10,
+    desc: '几个孩子围着你，举着沾了炭灰的手指，要你在他们脸上画点什么。',
+    choices: [
+      { label: '挨个画上白线', hint: '精神 +2 · 声望 +2', risk: 'safe',
+        success: { text: '你照着部落的样子，一笔一笔画。画完，孩子们跑成一排，像一串刚点着的火。', fx: fx({ mind: 2 }, {}, { here: 2 }, []) } },
+      { label: '收一点点钱，画得认真些', hint: '钱 +15 · 声望 +1', risk: 'safe',
+        success: { text: '你收了孩子们攒下的零碎，画得比谁都细。可他们笑起来时，你总觉得少了点什么。', fx: fx({}, {}, { here: 1 }, [], 15) } }
+    ]
+  },
+  {
+    id: 'x_model_cane', title: '木棍裂了', tag: '职业', weight: 2, classes: ['model'],
+    cond: () => S && S.day >= 12,
+    desc: '你撑着走路的那根木棍，底端裂开一道缝，再撑下去，迟早会断在半路上。',
+    choices: [
+      { label: '用布条一层层缠紧', hint: '布料 -1 · 精神 +1', risk: 'cost', req: { items: { cloth: 1 } }, cost: { items: { cloth: 1 } },
+        success: { text: '你缠得很密，缠完在地上顿了顿，声音又实了。它还能陪你走一段。', fx: fx({mind: 1}, {}, {}, []) } },
+      { label: '找根新树枝将就', hint: '体力 -1 · 精神 -1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '新树枝又直又生，硌手。你走了几步就换回旧的那根，把它抱在怀里。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_model_lakeface', title: '水边替你梳头的人', tag: '职业', weight: 2, classes: ['model'],
+    cond: () => S && S.day >= 14,
+    desc: '一个哑巴女人蹲在水边，指了指你的头发，又指了指水面。她手里有一把断齿的木梳。',
+    choices: [
+      { label: '坐下，让她梳', hint: '精神 +2 · 声望 +2', risk: 'safe',
+        success: { text: '梳子断了几根齿，可她的手很稳。水面里那个人，头发一点点顺下来，眼睛也一点点亮起来。', fx: fx({ mind: 2 }, {}, { here: 2 }, []) } },
+      { label: '摆手，自己胡乱绾上', hint: '精神 +1', risk: 'safe',
+        success: { text: '你把头发绾成一个结。她也笑，用木梳指了指水里，像是在说：这样也行。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_model_statue', title: '补上的那条腿', tag: '职业', weight: 2, classes: ['model'],
+    cond: () => S && S.day >= 16,
+    desc: '石像少的那条腿，不知被谁补上了——补的是一截木头，和你撑着走路的那根木棍一模一样。',
+    choices: [
+      { label: '把自己的木棍靠在石像边', hint: '精神 +3 · 声望 +3', risk: 'safe',
+        success: { text: '你把自己那根木棍轻轻靠在石像腿上，退了半步。风穿过林子，木头和石头挨在一起，看不出谁帮了谁。', fx: fx({ mind: 3 }, {}, { here: 3 }, ['model_statue_leg']) } },
+      { label: '伸手摸一摸那截木头', hint: '精神 +2', risk: 'safe',
+        success: { text: '木头被摩挲得很亮。你忽然明白，是来过的人一截一截替它补上的。', fx: fx({ mind: 2 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_model_twolegs', title: '梦里站起来跑', tag: '职业', weight: 2, classes: ['model'],
+    cond: () => S && S.day >= 18,
+    desc: '你梦见自己两条腿都在，在开阔的地方跑。醒来时，那条腿的位置还隐隐发胀，像刚跑过一样，被褥被翻到一边。',
+    choices: [
+      { label: '闭上眼，把那个梦接着做完', hint: '体力 +1 · 精神 +2', risk: 'safe',
+        success: { text: '你闭上眼，顺着梦里的拍子又跑了一段。天亮时醒来，腿还是那样，心里却像刚出过一身汗。', fx: fx({ stamina: 1, mind: 2 }, {}, {}, []) } },
+      { label: '掀开被子，摸那条空裤管', hint: '精神 -2', risk: 'safe',
+        success: { text: '裤管是空的，叠得整整齐齐。你摸了很久，直到天光从帐篷缝里漏进来。', fx: fx({ mind: -2 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_model_shellcrown', title: '贝壳编的冠', tag: '职业', weight: 2, classes: ['model'],
+    cond: () => S && S.day >= 20,
+    desc: '孩子们用贝壳和草茎编了一顶歪歪扭扭的冠，非要戴在你头上。',
+    choices: [
+      { label: '低头，让他们戴上', hint: '声望 +3 · 精神 +2', risk: 'safe',
+        success: { text: '冠有点扎。孩子们拍手，围着火堆转圈。你坐在那里，第一次觉得这顶冠不是压着你的。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['shell_crown']) } },
+      { label: '收进怀里，说留着最后戴', hint: '精神 +2', risk: 'safe',
+        success: { text: '你把冠小心收好。孩子们有点失望，可你知道，有些东西一直戴着，就不金贵了。', fx: fx({ mind: 2 }, {}, {}, ['shell_crown']) } }
+    ]
+  },
+
+  /* ==== 教师 ==== */
+  {
+    id: 'x_tch_map', title: '写着歪字的地图', tag: '职业', weight: 2, classes: ['teacher'],
+    cond: () => S && S.day >= 2,
+    desc: '墙角贴着一张手绘地图，路线上标着歪歪扭扭的字，只有你看得懂那是“水”和“别去”。',
+    choices: [
+      { label: '把字认全，记下来', hint: '精神 +2 · 发现路线', risk: 'safe',
+        success: { text: '你一个一个字认过去，图上多出一条别人看不见的路：绕开潮水，通到更里面的地方。', fx: fx({ mind: 2 }, {}, {}, ['tch_map_read']) } },
+      { label: '把字描正，让别人也能读', hint: '精神 +1 · 声望 +2', risk: 'safe',
+        success: { text: '你拿炭一笔一笔描正。路过的人凑过来看，有个孩子指着“水”字念出了声。', fx: fx({ mind: 1 }, {}, { here: 2 }, []) } }
+    ]
+  },
+  {
+    id: 'x_tch_nightclass', title: '夜里的课堂', tag: '职业', weight: 2, classes: ['teacher'],
+    cond: () => S && S.day >= 4,
+    desc: '天黑透了，还有几个人蹲在你写字的墙根下，说白天没空，能不能现在教一会儿。',
+    choices: [
+      { label: '点上火，给他们上一课', hint: '体力 -1 · 精神 +2 · 声望 +3', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '火光照着墙上的字。你讲到一半，发现他们比白天的孩子还认真，谁也没打哈欠。', fx: fx({ mind: 2 }, {}, { here: 3 }, []) } },
+      { label: '说眼睛熬不住，明天再教', hint: '体力 +1 · 声望 +1', risk: 'safe',
+        success: { text: '他们点点头，一个个走了。你靠在墙根，却一直听得到远处有人在小声念字。', fx: fx({ stamina: 1 }, {}, { here: 1 }, []) } }
+    ]
+  },
+  {
+    id: 'x_tch_bookworm', title: '虫蛀的书', tag: '职业', weight: 2, classes: ['teacher'],
+    cond: () => S && S.day >= 6,
+    desc: '一本旧书被虫蛀得千疮百孔，可缺的那些字，你差不多都能猜出来。',
+    choices: [
+      { label: '用纸补上缺的字', hint: '体力 -1 · 精神 +1 · 旧书 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你把缺字一个个补回去，补得很小。翻开来，像一个陌生人隔着虫洞跟你对答案。', fx: fx({ mind: 1 }, { book: 1 }, {}, []) } },
+      { label: '只挑还能读的页摘下来', hint: '精神 +1', risk: 'safe',
+        success: { text: '你把完好的几页拆下来，夹进怀里。剩下半本留在原地，像留给下一只虫。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_tch_name', title: '求一个名字', tag: '职业', weight: 2, classes: ['teacher'],
+    cond: () => S && S.day >= 8,
+    desc: '一个女人抱着刚会走的孩子来找你：“这孩子还没名字。你识的字多，给取一个吧。”',
+    choices: [
+      { label: '想了很久，取一个', hint: '精神 +2 · 声望 +2', risk: 'safe',
+        success: { text: '你在地上写了一个“归”字，说：走多远，都记得回来。女人念了两遍，眼圈红了。', fx: fx({ mind: 2 }, {}, { here: 2 }, []) } },
+      { label: '把笔交给她，让她自己取', hint: '精神 +2 · 声望 +1', risk: 'safe',
+        success: { text: '她握着你的手，歪歪扭扭写下两个字。写完她愣住了，说这是她母亲的名字。', fx: fx({ mind: 2 }, {}, { here: 1 }, []) } }
+    ]
+  },
+  {
+    id: 'x_tch_dictation', title: '没有纸的听写', tag: '职业', weight: 2, classes: ['teacher'],
+    cond: () => S && S.day >= 10,
+    desc: '你想给学生听写，可谁都没有纸笔。孩子们看着你，像在等一个办法。',
+    choices: [
+      { label: '让他们用树枝在沙地上写', hint: '体力 -1 · 精神 +1 · 声望 +3', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '沙地上很快写满一片字，风一来又抹掉。孩子们抢着补写，笑声比读书声还大。', fx: fx({ mind: 1 }, {}, { here: 3 }, []) } },
+      { label: '在墙上写，大家对着看', hint: '精神 +2 · 声望 +2', risk: 'safe',
+        success: { text: '你在墙上写了一行，孩子们踮着脚念。墙比纸硬，写上去的字，好像也留得久些。', fx: fx({ mind: 2 }, {}, { here: 2 }, []) } }
+    ]
+  },
+  {
+    id: 'x_tch_burned', title: '烧焦的课本', tag: '职业', weight: 2, classes: ['teacher'],
+    cond: () => S && S.day >= 12,
+    desc: '一本课本被火烧掉了大半，剩下的纸边卷着，还能看清几页。',
+    choices: [
+      { label: '一页页拼回去', hint: '体力 -1 · 旧书 +1 · 精神 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你把没烧到的页按顺序理好，缺的地方用炭补上提示。它不完整，却能接着用。', fx: fx({ mind: 1 }, { book: 1 }, {}, []) } },
+      { label: '只留下最后一页', hint: '精神 +1', risk: 'safe',
+        success: { text: '最后一页上画着一棵树，树下站着小人。你把那页折好，揣进贴身的口袋。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_tch_outside', title: '“外面还有学校吗”', tag: '职业', weight: 2, classes: ['teacher'],
+    cond: () => S && S.day >= 14,
+    desc: '一个孩子仰头问你：老师，海的那边、山的那边，还有学校吗？其他孩子也都停下来听。',
+    choices: [
+      { label: '说实话：不知道，但我念过书', hint: '精神 -1 · 声望 +3', risk: 'safe',
+        success: { text: '你说你不知道。可你说起书里的城市、书里的桥，孩子们听得眼睛发亮。不知道，也够他们想很久了。', fx: fx({ mind: -1 }, {}, { here: 3 }, ['tch_told_truth']) } },
+      { label: '说有，等水退了就带他们去', hint: '精神 +1 · 声望 +2', risk: 'safe',
+        success: { text: '孩子们欢呼起来。你笑着应下，转过身，把“等水退了”这句话在心里掂了掂。', fx: fx({ mind: 1 }, {}, { here: 2 }, []) } }
+    ]
+  },
+  {
+    id: 'x_tch_mealclass', title: '一碗饭换一节课', tag: '职业', weight: 2, classes: ['teacher'],
+    cond: () => S && S.day >= 16,
+    desc: '有人端着一碗饭站在你面前：“我不白听。你上课，我管你这一顿。”',
+    choices: [
+      { label: '收下饭，认真上', hint: '饱食 +1 · 精神 +2', risk: 'safe',
+        success: { text: '你把课上得比平时还长。他没听懂多少，却一直坐到最后，碗底都凉了。', fx: fx({ food: 1, mind: 2 }, {}, {}, []) } },
+      { label: '饭不要，课照上', hint: '精神 +3 · 声望 +3', risk: 'safe',
+        success: { text: '你把碗推回去，照样讲。下课时，他还是把饭留在了墙根。等你走远了，才看见。', fx: fx({ mind: 3 }, {}, { here: 3 }, []) } }
+    ]
+  },
+  {
+    id: 'x_tch_letter', title: '托你写的家书', tag: '职业', weight: 2, classes: ['teacher'],
+    cond: () => S && S.day >= 18,
+    desc: '一个不识字的汉子蹲在你旁边，说他媳妇和孩子也许还在，想托你写封信。',
+    choices: [
+      { label: '替他一字一句写', hint: '精神 +2 · 声望 +2', risk: 'safe',
+        success: { text: '他说的都是些琐事：灶、井、孩子的鞋。你写完念给他听，他捂着嘴，肩膀抖了很久。', fx: fx({ mind: 2 }, {}, { here: 2 }, []) } },
+      { label: '教他自己写', hint: '体力 -1 · 精神 +2 · 声望 +3', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你握着他的手，一笔一笔来。到他终于写出自己的名字时，天已经黑了，他却不肯停。', fx: fx({ mind: 2 }, {}, { here: 3 }, []) } }
+    ]
+  },
+  {
+    id: 'x_tch_bell', title: '捡到一只铃铛', tag: '职业', weight: 2, classes: ['teacher'],
+    cond: () => S && S.day >= 20,
+    desc: '废墟里躺着半只铜铃铛，摇一下，声音还是清亮的，像上课前的预备铃。',
+    choices: [
+      { label: '摇一下，让上课的人知道', hint: '精神 +2 · 声望 +1', risk: 'safe',
+        success: { text: '铃声响出去很远。不一会儿，墙根下真的聚来几个孩子，仰着脸等你开口。', fx: fx({ mind: 2 }, {}, { here: 1 }, ['tch_bell']) } },
+      { label: '挂回原处，留着给下一个人', hint: '精神 +1', risk: 'safe',
+        success: { text: '你把铃铛挂回门框。走的时候，风推了它一下，像有人在很远的地方，替你打了上课铃。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  }
+];
+EVENTS.push(...NEW_CLASS_EVENTS);
+
+const NEW_CLASS_EVENTS_2 = [
+  /* ==== 老板 ==== */
+  {
+    id: 'x_bs_ledger', title: '一笔收不回的账', tag: '职业', weight: 2, classes: ['boss'],
+    cond: () => S && S.day >= 2,
+    desc: '账本上有一笔账，欠债的人半年前就死了。数字还端端正正地记着，像在等你拿主意。',
+    choices: [
+      { label: '拿笔划掉', hint: '精神 +2', risk: 'safe',
+        success: { text: '你划了一道很稳的横线。墨水洇开一点，像有人替你松了一口气。', fx: fx({ mind: 2 }, {}, {}, []) } },
+      { label: '派个人去，能要回多少算多少', hint: '钱 +20 · 精神 -2', risk: 'safe',
+        success: { text: '过了两天，钱送回来了，是从那家最后一口锅里刮出来的。你数完，把钱锁进箱子最底下。', fx: fx({ mind: -2 }, {}, {}, [], 20) } }
+    ]
+  },
+  {
+    id: 'x_bs_compass', title: '旧罗盘', tag: '职业', weight: 2, classes: ['boss'],
+    cond: () => S && S.day >= 4,
+    desc: '一只黄铜罗盘躺在防水布底下，指针还在转，转一圈，停不下来。',
+    choices: [
+      { label: '留着，揣在怀里', hint: '精神 +2', risk: 'safe',
+        success: { text: '你把它揣进内袋。走路时能听见轻微的磕碰声，像有个人在你胸口，替你记着方向。', fx: fx({ mind: 2 }, {}, {}, ['bs_compass']) } },
+      { label: '卖给识货的人', hint: '钱 +30 · 精神 -1', risk: 'safe',
+        success: { text: '买家翻来覆去看了很久，给了一个好价。钱进袋时，你忽然想不起它指针原本朝哪。', fx: fx({ mind: -1 }, {}, {}, [], 30) } }
+    ]
+  },
+  {
+    id: 'x_bs_wage', title: '多领的那份工钱', tag: '职业', weight: 2, classes: ['boss'],
+    cond: () => S && S.day >= 6,
+    desc: '一个管账的老伙计悄悄凑过来，说有个工人多领了一份工钱，家里几个孩子等着吃饭。',
+    choices: [
+      { label: '当没看见，还替他把账做平', hint: '钱 -10 · 声望 +2 · 精神 +1', risk: 'cost', cost: { money: 10 },
+        success: { text: '那老伙计愣了一下，还是照做了。第二天，那个工人来得比谁都早，活干得比谁都卖力。', fx: fx({ mind: 1 }, {}, { sea: 2 }, []) } },
+      { label: '当没看见，但记他一笔', hint: '精神 -1', risk: 'safe',
+        success: { text: '你在心里记下这笔。以后用工，你会先想到他——想到他欠你一份，也欠家里一份。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_bs_paintbuy', title: '有人出高价买画', tag: '职业', weight: 2, classes: ['boss'],
+    cond: () => S && S.day >= 8,
+    desc: '一个穿得体面的人站在你画前，说愿意出高价，只要你在画上题一句吉利话。',
+    choices: [
+      { label: '卖了，题就题吧', hint: '钱 +50 · 精神 -1', risk: 'safe',
+        success: { text: '你题了四个字，笔锋很漂亮。他满意地走了，你看着墙上空出来的那块，觉得比原来白。', fx: fx({ mind: -1 }, {}, {}, [], 50) } },
+      { label: '不卖，把画送给一个孩子', hint: '精神 +2 · 声望 +3', risk: 'safe',
+        success: { text: '孩子抱着画跑回家，跑得歪歪扭扭。你站在门口很久，第一次觉得钱不是唯一的价钱。', fx: fx({ mind: 2 }, {}, { sea: 3 }, []) } }
+    ]
+  },
+  {
+    id: 'x_bs_dispute', title: '为一批货吵架的两伙人', tag: '职业', weight: 2, classes: ['boss'],
+    cond: () => S && S.day >= 10,
+    desc: '两伙人堵在路口，为一批货争得脸红脖子粗，谁也不肯让。周围的人都在看你。',
+    choices: [
+      { label: '站出来，把账算给他们听', hint: '看精神 · 成功钱 +20、声望 +3', risk: 'cost', check: { stat: 'mind', dc: 6 },
+        success: { text: '你把货一分为二，指着一处角落说：这里还有一箱没人数。两伙人凑过去，火气就散了。', fx: fx({ mind: 1 }, {}, { sea: 3 }, [], 20) },
+        fail: { text: '你算到一半，有个人掀了桌子。货撒了一地，你弯腰去捡的时候，谁也没再听你说话。', fx: fx({ mind: -2 }, {}, {}, []) } },
+      { label: '趁他们吵，低价把货收了', hint: '钱 +40 · 声望 -2 · 精神 -1', risk: 'cost',
+        success: { text: '你出了个低价，两边都想赌气卖给你。货装箱的时候，你听见有人在背后啐了一口。', fx: fx({ mind: -1 }, {}, { sea: -2 }, [], 40) } }
+    ]
+  },
+  {
+    id: 'x_bs_retire', title: '要退休的老工人', tag: '职业', weight: 2, classes: ['boss'],
+    cond: () => S && S.day >= 12,
+    desc: '干了半辈子的老伙计站在你面前，说他干不动了，想拿一笔钱走人，问能不能体面些。',
+    choices: [
+      { label: '给一笔体面的养老钱', hint: '钱 -40 · 声望 +4 · 精神 +2', risk: 'cost', cost: { money: 40 },
+        success: { text: '他数了两遍，抬头看你，说了句：“你这人，还认账。”说完他就哭了，哭得很小声。', fx: fx({ mind: 2 }, {}, { sea: 4 }, []) } },
+      { label: '按规矩，结清这个月就行', hint: '钱 -10 · 声望 -1', risk: 'cost', cost: { money: 10 },
+        success: { text: '他点点头，把钱收好，慢慢走远。走了几步，回头看你，看了很久。', fx: fx({}, {}, { sea: -1 }, []) } }
+    ]
+  },
+  {
+    id: 'x_bs_draw2', title: '半夜想画画', tag: '职业', weight: 2, classes: ['boss'],
+    cond: () => S && S.day >= 14,
+    desc: '半夜醒来，脑子里全是颜色。你坐起来，手边只有一支秃笔和半张旧纸。',
+    choices: [
+      { label: '画到天亮', hint: '体力 -1 · 精神 +3', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你画了一片没有墙的海。天亮时纸干了，人却轻了，像把心里一块堵了很久的东西搬了出去。', fx: fx({ mind: 3 }, {}, {}, []) } },
+      { label: '灌一口酒，逼自己睡', hint: '钱 -15 · 精神 -1', risk: 'cost', cost: { money: 15 },
+        success: { text: '酒下肚，颜色退了。你躺回去，听见自己的心跳一下一下，像有人在很远处敲门。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_bs_school', title: '来募一间学堂的人', tag: '职业', weight: 2, classes: ['boss'],
+    cond: () => S && S.day >= 16,
+    desc: '几个人抬着块木板，上面写着“办一间学堂”，站在路口募钱。他们看你的眼神，有点怯。',
+    choices: [
+      { label: '出钱，把木板上你的名字写小一点', hint: '钱 -50 · 声望 +4 · 精神 +2', risk: 'cost', cost: { money: 50 },
+        success: { text: '他们欢天喜地地走了。你让人把名字写在最下面，小得几乎看不见。', fx: fx({ mind: 2 }, {}, { sea: 4 }) } },
+      { label: '婉拒，说这年头办不动', hint: '精神 +1', risk: 'safe',
+        success: { text: '他们没多说什么，抬着木板往下一处去了。你看着木板上那几个字，一直看到他们走远。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_bs_carry', title: '一起搬货', tag: '职业', weight: 2, classes: ['boss'],
+    cond: () => S && S.day >= 18,
+    desc: '新来的伙计问你：“东家，你干嘛还亲自搬？”货很沉，压得他肩膀发红。',
+    choices: [
+      { label: '把货扛上肩，跟他一起搬', hint: '体力 -1 · 声望 +3 · 精神 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你们一人一箱，走两趟搬完。他后来逢人就说，东家搬货不比谁慢。', fx: fx({ mind: 2 }, {}, { sea: 3 }, []) } },
+      { label: '站一边，教他怎么不闪腰', hint: '精神 +1', risk: 'safe',
+        success: { text: '你教他把重心压低。他学会了，货也搬上去了，可回头看你时，眼里少了点什么。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_bs_kite', title: '挂上树的风筝', tag: '职业', weight: 2, classes: ['boss'],
+    cond: () => S && S.day >= 20,
+    desc: '一个孩子的风筝挂在树上，线断了。他仰着头站在树下，不哭，也不走。',
+    choices: [
+      { label: '掏钱，让他去买只新的', hint: '钱 -10 · 精神 +2', risk: 'cost', cost: { money: 10 },
+        success: { text: '孩子愣了一下，接过钱，转身就跑。过了一会儿，天上多了一只不那么好看的风筝。', fx: fx({ mind: 2 }, {}, {}, []) } },
+      { label: '找根竿子，帮他把风筝够下来', hint: '体力 -1 · 声望 +2 · 精神 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你费了半天劲才把它够下来，风筝骨断了一根。孩子接过去，说这个还能修，跑远了。', fx: fx({ mind: 1 }, {}, { sea: 2 }, []) } }
+    ]
+  },
+
+  /* ==== 小偷 ==== */
+  {
+    id: 'x_th_boots', title: '门口合脚的靴子', tag: '职业', weight: 2, classes: ['thief'],
+    cond: () => S && S.day >= 2,
+    desc: '一户人家门口摆着一双靴子，尺码跟你的一模一样，鞋底还很新。门里面有人在哼歌。',
+    choices: [
+      { label: '顺走，正好换掉脚上破的', hint: '钱 +15 · 精神 -1', risk: 'safe',
+        success: { text: '你把自己的破靴子换上去，走得比来时稳。走出很远，还听得见那首歌。', fx: fx({ mind: -1 }, {}, {}, [], 15) } },
+      { label: '把靴子摆正，走开', hint: '精神 +2 · 声望 +1', risk: 'safe',
+        success: { text: '你蹲下把靴子摆正，鞋尖朝外。起身时，屋里的歌声正好唱到高音，你跟着哼了一句。', fx: fx({ mind: 2 }, {}, { here: 1 }, []) } }
+    ]
+  },
+  {
+    id: 'x_th_purse', title: '掉在地上的钱袋', tag: '职业', weight: 2, classes: ['thief'],
+    cond: () => S && S.day >= 4,
+    desc: '前面的人掏口袋时，掉下一只钱袋，没察觉，还在往前走。',
+    choices: [
+      { label: '捡起来，追上去还给他', hint: '声望 +3 · 精神 +2', risk: 'safe',
+        success: { text: '他把钱袋接过去，翻来覆去确认了一遍，抬头看你的眼神变了三次，最后说：“多谢。”', fx: fx({ mind: 2 }, {}, { here: 3 }, []) } },
+      { label: '踩着，等他走远', hint: '钱 +25 · 精神 -2', risk: 'safe',
+        success: { text: '你等他拐过前面，才把袋子捡起来。分量不轻。你数了一遍，又数了一遍。', fx: fx({ mind: -2 }, {}, {}, [], 25) } }
+    ]
+  },
+  {
+    id: 'x_th_stubbornlock', title: '打不开的锁', tag: '职业', weight: 2, classes: ['thief'],
+    cond: () => S && S.day >= 6,
+    desc: '一只箱子锁着，锁芯很怪，你摸了半天，还没找到门道。提起来一晃，里面有硬东西轻轻响。',
+    choices: [
+      { label: '坐下来，慢慢试', hint: '体力 -1 · 隐蔽 +1 · 钱 +20', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你试了几十次，锁“咔”一声开了。箱子里是一叠钱和一小截铜丝。你把铜丝的弯法学进了手里。', fx: fx({ stealth: 1 }, {}, {}, [], 20) } },
+      { label: '懒得开，抡石头砸', hint: '健康 -1 · 钱 +10', risk: 'cost',
+        success: { text: '箱子裂了，锁没坏。飞起的木刺划破你的手，里面的钱你一张张捡起来。', fx: fx({ health: -1 }, {}, {}, [], 10) } }
+    ]
+  },
+  {
+    id: 'x_th_apprentice', title: '想学手艺的孩子', tag: '职业', weight: 2, classes: ['thief'],
+    cond: () => S && S.day >= 8,
+    desc: '一个十来岁的孩子跟了你一路，最后拦住你，说想拜你当师父学扒窃。',
+    choices: [
+      { label: '劝他别干这行', hint: '精神 +2 · 声望 +1', risk: 'safe',
+        success: { text: '你蹲下来跟他讲了半个时辰，讲得都是劝人回头的话。他似懂非懂，最后点点头走了。你希望他是真听进去了。', fx: fx({ mind: 2 }, {}, { here: 1 }, []) } },
+      { label: '教他两招防身的', hint: '精神 -1 · 钱 +10', risk: 'safe',
+        success: { text: '你教他怎么把手练稳、怎么在人群里不惹眼。他学得很快，塞给你几个铜板当学费。', fx: fx({ mind: -1 }, {}, {}, [], 10) } }
+    ]
+  },
+  {
+    id: 'x_th_openwindow', title: '忘了关的窗', tag: '职业', weight: 2, classes: ['thief'],
+    cond: () => S && S.day >= 10,
+    desc: '一扇窗开着，屋里亮着灯，有人在咳嗽。窗台上放着一只罐子，看不太清里面是什么。',
+    choices: [
+      { label: '伸手把窗替他关上', hint: '精神 +2', risk: 'safe',
+        success: { text: '你把窗轻轻拉上，扣好。咳嗽声停了一下，又响起来，你走在夜里，觉得这声音没那么吓人了。', fx: fx({ mind: 2 }, {}, {}, []) } },
+      { label: '看准了，翻进去拿', hint: '看隐蔽 · 成功钱 +20 / 失败挨打', risk: 'deadly', check: { stat: 'stealth', dc: 6 },
+        success: { text: '你落地无声，罐子里是攒了很久的零钱。拿走时，床上的人翻了个身，你屏住呼吸，退了出去。', fx: fx({ mind: -1 }, {}, {}, [], 20) },
+        fail: { text: '地板响了一声。灯“啪”地亮了，一扁担打在你肩上，你抱着头从窗台滚出去。', fx: fx({ health: -1, mind: -1 }, {}, { here: -2 }, []) } }
+    ]
+  },
+  {
+    id: 'x_th_slowhand', title: '慢半拍的倒影', tag: '职业', weight: 2, classes: ['thief'],
+    cond: () => S && S.day >= 12,
+    desc: '水里你的倒影，抬手比你慢半拍。你伸出左手，它愣了一瞬才伸出来。',
+    choices: [
+      { label: '再伸右手试试', hint: '精神 -1 · 隐蔽 +1', risk: 'safe',
+        success: { text: '这一次，它连手都没抬。你把手缩回来，掌心一层薄汗。从那以后，你走路更轻了。', fx: fx({ mind: -1, stealth: 1 }, {}, {}, []) } },
+      { label: '转身走，不看了', hint: '精神 +1', risk: 'safe',
+        success: { text: '你走开几步。水面重新平整，倒影也跟上了你，一步一步，规规矩矩。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_th_gooddeed', title: '被人追打的债户', tag: '职业', weight: 2, classes: ['thief'],
+    cond: () => S && S.day >= 14,
+    desc: '不远处两个人在追打一个欠债的。那人抱着头，往你这边跑，眼里全是求救。',
+    choices: [
+      { label: '把他拉到破筐后面藏起来', hint: '健康 -1 · 精神 +2 · 声望 +2', risk: 'cost',
+        success: { text: '你把他按进一堆破筐后面，自己迎上去挡了两句。挨了一拳，肋下疼了好几天，可那人保住了。', fx: fx({ health: -1, mind: 2 }, {}, { here: 2 }, []) } },
+      { label: '侧身让开，别惹麻烦', hint: '精神 -1', risk: 'safe',
+        success: { text: '你靠墙站住，让他们过去。那人被追上时回头看了你一眼，你把眼神移开了。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_th_giveback', title: '想还回去的东西', tag: '职业', weight: 2, classes: ['thief'],
+    cond: () => S && S.day >= 16,
+    desc: '你怀里有一样偷来的东西，一直没敢出手。今天路过它的主人家门口，门虚掩着。',
+    choices: [
+      { label: '放回原处', hint: '精神 +3 · 声望 +2', risk: 'safe',
+        success: { text: '你把东西放回原来的位置，摆得和它原来一样。退出来时，脚步比进去时重，心里却轻了。', fx: fx({ mind: 3 }, {}, { here: 2 }, ['th_gave_back']) } },
+      { label: '卖给等着的买主', hint: '钱 +20 · 精神 -2', risk: 'safe',
+        success: { text: '买主掂了掂，痛快地给了钱。你走出那扇门，摸了摸空下来的口袋，那里还留着东西的形状。', fx: fx({ mind: -2 }, {}, {}, [], 20) } }
+    ]
+  },
+  {
+    id: 'x_th_hidegame', title: '藏在柜里的孩子', tag: '职业', weight: 2, classes: ['thief'],
+    cond: () => S && S.day >= 18,
+    desc: '你摸进一间屋，衣柜门缝里有双眼睛。是个在玩藏猫猫的孩子，把手指竖在嘴前，冲你“嘘”。',
+    choices: [
+      { label: '也蹲进柜子，陪他藏一会儿', hint: '精神 +2 · 声望 +1', risk: 'safe',
+        success: { text: '你们挤在黑柜子里，谁也不出声。外面有人在喊孩子的名字，他捂着嘴笑，肩膀一抖一抖。', fx: fx({ mind: 2 }, {}, { here: 1 }, []) } },
+      { label: '趁他不出声，摸走桌上的东西', hint: '钱 +15 · 精神 -2', risk: 'safe',
+        success: { text: '你摸走了桌上的零钱。柜子里的孩子一直没出声，直到你关上。你走远了，才敢回头。', fx: fx({ mind: -2 }, {}, {}, [], 15) } }
+    ]
+  },
+  {
+    id: 'x_th_lastjob', title: '天亮前最后一票', tag: '职业', weight: 2, classes: ['thief'],
+    cond: () => S && S.day >= 20,
+    desc: '天快亮了，那户人家的门锁，你早就摸熟了。今天要么得手，要么收手。',
+    choices: [
+      { label: '收手，转身走进晨光里', hint: '精神 +3', risk: 'safe',
+        success: { text: '你把手从口袋里拿出来，两手空空地走。天一点点亮，路上开始有人，你第一次觉得自己也能走在他们中间。', fx: fx({ mind: 3 }, {}, {}, ['th_stopped']) } },
+      { label: '最后一次，得手就走', hint: '看隐蔽 · 成功钱 +40 / 失败受伤被通缉', risk: 'deadly', check: { stat: 'stealth', dc: 7 },
+        success: { text: '你进去，出来，手脚干净。钱在怀里沉甸甸的，天却亮了。你顺着墙根走了很远，才敢直起腰。', fx: fx({ mind: -2 }, {}, {}, [], 40) },
+        fail: { text: '锁开了，人却醒了。你从二楼跳下去，落地时崴了脚。身后有人在喊，你一直跑到腿都麻了。', fx: fx({ health: -2, mind: -2 }, {}, { here: -3 }, []) } }
+    ]
+  },
+
+  /* ==== 炊事兵 ==== */
+  {
+    id: 'x_ck_salt', title: '受潮的盐', tag: '职业', weight: 2, classes: ['cook'],
+    cond: () => S && S.day >= 2,
+    desc: '一包盐受潮结成了块，掰都掰不开。旁边的人说扔了算了，你舍不得。',
+    choices: [
+      { label: '摊在石头上晒', hint: '体力 -1 · 食物 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你守了一整天，把盐块一点点碾开。傍晚装回袋子里时，又松又白，够吃好一阵。', fx: fx({}, { food: 2 }, {}, []) } },
+      { label: '整包拿去换东西', hint: '钱 +10 · 精神 -1', risk: 'safe',
+        success: { text: '有人正缺盐，换了几个钱。你揣着钱往回走，嘴里发苦——你知道那包盐本来能救很多顿饭。', fx: fx({ mind: -1 }, {}, {}, [], 10) } }
+    ]
+  },
+  {
+    id: 'x_ck_dogtag', title: '一副旧军牌', tag: '职业', weight: 2, classes: ['cook'],
+    cond: () => S && S.day >= 4,
+    desc: '一副军牌陷在泥里，绳已经烂了。上面的名字不是你的，可你知道那一串编号怎么读。',
+    choices: [
+      { label: '擦干净，收好', hint: '精神 +2', risk: 'safe',
+        success: { text: '你把军牌擦亮，揣进贴身的口袋。走路时它轻轻磕着胸口，像个不说话的搭子。', fx: fx({ mind: 2 }, {}, {}, ['ck_kept_tag']) } },
+      { label: '拿去换口吃的', hint: '食物 +1 · 钱 +10 · 精神 -1', risk: 'safe',
+        success: { text: '收旧货的人掂了掂，给了钱和一点干粮。你嚼着干粮，总觉得嘴里有股铁味。', fx: fx({ mind: -1 }, { food: 1 }, {}, [], 10) } }
+    ]
+  },
+  {
+    id: 'x_ck_kidsline', title: '围过来的孩子', tag: '职业', weight: 2, classes: ['cook'],
+    cond: () => S && S.day >= 6,
+    desc: '锅刚开，一群孩子就围过来，谁也不说话，看你的勺子。锅里就那么一点。',
+    choices: [
+      { label: '先给最小的几个盛满', hint: '食物 -1 · 精神 +2 · 声望 +3', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '最小的几个端着碗走开，大口小口地吃。大孩子看着，咽了口唾沫，自己往后站了站。', fx: fx({ mind: 2 }, {}, { here: 3 }, []) } },
+      { label: '一人一勺，谁也少不了', hint: '声望 +1 · 精神 +1', risk: 'safe',
+        success: { text: '你舀得很匀。孩子们排队领，领到了也不走，蹲在锅边吃，像怕这份热乎气会跑。', fx: fx({ mind: 1 }, {}, { here: 1 }, []) } }
+    ]
+  },
+  {
+    id: 'x_ck_burnpot', title: '有人把锅烧糊了', tag: '职业', weight: 2, classes: ['cook'],
+    cond: () => S && S.day >= 8,
+    desc: '帮忙看火的人打了个盹，锅底糊了，焦味飘出去老远。他站在一边，手心都是汗。',
+    choices: [
+      { label: '不说他，重新做一锅', hint: '食物 -1 · 精神 +2 · 声望 +2', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你把他拉到一边，自己起锅重做。他站在你身后帮了半天忙，散饭时，一直没抬头。', fx: fx({ mind: 2 }, {}, { here: 2 }, []) } },
+      { label: '当众把这锅分了，照吃', hint: '精神 +1 · 声望 +1', risk: 'safe',
+        success: { text: '焦味盖不住，但还是分完了。有人皱眉，有人什么也没说。你自己那碗，也吃干净了。', fx: fx({ mind: 1 }, {}, { here: 1 }, []) } }
+    ]
+  },
+  {
+    id: 'x_ck_oldrecipe', title: '灶边刻的菜谱', tag: '职业', weight: 2, classes: ['cook'],
+    cond: () => S && S.day >= 10,
+    desc: '灶台边刻着几行字，是一道老菜谱：几样东西，旺火，最后撒一把盐。字迹被油烟熏得发黑。',
+    choices: [
+      { label: '照着做一锅', hint: '体力 -1 · 食物 +2 · 精神 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你把能找到的都凑齐了，按上面写的做。起锅那一下，香味把老远的人都引了过来。', fx: fx({ mind: 2 }, { food: 2 }, {}, []) } },
+      { label: '把菜谱抄下来', hint: '精神 +2', risk: 'safe',
+        success: { text: '你把菜谱抄在布上，一笔一笔。写完你再读一遍，发现最后那句不是“撒盐”，是“趁热”。', fx: fx({ mind: 2 }, {}, {}, ['ck_recipe']) } }
+    ]
+  },
+  {
+    id: 'x_ck_ladlelost', title: '丢了的分饭勺', tag: '职业', weight: 2, classes: ['cook'],
+    cond: () => S && S.day >= 12,
+    desc: '分饭的大勺不见了。锅里的汤还热着，队已经排起来了，大家看着你空着的手。',
+    choices: [
+      { label: '沿路找回去', hint: '体力 -1 · 精神 +1 · 声望 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你在井边找到了它，勺柄上还系着有人替你绑的布条，怕它沉底。你把布条解下来，收好。', fx: fx({ mind: 1 }, {}, { here: 2 }, []) } },
+      { label: '削块木片先顶着', hint: '精神 +1', risk: 'safe',
+        success: { text: '你削了块平木片，勺子将就用着，分得不匀。没人抱怨，可你分得格外慢。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_ck_lastpot', title: '最后一锅', tag: '职业', weight: 2, classes: ['cook'],
+    cond: () => S && S.day >= 14,
+    desc: '袋里的米只剩最后一把。够你一个人吃两天，或者让所有人再喝一顿稀的。',
+    choices: [
+      { label: '全下锅，熬一锅稀的', hint: '食物 -1 · 精神 +3 · 声望 +4', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '汤稀得能照见人影，可每个人都喝了热的一口。喝完，有人把自己那份又倒回锅里，说留给明天走不动的人。', fx: fx({ mind: 3 }, {}, { here: 4 }, []) } },
+      { label: '省着，自己先吃一口', hint: '饱食 +1 · 精神 -1', risk: 'safe',
+        success: { text: '你给自己盛了一碗，慢慢地吃。锅边的位置空着，你吃得越干净，越觉得坐的地方大。', fx: fx({ food: 1, mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_ck_scald', title: '被烫伤的手', tag: '职业', weight: 2, classes: ['cook'],
+    cond: () => S && S.day >= 16,
+    desc: '一个帮忙端锅的人被泼了汤，整条手臂红得发亮。他咬着牙，问你要不要紧。',
+    choices: [
+      { label: '用草药替他敷上', hint: '草药 -1 · 精神 +2 · 声望 +3', risk: 'cost', req: { items: { herb: 1 } }, cost: { items: { herb: 1 } },
+        success: { text: '你把草药嚼碎敷上去，又用布条缠好。他一直没吭声，只是看着你手上熟练的动作。', fx: fx({ mind: 2 }, {}, { here: 3 }, []) } },
+      { label: '让他忍忍，过两天就好', hint: '精神 -1', risk: 'safe',
+        success: { text: '他点点头，把袖子放下来盖住。第二天他还是来帮忙，端锅时手抖得厉害。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'x_ck_newflag', title: '换了的新旗', tag: '职业', weight: 2, classes: ['cook'],
+    cond: () => S && S.day >= 18,
+    desc: '有人做了一面新旗，红得刺眼。旧旗被换下来，叠在一边，上面全是你补过的补丁。',
+    choices: [
+      { label: '把旧旗收进箱子最底下', hint: '精神 +2', risk: 'safe',
+        success: { text: '你把旧旗叠好，压在新布下面。风一吹，新旗很响，可你想的是旧旗上那些补丁的颜色。', fx: fx({ mind: 2 }, {}, {}, ['ck_old_flag']) } },
+      { label: '在新旗角上也补一块', hint: '体力 -1 · 声望 +3 · 精神 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你在新旗的角上缝了一块旧布。有人看见，没说什么，第二天，旗角上又多了一块别人补的。', fx: fx({ mind: 1 }, {}, { here: 3 }, []) } }
+    ]
+  },
+  {
+    id: 'x_ck_endpot', title: '还做不做这一锅', tag: '职业', weight: 2, classes: ['cook'],
+    cond: () => S && S.day >= 20,
+    desc: '火还能烧，锅还能架，可你不知道明天还能不能凑出一锅饭。所有人都在等你的主意。',
+    choices: [
+      { label: '做。明天的事明天再说', hint: '食物 -2 · 精神 +3 · 声望 +3', risk: 'cost', req: { items: { food: 2 } }, cost: { items: { food: 2 } },
+        success: { text: '你把最后两把米下了锅。饭香飘起来的时候，所有的人都直起了腰。今晚这一顿，吃得很认真。', fx: fx({ mind: 3 }, {}, { here: 3 }, []) } },
+      { label: '留着，说等真有活路再开锅', hint: '精神 +1', risk: 'safe',
+        success: { text: '你把米袋系紧，放回角落。锅是冷的，可你发现，谁也没有走。', fx: fx({ mind: 1 }, {}, {}, []) } }
+    ]
+  }
+];
+EVENTS.push(...NEW_CLASS_EVENTS_2);
+/* v81-events-end */
 
 </script>
 <script>
@@ -11957,6 +13942,7 @@ function makeState(clsId, subject) {
     storyBeat: 0,
     foodStep: 0,
     starveStep: 0,
+    mindWearStep: 0,
     bizUsed: {},
     shopStock: {},
     ended: false,
@@ -12018,6 +14004,7 @@ function continueGame() {
     }
     if (typeof S.stress !== 'number') S.stress = 0;
     if (typeof S.mindBroken !== 'boolean') S.mindBroken = !!(S.stats && S.stats.mind <= 0);
+    if (typeof S.mindWearStep !== 'number') S.mindWearStep = 0;
     if (typeof S.tide !== 'number') S.tide = 0;
     if (typeof S.tideDrop !== 'number') S.tideDrop = 0;
     if (typeof S.visionDay !== 'number') S.visionDay = 0;
@@ -12355,6 +14342,7 @@ function explainMindFx() {
   openModal(modalHead('精神异常', '画面为什么会抖', `精神 ${S.stats.mind} · 压力 ${S.stress || 0}/100`) +
     `<p>${state}</p>
      <p>「精神」是一条会跌成负数的命脉：上限 10，最低 -99。它跌到 <b>0 及以下</b>，就会进入精神异常——画面轻颤、文字发抖、五彩小人穿过屏幕，过几秒恢复，然后过一会儿再来。这不是设备故障，是身体在替你说话。</p>
+     <p class="recipe-hint">精神异常时，身子也跟着虚：每完成两次行为，健康再 -1，直到你把精神养回来。</p>
      <p>受伤、挨饿、受挫、噩梦、异潮，都会把精神往下压；营地、火堆、有人说话、读一本旧书，能把它慢慢找回来——但异潮越大，夜里精神掉得越快，找回来的也会被潮气压掉一部分。精神陷得越深，越容易被拖进「幻境」；异潮漫溢之后，就算精神还撑着，也随时可能被拖进去。</p>
      <p class="recipe-hint">精神 ≤0 轻度异常，≤-20 中度，≤-50 重度。别硬扛——硬扛下去，会走进「幻境」。</p>
      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
@@ -12552,7 +14540,7 @@ function explainStat(key) {
       name: '精神',
       meaning: '10 到 -99 的心理状态：营地、火堆、有人说话能回升；受伤、挨饿、创伤、异潮都会把它往下压。异潮越长压得越狠：上涨起夜里 -1，漫溢（58）再 -1，吞没（75）再 -1；漫溢之后，从人或事里找回的精神也会被潮气吃掉一截。',
       bad: v <= 0
-        ? '精神见底——已经进入精神异常状态，画面会颤、字会抖、彩光小人会跑过屏幕。每晚会继续滑向「幻境」，越陷越深。尽量在营地过夜、找人说说话。'
+        ? '精神见底——已经进入精神异常状态，画面会颤、字会抖、彩光小人会跑过屏幕；每完成两次行为，健康再 -1。每晚会继续滑向「幻境」，越陷越深。尽量在营地过夜、找人说说话。'
         : (v <= 2 ? '精神危险——再往下就会跌进精神异常。先找地方歇一歇、说说话。' : '')
     },
     stealth: {
@@ -12914,6 +14902,21 @@ function rerollEvent() {
   autosave();
 }
 
+/* 战斗选项的胜利掉落摘要：物品/钱/声望/属性都展开，写进选项 hint */
+function combatLootSummary(enemyId) {
+  const e = (typeof ENEMIES !== 'undefined') ? ENEMIES[enemyId] : null;
+  if (!e || !e.loot) return '';
+  const parts = [];
+  const items = e.loot.items || {};
+  for (const k in items) parts.push(`${(ITEMS[k] || {}).name || k} ×${items[k]}`);
+  if (e.loot.money) parts.push(`钱 ${e.loot.money > 0 ? '+' : ''}${e.loot.money}`);
+  const rep = e.loot.rep || {};
+  for (const k in rep) parts.push(`${(REGIONS[k] || {}).name || k}声望 ${rep[k] > 0 ? '+' : ''}${rep[k]}`);
+  const stats = e.loot.stats || {};
+  for (const k in stats) parts.push(`${STAT_NAMES[k] || k} ${stats[k] > 0 ? '+' : ''}${stats[k]}`);
+  return parts.join('、');
+}
+
 // 只有真正能拿到信的选项才配特殊底色（如信的「收好」，拒收选项不换色）
 function choiceGivesLetter(c) {
   const items = (c && c.success && c.success.fx && c.success.fx.items) || {};
@@ -12930,6 +14933,10 @@ function renderChoices(choices, ctx, allowClassAction) {
     const b = document.createElement('button');
     b.className = 'choice risk-' + (c.risk || 'safe') + (choiceGivesLetter(c) ? ' letter-choice' : '');
     let hint = c.hint || '';
+    if (c.combat) {
+      const loot = combatLootSummary(c.combat);
+      if (loot) hint += ` · 胜利得 ${loot}`;
+    }
     if (!av.ok && av.why) hint += ` · <span class="lack">${av.why}</span>`;
     if (S.ap <= 0 && !c.special) hint += ' · <span class="lack">行动点不足</span>';
     b.disabled = !av.ok || (S.ap <= 0 && !c.special) || busy || S.ended;
@@ -13229,19 +15236,25 @@ function resolveBranch(br, ctx, c, ok) {
     }
   }
 
-  // 精神异常：每完成一次探索，身体也跟着垮一分
-  if (!S.ended && mindFxLevel() >= 1) {
-    const beforeH = S.stats.health;
-    S.stats.health = clamp(beforeH - 1, 0, 10);
-    if (S.stats.health < beforeH) {
-      deltas.push({ cls: 'down', label: '精神异常 · 健康 -1', stat: 'health', amt: -1 });
-      addLog('心里那根弦一松，身上的旧伤又裂开了：健康 -1。');
-      if (S.stats.health <= 0 && !S.ended) {
-        S.ended = true;
-        if (!S.deathCause) S.deathCause = '精神先垮了，身子跟着散了架。';
-        setTimeout(() => { if (!S.endingKey) showEnding('dead'); }, 300);
+  // 精神异常：拖着这样的身子，每两次行为再垮一分
+  if (!S.ended && S.stats.mind <= 0) {
+    S.mindWearStep = (S.mindWearStep || 0) + 1;
+    if (S.mindWearStep >= 2) {
+      S.mindWearStep = 0;
+      const beforeH = S.stats.health;
+      S.stats.health = clamp(beforeH - 1, 0, 10);
+      if (S.stats.health < beforeH) {
+        deltas.push({ cls: 'down', label: '精神异常 · 健康 -1', stat: 'health', amt: -1 });
+        addLog('心里那根弦一松，身上的旧伤又裂开了：健康 -1。');
+        if (S.stats.health <= 0 && !S.ended) {
+          S.ended = true;
+          if (!S.deathCause) S.deathCause = '精神先垮了，身子跟着散了架。';
+          setTimeout(() => { if (!S.endingKey) showEnding('dead'); }, 300);
+        }
       }
     }
+  } else {
+    S.mindWearStep = 0;
   }
 
   // 重伤未愈（健康 ≤3）：每完成一次探索，拖着的身子又磨掉一分心气
@@ -13981,10 +15994,6 @@ function supplyBlockedReason() {
   if (overlayIsUp()) return '仪式页开着';
   if (S.combat) return '战斗中走不开';
   if (S.scene && S.scene.type === 'finale') return '终局当前';
-  if (S.scene && S.scene.type === 'event') {
-    const ev = (typeof findEventById === 'function') ? findEventById(S.scene.id) : null;
-    if (ev && ev.beat) return '命线当前，先把手头这段走完';
-  }
   return '';
 }
 
