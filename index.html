@@ -231,6 +231,13 @@ button{font-family:inherit;color:inherit}
 .mind-chip[data-level="2"]{color:#d6b8f7;border-color:rgba(175,125,235,.7);animation-duration:2.4s}
 .mind-chip[data-level="3"]{color:#e8d2ff;border-color:rgba(195,145,255,.85);background:rgba(96,56,152,.34);animation:mindChip 1.6s ease-in-out infinite,mindChipShake 5s ease-in-out infinite}
 .exhaust-chip{color:#eab3ac;border-color:rgba(190,90,80,.62);background:rgba(120,44,38,.26);animation:mindChip 2.2s ease-in-out infinite}
+.critical-chip{
+  display:inline-block;margin-left:6px;vertical-align:1px;
+  font-family:var(--sans);font-size:8.5px;letter-spacing:.04em;color:#ffd0cb;font-weight:600;
+  border:1px solid rgba(220,70,60,.8);background:rgba(150,26,20,.42);
+  padding:1px 5px;border-radius:2px;white-space:nowrap;cursor:pointer;
+  animation:mindChip 1.25s ease-in-out infinite;
+}
 @keyframes mindChip{0%,100%{opacity:1}50%{opacity:.55}}
 @keyframes mindChipShake{0%,92%,100%{transform:none}93%{transform:translateX(-1px)}95%{transform:translateX(1px)}97%{transform:translateX(-1px)}}
 
@@ -777,6 +784,39 @@ body.mind-episode[data-mind-fx="3"] .modal-d22-live .d22-mind{animation:mindPuls
 .toast.toast-info{align-self:stretch;text-align:left;font-size:12px;line-height:1.65;letter-spacing:.02em;padding:10px 14px}
 .toast-info b{color:var(--parch)}
 .toast-bad{color:var(--blood-2);margin-top:6px;font-weight:600;line-height:1.55}
+
+/* 低健康危险提醒：固定在 toast 位置、常驻、红色微闪，右上角可关闭。健康 ≤3 时出现 */
+.health-warning{
+  position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:158;
+  display:flex;align-items:center;gap:8px;padding:8px 10px 8px 12px;
+  width:min(420px,calc(100% - 32px));box-sizing:border-box;
+  background:rgba(60,14,14,.96);border:1px solid var(--blood-2);border-radius:3px;
+  box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 1px rgba(212,106,99,.25);
+  font-family:var(--sans);font-size:12px;letter-spacing:.04em;color:#f6d9d4;
+  animation:hwPulse 1.25s ease-in-out infinite;pointer-events:auto;
+}
+.health-warning.hidden{display:none}
+.health-warning .hw-dot{width:8px;height:8px;border-radius:50%;background:var(--blood-2);box-shadow:0 0 10px var(--blood-2);flex:0 0 auto;animation:hwBlink 1.25s ease-in-out infinite}
+.health-warning .hw-text{flex:1 1 auto;font-weight:600;color:#f6dad5}
+.health-warning .hw-close{flex:0 0 auto;width:18px;height:18px;line-height:15px;text-align:center;border:1px solid rgba(212,106,99,.55);border-radius:50%;background:transparent;color:#f0bdb7;font-size:12px;cursor:pointer;padding:0}
+.health-warning .hw-close:hover{background:rgba(212,106,99,.22);color:#fff}
+@keyframes hwPulse{
+  0%,100%{box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 0 1px rgba(212,106,99,.18);border-color:rgba(212,106,99,.66)}
+  50%{box-shadow:0 10px 26px rgba(0,0,0,.5),0 0 16px rgba(212,106,99,.6);border-color:var(--blood-2)}
+}
+@keyframes hwBlink{0%,100%{opacity:.55}50%{opacity:1}}
+
+/* 事件「离开」上方的重新随机提示：矢量视频图标 + 文案，点开看视频后才重掷 */
+.reroll-hint{
+  display:inline-flex;align-items:center;gap:6px;margin:12px 0 6px;
+  font-size:11px;letter-spacing:.08em;color:var(--parch-dim);
+  cursor:pointer;user-select:none;transition:color .18s;
+}
+.reroll-hint:hover{color:var(--gold-2)}
+.reroll-hint svg{opacity:.85;flex:0 0 auto}
+
+/* 倒下弹窗 */
+.modal-death .death-cause{font-size:14px;line-height:1.9;color:var(--parch);margin:6px 0 2px}
 
 /* day / ceremony overlay */
 .day-overlay{position:fixed;inset:0;z-index:110;background:radial-gradient(1200px 700px at 50% 30%,#0d1218,#05070a 70%);display:flex;align-items:center;justify-content:center;padding:24px;animation:fadeIn .6s both}
@@ -1580,6 +1620,11 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   <div id="modal-root"></div>
   <div id="mind-people" aria-hidden="true"></div>
   <div id="toast-root"></div>
+  <div id="health-warning" class="health-warning hidden" role="alert" aria-live="assertive">
+    <span class="hw-dot" aria-hidden="true"></span>
+    <span class="hw-text">危险，健康值过低！</span>
+    <button class="hw-close" type="button" aria-label="关闭提醒" onclick="dismissHealthWarning()">×</button>
+  </div>
   <div id="day-overlay" class="day-overlay hidden">
     <div class="day-overlay-inner">
       <div class="day-overlay-ornament" aria-hidden="true">
@@ -1730,10 +1775,10 @@ const ITEMS = {
 };
 
 const RECIPES = [
-  { id: 'cane', name: '拐杖', cost: { wood: 1, cloth: 1 }, desc: '移动与探索的体力消耗 -1（最低 1）。', fx: fx({}, {}, {}, ['cane']) },
+  { id: 'cane', name: '拐杖', cost: { wood: 1, cloth: 1 }, desc: '拄着它，遇到塌坡、险路时可在专属选项里安全通过（如「拄拐翻过塌坡」）；异潮漫溢（潮位 ≥58）的夜里睡得稳些，少失 1 点体力恢复。', fx: fx({}, {}, {}, ['cane']) },
   { id: 'bandage', name: '绷带', cost: { cloth: 1, herb: 1 }, desc: '得到 1 份绷带，使用后健康 +3。', fx: fx({}, { bandage: 1 }) },
-  { id: 'purifier', name: '简易净水器', cost: { metal: 1, wood: 1, cloth: 1 }, desc: '饮水不再感染，可直接处理淡水。', fx: fx({}, {}, {}, ['purifier']) },
-  { id: 'campfire', name: '火堆', camp: true, cost: { wood: 2, fire: 1 }, desc: '这就是任务里的“营地”：生起火堆，就算有了落脚处。夜间精神 +1，可煮水、烤食物。', fx: fx({}, {}, {}, ['campfire']) },
+  { id: 'purifier', name: '简易净水器', cost: { metal: 1, wood: 1, cloth: 1 }, desc: '在「一洼积水」等水边遭遇、以及水点里，解锁「用净水器过滤」的安全选项：喝到干净的淡水，不闹肚子。', fx: fx({}, {}, {}, ['purifier']) },
+  { id: 'campfire', name: '火堆', camp: true, cost: { wood: 2, fire: 1 }, desc: '这就是任务里的「营地」。有火堆过夜：体力恢复 +2、精神 +2（心烦时只有 +1）、压力回落 3；生水可煮开安全饮用。', fx: fx({}, {}, {}, ['campfire']) },
   { id: 'spear', name: '鱼叉', cost: { wood: 1, metal: 1 }, desc: '得到 1 把鱼叉，战斗伤害 +3。', fx: fx({}, { spear: 1 }) },
   { id: 'trap', name: '简易陷阱', cost: { wood: 1, rope: 1 }, desc: '得到 1 个陷阱，探索食物节点额外 +2 食物。', fx: fx({}, { trap: 1 }) },
   { id: 'pigment', name: '调制颜料', cost: { herb: 2, cloth: 1 }, desc: '得到 1 罐颜料，可用于伪装或部落仪式。', fx: fx({}, { pigment: 1 }) },
@@ -2594,8 +2639,8 @@ const EVENTS = [
     ]
   },
   {
-    id: 'storm', title: '暴风雨', tag: '天灾', weight: 2,
-    desc: '云压得很低，海面亮了一下，接着整片天都黑了。雨点砸下来，像有人往你身上撒石子。',
+    id: 'storm', title: '暴风雨', tag: '天灾', weight: 2, regions: ['island', 'city', 'wilderness', 'sea', 'mountain', 'desert', 'jungle'],
+    desc: '云压得很低，天边亮了一下，接着整片天都黑了。雨点砸下来，像有人往你身上撒石子。',
     choices: [
       { label: '找地方躲雨', hint: '看体力 · 失败受寒', risk: 'cost', check: { stat: 'stamina', dc: 5 },
         success: { text: '你钻进一块岩石下面，把湿透的袖子拧干。雨在外面下了一整夜。', fx: fx({ stamina: -1, mind: 1 }, {}, {}, ['shelter']) },
@@ -2707,13 +2752,354 @@ const EVENTS = [
     ]
   },
 
+  /* ============ 通用事件 · 正向（不奖励精神） ============ */
+  {
+    id: 'g_tidepool', title: '潮洼里的硬币', tag: '探索', weight: 2, regions: ['island', 'sea'],
+    desc: '退潮后的礁洼里积着一层浅水，底下压着几枚磨得发亮的硬币，还有一截生锈的钥匙。海不挑食，它把这座城吐出来的东西都替你收好了。',
+    cond: () => S && S.day >= 1,
+    choices: [
+      { label: '蹲下去一把掏', hint: '看体力 · 也许能摸到更多', risk: 'cost', check: { stat: 'stamina', dc: 5 },
+        success: { text: '你把手探进冷水里，摸到硬币，还有一小块压手的铁。指头冻得发麻，可都是能换东西的。', fx: fx({}, { metal: 1 }, {}, [], 12) },
+        fail: { text: '礁石划破了你的手。你甩甩手，只捡到几枚湿漉漉的硬币。', fx: fx({ health: -1 }, {}, {}, [], 5) } },
+      { label: '只捡露在外面的', hint: '钱 +6', risk: 'safe',
+        success: { text: '你捡了最上面的几枚，没有下水。够买一口吃的了。', fx: fx({}, {}, {}, [], 6) } }
+    ]
+  },
+  {
+    id: 'g_berries', title: '没人认领的野果', tag: '探索', weight: 2, regions: ['island', 'wilderness', 'jungle'],
+    desc: '藤蔓压弯了枝，浆果熟得发黑，地上落了一层。没有人来摘——这地方已经很久没有活着的人了。',
+    cond: () => S && S.day >= 1,
+    choices: [
+      { label: '挑最熟的摘一兜', hint: '看隐蔽 · 失败被刺划伤', risk: 'cost', check: { stat: 'stealth', dc: 5 },
+        success: { text: '你轻手轻脚钻进去，摘了满满一兜。果子酸得倒牙，肚子却实实在在地落了底。', fx: fx({ stamina: 1 }, { food: 2 }, {}, []) },
+        fail: { text: '藤上的倒刺勾住你的袖子，你扯出几道血口子，只抢下半兜果子。', fx: fx({ health: -1 }, { food: 1 }, {}, []) } },
+      { label: '摘够一顿就走', hint: '食物 +1', risk: 'safe',
+        success: { text: '你摘了一把，边走边吃。甜的少，酸的多，可到底是果子。', fx: fx({}, { food: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_gutter', title: '顺屋檐淌下的雨', tag: '探索', weight: 2, regions: ['city', 'island'],
+    desc: '雨下了一夜，屋檐上的水汇成一线往下淌。墙根早年有人摆过一个破盆，盆里存了半下清水。',
+    cond: () => S && S.day >= 2,
+    choices: [
+      { label: '灌满所有水壶', hint: '淡水 +2', risk: 'safe',
+        success: { text: '你把能装水的都灌满了。雨水干净，没有咸味。', fx: fx({}, { water: 2 }, {}, []) } },
+      { label: '先喝一口，再装', hint: '体力 +1 · 淡水 +1', risk: 'safe',
+        success: { text: '你先把喉咙润开，才慢慢把水壶装满。这一路总算不用再舔干裂的嘴唇。', fx: fx({ stamina: 1 }, { water: 1 }, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_pack', title: '没背走的包', tag: '探索', weight: 1,
+    desc: '靠墙坐着一个“人形”，其实是件塞满东西的旧外套。真正的人早就走了，背包还留在原地，拉链开着，像等他回来取。',
+    cond: () => S && S.day >= 2,
+    choices: [
+      { label: '把包整个拽下来', hint: '体力 -1 · 物资 + 钱', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你费了点劲才把压在外套下的包抽出来：一卷布、一截绳子，夹层里还有几张皱钱。', fx: fx({}, { cloth: 1, rope: 1 }, {}, [], 8) } },
+      { label: '看看就走', hint: '什么也不发生', risk: 'safe',
+        success: { text: '你没有动它。有些包，背着走的人还会回来。', fx: fx({}, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_warmstone', title: '晒了一天的石头', tag: '探索', weight: 2,
+    desc: '岩壁被太阳烤了一整天，还留着温度。天色转暗，风起来了，这块背风的石头比一堆湿柴现成得多。',
+    cond: () => S && S.day >= 1, regions: ['mountain', 'desert', 'cave'],
+    choices: [
+      { label: '挨着它睡一夜', hint: '体力 +2', risk: 'safe',
+        success: { text: '你蜷在石头背风的一面，把体温捂在衣服里。这一夜，风从头顶刮过去了，没刮到你。', fx: fx({ stamina: 2 }, {}, {}, []) } },
+      { label: '把石头挪到更藏风的地方', hint: '看体力 · 成功更暖和', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你连推带撬，把石头挪到凹口里，正好挡成一个窝。今晚睡得像个人。', fx: fx({ stamina: 2 }, { food: 1 }, {}, []) },
+        fail: { text: '石头太重，你闪了腰，只好将就着靠在原地。', fx: fx({ stamina: 1, health: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_shared', title: '分你半块饼的人', tag: '相遇', weight: 2,
+    desc: '火堆边坐着个瘦得脱形的人，见你过来，掰了半块饼递过来，没说话。饼是硬的，可他身后有整整一袋。',
+    cond: () => S && S.day >= 2,
+    choices: [
+      { label: '接过来，回敬他点水', hint: '淡水 -1 · 饱食 +2 · 声望 +4', risk: 'cost', req: { items: { water: 1 } }, cost: { items: { water: 1 } },
+        success: { text: '你把水递回去。他愣了一下，接过去喝了一口，眼睛在火光里有点发亮。', fx: fx({ food: 2 }, {}, { here: 4 }, []) } },
+      { label: '坐下来一起吃', hint: '饱食 +2 · 声望 +3', risk: 'safe',
+        success: { text: '你在他旁边坐下，谁也没多问谁。饼很硬，嚼着嚼着，胃里却热了起来。', fx: fx({ food: 2 }, {}, { here: 3 }, []) } },
+      { label: '摆摆手走开', hint: '安全', risk: 'safe',
+        success: { text: '你没接。他也没坚持，把饼收回怀里，又低下头去。', fx: fx({}, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_spring', title: '石头缝里的泉', tag: '探索', weight: 2,
+    desc: '岩壁上一道细流，顺着青苔往下走。你把耳朵贴上去，能听见很深的地方，有水在动。',
+    cond: () => S && S.day >= 1, regions: ['mountain', 'desert', 'jungle'],
+    choices: [
+      { label: '灌满所有容器', hint: '淡水 +2', risk: 'safe',
+        success: { text: '水很凉，带着石头的味道。你灌满了每一只壶，指头在冷水里泡得发白，人却清醒了。', fx: fx({}, { water: 2 }, {}, []) } },
+      { label: '顺着水流往上找源头', hint: '看体力 · 也许有别的', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你沿着湿痕一路往上爬，源头的水潭边扣着半只铁桶，桶底沉着一小截铜。', fx: fx({}, { water: 2, metal: 1 }, {}, []) },
+        fail: { text: '水痕在半山腰就断了。你往上爬了很久，最后只是一身汗。', fx: fx({ stamina: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_crate', title: '搁浅的木箱', tag: '探索', weight: 2,
+    desc: '一只货箱卡在礁石之间，钉子锈死了，边角被潮水磨得发白。里面装的是什么，得撬开才知道。',
+    cond: () => S && S.day >= 2, regions: ['sea', 'city', 'island'],
+    choices: [
+      { label: '拿石头硬砸', hint: '看体力 · 物资 + 钱', risk: 'cost', check: { stat: 'stamina', dc: 5 },
+        success: { text: '箱盖裂开，里面是油纸包着的干粮、一卷布，底上还有几枚被海水泡过的硬币。', fx: fx({}, { food: 1, cloth: 1 }, {}, [], 10) },
+        fail: { text: '你砸了半天，只崩开一个角，手倒先磨出了血泡。', fx: fx({ stamina: -1 }, { food: 1 }, {}, []) } },
+      { label: '留着，明天带工具来撬', hint: '做个记号', risk: 'safe',
+        success: { text: '你在箱子上做了个记号，记下了位置。明天，也许还来得及。', fx: fx({}, {}, {}, ['g_crate_marked']) } }
+    ]
+  },
+  {
+    id: 'g_sunbreak', title: '云裂了一道缝', tag: '探索', weight: 2, regions: ['island', 'sea', 'wilderness'],
+    desc: '连下了几天的雨忽然停了，云裂开一条缝，光直直落下来，照得整片水面发亮。你站进那束光里，身上第一次是暖的。',
+    cond: () => S && S.day >= 2,
+    choices: [
+      { label: '停下来，晒一会儿', hint: '体力 +2', risk: 'safe',
+        success: { text: '你闭上眼站了很久，让光一寸寸晒干衣服。骨头里的潮气，好像也散了一点。', fx: fx({ stamina: 2 }, {}, {}, []) } },
+      { label: '趁天晴赶路', hint: '体力 +1 · 隐蔽 +1', risk: 'safe',
+        success: { text: '你趁着日头赶了一程，路干，脚快。远处的地形，也比雨里看得清多了。', fx: fx({ stamina: 1, stealth: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_knife_stump', title: '插在树桩上的刀', tag: '探索', weight: 1,
+    desc: '一截树桩上插着一把刀，刀柄缠着布，布已经被人攥得发亮。不知道是谁的，也不知道他为什么没带走。',
+    cond: () => S && S.day >= 2, regions: ['wilderness', 'mountain', 'jungle'],
+    choices: [
+      { label: '拔出来带走', hint: '厨刀 +1', risk: 'safe',
+        success: { text: '刀卡得很紧，你使了把劲才拔出来。刃口还利，柄上的布是被人长年握出来的形状。', fx: fx({}, { knife: 1 }, {}, []) } },
+      { label: '原样插回去', hint: '什么也不发生', risk: 'safe',
+        success: { text: '你看了看那截柄上的布，没有动它。有人把它留在这儿，总有他的道理。', fx: fx({}, {}, {}, []) } }
+    ]
+  },
+
+  /* ============ 通用事件 · 黑暗悲情（扣精神，换别的东西） ============ */
+  {
+    id: 'g_dead_smoker', title: '墙根下的烟', tag: '相遇', weight: 2,
+    desc: '墙根下坐着个人，烟夹在指间，烧到了指头也没动。你走近才发现他脸已经凉了。烟盒还满着，是那盒他舍不得抽的。',
+    cond: () => S && S.day >= 1, regions: ['city', 'wilderness'],
+    choices: [
+      { label: '收走烟盒和口袋里的钱', hint: '精神 -1 · 钱 +18', risk: 'cost',
+        success: { text: '他的手指冷得像木头，你一根根掰开才把烟盒拿下来。口袋里有一小叠钱，还带着潮气。', fx: fx({ mind: -1 }, {}, {}, [], 18) } },
+      { label: '替他把这根点完', hint: '精神 -1', risk: 'safe',
+        success: { text: '你把烟重新点上，插进他指缝里，坐到火头灭了才走。烟雾在他脸前打着转，很久没散。', fx: fx({ mind: -1 }, {}, {}, ['g_smoker_rite']) } }
+    ]
+  },
+  {
+    id: 'g_handprint', title: '玻璃上的小手印', tag: '相遇', weight: 2,
+    desc: '一扇完好的橱窗，玻璃上按着两个小小的手印，五指张开，像有人从外面按着往里看。橱窗里，玩具还摆得整整齐齐。',
+    cond: () => S && S.day >= 2, regions: ['city'],
+    choices: [
+      { label: '撬开橱窗拿东西', hint: '精神 -1 · 布料 +1 · 钱 +10', risk: 'cost',
+        success: { text: '玻璃碎的时候，声音大得吓了你一跳。你抓了几样能换钱的，尽量不去看那两个手印。', fx: fx({ mind: -1 }, { cloth: 1 }, {}, [], 10) } },
+      { label: '擦掉手印', hint: '精神 -1', risk: 'safe',
+        success: { text: '你用袖口把那两个小手印擦干净。玻璃又亮了，亮得照出一张你自己的脸。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_doll', title: '会哼的布袋', tag: '相遇', weight: 1,
+    desc: '草里扔着个布包，半夜里你听见里面有很轻的声音，像婴儿在哼。你屏住气凑近，掀开——是个包着布的旧娃娃，眼睛是两颗纽扣。',
+    cond: () => S && S.day >= 3, regions: ['wilderness', 'jungle'],
+    choices: [
+      { label: '把娃娃和布一起收走', hint: '精神 -1 · 布料 +1', risk: 'safe',
+        success: { text: '布还能用。你把娃娃裹好塞进包里，那点哼声才彻底停了——也许是风。', fx: fx({ mind: -1 }, { cloth: 1 }, {}, []) } },
+      { label: '重新包好，放回原处', hint: '精神 -1', risk: 'safe',
+        success: { text: '你把它包回原来的样子，压上石头。走出很远，还是忍不住回头。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_crib', title: '空着的摇篮', tag: '相遇', weight: 1,
+    desc: '一间塌了半边的屋子，摇篮还在，轻轻晃。风从破墙灌进来，摇它的是风，不是人。摇篮里铺着叠好的小衣服。',
+    cond: () => S && S.day >= 3, regions: ['city', 'jungle', 'wilderness'],
+    choices: [
+      { label: '把小衣服收进包里', hint: '精神 -1 · 布料 +2', risk: 'safe',
+        success: { text: '衣服叠得整整齐齐，针脚很细。你收起来的时候手顿了顿，还是收起来了。', fx: fx({ mind: -1 }, { cloth: 2 }, {}, []) } },
+      { label: '扶住摇篮，让它停下', hint: '精神 -1', risk: 'safe',
+        success: { text: '你按住摇篮，等它一点点静止。屋子里一下子安静得可怕。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_chain_dog', title: '还拴着的狗', tag: '相遇', weight: 1,
+    desc: '一根铁链拴在栏杆上，尽头是一只已经风干的狗，还朝着门口趴着。门早就锁死了，它等到最后一刻，也没等到人回来。',
+    cond: () => S && S.day >= 2, regions: ['city', 'wilderness'],
+    choices: [
+      { label: '解开锁扣，收走铁链', hint: '精神 -1 · 铁片 +1', risk: 'safe',
+        success: { text: '锁扣锈得厉害，你掰了好一会儿。铁链沉甸甸的，能换好一阵子吃的。', fx: fx({ mind: -1 }, { metal: 1 }, {}, []) } },
+      { label: '留一点吃的在它面前', hint: '精神 -1 · 食物 -1', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
+        success: { text: '你把半块干粮放在它前爪边。风一吹，它卷了边的耳朵像动了一下。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_sick_camp', title: '有人留下的求救', tag: '相遇', weight: 2,
+    desc: '帐篷里躺着一个人，眼皮还能动，看见你，嘴唇动了几下，没发出声。他身边的牌子上写着：别管我，拿走吧。',
+    cond: () => S && S.day >= 4, regions: ['wilderness', 'mountain', 'desert'],
+    choices: [
+      { label: '拿走他的东西', hint: '精神 -2 · 药品 + 食物 + 钱', risk: 'cost',
+        success: { text: '他没有拦你，只是看着。药品、干粮、钱，都是他留给你、也留给他自己最后的体面。', fx: fx({ mind: -2 }, { medicine: 1, food: 2 }, {}, [], 20) } },
+      { label: '喂他喝口水', hint: '精神 -1 · 淡水 -1 · 声望 +5', risk: 'cost', req: { items: { water: 1 } }, cost: { items: { water: 1 } },
+        success: { text: '他就着你的手喝了两口，喉咙里咕哝了一声。你不知道那是谢谢，还是别的。', fx: fx({ mind: -1 }, {}, { here: 5 }, []) } }
+    ]
+  },
+  {
+    id: 'g_small_shoe', title: '泡白的小鞋', tag: '相遇', weight: 1,
+    desc: '潮水把一只小小的鞋冲上沙滩，鞋带还系着，另一只不知去了哪里。你在岸边站了很久，什么也没等到。',
+    cond: () => S && S.day >= 3, regions: ['sea', 'island'],
+    choices: [
+      { label: '捡起来收着', hint: '精神 -1 · 布料 +1', risk: 'safe',
+        success: { text: '鞋很轻，轻得不像装过一个脚。你把它塞进包里最深的角落。', fx: fx({ mind: -1 }, { cloth: 1 }, {}, []) } },
+      { label: '让它随下一波浪回去', hint: '精神 -1', risk: 'safe',
+        success: { text: '你把它放回水里，看着白浪把它带走。也许另一只，也在等着它回去。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_wall_names', title: '刻满名字的墙', tag: '相遇', weight: 1,
+    desc: '一面断墙上密密麻麻刻满了名字，有的划得深，有的浅得快看不清。最下面一行是新刻的，刻到一半就断了。',
+    cond: () => S && S.day >= 4, regions: ['city'],
+    choices: [
+      { label: '抠出墙缝里塞着的东西', hint: '精神 -1 · 钱 +18', risk: 'safe',
+        success: { text: '砖缝里塞着一只布包，一对耳环和几张钱。不知道是哪一行名字的，现在归你了。', fx: fx({ mind: -1 }, {}, {}, [], 18) } },
+      { label: '找块空地，刻上自己的名字', hint: '精神 -1 · 本地声望 +2', risk: 'safe',
+        success: { text: '你找了块还算平整的地方，一笔一笔刻下自己的名字。刻完，那面墙忽然不那么冷了。', fx: fx({ mind: -1 }, {}, { here: 2 }, []) } }
+    ]
+  },
+  {
+    id: 'g_last_writer', title: '写到最后的人', tag: '相遇', weight: 1,
+    desc: '桌前坐着个人，笔还捏在手里，信纸铺在面前，最后一句只写了半个字。他像是伏案睡过去了，肩头落了一层灰。',
+    cond: () => S && S.day >= 5, regions: ['city', 'wilderness'],
+    choices: [
+      { label: '收起他的干粮和钱', hint: '精神 -1 · 食物 +1 · 钱 +12', risk: 'safe',
+        success: { text: '你把他面前的纸轻轻挪开，抽屉里有干粮和一点钱。那半个字，终究没写完。', fx: fx({ mind: -1 }, { food: 1 }, {}, [], 12) } },
+      { label: '替他把最后半个字写完', hint: '精神 -1', risk: 'safe',
+        success: { text: '你握起那支笔，替他补上了半个字，又不知道该不该再往下写。墨迹晕开，像一声没出口的叹息。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_frozen_hands', title: '握在一起的两只手', tag: '相遇', weight: 1,
+    desc: '山洞深处，两个人靠在一起，手攥着手。分不清是谁先走的，只知道谁也没松开。火把照过去，影子在石壁上晃。',
+    cond: () => S && S.day >= 4, regions: ['cave', 'mountain'],
+    choices: [
+      { label: '拿走他们身边的东西', hint: '精神 -2 · 绳子 + 铁片 + 钱', risk: 'safe',
+        success: { text: '你一根根掰开那两只手，才够到他们身下的东西。绳子、铁片、几张钱。你没敢再回头。', fx: fx({ mind: -2 }, { rope: 1, metal: 1 }, {}, [], 10) } },
+      { label: '把火把留下一支，退出去', hint: '精神 -1', risk: 'safe',
+        success: { text: '你把一支火种塞进石缝，让那点光照着他们，然后退了出去。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_dollhouse', title: '完整的娃娃屋', tag: '相遇', weight: 1,
+    desc: '一间没被砸过的玩具店，货架整整齐齐，娃娃屋的门还开着，小桌子小椅子摆得一丝不苟。整座城都在烂，只有这里不肯。',
+    cond: () => S && S.day >= 5, regions: ['city'],
+    choices: [
+      { label: '把能卖的都装走', hint: '精神 -1 · 钱 +15 · 布料 +1', risk: 'safe',
+        success: { text: '你把货架上还值钱的东西扫进包里。小椅子倒了一只，你没有去扶。', fx: fx({ mind: -1 }, { cloth: 1 }, {}, [], 15) } },
+      { label: '坐下来，看一会儿', hint: '精神 -1', risk: 'safe',
+        success: { text: '你在玩具店的地板上坐了很久，看那间娃娃屋。门开着，像是在等谁回家。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_mass_grave', title: '被潮水犁开的沙地', tag: '天灾', weight: 1,
+    desc: '潮水一夜之间翻开一片沙地，露出底下层层叠叠的东西——不全是石头。有些还穿着衣服。海把它们又吐了出来。',
+    cond: () => S && S.day >= 5, regions: ['island', 'sea'],
+    choices: [
+      { label: '翻找还没烂的物件', hint: '精神 -2 · 铁片 +1 · 钱 +15', risk: 'cost',
+        success: { text: '你蹲在那些人中间翻找，找出一块铁片和几张泡软又晒干的钱。你不让自己去看脸。', fx: fx({ mind: -2 }, { metal: 1 }, {}, [], 15) } },
+      { label: '往上面盖沙', hint: '精神 -1', risk: 'safe',
+        success: { text: '你用手一捧一捧地把沙盖回去，直到再看不见什么。风会替你盖完剩下的。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_beggar', title: '跪着等施舍的人', tag: '相遇', weight: 1,
+    desc: '街角跪着个人，伸着一只碗，碗里几枚硬币。走近才看清，他的膝盖和地面长在了一起，人早就没气了。碗却还在原处，等着谁丢一枚进去。',
+    cond: () => S && S.day >= 3, regions: ['city'],
+    choices: [
+      { label: '把碗里的钱倒进自己口袋', hint: '精神 -1 · 钱 +12', risk: 'safe',
+        success: { text: '硬币倒进手心时，叮当一响。你把碗轻轻放回去，像是怕惊动他。', fx: fx({ mind: -1 }, {}, {}, [], 12) } },
+      { label: '丢一枚硬币，再走', hint: '精神 -1', risk: 'safe',
+        success: { text: '你往那只空碗里放了一枚钱，转身走开。身后没有人说谢谢。', fx: fx({ mind: -1 }, {}, {}, ['g_beggar_coin']) } }
+    ]
+  },
+  {
+    id: 'g_locked_child', title: '从里反锁的门', tag: '相遇', weight: 1,
+    desc: '一扇从里反锁的门，门缝下面塞满了东西——布条、纸片，还有一只伸不出来的小手。你推了推，纹丝不动。门里的抓挠声，不知道停了多少天。',
+    cond: () => S && S.day >= 6, regions: ['city'],
+    choices: [
+      { label: '从门缝下抽走塞着的东西', hint: '精神 -2 · 布料 +2 · 钱 +8', risk: 'safe',
+        success: { text: '你把布条和钱一张张抽出来。那只小手跟着动了动，又垂了下去。', fx: fx({ mind: -2 }, { cloth: 2 }, {}, [], 8) } },
+      { label: '隔着门说一句“没事了”', hint: '精神 -1', risk: 'safe',
+        success: { text: '“没事了。”你贴着门说完，站了一会儿。门里没有回应，可抓挠声，好像真的停了。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_refugee_map', title: '够两个人走的口粮', tag: '相遇', weight: 1,
+    desc: '一队走不动的逃难者拦住你，递来一张地图，求你带一个人出去。剩下的会留下口粮，等死。地图的背面，画着埋东西的地方。',
+    cond: () => S && S.day >= 6, regions: ['wilderness', 'desert', 'mountain'],
+    choices: [
+      { label: '只拿走地图上的方位，自己去找', hint: '精神 -2 · 钱 +25', risk: 'safe',
+        success: { text: '你照着地图背面的标记，挖出了他们埋下的钱。身后那队人没有骂你，只是更安静了。', fx: fx({ mind: -2 }, {}, {}, [], 25) } },
+      { label: '收下地图，带上还能走的一个', hint: '精神 -1 · 本地声望 +4', risk: 'safe',
+        success: { text: '你挑了那个还能自己走的孩子。没人争，也没人哭，他们只是互相点了点头。', fx: fx({ mind: -1 }, {}, { here: 4 }, ['g_led_refugee']) } }
+    ]
+  },
+  {
+    id: 'g_wall_knocker', title: '半夜敲墙的人', tag: '相遇', weight: 1,
+    desc: '隔壁的墙每到后半夜就响，一下，一下，很有节奏。你贴着墙听，那边也贴着什么在听你。天亮后你砸开墙——里面是一具蜷着的尸骨，指节全磨平了。',
+    cond: () => S && S.day >= 4, regions: ['city'],
+    choices: [
+      { label: '搜他身下压着的东西', hint: '精神 -2 · 铁片 +1 · 钱 +10', risk: 'safe',
+        success: { text: '尸骨底下压着一截铁片和几张钱，是你砸墙时没敢先看的。现在，归你了。', fx: fx({ mind: -2 }, { metal: 1 }, {}, [], 10) } },
+      { label: '把墙重新垒上', hint: '精神 -1', risk: 'safe',
+        success: { text: '你用碎砖把那个洞堵上，抹平。墙里又安静了，可你知道它一直在那儿。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_mirror', title: '蒙尘的穿衣镜', tag: '相遇', weight: 1,
+    desc: '一面没碎的穿衣镜，蒙着灰。你抹开一块，镜子里站着个和你一样少东西的人。看久了，你分不清镜子里的是不是你。',
+    cond: () => S && S.day >= 3, regions: ['city'],
+    choices: [
+      { label: '砸了镜子，取镜框', hint: '精神 -1 · 铁片 +1 · 布料 +1', risk: 'safe',
+        success: { text: '镜子碎成一地，每一块里都有一个你。你拣了镜框上的铁片，没再多看。', fx: fx({ mind: -1 }, { metal: 1, cloth: 1 }, {}, []) } },
+      { label: '把镜子擦干净，看个清楚', hint: '精神 -2 · 隐蔽 +1', risk: 'safe',
+        success: { text: '你仔仔细细擦干净镜子，终于看清自己藏成了什么样。这个模样，也许比你以为的更好用。', fx: fx({ mind: -2, stealth: 1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_last_candy', title: '最后一块糖', tag: '相遇', weight: 1,
+    desc: '一个孩子攥着最后一块糖睡着了，手是凉的。他嘴还微微张着，像是舍不得吃，要留到好起来那天。那天没来。',
+    cond: () => S && S.day >= 5, regions: ['city', 'wilderness'],
+    choices: [
+      { label: '把糖和能用的都收走', hint: '精神 -2 · 食物 +1 · 钱 +6', risk: 'safe',
+        success: { text: '你一根根掰开他的手，指尖已经僵硬。那点干粮和几枚钱，都是他攒下的。', fx: fx({ mind: -2 }, { food: 1 }, {}, [], 6) } },
+      { label: '把糖塞回他手里', hint: '精神 -1', risk: 'safe',
+        success: { text: '你把糖重新塞回他蜷着的手心里，替他握好。这样，他攥着的还是那块糖。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+  {
+    id: 'g_tide_prayers', title: '潮边跪着的人', tag: '天灾', weight: 1,
+    desc: '礁石上一排人跪着，朝着海，一动不动。你以为他们在祈祷，走近才发现是被潮水一遍遍浇硬了的。他们的手势朝着同一个方向，像在指给你看什么。',
+    cond: () => S && S.day >= 5, regions: ['island', 'sea'],
+    choices: [
+      { label: '顺着他们指的方向去找', hint: '精神 -1 · 铁片 +1 · 钱 +15', risk: 'safe',
+        success: { text: '你顺着那一排僵硬的手指走去，在礁石缝里摸到铁片和钱。他们指给你看的，是这些东西。', fx: fx({ mind: -1 }, { metal: 1 }, {}, [], 15) } },
+      { label: '也跪下，替他们磕个头', hint: '精神 -2 · 孤岛声望 +3', risk: 'safe',
+        success: { text: '你在他们身后跪下，朝海磕了个头。潮声没停，可你心里有个一直绷着的地方，松了一下。', fx: fx({ mind: -2 }, {}, { island: 3 }, []) } }
+    ]
+  },
+  {
+    id: 'g_shop_photo', title: '招牌上的合影', tag: '相遇', weight: 1,
+    desc: '一家早已关张的小店，招牌上贴着泛黄的合影，一家人笑得眼睛都眯了。橱窗里有半罐没开封的糖，落满灰，没人来拿。',
+    cond: () => S && S.day >= 6, regions: ['city', 'wilderness'],
+    choices: [
+      { label: '砸开橱窗，拿走糖和能用的', hint: '精神 -1 · 食物 +2 · 钱 +5', risk: 'safe',
+        success: { text: '糖罐里的糖化了一半，还能吃。你顺手拿了抽屉里的零钱，把合影留在了原地。', fx: fx({ mind: -1 }, { food: 2 }, {}, [], 5) } },
+      { label: '看一眼就走', hint: '精神 -1', risk: 'safe',
+        success: { text: '你站在橱窗前看了一会儿那家人。他们还在笑，好像那场末日没发生在这个招牌上。', fx: fx({ mind: -1 }, {}, {}, []) } }
+    ]
+  },
+
 ];
 
 /* ---------------- 时段专属事件（晨/昼/昏/夜） ---------------- */
 const TIME_EVENTS = [
   /* —— 晨 —— */
   {
-    id: 'dew', title: '露水', tag: '探索', weight: 2, time: ['morning'],
+    id: 'dew', title: '露水', tag: '探索', weight: 2, time: ['morning'], regions: ['island', 'city', 'wilderness', 'mountain', 'jungle'],
     desc: '草叶上挂满了露水。你蹲下来，把一片叶子折成小兜，一滴一滴地接。天还没热，这是最干净的水。',
     choices: [
       { label: '多接一些', hint: '体力 -1 · 淡水 +1 · 精神 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
@@ -2725,7 +3111,7 @@ const TIME_EVENTS = [
     ]
   },
   {
-    id: 'morning_tracks', title: '没人踩的脚印', tag: '探索', weight: 2, time: ['morning'],
+    id: 'morning_tracks', title: '没人踩的脚印', tag: '探索', weight: 2, time: ['morning'], regions: ['island', 'jungle'],
     cond: () => S && S.day >= 1,
     desc: '潮水退去后的湿沙上，有一串脚印，比你的脚小心，走得笔直。它们从海里来，往林子里去了。',
     choices: [
@@ -2740,7 +3126,7 @@ const TIME_EVENTS = [
     ]
   },
   {
-    id: 'birds', title: '逆风的鸟', tag: '探索', weight: 2, time: ['morning'],
+    id: 'birds', title: '逆风的鸟', tag: '探索', weight: 2, time: ['morning'], regions: ['island', 'sea', 'city'],
     desc: '一群海鸟逆着风，朝同一个方向飞。它们飞得又低又急，像是在追什么，又像是在躲什么。',
     choices: [
       { label: '跟着鸟走', hint: '看体力 · 也许能到有水的地方', risk: 'cost', check: { stat: 'stamina', dc: 6 },
@@ -2813,7 +3199,7 @@ const TIME_EVENTS = [
     ]
   },
   {
-    id: 'carcass', title: '苍蝇', tag: '探索', weight: 2, time: ['noon'],
+    id: 'carcass', title: '苍蝇', tag: '探索', weight: 2, time: ['noon'], regions: ['island', 'city', 'wilderness', 'mountain', 'desert', 'jungle'],
     desc: '一头野兽死在沟里，肚子胀得很大，苍蝇嗡嗡地绕着。天热，肉早就变了味。可你确实饿了。',
     choices: [
       { label: '割点还能吃的', hint: '食物 +2 · 精神 -1 · 可能生病', risk: 'cost', check: { stat: 'stamina', dc: 6 },
@@ -4273,6 +4659,24 @@ const BRANCH_B_COOK = [
 
 EVENTS.push(...STORY_EVENTS, ...BRANCH_ROUTES, ...BRANCH_VARIANTS,
   ...BRANCH_B_MODEL, ...BRANCH_B_TEACHER, ...BRANCH_B_BOSS, ...BRANCH_B_THIEF, ...BRANCH_B_COOK);
+
+/* 分支 B 续段读起来有明确地点（城里的画廊、铺面、巷口，荒野的车队），
+   补上 regions，别让它们糊到海面上或洞里。已自带 regions 的（含被改成 storyOnly 的头事件）不动。 */
+(function fixBranchBRegions() {
+  const byPrefix = [
+    ['mdb_', ['city']],              // 城根下接骨的老先生
+    ['tcb_', ['wilderness', 'city']], // 出城车队 / 领队
+    ['bsb_', ['city']],              // 岸上的画廊
+    ['thb_', ['city']],              // 街上的铺面、银楼、锁匠
+    ['ckb_', ['city']]               // 巷子里的锅灶、路条
+  ];
+  for (const e of EVENTS) {
+    if (e.regions && e.regions.length) continue;
+    for (const [p, regs] of byPrefix) {
+      if (e.id.indexOf(p) === 0) { e.regions = regs.slice(); break; }
+    }
+  }
+})();
 
 /* ---------------- 城市 / 荒野 专属事件池 ---------------- */
 const REGION_EVENTS = [
@@ -6377,11 +6781,11 @@ function getMorning(day) {
 
 /* ---------------- 敌人 ---------------- */
 const ENEMIES = {
-  boar:    { name: '野猪', hp: 9, atk: 2, fleeDc: 6, desc: '它低着头，獠牙朝前，喉咙里发出低沉的响声。', win: '你把獠牙从泥里拔出来。今晚有肉了。', loot: fx({ stamina: -1 }, { food: 2 }, {}, []) },
-  snake:   { name: '毒蛇', hp: 5, atk: 1, fleeDc: 5, desc: '它盘起来，比你的手腕粗不了多少。越小的东西越麻烦。', win: '你踩住蛇头，把它的毒囊和身子都收了起来。', loot: fx({}, { herb: 2, food: 1 }, {}, []) },
-  patrol:  { name: '白泥战士', hp: 11, atk: 2, fleeDc: 7, desc: '他举着削尖的骨杖，脸上没有表情。', win: '他倒进白泥里。你捡走他的骨刀——部落会记住这一笔。', loot: fx({}, { bone_knife: 1 }, { island: -3 }, []) },
-  thug:    { name: '劫匪', hp: 9, atk: 2, fleeDc: 6, desc: '他握着一根铁管，手在抖，但眼睛不抖。', win: '你把他按在地上。他怀里的钱袋和干粮都归你了。', loot: fx({}, { food: 1 }, {}, [], 25) },
-  bat:     { name: '蝙蝠群', hp: 4, atk: 1, fleeDc: 4, desc: '它们贴着洞顶飞，发出很细的叫声。', win: '最后一只撞在你脚边。窝里有它们叼回来的碎布和草药。', loot: fx({}, { cloth: 1, herb: 1 }, {}, []) }
+  boar:    { name: '野猪', hp: 9, atk: 2, fleeDc: 6, desc: '它低着头，獠牙朝前，喉咙里发出低沉的响声。', win: '你把獠牙从泥里拔出来。今晚有肉了。', loot: fx({}, { jerky: 2 }, {}, []) },
+  snake:   { name: '毒蛇', hp: 5, atk: 1, fleeDc: 5, desc: '它盘起来，比你的手腕粗不了多少。越小的东西越麻烦。', win: '你踩住蛇头，把它的毒囊和身子都收了起来。', loot: fx({}, { herb: 3, food: 2 }, {}, []) },
+  patrol:  { name: '白泥战士', hp: 11, atk: 2, fleeDc: 7, desc: '他举着削尖的骨杖，脸上没有表情。', win: '他倒进白泥里。你捡走他的骨刀——部落会记住这一笔。', loot: fx({}, { bone_knife: 1, herb: 2 }, { island: -3 }, [], 15) },
+  thug:    { name: '劫匪', hp: 9, atk: 2, fleeDc: 6, desc: '他握着一根铁管，手在抖，但眼睛不抖。', win: '你把他按在地上。他怀里的钱袋和干粮都归你了。', loot: fx({}, { food: 2, medicine: 2 }, {}, [], 20) },
+  bat:     { name: '蝙蝠群', hp: 4, atk: 1, fleeDc: 4, desc: '它们贴着洞顶飞，发出很细的叫声。', win: '最后一只撞在你脚边。窝里有它们叼回来的碎布和草药。', loot: fx({}, { food: 1, herb: 3 }, {}, []) }
 };
 
 /* ---------------- 商店 ---------------- */
@@ -6773,9 +7177,9 @@ const STORY_LINES = {
       { region: 'cave',       label: '接骨人',       beats: ['bmd19', 'bmd20', 'bmd21'] }
     ],
     alts: [
-      { key: 'flatleg',   region: 'wilderness', day: 4, title: '平地上的腿', endingTitle: '平地上的腿', ending: 'flatleg',   events: ['s_model_alt_wild_1', 's_model_alt_wild_2'] },
-      { key: 'greenidol', region: 'jungle',     day: 4, title: '绿荫里的神', endingTitle: '绿荫里的神', ending: 'greenidol', events: ['s_model_alt_jungle_1', 's_model_alt_jungle_2'] },
-      { key: 'bonestatue',region: 'cave',       day: 4, title: '黑暗里的骨像', endingTitle: '黑暗里的骨像', ending: 'bonestatue', events: ['s_model_alt_cave_1', 's_model_alt_cave_2'] }
+      { key: 'flatleg',   region: 'wilderness', day: 4, title: '荒地的戏台', endingTitle: '荒地的戏台', ending: 'flatleg',   events: ['s_model_alt_wild_1', 's_model_alt_wild_2'] },
+      { key: 'greenidol', region: 'jungle',     day: 4, title: '不肯坐的神', endingTitle: '不肯坐的神', ending: 'greenidol', events: ['s_model_alt_jungle_1', 's_model_alt_jungle_2'] },
+      { key: 'bonestatue',region: 'cave',       day: 4, title: '借一点光', endingTitle: '借一点光', ending: 'bonestatue', events: ['s_model_alt_cave_1', 's_model_alt_cave_2'] }
     ]
   },
   teacher: {
@@ -6793,9 +7197,9 @@ const STORY_LINES = {
       { region: 'cave',       label: '洞壁上的名字',   beats: ['bte19', 'bte20', 'bte21'] }
     ],
     alts: [
-      { key: 'seaclass',   region: 'island', day: 4, title: '海边的教室', endingTitle: '海边的教室', ending: 'seaclass',   events: ['s_teacher_alt_island_1', 's_teacher_alt_island_2'] },
-      { key: 'shiplesson', region: 'sea',    day: 4, title: '船上的字',   endingTitle: '船上的字',   ending: 'shiplesson', events: ['s_teacher_alt_sea_1', 's_teacher_alt_sea_2'] },
-      { key: 'cavename',   region: 'cave',   day: 4, title: '洞壁上的名字', endingTitle: '洞壁上的名字', ending: 'cavename',   events: ['s_teacher_alt_cave_1', 's_teacher_alt_cave_2'] }
+      { key: 'seaclass',   region: 'island', day: 4, title: '礁石上的课', endingTitle: '礁石上的课', ending: 'seaclass',   events: ['s_teacher_alt_island_1', 's_teacher_alt_island_2'] },
+      { key: 'shiplesson', region: 'sea',    day: 4, title: '甲板上的课本', endingTitle: '甲板上的课本', ending: 'shiplesson', events: ['s_teacher_alt_sea_1', 's_teacher_alt_sea_2'] },
+      { key: 'cavename',   region: 'cave',   day: 4, title: '刻满名字的墙', endingTitle: '刻满名字的墙', ending: 'cavename',   events: ['s_teacher_alt_cave_1', 's_teacher_alt_cave_2'] }
     ]
   },
   boss: {
@@ -6813,9 +7217,9 @@ const STORY_LINES = {
       { region: 'cave',       label: '见不得光的账', beats: ['bbs19', 'bbs20', 'bbs21'] }
     ],
     alts: [
-      { key: 'bonecoin',      region: 'island', day: 4, title: '骨币',       endingTitle: '骨币',       ending: 'bonecoin',      events: ['s_boss_alt_island_1', 's_boss_alt_island_2'] },
-      { key: 'junglebuyer',   region: 'jungle', day: 4, title: '林中的买主', endingTitle: '林中的买主', ending: 'junglebuyer',   events: ['s_boss_alt_jungle_1', 's_boss_alt_jungle_2'] },
-      { key: 'shadowledger',  region: 'cave',   day: 4, title: '见不得光的账', endingTitle: '见不得光的账', ending: 'shadowledger', events: ['s_boss_alt_cave_1', 's_boss_alt_cave_2'] }
+      { key: 'bonecoin',      region: 'island', day: 4, title: '一根骨头的价', endingTitle: '一根骨头的价', ending: 'bonecoin',      events: ['s_boss_alt_island_1', 's_boss_alt_island_2'] },
+      { key: 'junglebuyer',   region: 'jungle', day: 4, title: '树冠下的集市', endingTitle: '树冠下的集市', ending: 'junglebuyer',   events: ['s_boss_alt_jungle_1', 's_boss_alt_jungle_2'] },
+      { key: 'shadowledger',  region: 'cave',   day: 4, title: '谁的名字上了账', endingTitle: '谁的名字上了账', ending: 'shadowledger', events: ['s_boss_alt_cave_1', 's_boss_alt_cave_2'] }
     ]
   },
   thief: {
@@ -6833,9 +7237,9 @@ const STORY_LINES = {
       { region: 'jungle',     label: '一只手',       beats: ['bth19', 'bth20', 'bth21'] }
     ],
     alts: [
-      { key: 'nightwatch', region: 'wilderness', day: 4, title: '替人守夜', endingTitle: '替人守夜', ending: 'nightwatch', events: ['s_thief_alt_wild_1', 's_thief_alt_wild_2'] },
-      { key: 'tombkeeper', region: 'jungle',     day: 4, title: '守陵人',   endingTitle: '守陵人',   ending: 'tombkeeper', events: ['s_thief_alt_jungle_1', 's_thief_alt_jungle_2'] },
-      { key: 'backtosea',  region: 'island',     day: 4, title: '还给海',   endingTitle: '还给海',   ending: 'backtosea',  events: ['s_thief_alt_island_1', 's_thief_alt_island_2'] }
+      { key: 'nightwatch', region: 'wilderness', day: 4, title: '商队的哨子', endingTitle: '商队的哨子', ending: 'nightwatch', events: ['s_thief_alt_wild_1', 's_thief_alt_wild_2'] },
+      { key: 'tombkeeper', region: 'jungle',     day: 4, title: '不能拿走的东西', endingTitle: '不能拿走的东西', ending: 'tombkeeper', events: ['s_thief_alt_jungle_1', 's_thief_alt_jungle_2'] },
+      { key: 'backtosea',  region: 'island',     day: 4, title: '浪里的圣物', endingTitle: '浪里的圣物', ending: 'backtosea',  events: ['s_thief_alt_island_1', 's_thief_alt_island_2'] }
     ]
   },
   cook: {
@@ -6853,9 +7257,9 @@ const STORY_LINES = {
       { region: 'cave',       label: '黑暗里的灶',     beats: ['bck19', 'bck20', 'bck21'] }
     ],
     alts: [
-      { key: 'desertpot',     region: 'desert', day: 4, title: '沙里的最后一锅', endingTitle: '沙里的最后一锅', ending: 'desertpot',     events: ['s_cook_alt_desert_1', 's_cook_alt_desert_2'] },
-      { key: 'greenporridge', region: 'jungle', day: 4, title: '绿叶下的粥',   endingTitle: '绿叶下的粥',   ending: 'greenporridge', events: ['s_cook_alt_jungle_1', 's_cook_alt_jungle_2'] },
-      { key: 'darkstove',     region: 'cave',   day: 4, title: '黑暗里的灶',   endingTitle: '黑暗里的灶',   ending: 'darkstove',     events: ['s_cook_alt_cave_1', 's_cook_alt_cave_2'] }
+      { key: 'desertpot',     region: 'desert', day: 4, title: '倒扣的锅', endingTitle: '倒扣的锅', ending: 'desertpot',     events: ['s_cook_alt_desert_1', 's_cook_alt_desert_2'] },
+      { key: 'greenporridge', region: 'jungle', day: 4, title: '叶子包饭', endingTitle: '叶子包饭', ending: 'greenporridge', events: ['s_cook_alt_jungle_1', 's_cook_alt_jungle_2'] },
+      { key: 'darkstove',     region: 'cave',   day: 4, title: '看不见的客人', endingTitle: '看不见的客人', ending: 'darkstove',     events: ['s_cook_alt_cave_1', 's_cook_alt_cave_2'] }
     ]
   }
 };
@@ -7458,29 +7862,29 @@ if (_bonesEv) {
 
 /* ---------------- 支线结局 ---------------- */
 Object.assign(ENDINGS.model, {
-  flatleg:    { title: '平地上的腿',   text: '你没有回岛。你在一座荒村的戏台上，教一群瘸腿的孩子走路。没有神，没有鼓，也没有人跪下。他们摔了再爬起来，脚下的地是平的。\n你想，能自己站着，就是神也换不来的事。' },
-  greenidol:  { title: '绿荫里的神',   text: '你砸了神龛，也留在了林子里。寨子的人不再跪你，开始学着自己做饭、自己给孩子取名。很多年后，藤蔓下那尊独腿石像长满了草。有人路过，只当它是一块像人的石头。' },
-  bonestatue: { title: '黑暗里的骨像', text: '你把火把留在石像前，摸黑走了出来。洞里的人说，神走了，光还在。你回到地面时，天刚亮。\n你终于分不清，那个只有一条腿的神，是你，还是石头。' }
+  flatleg:    { title: '荒地的戏台',   text: '你没有回岛。你在一座荒村的戏台上，教一群瘸腿的孩子走路。没有神，没有鼓，也没有人跪下。他们摔了再爬起来，脚下的地是平的。\n你想，能自己站着，就是神也换不来的事。' },
+  greenidol:  { title: '不肯坐的神',   text: '你砸了神龛，也留在了林子里。寨子的人不再跪你，开始学着自己做饭、自己给孩子取名。很多年后，藤蔓下那尊独腿石像长满了草。有人路过，只当它是一块像人的石头。' },
+  bonestatue: { title: '借一点光', text: '你把火把留在石像前，摸黑走了出来。洞里的人说，神走了，光还在。你回到地面时，天刚亮。\n你终于分不清，那个只有一条腿的神，是你，还是石头。' }
 });
 Object.assign(ENDINGS.teacher, {
-  seaclass:   { title: '海边的教室',   text: '你没有课本，也没有铃。涨潮是上课，退潮是下课。渔村的孩子在礁石上写满了字，被海一遍遍擦掉，又一遍遍写回来。\n你忽然觉得，这才是教书本来的样子。' },
-  shiplesson: { title: '船上的字',     text: '船最后还是没靠岸。你教三个孩子写「岸」，写到最后一个字时，他们学会了。他们再没问岸在哪。\n你在海上教会了他们一件事：有些字，是写给还没到的地方的。' },
-  cavename:   { title: '洞壁上的名字', text: '你把每个人的名字都念了一遍，念到天亮。洞外没有光，可名字在洞里，比光还亮。\n你没有黑板，没有学生名单，但你终于明白，点名不是为了数人，是为了不让谁被忘掉。' }
+  seaclass:   { title: '礁石上的课',   text: '你没有课本，也没有铃。涨潮是上课，退潮是下课。渔村的孩子在礁石上写满了字，被海一遍遍擦掉，又一遍遍写回来。\n你忽然觉得，这才是教书本来的样子。' },
+  shiplesson: { title: '甲板上的课本',     text: '船最后还是没靠岸。你教三个孩子写「岸」，写到最后一个字时，他们学会了。他们再没问岸在哪。\n你在海上教会了他们一件事：有些字，是写给还没到的地方的。' },
+  cavename:   { title: '刻满名字的墙', text: '你把每个人的名字都念了一遍，念到天亮。洞外没有光，可名字在洞里，比光还亮。\n你没有黑板，没有学生名单，但你终于明白，点名不是为了数人，是为了不让谁被忘掉。' }
 });
 Object.assign(ENDINGS.boss, {
-  bonecoin:     { title: '骨币',         text: '你没有刻新的价，你把旧的价抹平了。部落的人发现，有些东西原来不要钱：一口水，一条命，一个替你挡风的人。\n你身上最后一块骨币，被你扔进了海。海没给你找零。' },
-  junglebuyer:  { title: '林中的买主',   text: '你没卖那株草。夜里，林子亮了一整宿，像有人点了一盏没底的灯。买主空手走了，说你是第一个不跟他算账的老板，也是最后一个。\n你笑着看他走，第一次没在心里加价。' },
-  shadowledger: { title: '见不得光的账', text: '账烧完了。你站在灰里，谁欠你、你欠谁，都成了烟。你没有钱，也没有债。\n海上的风把灰吹起来，落在你肩上。你拍了拍，像拍掉一件穿了很多年的旧西装。' }
+  bonecoin:     { title: '一根骨头的价',         text: '你没有刻新的价，你把旧的价抹平了。部落的人发现，有些东西原来不要钱：一口水，一条命，一个替你挡风的人。\n你身上最后一块骨币，被你扔进了海。海没给你找零。' },
+  junglebuyer:  { title: '树冠下的集市',   text: '你没卖那株草。夜里，林子亮了一整宿，像有人点了一盏没底的灯。买主空手走了，说你是第一个不跟他算账的老板，也是最后一个。\n你笑着看他走，第一次没在心里加价。' },
+  shadowledger: { title: '谁的名字上了账', text: '账烧完了。你站在灰里，谁欠你、你欠谁，都成了烟。你没有钱，也没有债。\n海上的风把灰吹起来，落在你肩上。你拍了拍，像拍掉一件穿了很多年的旧西装。' }
 });
 Object.assign(ENDINGS.thief, {
-  nightwatch: { title: '替人守夜', text: '商队走的时候，在路口给你留了一匹马和一袋干粮。通缉令还在，可这路上没人抓你。\n你守过的每一个夜，都在天亮时还了你一点。你第一次觉得，被人欠着，也可以是一种安稳。' },
-  tombkeeper: { title: '守陵人',   text: '你空手从陵里出来，把钥匙还给了那个守陵的后人。他说，从今往后，这道门归你守。\n你没有金子，没有圣物，可你有一把全世界最沉的钥匙，和一个谁也不来偷的夜晚。' },
-  backtosea:  { title: '还给海',   text: '你把圣物放回退潮的石缝里，看着下一次潮水把它带走。海岛的人没有跪你，也没有报案。\n他们只是在你走的时候，往你怀里塞了两条鱼。你走了很远，还闻得到海味，手上干干净净。' }
+  nightwatch: { title: '商队的哨子', text: '商队走的时候，在路口给你留了一匹马和一袋干粮。通缉令还在，可这路上没人抓你。\n你守过的每一个夜，都在天亮时还了你一点。你第一次觉得，被人欠着，也可以是一种安稳。' },
+  tombkeeper: { title: '不能拿走的东西',   text: '你空手从陵里出来，把钥匙还给了那个守陵的后人。他说，从今往后，这道门归你守。\n你没有金子，没有圣物，可你有一把全世界最沉的钥匙，和一个谁也不来偷的夜晚。' },
+  backtosea:  { title: '浪里的圣物',   text: '你把圣物放回退潮的石缝里，看着下一次潮水把它带走。海岛的人没有跪你，也没有报案。\n他们只是在你走的时候，往你怀里塞了两条鱼。你走了很远，还闻得到海味，手上干干净净。' }
 });
 Object.assign(ENDINGS.cook, {
-  desertpot:     { title: '沙里的最后一锅', text: '你把最后一点水煮进粥里，端给那个发烧的人。他喝了一半，把碗推回来。你们一人一半，谁也没吃饱。\n天亮时他退了烧。你忽然觉得，这一锅比军营里的任何一顿都算数。' },
-  greenporridge: { title: '绿叶下的粥',     text: '你教会了林子里的人搭灶。他们用叶子包着粥，吃得满脸是汁。走的时候，他们往你锅里塞满了果子。\n你背着一锅没煮完的粥上路，觉得自己一辈子都在做同一件事：把生的做成熟的，把散的拢成堆。' },
-  darkstove:     { title: '黑暗里的灶',     text: '你每天多留一碗饭，摆了整整一个月。那碗饭第二天总是空的，碗底干干净净。\n后来你没有再盛。不是因为你怕，是因为你知道，有些客人，吃饱了就不会再来。锅还在黑暗里温着。' }
+  desertpot:     { title: '倒扣的锅', text: '你把最后一点水煮进粥里，端给那个发烧的人。他喝了一半，把碗推回来。你们一人一半，谁也没吃饱。\n天亮时他退了烧。你忽然觉得，这一锅比军营里的任何一顿都算数。' },
+  greenporridge: { title: '叶子包饭',     text: '你教会了林子里的人搭灶。他们用叶子包着粥，吃得满脸是汁。走的时候，他们往你锅里塞满了果子。\n你背着一锅没煮完的粥上路，觉得自己一辈子都在做同一件事：把生的做成熟的，把散的拢成堆。' },
+  darkstove:     { title: '看不见的客人',     text: '你每天多留一碗饭，摆了整整一个月。那碗饭第二天总是空的，碗底干干净净。\n后来你没有再盛。不是因为你怕，是因为你知道，有些客人，吃饱了就不会再来。锅还在黑暗里温着。' }
 });
 
 /* =================================================================
@@ -7573,10 +7977,17 @@ function storyBeatDue() {
   if (!b) return null;
   return storyBeatDone(b.event) ? null : b;
 }
-/* 开始今天的命线小剧情：先把玩家带到该章地图，再当场讲这一段 */
-function startStoryBeat() {
+/* 过去该走、却因为过了那天没走的那几段：不彻底作废，回到它所在的地图就能补 */
+function storyBeatsMissedHere() {
+  if (!S || S.ended) return [];
+  return storyBeats()
+    .filter(b => b.day < S.day && b.region === S.region && !storyBeatDone(b.event))
+    .sort((a, b) => a.day - b.day);
+}
+/* 开始命线小剧情：默认讲今天这段；也可指定一段（回地图补旧段）。先带到该章地图再当场讲 */
+function startStoryBeat(beatOpt) {
   if (!S || S.ended) return false;
-  const b = storyBeatDue();
+  const b = beatOpt || storyBeatDue();
   if (!b) return false;
   const ev = findEventById(b.event);
   if (!ev) { addLog('（命线段落缺失：' + b.event + '）'); addFlag('story_beat_' + b.event); S.storyBeat = storyDoneCount(); return false; }
@@ -7870,6 +8281,10 @@ function storySceneHint() {
   }
   const arc = storyAltArcs().find(a => a.region === S.region && !storyAltDone(a));
   if (arc) out += `这条岔路上还藏着一个结局：${arc.title}。`;
+  const missed = (typeof storyBeatsMissedHere === 'function') ? storyBeatsMissedHere() : [];
+  if (missed.length) {
+    out += `${out ? '\n\n' : ''}这片地上还欠着一段命线：第 ${missed[0].day} 段「${missed[0].chapter.label}」——点上面的「命线」就能补上。`;
+  }
   return out ? out + '\n\n' : '';
 }
 
@@ -10018,7 +10433,7 @@ function m_tideNight(day) {
   };
 }
 /* 一级营地：干货架 */
-RECIPES.push({ id: 'dryshelf', name: '干货架', camp: true, cost: { wood: 2, rope: 1 }, desc: '把粮食架离地面。存粮变质时，少坏一份。', fx: fx({}, {}, {}, ['dryshelf']) });
+RECIPES.push({ id: 'dryshelf', name: '干货架', cost: { wood: 2, rope: 1 }, desc: '异潮 ≥58 时存粮每夜会坏；做了它，每夜少坏 1 份粮食（吞没档也一样生效）。', fx: fx({}, {}, {}, ['dryshelf']) });
 Object.keys(CLASSES).forEach(c => {
   if (CLASSES[c].blueprints && !CLASSES[c].blueprints.includes('dryshelf')) CLASSES[c].blueprints.push('dryshelf');
 });
@@ -10221,17 +10636,17 @@ function m_syncStartD22Link() {
  * ------------------------------------------------------------------ */
 const M_MAIN_CLUES = {
   model: {
-    queen: '声望够、命线走完、没在关键时刻退让。',
-    priestess: '不交圣物，只求留在部落——孤岛声望 ≥ 40。',
+    queen: '命线走完、没在关键时刻退让。',
+    priestess: '不交圣物，只求留在部落。',
     survivor: '转身离开，或到头来没能真正走进部落。'
   },
   teacher: {
-    fire: '把课真正讲下去，声望与命线都到位。',
+    fire: '把课真正讲下去，命线走到头。',
     honest: '承认自己只是普通老师。',
     survivor: '让他们写下自己的名字——需要一本旧书。'
   },
   boss: {
-    lord: '钱、声望、还有你肯不肯松一次手。',
+    lord: '钱够，还有你肯不肯松一次手。',
     patron: '画下他们靠岸的样子——需要一罐颜料。',
     rich: '收起货单，数着钱离开。'
   },
@@ -10242,7 +10657,7 @@ const M_MAIN_CLUES = {
   },
   cook: {
     lastmeal: '分过饭、没独吞、命线走到头。',
-    leader: '带他们去河边找活路——荒野声望 ≥ 40。',
+    leader: '带他们去河边找活路。',
     alone: '给自己煮最后一碗；命线没走完也会落在这里。'
   }
 };
@@ -10758,6 +11173,12 @@ let busy = false;
 let combatAfter = null;
 let overlayTimer = null;
 let pendingCosts = [];
+// 「上一步」快照：在每次可能致命的一步之前存一份完整状态，死亡时可回退到这里，只把健康改成 4
+let stepSnapshot = null;
+let deathModalOpen = false;
+function snapshotStep() {
+  if (S && !S.ended && !S.combat) stepSnapshot = JSON.parse(JSON.stringify(S));
+}
 
 /* ---------------- 基础工具 ---------------- */
 function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
@@ -10916,7 +11337,11 @@ function crossReturnText(to) {
 /* 换地图是低频操作：第一次踏入的新区域值得停一页，回旧地只贴一条 */
 function showArrivalCeremony(to, first, text) {
   const rep = S.rep[to] || 0;
-  const body = `${text}\n\n${REGIONS[to].name}声望：${repTier(rep)}（${rep}）`;
+  const missed = (typeof storyBeatsMissedHere === 'function') ? storyBeatsMissedHere() : [];
+  const missLine = missed.length
+    ? `\n\n命线还欠着一段：第 ${missed[0].day} 段「${missed[0].chapter.label}」，就在这片地上——今天就补。`
+    : '';
+  const body = `${text}\n\n${REGIONS[to].name}声望：${repTier(rep)}（${rep}）${missLine}`;
   if (first) {
     showCeremony({
       tone: 'arrival', kicker: '初到 · 一方水土',
@@ -11040,8 +11465,36 @@ function syncToastTop() {
   const header = document.querySelector('.game-header');
   const rect = header ? header.getBoundingClientRect() : null;
   const visible = rect && rect.height > 0 && header.offsetParent !== null;
-  root.style.top = `${visible ? Math.round(rect.bottom + 8) : 64}px`;
+  let top = visible ? Math.round(rect.bottom + 8) : 64;
+  // 低健康危险提醒占着 toast 位置时，把 toast 顺移到它下面，避免两层叠在一起
+  const hw = document.getElementById('health-warning');
+  if (hw && !hw.classList.contains('hidden')) top += (hw.offsetHeight || 38) + 6;
+  root.style.top = `${top}px`;
   return root;
+}
+/* ---------------- 低健康危险提醒（常驻、红色微闪、可关闭） ---------------- */
+let healthWarnDismissed = false;
+function syncHealthWarning() {
+  const el = document.getElementById('health-warning');
+  if (!el) return;
+  const gs = document.getElementById('game-screen');
+  const inGame = !!(S && gs && !gs.classList.contains('hidden'));
+  const health = (S && S.stats) ? S.stats.health : 99;
+  // 健康回到 3 以上就重置「已关闭」，下次再掉下来会重新提醒
+  if (health > 3) healthWarnDismissed = false;
+  const low = inGame && !S.ended && health <= 3;
+  if (!low || healthWarnDismissed) { el.classList.add('hidden'); syncToastTop(); return; }
+  const header = document.querySelector('.game-header');
+  const rect = header ? header.getBoundingClientRect() : null;
+  el.style.top = `${(rect && rect.height > 0) ? Math.round(rect.bottom + 8) : 64}px`;
+  el.classList.remove('hidden');
+  syncToastTop();
+}
+function dismissHealthWarning() {
+  healthWarnDismissed = true;
+  const el = document.getElementById('health-warning');
+  if (el) el.classList.add('hidden');
+  syncToastTop();
 }
 /* ---------------- Toast 规范（见 UI交互规范.md） ----------------
    不打断：到时自动消失；点 toast 以外任意处立即收掉。
@@ -11165,6 +11618,9 @@ document.addEventListener('click', e => {
   if (e.target && e.target.closest && e.target.closest('.toast')) return;
   dismissToasts();
 }, true);
+// 窗口尺寸/滚动变化时，重新贴住顶栏下方的固定位置
+window.addEventListener('resize', () => { if (typeof syncHealthWarning === 'function') syncHealthWarning(); });
+window.addEventListener('scroll', () => { if (typeof syncHealthWarning === 'function') syncHealthWarning(); }, { passive: true });
 
 /* ---------------- 效果 / 消耗 ---------------- */
 /* 压异潮还是能压，但每天有总额度：好心与应对有用，却挡不住大势。 */
@@ -11508,6 +11964,7 @@ function startGame(clsId) {
   $('start-screen').classList.add('hidden');
   $('game-screen').classList.remove('hidden');
   closeModal();
+  snapshotStep();
   renderAll();
   autosave();
   // 第 1 天的职业介绍并进第一段命线的那页全屏（点击继续，慢慢读）
@@ -11572,6 +12029,7 @@ function continueGame() {
     $('start-screen').classList.add('hidden');
     $('game-screen').classList.remove('hidden');
     closeModal();
+    snapshotStep();
     renderAll();
     showRecap();
   } catch (e) {
@@ -11692,6 +12150,7 @@ function renderAll() {
   renderScene();
   updateBadges();
   syncSupplyEntry();
+  syncHealthWarning();
 }
 function renderPanels() {
   if (!S) return;
@@ -11701,12 +12160,22 @@ function renderPanels() {
   renderInv();
   renderLog();
   updateBadges();
+  syncHealthWarning();
 }
 
+/* 只把「一次性、做出后不再消耗」的持久产物算作已做：配方产出的是旗标（不是物品）。
+   这样任何新增的旗标型配方都会自动进「已完成」，不必再手动维护名单。 */
+function recipeIsBuilt(r) {
+  if (!r || !r.fx) return false;
+  const flags = Array.isArray(r.fx.flags) ? r.fx.flags : [];
+  if (!flags.length) return false;
+  if (r.fx.items && Object.keys(r.fx.items).length) return false;   // 会产出可反复制作/消耗的物品，不算一次性
+  return flags.every(f => hasFlag(f));
+}
 function craftableRecipes() {
   if (!S) return [];
   return RECIPES.filter(r => {
-    const doneFlag = ['cane', 'purifier', 'campfire', 'prosthetic', 'dryshelf'].includes(r.id) && hasFlag(r.id);
+    const doneFlag = recipeIsBuilt(r);
     if (doneFlag || !recipeKnown(r.id)) return false;
     return Object.entries(r.cost).every(([id, n]) => itemCount(id) >= n);
   });
@@ -12016,9 +12485,13 @@ function renderStats() {
     const exhaustChip = k === 'stamina' && v <= 0 && !S.ended
       ? `<span class="mind-chip exhaust-chip" onclick="event.stopPropagation();explainStat('stamina')" title="点开看看这是怎么回事">力竭</span>`
       : '';
+    const healthChip = k === 'health' && v < 4 && !S.ended
+      ? `<span class="critical-chip" onclick="event.stopPropagation();explainStat('health')" title="点开看看这是怎么回事">病危濒死</span>`
+      : '';
     let label;
     if (k === 'mind') label = `<span class="stat-name">${name}${mindChip}</span>`;
     else if (k === 'stamina') label = `<span class="stat-name">${name}${exhaustChip}</span>`;
+    else if (k === 'health') label = `<span class="stat-name">${name}${healthChip}</span>`;
     else label = `<span>${name}</span>`;
     html += `<div class="stat${warn ? ' warn' : ''}" data-stat="${k}" onclick="explainStat('${k}')" title="点击查看">
       <div class="stat-top">${label}<span class="stat-val">${v}</span></div>
@@ -12053,7 +12526,7 @@ function explainStat(key) {
     health: {
       name: '健康',
       meaning: '从 10 往下掉：战斗和事故会损伤它，归零就倒下（终局）。药品、包扎、找人处理、休息都能补回来。',
-      bad: v <= 3 ? '健康见底——战斗中再挨一下就危险，归零直接终局。先治伤再说。' : ''
+      bad: v <= 3 ? '生命垂危（病危濒死）——每走完一趟探索，精神再 -1；战斗中再挨一下就危险，归零直接终局。先治伤再说。' : ''
     },
     mind: {
       name: '精神',
@@ -12299,6 +12772,16 @@ function renderRegionScene() {
   $('scene-desc').textContent = `${head}${stressLine}${storyLineTxt}`.trimEnd();
   $('choice-list').innerHTML = '';
   const wrap = $('scene-actions');
+  // 之前跳过、还没走的旧段：只要回到它所在的地图，就当场给一个补回的入口
+  const missedHere = (typeof storyBeatsMissedHere === 'function') ? storyBeatsMissedHere() : [];
+  if (missedHere.length && !S.ended) {
+    const mb = missedHere[0];
+    const bg = document.createElement('button');
+    bg.className = 'btn primary';
+    bg.textContent = `补命线 · 第 ${mb.day} 段「${mb.chapter.label}」`;
+    bg.onclick = () => { if (typeof startStoryBeat === 'function') startStoryBeat(mb); };
+    wrap.append(bg);
+  }
   // 今天这段命线被跳过也没关系：当日随时可以从这里回去接着走
   const dueBeat = (typeof storyBeatDue === 'function') ? storyBeatDue() : null;
   if (dueBeat && !S.ended) {
@@ -12368,11 +12851,51 @@ function renderEventScene() {
   const todayBeat = !!(ev.beat && dueNow && dueNow.event === ev.id);
   // 当日命线不给“离开”出口：不要暗示玩家可以跳过它
   if (!todayBeat) {
+    // 离开这件事、再撞上别的：看一段视频即可重新随机，不耗行动点、不扣任何属性
+    const hint = document.createElement('div');
+    hint.className = 'reroll-hint';
+    hint.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg><span>重新随机事件</span>';
+    hint.onclick = rerollEventWatch;
+    wrap.appendChild(hint);
     const back = document.createElement('button'); back.className = 'btn ghost';
     back.textContent = '离开';
-    back.onclick = () => { S.scene = { type: 'region' }; renderAll(); };
+    back.onclick = rerollEventWatch;
     wrap.appendChild(back);
   }
+}
+
+/* 看视频后重新随机一次事件：不吃行动点、不扣属性、不留惩罚 */
+function rerollEventWatch() {
+  if (!S || S.ended) return;
+  openModal(modalHead('看一段视频', '重新随机事件', '看完这一段，你离开眼前这件事，再看会撞上什么。') +
+    `<div class="ad-box"><div class="ad-spinner"></div><div class="ad-note" id="ad-note">正在拉起视频…</div></div>
+     <div class="ad-actions"><button class="btn ghost" type="button" onclick="closeModal()">先不看</button></div>`);
+  playRewardAd('reroll_event', () => { closeModal(); rerollEvent(); },
+    () => { closeModal(); toast('视频没看完，事件没有重新随机。'); });
+}
+function rerollEvent() {
+  if (!S || S.ended) return;
+  const region = S.region;
+  const curId = (S.scene && S.scene.type === 'event') ? S.scene.id : null;
+  let pool = availableEvents(region).filter(e => e.id !== curId);
+  if (!pool.length) { S.scene = { type: 'region' }; renderAll(); autosave(); return; }
+  const recent = S.recentEvents || [];
+  const today = S.todayEvents || {};
+  let fresh = pool.filter(e => !recent.includes(e.id) && !today[e.id]);
+  if (!fresh.length) fresh = pool.filter(e => !recent.includes(e.id));
+  if (!fresh.length) fresh = pool;
+  const ev = fragRoll(fresh) || weightedPick(fresh);
+  S.scene = { type: 'event', id: ev.id };
+  S.fromTitle = S.place
+    ? `你就守在「${S.place.title}」附近`
+    : `你在${REGIONS[region].name}的地界上，还没走远`;
+  if (ev.cond && !ev.holdSeen) addFlag('seen_' + ev.id);
+  S.recentEvents = [ev.id, ...recent.filter(id => id !== ev.id)].slice(0, 5);
+  S.todayEvents = today;
+  S.todayEvents[ev.id] = true;
+  addLog(`重新上路，又遇上了：${ev.title}。`);
+  renderAll();
+  autosave();
 }
 
 // 只有真正能拿到信的选项才配特殊底色（如信的「收好」，拒收选项不换色）
@@ -12578,6 +13101,7 @@ function pickChoice(c, ctx) {
   const beatEv = ctx && ctx.type === 'event' ? findEventById(ctx.id) : null;
   const isBeat = !!(beatEv && beatEv.beat);
   if (S.ap <= 0 && !isBeat) { toast('行动点用完了，点击【结束今天】。'); return; }
+  snapshotStep();
   exploreFoodPaid = false;
 
   if (c.classAction) {
@@ -12704,8 +13228,8 @@ function resolveBranch(br, ctx, c, ok) {
     }
   }
 
-  // 重伤未愈（健康 < 5）：每完成一次探索，拖着的身子又磨掉一分心气
-  if (!S.ended && S.stats.health < 5) {
+  // 重伤未愈（健康 ≤3）：每完成一次探索，拖着的身子又磨掉一分心气
+  if (!S.ended && S.stats.health < 4) {
     const beforeM = S.stats.mind;
     S.stats.mind = clampMind(beforeM - 1);
     if (S.stats.mind < beforeM) {
@@ -12894,6 +13418,7 @@ function mapTravel(id) {
   if (!S || S.ended || S.combat) return;
   if (id === S.region) { toast('你已经在这片区域了。'); return; }
   if (S.ap <= 0) { toast('行动点不足，先结束今天。'); return; }
+  snapshotStep();
   const from = S.region;
   S.ap--;
   if (exhaustionTick()) return;
@@ -13485,11 +14010,12 @@ function supplyWatch(i) {
 }
 
 /* 激励视频占位：优先用真实适配器 window.__rewardAdAdapter.watch(adId, ok=>{)；没有就走约 3 秒模拟。 */
-function playRewardAd(adId, onDone) {
+function playRewardAd(adId, onDone, onFail) {
   const adapter = (typeof window !== 'undefined') ? window.__rewardAdAdapter : null;
   if (adapter && typeof adapter.watch === 'function') {
     adapter.watch(adId, ok => {
       if (ok) onDone();
+      else if (onFail) onFail();
       else { closeModal(); toast('视频没看完，补给没有送到。'); }
     });
     return;
@@ -13745,7 +14271,7 @@ function openCraft() {
   const knownList = RECIPES.filter(r => recipeKnown(r.id));
   const lockedList = RECIPES.filter(r => !recipeKnown(r.id));
   const cards = knownList.map(r => {
-    const doneFlag = r.camp || ['cane', 'purifier', 'prosthetic'].includes(r.id) ? hasFlag(r.id) : false;
+    const doneFlag = recipeIsBuilt(r);
     const parts = Object.entries(r.cost).map(([id, n]) => `${ITEMS[id] ? ITEMS[id].name : id}×${n}`).join('、');
     const ok = Object.entries(r.cost).every(([id, n]) => itemCount(id) >= n);
     const owned = itemCount(r.id);
@@ -13771,6 +14297,7 @@ function craft(id) {
   const r = RECIPES.find(x => x.id === id);
   if (!r) return;
   if (!recipeKnown(id)) { toast('还没有这张图纸。'); return; }
+  if (recipeIsBuilt(r)) { toast('这件东西已经做过了，不需要再造。'); return; }
   const lack = Object.entries(r.cost)
     .filter(([item, n]) => itemCount(item) < n)
     .map(([item, n]) => `${ITEMS[item] ? ITEMS[item].name : item}×${n - itemCount(item)}`);
@@ -14055,6 +14582,7 @@ function renderCombat() {
       <button class="choice risk-cost" onclick="combatFlee()"><span class="choice-label">逃跑</span></button>
     </div>`;
   $('modal-root').innerHTML = `<div class="modal-backdrop"><div class="modal wide">${body}</div></div>`;
+  syncHealthWarning();
 }
 
 function enemyTurn() {
@@ -14199,9 +14727,9 @@ function afterCombatWin() {
 function endDay() {
   if (!S || S.ended || S.combat || busy) return;
   if (hasFlag('trial_done')) return;
-  // 今天的命线按天固定：日落前不走，这一段就再也补不回来，先问一句
+  // 今天的命线当天不走会落下：以后回到它所在的地图还能补，先提醒一句
   const dueBeat = (typeof storyBeatDue === 'function') ? storyBeatDue() : null;
-  if (dueBeat && !window.confirm(`今天的命线（第 ${dueBeat.day} 段「${dueBeat.chapter.label}」）还没走完。\n结束今天，这一段就再也补不回来了。确定吗？`)) return;
+  if (dueBeat && !window.confirm(`今天的命线（第 ${dueBeat.day} 段「${dueBeat.chapter.label}」）还没走完。\n结束今天，这一段会先落下——以后回到${(REGIONS[dueBeat.region] || {}).name || '那片地'}，还能补上。确定吗？`)) return;
   // 行动点耗尽时不再插入幻境：幻境掉精神会推高压力、又触发更高档幻境，
   // 而此刻玩家已无行动可做，只能反复结束今天挨代价，容易一路滚到死。
   if (S.ap > 0 && checkStress()) return;
@@ -14219,6 +14747,7 @@ function nightModalHTML(night, resultHTML) {
 }
 function chooseNight(i) {
   if (!S || S.ended) return;
+  snapshotStep();
   const night = getNight(S.day);
   const c = night.choices[i];
   let paid = [];
@@ -14247,6 +14776,7 @@ function chooseNight(i) {
 }
 function finishNight() {
   if (!S || S.ended) return;
+  snapshotStep();
   closeModal();
   if (S.day >= TOTAL_DAYS) { m_showFinaleChecklist(beginFinale); return; }
   advanceDay();
@@ -14309,8 +14839,11 @@ function advanceDay() {
   }
   let nightMind = 0;
   if (!hasCamp) { nightMind -= 1; addLog('没有像样的营地，精神 -1。'); }
-  // 火能暖身子，暖不了那种冷：压力太重时，火堆也压不住精神
-  if (hasFlag('campfire') && (S.stress || 0) < 20 && S.stats.mind < 8) nightMind += 1;
+  // 火堆过夜：基础的安神（额外 +1 精神）；心不烦（压力 < 20）时再多暖一分
+  if (hasFlag('campfire')) {
+    nightMind += 1;
+    if ((S.stress || 0) < 20 && S.stats.mind < 8) nightMind += 1;
+  }
   if (tide >= 30) { nightMind -= 1; addLog('异潮上涨，夜里睡不踏实：精神 -1。'); }
   if (tide >= 58) { nightMind -= 1; addLog('异潮漫到近处，脑子里一直嗡嗡响，睡不沉：精神 -1。'); }
   if (tide >= 75) { nightMind -= 1; addLog('异潮吞到了脚边，压得你喘不过气：精神 -1。'); }
@@ -14333,7 +14866,11 @@ function advanceDay() {
   else if (hasFlag('camp') || hasFlag('shelter')) rest += 1;
   if (m_hasTrait('night_eye')) rest += 1;   // 特质·夜视：夜里看得清、睡得浅
   if (m_hasTrait('weak_knee')) rest -= 1;   // 特质·旧伤：阴天里腿疼
-  if (tide >= 58) rest = Math.max(1, rest - 1);   // 漫溢：夜里睡不安稳
+  if (tide >= 58) {
+    // 漫溢：夜里睡不安稳，少恢复 1 点体力；拄着拐杖撑一撑，能把这 1 点找回来
+    const tideRestLoss = hasFlag('cane') ? 0 : 1;
+    rest = Math.max(1, rest - tideRestLoss);
+  }
   rest = Math.max(0, rest);
   S.stats.stamina = clamp(S.stats.stamina + rest, 0, 10);
   addLog(`睡了一夜，体力 +${rest}。`);
@@ -14605,11 +15142,6 @@ function beginFinale() {
     return;
   }
   S.region = home;
-  if (S.cls === 'model' && (hasFlag('prosthetic') || hasFlag('got_plan'))) {
-    S.rep[home] = clamp((S.rep[home] || 0) + 8, 0, 100);
-    addLog('假肢让你在审判前站直了身体。孤岛声望 +8。');
-  }
-  if (hasFlag('prepared')) S.rep[home] = clamp((S.rep[home] || 0) + 3, 0, 100);
   S.scene = { type: 'finale' };
   renderAll();
   autosave();
@@ -14628,13 +15160,13 @@ function finaleDataBase() {
       tag: '终局 · 部落审判', title: '骨椅', sub: sub(),
       desc: '三尊只有一条腿的石像围着一堆火。祭司把用布包着的圣物举起来，等你走上前。\n你听见自己的拐杖戳在石头上，一下，一下。所有人都看着你的断腿。',
       choices: [
-        { label: '呈上三件圣物，坐上骨椅', hint: '权力 · 需圣物 ×3、孤岛声望 ≥60、走完命线、从没在关键处退让',
+        { label: '呈上三件圣物，坐上骨椅', hint: '权力 · 需圣物 ×3、走完命线、从没在关键处退让',
           risk: 'cost', ends: ['queen'],
-          req: { items: { relic: 3 }, rep: { island: 60 }, flags: mainFlags,
+          req: { items: { relic: 3 }, flags: mainFlags,
             flagsAny: ['took_crown', 'proven_god', 'name_on_drum', 'took_leg', 'seen_as_god', 'md_stayed', 'md_claimed_leg', 'taught_lambs', 'sat_throne', 'wore_mask'] },
           cost: { items: { relic: 3 } }, fx: fx({ mind: 1 }, {}, { island: 12 }, []), end: 'queen' },
-        { label: '不交圣物，只求留下', hint: '归属 · 需孤岛声望 ≥40', risk: 'cost', ends: ['priestess'],
-          req: { rep: { island: 40 } }, fx: fx({ mind: 1 }, {}, { island: 4 }, []), end: 'priestess' },
+        { label: '不交圣物，只求留下', hint: '归属 · 不交圣物，只求留在这群人中间', risk: 'cost', ends: ['priestess'],
+          req: {}, fx: fx({ mind: 1 }, {}, { island: 4 }, []), end: 'priestess' },
         { label: '转身离开', hint: '放弃女王的位置，一个人活下去', risk: 'safe', ends: ['survivor'],
           fx: fx({}, {}, {}, []), end: 'survivor' }
       ]
@@ -14645,9 +15177,9 @@ function finaleDataBase() {
       tag: '终局 · 最后一课', title: '最后一课', sub: sub(),
       desc: '废弃学校的教室里坐满了人，大人孩子都有，等你说点什么。黑板擦干净了，粉笔只剩最后一小截。\n外面再没有人管这座城市，可他们还想听你讲完。',
       choices: [
-        { label: '把最后一课讲完', hint: '传承 · 需真正结过课、城市声望 ≥45、走完命线',
+        { label: '把最后一课讲完', hint: '传承 · 需真正结过课、走完命线',
           risk: 'cost', ends: ['fire'],
-          req: { rep: { city: 45 }, flags: mainFlags,
+          req: { flags: mainFlags,
             flagsAny: ['last_lesson', 'tc_school_rebuilt', 'tc_last_words', 'rang_bell', 'wall_lesson', 'tcb_letters', 'tcb_map', 'tcb_wall_words', 'tcb_lastnames'] },
           fx: fx({ mind: 1 }, {}, { city: 6 }, []), end: 'fire' },
         { label: '承认自己只是普通老师', hint: '谦卑 · 一个普通人的结局', risk: 'safe', ends: ['honest'],
@@ -14662,9 +15194,9 @@ function finaleDataBase() {
       tag: '终局 · 最后一笔账', title: '最后一笔买卖', sub: sub(` · 钱 ${S.money}`),
       desc: '走私船停在浅滩，船主把一张写满数的货单摊在甲板上：这支船队还剩多少水、多少粮、多少条命，都标着价。\n“老板，”他终于抬了头，“海上的账，就差最后一笔。你打算怎么算？”',
       choices: [
-        { label: '用钱买下整支船队的粮', hint: '权力 · 需 150 钱、大海声望 ≥50、真帮过人、走完命线',
+        { label: '用钱买下整支船队的粮', hint: '权力 · 需 150 钱、真帮过人、走完命线',
           risk: 'cost', ends: ['lord'],
-          req: { money: 150, rep: { sea: 50 }, flags: mainFlags,
+          req: { money: 150, flags: mainFlags,
             flagsAny: ['bankrolled', 'gave_credit', 'taught_ledger', 'contract', 'bs_harbor_built', 'bs_gave_gallery', 'forgave_debt', 'passed_ledger', 'bsb_gift_painting', 'bsb_taught_kids', 'bsb_pupil', 'bsb_fire_ledger', 'bsb_rebuilt_ledger', 'bsb_dawn', 'bsb_returned_painting'] },
           cost: { money: 150 }, fx: fx({ mind: -1 }, {}, { sea: 10 }, []), end: 'lord' },
         { label: '画下他们靠岸的样子', hint: '温情 · 颜料 -1，用一幅画换一场停战',
@@ -14680,9 +15212,9 @@ function finaleDataBase() {
       tag: '终局 · 归还', title: '归还', sub: sub(),
       desc: '收圣物的人把你带进洞穴最深处。火把照亮石台上的一个空位，形状正好。\n“你是唯一一个偷了，还肯自己走回来的人。”他说，“现在，把它放回去。”你自己的手，也有点抖。',
       choices: [
-        { label: '把圣物放回去', hint: '赎 · 需圣物 ×1、洞穴声望 ≥30、干过干净事、没再偷过、走完命线',
+        { label: '把圣物放回去', hint: '赎 · 需圣物 ×1、干过干净事、没再偷过、走完命线',
           risk: 'cost', ends: ['righteous'],
-          req: { items: { relic: 1 }, rep: { cave: 30 }, flags: mainFlags,
+          req: { items: { relic: 1 }, flags: mainFlags,
             flagsAny: ['resisted', 'relic_conscience', 'guarded_altar', 'opened_shared', 'mercy', 'delivered_letter', 'th_gatekeeper', 'th_gave_bag', 'stood_watch', 'tallied_good', 'remembered_marks', 'thb_free_lock', 'thb_refused', 'thb_returned_wallet', 'thb_taught_kid', 'thb_let_go'],
             flagsNot: ['stole_again', 'th_copied_key', 'sold_relic', 'thb_heist', 'thb_pickpocket'] },
           cost: { items: { relic: 1 } }, fx: fx({ mind: 2 }, {}, { cave: 10 }, []), end: 'righteous' },
@@ -14697,14 +15229,14 @@ function finaleDataBase() {
     tag: '终局 · 最后一锅', title: '最后的灶', sub: sub(),
     desc: '最后三袋粮，营地里的几十口人。锅还在火上，水已经开了。\n所有人都看着你，等你决定先盛给谁。',
     choices: [
-      { label: '把粮分成每一份', hint: '牺牲 · 需食物 ×3、荒野声望 ≥40、真分过饭、没独吞、走完命线',
+      { label: '把粮分成每一份', hint: '牺牲 · 需食物 ×3、真分过饭、没独吞、走完命线',
         risk: 'cost', ends: ['lastmeal'],
-        req: { items: { food: 3 }, rep: { wilderness: 40 }, flags: mainFlags,
+        req: { items: { food: 3 }, flags: mainFlags,
           flagsAny: ['fed_people', 'fed_weak', 'fed_child', 'shared_cache', 'ck_open_kitchen', 'sheltered_people', 'led_search', 'ckb_gate_bowl', 'ckb_shared_pass', 'ckb_one_pot', 'ckb_last_bowl', 'ckb_gave_last'],
           flagsNot: ['ate_alone'] },
         cost: { items: { food: 3 } }, fx: fx({ mind: 2 }, {}, { wilderness: 12 }, []), end: 'lastmeal' },
-      { label: '带他们去河边找吃的', hint: '带领 · 需荒野声望 ≥40，不靠分粮，靠活路',
-        risk: 'safe', ends: ['leader'], req: { rep: { wilderness: 40 } },
+      { label: '带他们去河边找吃的', hint: '带领 · 不靠分粮，靠活路',
+        risk: 'safe', ends: ['leader'], req: {},
         fx: fx({ stamina: -1 }, {}, { wilderness: 6 }, []), end: 'leader' },
       { label: '给自己煮最后一碗', hint: '你已经太累了', risk: 'safe', ends: ['alone'],
         fx: fx({ mind: -1 }, {}, {}, []), end: 'alone' }
@@ -14989,8 +15521,64 @@ function openDeathArchive(cls) {
      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">合上</button></div>`, { wide: true });
 }
 
+/* ---------------- 倒下弹窗：返回首页 / 看视频回到上一步 ---------------- */
+function showDeathModal() {
+  if (!S) return;
+  deathModalOpen = true;
+  const cls = CLASSES[S.cls];
+  const cause = S.deathCause || '那一夜，你没能醒过来。';
+  const canRevive = !S.hard && !!stepSnapshot;
+  const actions = canRevive
+    ? `<button class="btn ghost" onclick="deathGoHome()">返回首页</button>
+       <button class="btn primary" onclick="deathReviveWatch()">看视频复活 · 回到上一步</button>`
+    : `<button class="btn ghost" onclick="deathGoHome()">返回首页</button>`;
+  const hint = canRevive
+    ? '<p class="recipe-hint">复活会把你送回倒下的上一步：所有数值回到那时，只有健康被放回 4。这一局之后想再来，仍可用存档。</p>'
+    : '<p class="recipe-hint">这一局到此为止。</p>';
+  openModal(modalHead('倒下', '你倒下了', `${cls.person} · ${cls.name} · 第 ${S.day} 天`) +
+    `<p class="death-cause">${htmlEsc(cause)}</p>${hint}
+     <div class="modal-actions">${actions}</div>`, { cls: 'modal-death', noClose: true });
+}
+function deathGoHome() {
+  deathModalOpen = false;
+  if (S) {
+    S.ended = true;
+    S.endingKey = 'dead';
+    try { recordEndingArchive(); } catch (e) { /* ignore */ }
+  }
+  try { localStorage.removeItem(SAVE_KEY); } catch (e) { /* ignore */ }
+  stepSnapshot = null;
+  backToTitle();
+}
+function deathReviveWatch() {
+  if (!S || !stepSnapshot) return;
+  openModal(modalHead('看一段视频', '回到上一步', '看完这一段，你会回到倒下之前。') +
+    `<div class="ad-box"><div class="ad-spinner"></div><div class="ad-note" id="ad-note">正在拉起视频…</div></div>
+     <div class="ad-actions"><button class="btn ghost" type="button" onclick="closeModal();showDeathModal();">先不看</button></div>`, { noClose: true });
+  playRewardAd('revive', () => deathRevive(), () => { closeModal(); showDeathModal(); });
+}
+function deathRevive() {
+  if (!stepSnapshot) return;
+  S = JSON.parse(JSON.stringify(stepSnapshot));
+  S.ended = false;
+  S.endingKey = null;
+  S.deathCause = null;
+  S.combat = null;
+  S.stats.health = 4;
+  deathModalOpen = false;
+  stepSnapshot = null;
+  busy = false;
+  pendingCosts = [];
+  exploreFoodPaid = false;
+  closeModal();
+  renderAll();
+  autosave();
+  toast('你在倒下前的那一步醒了过来。健康回到 4。');
+}
+
 function showEnding(key) {
   if (!S || S.endingKey) return;
+  if (key === 'dead' && !S.hard && stepSnapshot) { showDeathModal(); return; }
   S.ended = true;
   S.endingKey = key;
   S.combat = null;
