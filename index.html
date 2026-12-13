@@ -759,6 +759,15 @@ body.mind-episode[data-mind-fx="3"] .modal-d22-live .d22-mind{animation:mindPuls
 
 /* toast */
 #toast-root{position:fixed;left:50%;top:64px;transform:translateX(-50%);z-index:150;display:flex;flex-direction:column;gap:6px;pointer-events:none;width:min(420px,calc(100% - 32px))}
+/* 属性数值升降：从对应数值位置向上浮起，1.5 秒淡出 */
+.stat-float{position:fixed;z-index:160;font-family:var(--serif);font-size:15px;font-weight:700;letter-spacing:.04em;pointer-events:none;animation:statFloat 1.5s ease-out both;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.stat-float.up{color:var(--jade-2)}
+.stat-float.down{color:var(--blood-2)}
+@keyframes statFloat{
+  0%{opacity:0;transform:translate(-50%,-20%) scale(.85)}
+  14%{opacity:1;transform:translate(-50%,-55%) scale(1)}
+  100%{opacity:0;transform:translate(-50%,-210%) scale(1)}
+}
 .toast{
   align-self:center;background:rgba(18,24,31,.96);border:1px solid var(--line-strong);color:var(--parch);
   font-family:var(--sans);font-size:11px;letter-spacing:.04em;padding:8px 14px;border-radius:2px;
@@ -7565,8 +7574,9 @@ function startStoryBeat() {
   return true;
 }
 
-/* 命线开演前的一页题头：第 N 章 · 小段名，全屏仪式淡入淡出后自己收起，
-   让玩家一眼就知道今天有一段新的命线上演了。每段只报一次幕。 */
+/* 当天晨报 + 命线题头合成一页全屏：第 N 天 · 晨 · 第 M 段，
+   晨报正文从 window.__morningText 取（advanceDay / startGame 放进来）。
+   第 1 天要读职业介绍，改为点击继续；其余天停留一会儿自己淡出。每段只报一次幕。 */
 function storyAnnounceBeat(after) {
   if (!S || S.ended) return false;
   const b = storyBeatDue();
@@ -7577,15 +7587,17 @@ function storyAnnounceBeat(after) {
   addFlag('beat_news_' + b.event);
   const total = storyBeats().length;
   const ci = (typeof b.chapterIndex === 'number' ? b.chapterIndex : 0) + 1;
-  const text = (b.chapter.label && b.chapter.label !== ev.title) ? `「${b.chapter.label}」` : `第 ${b.day} 段 · 共 ${total} 段`;
+  const morning = window.__morningText;
+  window.__morningText = null;
+  const text = morning || ((b.chapter.label && b.chapter.label !== ev.title) ? `「${b.chapter.label}」` : `第 ${b.day} 段 · 共 ${total} 段`);
   if (typeof showCeremony !== 'function') { if (after) after(); return false; }
   showCeremony({
     tone: 'fate',
-    kicker: `命线 · 第 ${ci} 章 · 第 ${b.day} 段 / 共 ${total} 段`,
-    title: ev.title,
+    kicker: `第 ${S.day} 天 · 晨 · 命线 · 第 ${ci} 章`,
+    title: `第 ${b.day} 段 · ${ev.title}`,
     text,
-    auto: true,
-    hold: 3200,
+    auto: S.day > 1,
+    hold: 4600,
     cb: () => { if (after) after(); }
   });
   return true;
@@ -10945,10 +10957,36 @@ function deltaLineHTML(deltas) {
   if (!deltas || !deltas.length) return '';
   return `<div class="delta-line">${deltas.map(d => `<span class="delta ${d.cls}">${d.label}</span>`).join('')}</div>`;
 }
-/* 把一次结算的增减再飘一条 toast：涨了、跌了、拿了、花了，都让玩家当场看见 */
+/* 属性数值升降：从属性栏对应数值的位置向上浮起淡出，1.5 秒 */
+function floatStatDelta(key, amount) {
+  if (!amount) return;
+  const ov = $('day-overlay');
+  // 全屏仪式页盖住时先不飘：数字已经写在那页上，别在背后空放动画
+  if (ov && !ov.classList.contains('hidden')) return;
+  const val = document.querySelector(`#stats-bar .stat[data-stat="${key}"] .stat-val`) ||
+    document.querySelector(`#stats-bar .stat[data-stat="${key}"]`);
+  const r = val ? val.getBoundingClientRect() : null;
+  const span = document.createElement('span');
+  span.className = 'stat-float ' + (amount > 0 ? 'up' : 'down');
+  span.textContent = (amount > 0 ? '+' : '') + amount;
+  span.style.left = (r ? r.left + r.width / 2 : window.innerWidth / 2) + 'px';
+  span.style.top = (r ? r.top + r.height / 2 : 84) + 'px';
+  document.body.appendChild(span);
+  setTimeout(() => span.remove(), 1600);
+}
+/* 把一次结算的增减再飘一条 toast：属性数字走属性栏动画（同一属性加加减减只按净变化飘一次），
+   物资、声望、图纸这些仍用 toast */
 function toastDeltas(deltas, title) {
   if (!deltas || !deltas.length) return;
-  const body = deltas.map(d => `<span class="td-${d.cls}">${d.label}</span>`).join(' · ');
+  const statNet = {};
+  const rest = [];
+  deltas.forEach(d => {
+    if (d && d.stat) statNet[d.stat] = (statNet[d.stat] || 0) + (d.amt || 0);
+    else rest.push(d);
+  });
+  Object.keys(statNet).forEach(k => { if (statNet[k]) floatStatDelta(k, statNet[k]); });
+  if (!rest.length) return;
+  const body = rest.map(d => `<span class="td-${d.cls}">${d.label}</span>`).join(' · ');
   toastHTML(`<b>${title || '变化'}</b><br>${body}`, 2800);
 }
 
@@ -11013,7 +11051,7 @@ function applyFx(f) {
     if (!diff) continue;
     if (k === 'mind' && diff < 0) S.stress = clamp((S.stress || 0) + Math.abs(diff) * 10, 0, 100);
     const good = diff > 0;
-    deltas.push({ cls: good ? 'up' : 'down', label: `${STAT_NAMES[k]} ${diff > 0 ? '+' : ''}${diff}` });
+    deltas.push({ cls: good ? 'up' : 'down', label: `${STAT_NAMES[k]} ${diff > 0 ? '+' : ''}${diff}`, stat: k, amt: diff });
   }
   if (S.stats.mind <= 0) S.mindBroken = true;
 
@@ -11065,8 +11103,10 @@ function applyFx(f) {
   if (f.money) {
     let m = f.money;
     if (m > 0 && S.cls === 'boss') m = Math.round(m * 1.2);   // 钞能力：进项多两成
+    const mBefore = S.money;
     S.money = Math.max(0, S.money + m);
-    deltas.push({ cls: m > 0 ? 'gold' : 'down', label: `钱 ${m > 0 ? '+' : ''}${m}` });
+    const mDiff = S.money - mBefore;
+    if (mDiff) deltas.push({ cls: mDiff > 0 ? 'gold' : 'down', label: `钱 ${mDiff > 0 ? '+' : ''}${mDiff}`, stat: 'money', amt: mDiff });
   }
 
   if (f.tide) {
@@ -11102,7 +11142,7 @@ function payCost(cost) {
       const before = S.stats[k];
       S.stats[k] = clamp(S.stats[k] - cost.stats[k], 0, 10);
       const diff = S.stats[k] - before;
-      if (diff) out.push({ cls: 'down', label: `${STAT_NAMES[k]} ${diff}` });
+      if (diff) out.push({ cls: 'down', label: `${STAT_NAMES[k]} ${diff}`, stat: k, amt: diff });
     }
   }
   if (cost.items) {
@@ -11112,8 +11152,10 @@ function payCost(cost) {
     }
   }
   if (cost.money) {
+    const mBefore = S.money;
     S.money = Math.max(0, S.money - cost.money);
-    out.push({ cls: 'down', label: `钱 -${cost.money}` });
+    const mDiff = S.money - mBefore;
+    if (mDiff) out.push({ cls: 'down', label: `钱 ${mDiff}`, stat: 'money', amt: mDiff });
   }
   return out;
 }
@@ -11139,7 +11181,7 @@ function chargeExploreFood() {
   const deltas = [];
   if (took > 0) {
     addLog(`这一趟走下来，肚子又空了些：饱食 -${took}。`);
-    deltas.push({ cls: 'down', label: `探索耗力 · 饱食 -${took}` });
+    deltas.push({ cls: 'down', label: `探索耗力 · 饱食 -${took}`, stat: 'food', amt: -took });
   }
   // 空腹赶路：饱食见底后，每两次探索再多耗 1 点体力
   if (S.stats.food <= 0) {
@@ -11150,7 +11192,7 @@ function chargeExploreFood() {
       S.stats.stamina = clamp(sb - 1, 0, 10);
       if (sb > S.stats.stamina) {
         addLog('肚子里一粒米都没有，腿开始发软：体力 -1。');
-        deltas.push({ cls: 'down', label: '饿着赶路 · 体力 -1' });
+        deltas.push({ cls: 'down', label: '饿着赶路 · 体力 -1', stat: 'stamina', amt: -1 });
       }
     }
   } else {
@@ -11297,7 +11339,15 @@ function startGame(clsId) {
   closeModal();
   renderAll();
   autosave();
-  showDayOverlay('第 1 天 · 晨', cls.intro + `\n\n天赋 · ${cls.passive}` + (subject ? `\n\n（教师·${subject.name}：${subject.note}）` : ''), () => m_afterIntro());
+  // 第 1 天的职业介绍并进第一段命线的那页全屏（点击继续，慢慢读）
+  const introText = cls.intro + `\n\n天赋 · ${cls.passive}` + (subject ? `\n\n（教师·${subject.name}：${subject.note}）` : '');
+  const due = typeof storyBeatDue === 'function' ? storyBeatDue() : null;
+  if (due && !hasFlag('beat_news_' + due.event)) {
+    window.__morningText = introText;
+    m_afterIntro();
+  } else {
+    showDayOverlay('第 1 天 · 晨', introText, () => m_afterIntro());
+  }
 }
 
 function continueGame() {
@@ -12470,7 +12520,7 @@ function resolveBranch(br, ctx, c, ok) {
     const beforeH = S.stats.health;
     S.stats.health = clamp(beforeH - 1, 0, 10);
     if (S.stats.health < beforeH) {
-      deltas.push({ cls: 'down', label: '精神异常 · 健康 -1' });
+      deltas.push({ cls: 'down', label: '精神异常 · 健康 -1', stat: 'health', amt: -1 });
       addLog('心里那根弦一松，身上的旧伤又裂开了：健康 -1。');
       if (S.stats.health <= 0 && !S.ended) {
         S.ended = true;
@@ -12485,7 +12535,7 @@ function resolveBranch(br, ctx, c, ok) {
     const beforeM = S.stats.mind;
     S.stats.mind = clampMind(beforeM - 1);
     if (S.stats.mind < beforeM) {
-      deltas.push({ cls: 'down', label: '重伤未愈 · 精神 -1' });
+      deltas.push({ cls: 'down', label: '重伤未愈 · 精神 -1', stat: 'mind', amt: -1 });
       addLog('伤还拖着，走完这一趟，心里又沉了一分：精神 -1。');
     }
   }
@@ -14068,18 +14118,23 @@ function advanceDay() {
   const nightDeltas = [];
   Object.keys(STAT_NAMES).forEach(k => {
     const d = (S.stats[k] || 0) - (beforeStats[k] || 0);
-    if (d) nightDeltas.push({ cls: d > 0 ? 'up' : 'down', label: `${STAT_NAMES[k]} ${d > 0 ? '+' : ''}${d}` });
+    if (d) nightDeltas.push({ cls: d > 0 ? 'up' : 'down', label: `${STAT_NAMES[k]} ${d > 0 ? '+' : ''}${d}`, stat: k, amt: d });
   });
   if (S.money !== beforeMoney) {
     const d = S.money - beforeMoney;
-    nightDeltas.push({ cls: d > 0 ? 'gold' : 'down', label: `钱 ${d > 0 ? '+' : ''}${d}` });
+    nightDeltas.push({ cls: d > 0 ? 'gold' : 'down', label: `钱 ${d > 0 ? '+' : ''}${d}`, stat: 'money', amt: d });
   }
   const nightLine = nightDeltas.length ? `\n\n昨夜结算：${nightDeltas.map(d => d.label).join(' · ')}` : '';
   const tt = tideTier(S.tide);
   const tideLine = `异潮 ${S.tide} · ${tt.label}`;
-  // 晨报不再占全屏：贴在顶部自己收起，全屏留给当天的命线题头
-  const morningBody = `${getMorning(S.day)}\n\n${tideLine}${nightLine}`.replace(/\n/g, '<br>');
-  toastHTML(`<b>第 ${S.day} 天 · 晨</b><br>${morningBody}`, 6000);
+  // 晨报并进当天的命线题头：一页全屏同时交代晨报与小段；没有命线要报时才退回贴栏提示
+  const morningText = `${getMorning(S.day)}\n\n${tideLine}${nightLine}`;
+  const due = typeof storyBeatDue === 'function' ? storyBeatDue() : null;
+  if (due && !hasFlag('beat_news_' + due.event)) {
+    window.__morningText = morningText;
+  } else {
+    toastHTML(`<b>第 ${S.day} 天 · 晨</b><br>${morningText.replace(/\n/g, '<br>')}`, 6000);
+  }
   flushRitual(() => m_afterMorning());
   toastDeltas(nightDeltas, '昨夜结算');
 }
