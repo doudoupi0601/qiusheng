@@ -11054,26 +11054,28 @@ function tideDrop(n) {
 function applyFx(f) {
   const deltas = [];
   if (!S || !f) return deltas;
+  const mindBefore = S.stats.mind;
 
   for (const k in (f.stats || {})) {
     let d = f.stats[k] || 0;
     if (!d) continue;
-    // 职业差异
-    if (k === 'mind' && d > 0 && S.cls === 'model') d += 1;              // 楚楚可怜：被善待时回得更快
-    if (k === 'mind' && Math.abs(d) >= 2 && S.cls === 'boss') d += d < 0 ? -1 : 2; // 大起大落：大悲更狠，大喜更猛
-    if (k === 'mind' && d > 0 && m_hasTrait('believer')) d += 1;         // 特质·信徒：心里有光，回得更快
-    if (k === 'stealth' && d > 0 && S.cls === 'thief') d += 1;           // 潜行本能：隐蔽长得更快
-    // 精神值整体校准：正向回涨约 +30%（整数化）；负向更常跌到 -2、-3
+    const baseD = d;   // 事件给的原始值，用来判断“大起大落”这类门槛
+    // 精神值整体校准：只作用在基础值上（正向回涨约 +30%，整数化）；负向更常跌到 -2、-3
     if (k === 'mind') {
       if (d > 0) {
         const grow = d * 0.3;
         d += Math.floor(grow) + (Math.random() < grow % 1 ? 1 : 0);
-        // 潮气压心：漫溢之后，从人或事里找回的那点精神会被潮气吃掉
-        d = Math.max(0, d - tideMindPress());
       } else if (d > -3 && Math.random() < 0.5) {
         d -= 1;
       }
     }
+    // 职业差异与特质：加成叠加在校准后的基础之上，不再被 +30% 放大
+    if (k === 'mind' && d > 0 && S.cls === 'model') d += 1;              // 楚楚可怜：被善待时回得更快
+    if (k === 'mind' && Math.abs(baseD) >= 2 && S.cls === 'boss') d += baseD < 0 ? -1 : 2; // 大起大落：大悲更狠，大喜更猛
+    if (k === 'mind' && d > 0 && m_hasTrait('believer')) d += 1;         // 特质·信徒：心里有光，回得更快
+    if (k === 'stealth' && d > 0 && S.cls === 'thief') d += 1;           // 潜行本能：隐蔽长得更快
+    // 潮气压心：漫溢之后，从人或事里找回的那点精神会被潮气吃掉
+    if (k === 'mind' && d > 0) d = Math.max(0, d - tideMindPress());
     const before = S.stats[k];
     S.stats[k] = k === 'mind' ? clampMind(before + d) : clamp(before + d, 0, 10);
     const diff = S.stats[k] - before;
@@ -11082,7 +11084,8 @@ function applyFx(f) {
     const good = diff > 0;
     deltas.push({ cls: good ? 'up' : 'down', label: `${STAT_NAMES[k]} ${diff > 0 ? '+' : ''}${diff}`, stat: k, amt: diff });
   }
-  if (S.stats.mind <= 0) S.mindBroken = true;
+  // 只有真正从“还行”掉进“崩了”，才算崩过；天生就低的人不自动背这个标记
+  if (mindBefore > 0 && S.stats.mind <= 0) S.mindBroken = true;
 
   const items = Object.assign({}, f.items || {});
   if (S.cls === 'teacher' && items.book) { items.book += 1; addLog('教师·阅读：额外获得 1 本旧书。'); }
@@ -11328,7 +11331,7 @@ function makeState(clsId, subject) {
     scene: { type: 'region' },
     place: START_PLACES[clsId] || null,
     stress: cls.startStress || 0,
-    mindBroken: cls.stats.mind <= 0,
+    mindBroken: false,
     tide: 6,
     tideDrop: 0,
     visionDay: 0,
@@ -12561,6 +12564,7 @@ function resolveBranch(br, ctx, c, ok) {
     const beforeM = S.stats.mind;
     S.stats.mind = clampMind(beforeM - 1);
     if (S.stats.mind < beforeM) {
+      if (beforeM > 0 && S.stats.mind <= 0) S.mindBroken = true;
       deltas.push({ cls: 'down', label: '重伤未愈 · 精神 -1', stat: 'mind', amt: -1 });
       addLog('伤还拖着，走完这一趟，心里又沉了一分：精神 -1。');
     }
@@ -14066,7 +14070,8 @@ function advanceDay() {
     S.stats.mind = clampMind(S.stats.mind + 1);
     addLog('三色伞替你挡了一部分夜。精神 +1。');
   }
-  if (S.stats.mind <= 0) S.mindBroken = true;
+  // 只有当天从“还行”掉进“崩了”才记这一笔
+  if (beforeStats.mind > 0 && S.stats.mind <= 0) S.mindBroken = true;
   // 精神压力：每天都在往身上积，越没依靠、精神越差积得越快
   let stressGain = 6 + Math.floor(S.day / 2) + Math.floor(tide / 25);
   if (!hasCamp) stressGain += 2;
