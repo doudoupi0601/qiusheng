@@ -318,6 +318,7 @@ button{font-family:inherit;color:inherit}
 .quest-list li .qmark{width:13px;height:13px;border:1px solid rgba(201,162,39,.45);flex:0 0 auto;margin-top:2px;display:grid;place-items:center;font-size:9px;color:var(--gold)}
 .quest-list li.done{color:var(--parch-faint);text-decoration:line-through}
 .quest-list li.done .qmark{background:var(--gold);color:#16120a;border-color:var(--gold)}
+.q-tip{display:block;font-family:var(--sans);font-size:10px;line-height:1.5;color:var(--parch-faint);margin-top:2px;text-decoration:none}
 
 .center{min-width:0}
 .scene-card{
@@ -616,6 +617,9 @@ button{font-family:inherit;color:inherit}
 .recipe-cost{font-family:var(--sans);font-size:10px;color:var(--gold-dim);margin-top:6px}
 .recipe-cost.ok{color:var(--jade-2)}
 .recipe-cost.no{color:var(--blood-2)}
+.recipe-cost .cost-seg.ok{color:var(--jade-2)}
+.recipe-cost .cost-seg.no{color:var(--blood-2);font-weight:600}
+.recipe-cost .cost-sep{color:var(--gold-dim)}
 .recipe.done{opacity:.55}
 .recipe-alias{font-family:var(--sans);font-size:9px;letter-spacing:.1em;color:var(--gold);border:1px solid rgba(201,162,39,.35);border-radius:2px;padding:1px 5px;margin-left:7px;vertical-align:2px}
 .recipe-owned{font-family:var(--sans);font-size:9.5px;letter-spacing:.04em;border:1px solid;border-radius:2px;padding:1px 6px;margin-left:8px;vertical-align:2px;white-space:nowrap}
@@ -1842,7 +1846,7 @@ const DAY2_QUESTS = {
   model:    { title: '接触部落', items: [['met_tribe', '接触部落'], ['relic', '获得 1 件圣物'], ['tool', '制作一件工具']] },
   teacher:  { title: '让这里的人听你说话', items: [['taught', '给孩子上一课'], ['books', '手里有 2 本旧书'], ['tool', '制作一件工具']] },
   boss:     { title: '在这片海上站住脚', items: [['crew', '收下肯跟你的人'], ['money', '手里有 100 钱'], ['tool', '制作一件工具']] },
-  thief:    { title: '在洞里摸清门道', items: [['relic', '摸到 1 件圣物'], ['lockbox', '打开一只锁物'], ['tool', '制作一件工具']] },
+  thief:    { title: '在洞里摸清门道', items: [['relic', '摸到 1 件圣物'], ['lockbox', '打开洞里那只锁箱'], ['tool', '制作一件工具']] },
   cook:     { title: '把人拢到身边', items: [['survivors', '结识幸存者'], ['relief', '找到救灾粮'], ['tool', '制作一件工具']] }
 };
 const DAY3_QUESTS = {
@@ -14135,7 +14139,8 @@ function showRecap() {
     const doneN = q.items.filter(([id]) => qDoneToday(id)).length;
     const rows = q.items.map(([id, label]) => {
       const done = qDoneToday(id);
-      return `<li class="${done ? 'done' : ''}">${done ? '✓ ' : '· '}${label}</li>`;
+      const tip = done ? '' : questTip(id);
+      return `<li class="${done ? 'done' : ''}">${done ? '✓ ' : '· '}${questLabel(id, label)}${tip ? `<span class="q-tip">${tip}</span>` : ''}</li>`;
     }).join('');
     questBlock = `<div class="recap-quest"><div class="recap-quest-head">今日主线 · <b>${q.title}</b>　<span class="recap-count">${doneN}/${q.items.length}</span></div><ul class="recap-list">${rows}</ul></div>`;
   }
@@ -14759,6 +14764,53 @@ function classPrep() {
   return false;
 }
 
+const PREP_TIPS = {
+  model: '做出假肢，或从祭司那里拿到假肢图纸',
+  teacher: '教过课、找到旧书，或背包里有 2 本旧书',
+  boss: '手里有 100 钱、收下班底，或替街区补过缺口',
+  thief: '拿过圣物、忍住没拿、想把圣物还回去，或洞穴声望 ≥ 40',
+  cook: '找到救灾粮、结识幸存者、给人分过饭，或荒野声望 ≥ 40'
+};
+function questTip(id) {
+  const here = (REGIONS[S.region] || {}).name || '本地';
+  const t = {
+    water: '在水点取水、过滤，或背包里留 1 份淡水',
+    wound: '用能回健康的药（绷带 / 药品 / 草药 / 金疮药），或去诊所、祭司处处理',
+    camp: '在制作面板做「火堆」（木料 2 + 火种 1）',
+    met_tribe: '去孤岛的村落、圣坛，和戴面具的部落人接触',
+    relic: '在孤岛、洞穴的节点或事件里拿到 1 件圣物',
+    tool: '在制作面板做出任意一件东西（绷带、拐杖都算）',
+    taught: '在城市遇到孩子时，选「讲课 / 教字」',
+    books: '去城市学校、沉船船长室或商人处收旧书',
+    crew: '在「经营」里雇到「三两人的班底」，或事件里收下帮手',
+    money: '攒到 100 钱：卖货、门面进账、事件奖励',
+    relief: '去荒野的废弃营地，在帐篷后找印着「救灾专用」的米',
+    survivors: '在荒野的营地或事件里结识幸存者',
+    lockbox: '把箱子分给大家、拿走或藏起来，都算',
+    friend: '遇见别的职业的人，或收下班底 / 幸存者、获祭司信任、给人分过饭',
+    relic2: '背包里留 2 件圣物',
+    money200: '攒到 200 钱',
+    home40: `把${here}声望攒到 40：帮工、接委托、给当地人办事`,
+    home60: `把${here}声望攒到 60：帮工、接委托、给当地人办事`,
+    stock: '背包里所有东西的件数加起来 ≥ 8',
+    stock10: '背包里所有东西的件数加起来 ≥ 10',
+    prep: PREP_TIPS[S.cls] || '',
+    trial: '走到第 21 天，在终局做出选择',
+    dayhelp: '做一件让本地声望上涨的事：帮工、接委托、给当地人办事'
+  };
+  return t[id] || '';
+}
+function questLabel(id, label) {
+  if (id === 'home40' || id === 'home60') {
+    const here = (REGIONS[S.region] || {}).name || '本地';
+    return `${here}声望 ≥ ${id === 'home40' ? 40 : 60}`;
+  }
+  return label;
+}
+function questItemHTML(id, label, done) {
+  const tip = done ? '' : questTip(id);
+  return `<li class="${done ? 'done' : ''}"><span class="qmark">${done ? '✓' : ''}</span><span>${questLabel(id, label)}${tip ? `<span class="q-tip">${tip}</span>` : ''}</span></li>`;
+}
 function renderQuests() {
   if (!S.qday) beginDayQuests();
   const q = S.qday;
@@ -14775,10 +14827,7 @@ function renderQuests() {
       ? '<span class="qr-tag">已完成</span>已到手：图纸 + 材料 ×2'
       : '<span class="qr-tag">完成奖励</span>必得一张图纸 + 材料 ×2';
   }
-  $('quest-list').innerHTML = q.items.map(([id, label]) => {
-    const done = qDoneToday(id);
-    return `<li class="${done ? 'done' : ''}"><span class="qmark">${done ? '✓' : ''}</span><span>${label}</span></li>`;
-  }).join('') + storyQuestHTML();
+  $('quest-list').innerHTML = q.items.map(([id, label]) => questItemHTML(id, label, qDoneToday(id))).join('') + storyQuestHTML();
 }
 
 function renderInv() {
@@ -16341,7 +16390,13 @@ function openCraft() {
   if (!S || S.ended) return;
   const knownList = RECIPES.filter(r => recipeKnown(r.id));
   const lockedList = RECIPES.filter(r => !recipeKnown(r.id));
-  const costText = cost => Object.entries(cost).map(([id, n]) => `${ITEMS[id] ? ITEMS[id].name : id}×${n}`).join('、');
+  const costText = cost => Object.entries(cost).map(([id, n]) => {
+    const have = itemCount(id);
+    const name = ITEMS[id] ? ITEMS[id].name : id;
+    return have >= n
+      ? `<span class="cost-seg ok">${name}×${n}</span>`
+      : `<span class="cost-seg no">${name}×${n}（有 ${have}）</span>`;
+  }).join('<span class="cost-sep">、</span>');
   const canAfford = cost => Object.entries(cost).every(([id, n]) => itemCount(id) >= n);
   const cards = knownList.map(r => {
     const doneFlag = recipeIsBuilt(r);
@@ -16355,7 +16410,7 @@ function openCraft() {
         const cost = UPG_COST[lv + 1];
         const ok = canAfford(cost);
         upLines += `<div class="recipe-up next"><b>下一级 Lv ${lv + 1}</b>：${upg[lv + 1].txt}</div>`;
-        costLine = `<div class="recipe-cost ${ok ? 'ok' : 'no'}">升级：${costText(cost)}</div>`;
+        costLine = `<div class="recipe-cost">升级：${costText(cost)}</div>`;
         btn = `<button class="btn${ok ? '' : ' dim'}" onclick="upgradeCraft('${r.id}')">升级</button>`;
       } else {
         btn = '<button class="btn" disabled>已满级</button>';
@@ -16365,7 +16420,7 @@ function openCraft() {
       const owned = itemCount(r.id);
       ownedLabel = owned > 0 ? `已有 ×${owned}` : (doneFlag ? '已有' : '还没有');
       ownedCls = owned > 0 || doneFlag ? 'yes' : 'no';
-      costLine = `<div class="recipe-cost ${ok ? 'ok' : 'no'}">${costText(r.cost)}</div>`;
+      costLine = `<div class="recipe-cost">${costText(r.cost)}</div>`;
       if (upg) upLines = `<div class="recipe-up"><b>Lv 1</b>：${upg[1].txt}</div>`;
       btn = doneFlag
         ? '<button class="btn" disabled>已完成</button>'
@@ -16626,7 +16681,7 @@ function openJournal(tab) {
   if (tab === 'world') { m_openWorldArchive(); return; }
   const q = S.qday || dayQuests(S.day, S.cls);
   const qItems = q && q.items ? q.items : [];
-  const questHTML = qItems.length ? qItems.map(([id, label]) => `<li class="${qDoneToday(id) ? 'done' : ''}"><span class="qmark">${qDoneToday(id) ? '✓' : ''}</span><span>${label}</span></li>`).join('') : '<li>走到最后。</li>';
+  const questHTML = qItems.length ? qItems.map(([id, label]) => questItemHTML(id, label, qDoneToday(id))).join('') : '<li>走到最后。</li>';
   const flags = S.flags.filter(f => FLAG_LABELS[f]).map(f => {
     const lv = UPG[f] ? structLv(f) : 0;
     return FLAG_LABELS[f] + (lv > 1 ? ` · Lv${lv}` : '');
