@@ -10785,6 +10785,24 @@ function crossArrivalText(from, to) {
 function crossReturnText(to) {
   return `你回到了${REGIONS[to].name}。\n\n${REGIONS[to].desc}\n\n你认得这里的风，这里的人也开始认得你——你在这里做过的事，一件都没被忘掉。`;
 }
+/* 换地图是低频操作：第一次踏入的新区域值得停一页，回旧地只贴一条 */
+function showArrivalCeremony(to, first, text) {
+  const rep = S.rep[to] || 0;
+  const body = `${text}\n\n${REGIONS[to].name}声望：${repTier(rep)}（${rep}）`;
+  if (first) {
+    showCeremony({
+      tone: 'arrival', kicker: '初到 · 一方水土',
+      title: REGIONS[to].name, text: body,
+      cb: () => flushRitual()
+    });
+  } else {
+    showCeremonyToast({
+      kicker: '折返 · 旧地',
+      title: REGIONS[to].name, text: body,
+      cb: () => flushRitual()
+    });
+  }
+}
 function crossTravel(to) {
   const from = S.region;
   const oldId = `cross_${from}_${to}`;
@@ -10798,7 +10816,6 @@ function crossTravel(to) {
   S.fromTitle = null;
   pendingCosts = [];
   busy = false;
-  const rep = S.rep[to] || 0;
   const text = first ? crossArrivalText(from, to) : crossReturnText(to);
   if (first) addHistory('抵达', REGIONS[to].name, text, 'milestone');
   addLog(`前往${REGIONS[to].name}。`);
@@ -10808,12 +10825,7 @@ function crossTravel(to) {
   renderAll();
   syncDailyQuest(true);
   autosave();
-  showCeremonyToast({
-    kicker: first ? '初到 · 一方水土' : '折返 · 旧地',
-    title: REGIONS[to].name,
-    text: `${text}\n\n${REGIONS[to].name}声望：${repTier(rep)}（${rep}）`,
-    cb: () => flushRitual()
-  });
+  showArrivalCeremony(to, first, text);
 }
 
 /* 主线分岔选“离开”时，故事把你带到另一个区域落脚 */
@@ -12760,17 +12772,11 @@ function mapTravel(id) {
   }
   S.scene = { type: 'region' };
   S.place = null;
-  const rep = S.rep[id] || 0;
   const text = first ? crossArrivalText(from, id) : crossReturnText(id);
   checkNodeUnlocks();
   renderAll();
   autosave();
-  showCeremonyToast({
-    kicker: first ? '初到 · 一方水土' : '折返 · 旧地',
-    title: REGIONS[id].name,
-    text: `${text}\n\n${REGIONS[id].name}声望：${repTier(rep)}（${rep}）`,
-    cb: () => flushRitual()
-  });
+  showArrivalCeremony(id, first, text);
 }
 
 /* ---------------- 老板 · 经营 ---------------- */
