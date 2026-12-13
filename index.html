@@ -205,7 +205,7 @@ button{font-family:inherit;color:inherit}
 .hard-badge{
   font-family:var(--sans);font-size:9px;letter-spacing:.16em;color:#f6e9e5;
   background:var(--blood);border:1px solid var(--blood-2);padding:3px 7px;border-radius:2px;
-  box-shadow:0 0 14px rgba(155,59,55,.42);flex:0 0 auto;
+  box-shadow:0 0 14px rgba(155,59,55,.42);flex:0 0 auto;cursor:pointer;
 }
 /* 顶栏特质：选到的「特殊」常驻在「第 N 天」后面，点开看说明 */
 .top-traits{display:flex;align-items:center;gap:6px;min-width:0;flex:0 1 auto}
@@ -1553,7 +1553,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
         <div class="top-traits" id="top-traits" hidden></div>
       </div>
       <div class="topbar-right">
-        <div class="hard-badge" id="hard-badge" hidden>苦行</div>
+        <div class="hard-badge" id="hard-badge" hidden onclick="showHardRules()" title="点开查看苦行规则">苦行</div>
         <div class="ap-block">
           <div class="ap-label">行动</div>
           <div class="ap-pips" id="ap-pips"></div>
@@ -12533,7 +12533,7 @@ function m_openRules(first) {
     <h3>因果与特质</h3>
     <p>你帮过、坑过的人，过些天会回来找你。第 5 / 10 / 15 天的早晨，可以在篝火边选一个特质，它从此跟着你。</p>
     <h3>苦行与结局</h3>
-    <p>想更狠一点，可在开头选【苦行模式】：死亡即删档，只有夜里保存，结局仍进档案。苦行里会多出几样只在苦行出现的道具、几场更深的幻境，后日谈也会多出一段只属于苦行的旧事。每个职业有 3 个真实世界结局、1 个幻境结局；另有一扇小门，要集齐五封信才会开。【世界档案】里的字，也只在你走到过的地方浮出来。</p>
+    <p>想更狠一点，可在开头选【苦行模式】：死亡即删档，只有夜里保存，看视频补给减半，结局仍进档案。苦行里会多出几样只在苦行出现的道具、几场更深的幻境，后日谈也会多出一段只属于苦行的旧事。开局后点顶栏红色的「苦行」标，随时能再看一遍这些规则。每个职业有 3 个真实世界结局、1 个幻境结局；另有一扇小门，要集齐五封信才会开。【世界档案】里的字，也只在你走到过的地方浮出来。</p>
     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">${first ? '开始这 21 天' : '知道了'}</button></div>`;
   openModal(modalHead(first ? '怎么玩' : '玩法手册', first ? '21 日 · 先活下去' : '规则', '点开随时看') + body, { wide: true });
 }
@@ -12818,7 +12818,7 @@ function m_bindExtras() {
     if (hardBtn) hardBtn.classList.toggle('active', m_hardMode);
     const note = $('mode-hint');
     if (note) note.textContent = m_hardMode
-      ? '苦行：死亡即删档，只有夜里保存。另有一路只在苦行里出现的道具、幻境与后日谈。'
+      ? '苦行：死亡即删档，只有夜里保存，看视频补给减半。另有一路只在苦行里出现的道具、幻境与后日谈。'
       : '标准：随时存档，死亡可读档重来。';
   };
   if (stdBtn) stdBtn.onclick = () => { m_hardMode = false; sync(); };
@@ -16115,6 +16115,23 @@ const SUPPLY_POINTS = [
   { id: 'calm', stat: 'mind',   amt: 2, name: '火边安神', icon: '静', flavor: '你讨了一壶温酒，坐在火边慢慢啜。那些在脑子里打转的东西，暂时安静下去。' }
 ];
 const SUPPLY_LABEL = { food: '饱食', health: '健康', mind: '精神' };
+/* 苦行模式：看视频补给减半（热面 6→3、包扎 2→1、安神 2→1） */
+function supplyAmt(p) {
+  return (S && S.hard) ? Math.max(1, Math.round(p.amt / 2)) : p.amt;
+}
+
+function showHardRules() {
+  openModal(modalHead('苦行', '只走一次的路', '这一局没有回头路') +
+    `<p>苦行不是数值调高，而是把「重来」这件事拿走了。它和标准的区别只有这几条：</p>
+     <div class="tide-rule-list">
+       <div class="tide-rule-row"><span class="tide-rule-tier">存档</span><span class="tide-rule-desc">白天不存档，只有每天夜里进入新一天时记下一次；白天倒下或关掉页面，只能回到当天清晨。</span></div>
+       <div class="tide-rule-row"><span class="tide-rule-tier">死亡</span><span class="tide-rule-desc">没有复活。倒下即本局结束、删档，只记进「意外终局」簿。</span></div>
+       <div class="tide-rule-row"><span class="tide-rule-tier">补给</span><span class="tide-rule-desc">看视频补给减半：热面 饱食 +3、包扎 健康 +1、安神 精神 +1。</span></div>
+       <div class="tide-rule-row"><span class="tide-rule-tier">道具</span><span class="tide-rule-desc">开局多一串素珠（精神 +2、体力 -1）；走到第 10 天，潮线上会有人留 2 块盐饼（饱食 +2、精神 +1）。</span></div>
+       <div class="tide-rule-row"><span class="tide-rule-tier">幻境</span><span class="tide-rule-desc">多出两场只在苦行出现的幻境；结局页与世界档案的后日谈各有一段苦行专属文字。</span></div>
+     </div>
+     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
+}
 
 function supplyBlockedReason() {
   const gs = document.getElementById('game-screen');
@@ -16132,13 +16149,14 @@ function supplyWatch(i) {
   const why = supplyBlockedReason();
   if (why) { toast(why + '，这会儿用不了补给。'); return; }
   if (S.stats[p.stat] >= statMax(p.stat)) { toast(`${SUPPLY_LABEL[p.stat]}已经满了，这一份先留着。`); return; }
-  openModal(modalHead('看一段视频', p.name, '看完这一段，补给就送到你手上。') +
+  const amt = supplyAmt(p);
+  openModal(modalHead('看一段视频', p.name, `看完这一段，补给就送到你手上。${S.hard ? '（苦行：补给减半）' : ''}`) +
     `<div class="ad-box"><div class="ad-spinner"></div><div class="ad-note" id="ad-note">正在拉起视频…</div></div>
      <div class="ad-actions"><button class="btn ghost" type="button" onclick="closeModal()">先不用了</button></div>`);
   playRewardAd('supply_' + p.id, () => {
     closeModal();
-    const deltas = applyFx(fx({ [p.stat]: p.amt }, {}, {}, []));
-    addLog(`补给站：${p.name}，${SUPPLY_LABEL[p.stat]} +${p.amt}。`);
+    const deltas = applyFx(fx({ [p.stat]: amt }, {}, {}, []));
+    addLog(`补给站：${p.name}，${SUPPLY_LABEL[p.stat]} +${amt}。`);
     toastDeltas(deltas, `补给 · ${p.name}`);
     renderPanels();
     autosave();
@@ -16180,7 +16198,7 @@ function syncSupplyEntry() {
     btn.disabled = maxed;
     btn.classList.toggle('is-maxed', maxed);
     const eff = btn.querySelector('.sd-effect');
-    if (eff) eff.textContent = maxed ? '已满' : `${SUPPLY_LABEL[p.stat]}+${p.amt}`;
+    if (eff) eff.textContent = maxed ? '已满' : `${SUPPLY_LABEL[p.stat]}+${supplyAmt(p)}`;
   });
 }
 
