@@ -806,14 +806,17 @@ body.mind-episode[data-mind-fx="3"] .modal-d22-live .d22-mind{animation:mindPuls
 }
 @keyframes hwBlink{0%,100%{opacity:.55}50%{opacity:1}}
 
-/* 事件「离开」上方的重新随机提示：矢量视频图标 + 文案，点开看视频后才重掷 */
-.reroll-hint{
-  display:inline-flex;align-items:center;gap:6px;margin:12px 0 6px;
-  font-size:11px;letter-spacing:.08em;color:var(--parch-dim);
-  cursor:pointer;user-select:none;transition:color .18s;
+/* 事件场景右对齐的「重新随机事件」：图标+文案合成一个带色框体按钮 */
+.scene-actions .btn.reroll-btn{
+  margin-left:auto;display:inline-flex;align-items:center;gap:6px;
+  padding:8px 14px;font-size:11px;letter-spacing:.08em;
+  color:var(--gold-2);border-color:rgba(201,162,39,.45);
+  background:rgba(201,162,39,.08);
 }
-.reroll-hint:hover{color:var(--gold-2)}
-.reroll-hint svg{opacity:.85;flex:0 0 auto}
+.scene-actions .btn.reroll-btn:hover{
+  color:#fff;border-color:var(--gold);background:rgba(201,162,39,.16);
+}
+.scene-actions .btn.reroll-btn svg{opacity:.9;flex:0 0 auto}
 
 /* 倒下弹窗 */
 .modal-death .death-cause{font-size:14px;line-height:1.9;color:var(--parch);margin:6px 0 2px}
@@ -1468,27 +1471,34 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
 .te-row.up{color:var(--jade-2)}
 .te-row.down{color:var(--blood-2)}
 
-/* ---------- 补给站（看激励视频换补给） ---------- */
-.quick-btn.supply{color:var(--gold-2);border-color:rgba(201,162,39,.5)}
-.quick-btn.supply:hover{color:#fff;border-color:var(--gold)}
-.supply-list{display:flex;flex-direction:column;gap:10px}
-.supply-card{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);border-radius:3px;padding:12px 14px}
-.supply-card.is-maxed{opacity:.55}
-.supply-ico{flex:0 0 auto;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(201,162,39,.4);border-radius:50%;color:var(--gold-2);font-family:var(--display);font-size:16px}
-.supply-body{flex:1;min-width:0}
-.supply-name{font-family:var(--display);font-size:16px;letter-spacing:.05em;color:var(--parch)}
-.supply-flavor{font-size:11.5px;line-height:1.6;color:var(--parch-faint);margin:3px 0 5px}
-.supply-tag{font-family:var(--sans);font-size:10.5px;letter-spacing:.06em;color:var(--gold-2)}
-.supply-go{flex:0 0 auto;padding:9px 14px;font-size:12px}
+/* ---------- 场边补给（看激励视频换补给）：贴右屏幕边缘、垂直居中 ---------- */
+.supply-dock{position:fixed;right:0;top:50%;transform:translateY(-50%);z-index:60;display:flex;flex-direction:column;gap:7px}
+.supply-dock.hidden{display:none}
+.supply-dock-btn{
+  display:flex;flex-direction:column;align-items:center;gap:2px;width:58px;padding:8px 4px 9px;
+  border:1px solid var(--line-strong);border-right:0;border-radius:4px 0 0 4px;
+  background:linear-gradient(90deg,rgba(16,21,28,.95),rgba(16,21,28,.78));
+  color:var(--parch-dim);font-family:var(--sans);cursor:pointer;backdrop-filter:blur(3px);
+  transition:background .2s,border-color .2s,color .2s,transform .15s;
+}
+.supply-dock-btn:hover{transform:translateX(-3px);border-color:var(--gold);color:var(--gold-2);background:rgba(24,31,41,.97)}
+.supply-dock-btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.supply-dock-btn .sd-ico{width:24px;height:24px;display:grid;place-items:center;border:1px solid currentColor;border-radius:50%;font-family:var(--display);font-size:13px;line-height:1}
+.supply-dock-btn .sd-name{font-size:10.5px;letter-spacing:.06em;color:var(--parch);line-height:1.1}
+.supply-dock-btn .sd-effect{font-size:9px;letter-spacing:.02em;color:var(--gold-2);line-height:1.1}
+.supply-dock-btn.is-maxed .sd-effect{color:var(--parch-faint)}
+.supply-dock-btn[data-supply="0"] .sd-ico{color:var(--amber)}
+.supply-dock-btn[data-supply="1"] .sd-ico{color:var(--blood-2)}
+.supply-dock-btn[data-supply="2"] .sd-ico{color:#8fa4d6}
+@media (max-width:720px){
+  .supply-dock-btn{width:52px;padding:7px 3px 8px}
+  .supply-dock-btn .sd-ico{width:22px;height:22px;font-size:12px}
+}
 .ad-box{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 0 18px}
 .ad-spinner{width:34px;height:34px;border:2px solid rgba(201,162,39,.25);border-top-color:var(--gold);border-radius:50%;animation:adSpin .9s linear infinite}
 @keyframes adSpin{to{transform:rotate(360deg)}}
 .ad-note{font-family:var(--sans);font-size:11.5px;letter-spacing:.05em;color:var(--parch-dim)}
 .ad-actions{display:flex;justify-content:center;margin-top:6px}
-@media (max-width:720px){
-  .supply-card{flex-wrap:wrap}
-  .supply-go{width:100%}
-}
 
 </style>
 </head>
@@ -1580,7 +1590,6 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
           <button class="quick-btn" id="btn-explore">探索</button>
           <button class="quick-btn" id="btn-inventory">背包</button>
           <button class="quick-btn" id="btn-craft">制作</button>
-          <button class="quick-btn supply" id="btn-supply">补给</button>
           <button class="quick-btn brick" id="btn-business" hidden>经营</button>
           <button class="quick-btn" id="btn-rep">声望</button>
           <button class="quick-btn" id="btn-journal">日志</button>
@@ -1608,13 +1617,24 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
       <button data-nav="map">地图</button>
       <button data-nav="inventory">背包</button>
       <button data-nav="craft">制作</button>
-      <button data-nav="supply">补给</button>
       <button data-nav="rep">声望</button>
       <button data-nav="journal">日志</button>
       <button data-nav="history">历程</button>
       <button data-nav="endday" class="endday">结束今天</button>
       <button data-nav="save">保存进度</button>
     </nav>
+
+    <div class="supply-dock" id="supply-dock" aria-label="路边补给">
+      <button class="supply-dock-btn" type="button" data-supply="0" onclick="supplyWatch(0)" title="看视频 · 一碗热面">
+        <span class="sd-ico">食</span><span class="sd-name">热面</span><span class="sd-effect">饱食+3</span>
+      </button>
+      <button class="supply-dock-btn" type="button" data-supply="1" onclick="supplyWatch(1)" title="看视频 · 寻医包扎">
+        <span class="sd-ico">药</span><span class="sd-name">包扎</span><span class="sd-effect">健康+2</span>
+      </button>
+      <button class="supply-dock-btn" type="button" data-supply="2" onclick="supplyWatch(2)" title="看视频 · 火边安神">
+        <span class="sd-ico">静</span><span class="sd-name">安神</span><span class="sd-effect">精神+2</span>
+      </button>
+    </div>
   </section>
 
   <div id="modal-root"></div>
@@ -12851,16 +12871,12 @@ function renderEventScene() {
   const todayBeat = !!(ev.beat && dueNow && dueNow.event === ev.id);
   // 当日命线不给“离开”出口：不要暗示玩家可以跳过它
   if (!todayBeat) {
-    // 离开这件事、再撞上别的：看一段视频即可重新随机，不耗行动点、不扣任何属性
-    const hint = document.createElement('div');
-    hint.className = 'reroll-hint';
-    hint.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg><span>重新随机事件</span>';
-    hint.onclick = rerollEventWatch;
-    wrap.appendChild(hint);
-    const back = document.createElement('button'); back.className = 'btn ghost';
-    back.textContent = '离开';
-    back.onclick = rerollEventWatch;
-    wrap.appendChild(back);
+    // 换一件事：看一段视频即可重新随机，不耗行动点、不扣任何属性
+    const reroll = document.createElement('button');
+    reroll.className = 'btn reroll-btn';
+    reroll.innerHTML = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg><span>重新随机事件</span>';
+    reroll.onclick = rerollEventWatch;
+    wrap.appendChild(reroll);
   }
 }
 
@@ -13972,29 +13988,11 @@ function supplyBlockedReason() {
   return '';
 }
 
-function openSupply() {
-  const why = supplyBlockedReason();
-  if (why) { toast(why + '，这会儿用不了补给。'); return; }
-  const cards = SUPPLY_POINTS.map((p, i) => {
-    const cur = S.stats[p.stat];
-    const maxed = cur >= 10;
-    return `<div class="supply-card${maxed ? ' is-maxed' : ''}">
-      <div class="supply-ico">${p.icon}</div>
-      <div class="supply-body">
-        <div class="supply-name">${p.name}</div>
-        <div class="supply-flavor">${p.flavor}</div>
-        <div class="supply-tag">${maxed ? `${SUPPLY_LABEL[p.stat]}已经满了` : `${SUPPLY_LABEL[p.stat]} +${p.amt} · 现在 ${cur}/10`}</div>
-      </div>
-      <button class="btn supply-go" ${maxed ? 'disabled' : ''} onclick="supplyWatch(${i})">${maxed ? '已满' : '看视频补给'}</button>
-    </div>`;
-  }).join('');
-  openModal(modalHead('补给站', '路边补给', '不急。看一小段视频，就能换一份补给——只补给身子，不替你走路，也不影响行动。') +
-    `<div class="supply-list">${cards}</div>`, { wide: true, cls: 'supply-modal' });
-}
-
 function supplyWatch(i) {
   const p = SUPPLY_POINTS[i];
   if (!p || !S || S.ended) return;
+  const why = supplyBlockedReason();
+  if (why) { toast(why + '，这会儿用不了补给。'); return; }
   if (S.stats[p.stat] >= 10) { toast(`${SUPPLY_LABEL[p.stat]}已经满了，这一份先留着。`); return; }
   openModal(modalHead('看一段视频', p.name, '看完这一段，补给就送到你手上。') +
     `<div class="ad-box"><div class="ad-spinner"></div><div class="ad-note" id="ad-note">正在拉起视频…</div></div>
@@ -14032,13 +14030,20 @@ function playRewardAd(adId, onDone, onFail) {
   }, 1000);
 }
 
-/* 补给入口随场景显隐：命线/终局/战斗/仪式页期间不出现 */
+/* 场边补给吸边按钮：命线/终局/战斗/仪式页期间整组隐藏；对应属性满时单键禁用 */
 function syncSupplyEntry() {
-  const blocked = !!supplyBlockedReason();
-  const btn = document.getElementById('btn-supply');
-  if (btn) btn.hidden = blocked;
-  const navBtn = document.querySelector('.bottom-nav [data-nav="supply"]');
-  if (navBtn) navBtn.hidden = blocked;
+  const dock = document.getElementById('supply-dock');
+  if (!dock) return;
+  dock.classList.toggle('hidden', !!supplyBlockedReason());
+  dock.querySelectorAll('.supply-dock-btn').forEach(btn => {
+    const p = SUPPLY_POINTS[+btn.getAttribute('data-supply')];
+    if (!p || !S) return;
+    const maxed = (S.stats[p.stat] || 0) >= 10;
+    btn.disabled = maxed;
+    btn.classList.toggle('is-maxed', maxed);
+    const eff = btn.querySelector('.sd-effect');
+    if (eff) eff.textContent = maxed ? '已满' : `${SUPPLY_LABEL[p.stat]}+${p.amt}`;
+  });
 }
 
 function priestModal() {
@@ -15786,8 +15791,6 @@ function bindUI() {
   $('btn-inventory').onclick = openInventory;
   $('btn-inventory-2').onclick = openInventory;
   $('btn-craft').onclick = openCraft;
-  const supplyBtn = $('btn-supply');
-  if (supplyBtn) supplyBtn.onclick = openSupply;
   const bizBtn = $('btn-business');
   if (bizBtn) bizBtn.onclick = openClassBiz;
   $('btn-rep').onclick = openRep;
@@ -15803,7 +15806,6 @@ function bindUI() {
       if (nav === 'map') openMap();
       else if (nav === 'inventory') openInventory();
       else if (nav === 'craft') openCraft();
-      else if (nav === 'supply') openSupply();
       else if (nav === 'rep') openRep();
       else if (nav === 'journal') openJournal();
       else if (nav === 'history') openHistory();
