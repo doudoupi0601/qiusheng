@@ -7609,7 +7609,6 @@ function applyStoryGuide(to) {
   if (!nx || !S) return false;
   if (to === nx.region && (S.rep[S.region] || 0) < 40) {
     addLog('命线在推你：' + REGIONS[S.region].name + '的路，忽然让开了一条。');
-    toast('命线在推你，' + REGIONS[S.region].name + '的路开了。');
     return true;
   }
   return false;
@@ -7672,7 +7671,6 @@ function storyAfterEvent(ctx) {
     if (goodN >= 14 && !hasFlag('story_good_heart')) {
       addFlag('story_good_heart');
       addLog('二十一段里，你大半都没有退让。');
-      if (typeof toast === 'function') toast('命线 · 心头那点火，一直没灭', 3600);
     }
     addLog('命线推进：' + all[bi].chapter.label + '（' + S.storyBeat + '/' + all.length + '）。');
     if (storyMainDone()) {
@@ -7683,14 +7681,9 @@ function storyAfterEvent(ctx) {
         text: `二十一段路，你都走完了。\n\n回到 ${REGIONS[storyFinalChapter().region].name}，等第 ${TOTAL_DAYS} 夜的终局。`
       });
     } else if (storyDone(all[bi].chapter)) {
-      // 整章走完只给一条贴栏提示：全屏命线页每天只有一页，就是第二天早晨那段题头，别和它撞车
+      // 整章走完只记进日志：全屏命线页每天只有一页（题头），不再贴栏，避免与全屏页撞车
       const ci = storyChapters().indexOf(all[bi].chapter);
-      const reveal = (typeof m_chapterReveal === 'function') ? m_chapterReveal(S.cls, ci + 1) : '';
       addLog(`命线 · 第 ${ci + 1} 章「${all[bi].chapter.label}」走完了。`);
-      if (typeof toastHTML === 'function') {
-        toastHTML(`<b>命线 · 第 ${ci + 1} 章「${all[bi].chapter.label}」走完了（${S.storyBeat}/${all.length}）</b>` +
-          (reveal ? `<br>你又读懂了一点：${reveal}` : ''), 7000);
-      }
     }
     return;
   }
@@ -7699,7 +7692,6 @@ function storyAfterEvent(ctx) {
       if (!hasFlag('story_altstep_' + arc.key + '_1')) {
         addFlag('story_altstep_' + arc.key + '_1');
         addLog('支线走到一半：' + arc.title + '。');
-        toastHTML(`支线 <b>${arc.title}</b> · 走到一半，再见一次就通了`, 4200);
       }
       return;
     }
@@ -9930,12 +9922,6 @@ function m_advanceHooks() {
   if (!S) return;
   // 特质：第 5 / 10 / 15 天早晨，篝火边选一个
   if ([5, 10, 15].includes(S.day)) S.pendingTrait = true;
-  // 潮汛预告：当天入夜是潮汛夜（贴栏提示即可，全屏留给异潮跨档）
-  if (M_TIDE_NIGHTS.includes(S.day) && !hasFlag('tidenight_' + S.day)) {
-    if (typeof toastHTML === 'function') {
-      toastHTML('<b>潮汛 · 今晚，异潮会来</b><br>潮位比昨天又高了一点。今晚的异潮会涨到最凶——天黑前，把能守的准备做好。', 6000);
-    }
-  }
   // 老秤的临别礼：第 19 天，若帮过他
   if (S.day === 19 && hasFlag('laoch_help') && !hasFlag('laoch_gift19')) {
     addFlag('laoch_gift19');
@@ -11214,10 +11200,8 @@ function exhaustionTick() {
   if (!exhaustWarned) {
     exhaustWarned = true;
     toastHTML('<b>力竭</b>：体力空了，还能做事，但每耗一点行动力，健康都会被磨掉 1 点。先找地方睡下。', 5600);
-  } else {
-    toast('力竭 · 健康 -1', 2400);
   }
-  applyFx({ stats: { health: -1 } });
+  toastDeltas(applyFx({ stats: { health: -1 } }));
   addLog('体力见底还硬撑着做事，身子又垮了一分：健康 -1。');
   renderPanels();
   autosave();
@@ -11559,7 +11543,6 @@ function renderTop() {
   else if (S._phaseKey !== ph.key && !S.combat && !S.ended) {
     S._phaseKey = ph.key;
     addLog(PHASE_TOAST[ph.key]);
-    toast(PHASE_TOAST[ph.key]);
   }
   const traitsEl = $('top-traits');
   if (traitsEl) {
@@ -13153,8 +13136,7 @@ function classBizInvest(i) {
   }
   addLog(`你花 ${row.cost} 钱，${row.verb}——${row.name}立起来了（每日 +${row.income} ${cfg.unitName}）。`);
   if (cls !== 'thief') addHistory(cfg.kicker, row.name, `${row.verb}。${row.desc}`, 'milestone'); // 踩点不写进历程
-  toast(`门面升级 · ${row.name}：钱 -${row.cost}，每天 +${row.income} ${cfg.unitName}`);
-  queueRitual({ tone: 'biz', kicker: `${cfg.kicker} · 门面`, title: row.name, text: `${row.verb}。${row.desc}\n从今天起，每天进账 +${row.income} ${cfg.unitName}。` });
+  queueRitual({ tone: 'biz', kicker: `${cfg.kicker} · 门面`, title: row.name, text: `${row.verb}。${row.desc}\n花掉 ${row.cost} 钱，从今天起每天进账 +${row.income} ${cfg.unitName}。` });
   checkNodeUnlocks();
   renderPanels();
   syncDailyQuest(true);
@@ -13367,7 +13349,8 @@ function sellRelic() {
   S.rep.island = clamp((S.rep.island || 0) - 8, 0, 100);
   addFlag('sold_relic');
   addLog('在黑市卖掉了一件圣物。');
-  toast('钱 +70 · 孤岛声望 -8');
+  floatStatDelta('money', 70);
+  toast('孤岛声望 -8');
   renderPanels(); autosave(); shopModal('black_market');
 }
 function mysteryGamble() {
@@ -13377,7 +13360,8 @@ function mysteryGamble() {
   const id = pick(pool);
   addItem(id, 1);
   addLog(`在神秘人的箱子里摸到了${ITEMS[id].name}。`);
-  toast(`摸到：${ITEMS[id].name} · 钱 -15`);
+  floatStatDelta('money', -15);
+  toast(`摸到：${ITEMS[id].name}`);
   renderPanels(); autosave(); shopModal('mysterious');
 }
 
@@ -13839,12 +13823,15 @@ function combatFlee() {
   c.log.push(`逃跑：掷出 ${roll} 点，本事 +${bonus}，合计 ${roll + bonus} 点（要 ${e.fleeDc} 点）`);
   if (ok) {
     c.log.push('你甩开了它，代价是跑掉半条命。');
+    const stBefore = S.stats.stamina;
     S.stats.stamina = clamp(S.stats.stamina - 1, 0, 10);
+    const stDiff = S.stats.stamina - stBefore;
     renderCombat();
     setTimeout(() => {
       S.combat = null;
       closeModal();
-      toast('你成功脱身 · 体力 -1');
+      toast('你成功脱身');
+      if (stDiff) floatStatDelta('stamina', stDiff);
       renderPanels();
       autosave();
       if (combatAfter === 'scene') { combatAfter = null; continueScene(); }
@@ -14127,13 +14114,11 @@ function advanceDay() {
   const nightLine = nightDeltas.length ? `\n\n昨夜结算：${nightDeltas.map(d => d.label).join(' · ')}` : '';
   const tt = tideTier(S.tide);
   const tideLine = `异潮 ${S.tide} · ${tt.label}`;
-  // 晨报并进当天的命线题头：一页全屏同时交代晨报与小段；没有命线要报时才退回贴栏提示
+  // 晨报并进当天的命线题头：一页全屏同时交代晨报与小段；没有命线要报时不单独再弹（避免与全屏页重叠）
   const morningText = `${getMorning(S.day)}\n\n${tideLine}${nightLine}`;
   const due = typeof storyBeatDue === 'function' ? storyBeatDue() : null;
   if (due && !hasFlag('beat_news_' + due.event)) {
     window.__morningText = morningText;
-  } else {
-    toastHTML(`<b>第 ${S.day} 天 · 晨</b><br>${morningText.replace(/\n/g, '<br>')}`, 6000);
   }
   flushRitual(() => m_afterMorning());
   toastDeltas(nightDeltas, '昨夜结算');
