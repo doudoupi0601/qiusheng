@@ -623,6 +623,10 @@ button{font-family:inherit;color:inherit}
 .recipe-owned.no{color:var(--parch-faint);border-color:rgba(255,255,255,.14);background:rgba(255,255,255,.02)}
 .recipe-hint{font-family:var(--sans);font-size:11px;line-height:1.7;color:var(--parch-faint);border-left:2px solid rgba(201,162,39,.4);padding-left:9px;margin:0 0 12px}
 .recipe-locked-note{font-family:var(--sans);font-size:10.5px;line-height:1.8;color:var(--parch-faint);opacity:.8;border-top:1px dashed rgba(255,255,255,.1);padding-top:10px;margin-top:12px}
+.recipe-lv{font-family:var(--sans);font-size:9.5px;letter-spacing:.06em;color:var(--gold);border:1px solid rgba(201,162,39,.35);border-radius:2px;padding:1px 6px;margin-left:8px;vertical-align:2px;white-space:nowrap}
+.recipe-up{font-family:var(--sans);font-size:10px;line-height:1.6;color:var(--parch-faint);margin-top:4px}
+.recipe-up b{font-weight:normal;color:var(--parch)}
+.recipe-up.next{color:var(--gold-dim)}
 
 /* 精神异常 · 界面异象
    只在「发作」时出现，发作几秒就恢复，隔 5–15 秒再来一次。
@@ -1765,7 +1769,7 @@ const ITEMS = {
   water:    { name: '淡水', icon: '水', desc: '恢复饱食 +1，缓解口渴。', use: { stats: { food: 1 } } },
   cloth:    { name: '布料', icon: '布', desc: '制作材料。', material: true },
   wood:     { name: '木料', icon: '木', desc: '制作材料。', material: true },
-  metal:    { name: '铁片', icon: '铁', desc: '制作材料。', material: true },
+  metal:    { name: '铁片', icon: '铁', desc: '制作材料；升级营地设施的主料。', material: true },
   herb:     { name: '草药', icon: '草', desc: '使用后健康 +1。', use: { stats: { health: 1 } } },
   medicine: { name: '药品', icon: '药', desc: '健康 +3。', use: { stats: { health: 3 } } },
   bandage:  { name: '绷带', icon: '绷', desc: '健康 +3。', use: { stats: { health: 3 } } },
@@ -1795,19 +1799,19 @@ const ITEMS = {
 };
 
 const RECIPES = [
-  { id: 'cane', name: '拐杖', cost: { wood: 1, cloth: 1 }, desc: '拄着它，遇到塌坡、险路时可在专属选项里安全通过（如「拄拐翻过塌坡」）；异潮漫溢（潮位 ≥58）的夜里睡得稳些，少失 1 点体力恢复。', fx: fx({}, {}, {}, ['cane']) },
+  { id: 'cane', name: '拐杖', cost: { wood: 1, cloth: 1, metal: 1 }, desc: '拄着它，险路与塌坡多一条稳妥的走法；潮夜也撑得住。', fx: fx({}, {}, {}, ['cane']) },
   { id: 'bandage', name: '绷带', cost: { cloth: 1, herb: 1 }, desc: '得到 1 份绷带，使用后健康 +3。', fx: fx({}, { bandage: 1 }) },
-  { id: 'purifier', name: '简易净水器', cost: { metal: 1, wood: 1, cloth: 1 }, desc: '在「一洼积水」等水边遭遇、以及水点里，解锁「用净水器过滤」的安全选项：喝到干净的淡水，不闹肚子。', fx: fx({}, {}, {}, ['purifier']) },
-  { id: 'campfire', name: '火堆', camp: true, cost: { wood: 2, fire: 1 }, desc: '这就是任务里的「营地」。有火堆过夜：体力恢复 +2、精神 +2（心烦时只有 +1）、压力回落 3；生水可煮开安全饮用。', fx: fx({}, {}, {}, ['campfire']) },
+  { id: 'purifier', name: '简易净水器', cost: { metal: 1, wood: 1, cloth: 1 }, desc: '把浑水滤成能安心喝下的清水。', fx: fx({}, {}, {}, ['purifier']) },
+  { id: 'campfire', name: '火堆', camp: true, cost: { wood: 2, fire: 1 }, desc: '这就是任务里的「营地」。有火的一夜，人会缓过来一些；生水也能煮开再喝。', fx: fx({}, {}, {}, ['campfire']) },
   { id: 'spear', name: '鱼叉', cost: { wood: 1, metal: 1 }, desc: '得到 1 把鱼叉，战斗伤害 +3。', fx: fx({}, { spear: 1 }) },
-  { id: 'trap', name: '简易陷阱', cost: { wood: 1, rope: 1 }, desc: '得到 1 个陷阱，探索食物节点额外 +2 食物。', fx: fx({}, { trap: 1 }) },
+  { id: 'trap', name: '简易陷阱', cost: { wood: 1, rope: 1, metal: 1 }, desc: '得到 1 个陷阱，探索食物节点额外 +2 食物。', fx: fx({}, { trap: 1 }) },
   { id: 'pigment', name: '调制颜料', cost: { herb: 2, cloth: 1 }, desc: '得到 1 罐颜料，可用于伪装或部落仪式。', fx: fx({}, { pigment: 1 }) },
   { id: 'herb_medicine', name: '草药膏', cost: { herb: 2, fire: 1 }, desc: '得到 1 份药品，使用后健康 +3。', fx: fx({}, { medicine: 1 }) },
   { id: 'jerky', name: '肉干', cost: { food: 2, fire: 1 }, desc: '得到 1 份肉干，使用后饱食 +3、体力 +2，比生食顶饿。', fx: fx({}, { jerky: 1 }) },
   { id: 'tea', name: '安神茶', cost: { herb: 1, water: 1, fire: 1 }, desc: '得到 1 份安神茶，使用后精神 +4。', fx: fx({}, { tea: 1 }) },
   { id: 'salve', name: '金疮药', cost: { herb: 3, fire: 1 }, desc: '得到 1 份金疮药，使用后健康 +5，比药品更顶用。', fx: fx({}, { salve: 1 }) },
   { id: 'grapple', name: '铁爪绳', cost: { rope: 2, metal: 1 }, desc: '得到 1 副铁爪绳，逃跑时更容易脱身（+1）。', fx: fx({}, { grapple: 1 }) },
-  { id: 'prosthetic', name: '木铁假肢', cost: { wood: 2, metal: 1, cloth: 1, rope: 1 }, desc: '制作一副能走路的假肢。这是模特线的核心目标。', fx: fx({}, {}, {}, ['prosthetic']) }
+  { id: 'prosthetic', name: '木铁假肢', cost: { wood: 2, metal: 2, cloth: 1, rope: 1 }, desc: '制作一副能走路的假肢。这是模特线的核心目标。', fx: fx({}, {}, {}, ['prosthetic']) }
 ];
 
 const REGIONS = {
@@ -1923,7 +1927,7 @@ const NODES = {
     desc: '潮水退下去，露出一截锈红色的船腹。沙地上有一串脚印，比你的脚小，一直延伸到礁石后面。',
     choices: [
       { label: '沿海岸搜寻', hint: '体力 -1 · 布料/木料/铁片', risk: 'cost', cost: { stats: { stamina: 1 } }, scavenge: true,
-        success: { text: '你在船腹和礁石之间翻出一小卷布料，还有一块被海水泡胀的木板。', fx: fx({}, { cloth: 1, wood: 1 }) } },
+        success: { text: '你在船腹和礁石之间翻出一小卷布料、一块被海水泡胀的木板，还有一枚锈铁片。', fx: fx({}, { cloth: 1, wood: 1, metal: 1 }) } },
       { label: '观察潮水', hint: '精神 +1 · 记住退潮的路', risk: 'safe',
         success: { text: '你盯着潮线看了很久。退潮时，礁石后面会露出一条浅路。', fx: fx({ mind: 1 }, {}, {}, ['tide_known']) } },
       { label: '朝鼓声走', hint: '体力 -1 · 靠近部落边界', risk: 'cost', cost: { stats: { stamina: 1 } },
@@ -1936,12 +1940,12 @@ const NODES = {
     tag: '探索', once: true,
     desc: '船头插在礁石里，像一块没拔出来的牙。船舱里黑得发亮，偶尔有东西在里面挪动。',
     choices: [
-      { label: '撬开舱门', hint: '体力 -1 · 布料/木料/铁片', risk: 'cost', cost: { stats: { stamina: 1 } }, scavenge: true,
-        success: { text: '舱门发出很长的呻吟。里面是散落的货箱、泡烂的绳子，还有一股煤油味。', fx: fx({}, { cloth: 1, wood: 1, metal: 1 }, {}, ['bp_bandage']) } },
+      { label: '撬开舱门', hint: '体力 -1 · 布料/木料/铁片 · 必得图纸（绷带）', risk: 'cost', cost: { stats: { stamina: 1 } }, scavenge: true,
+        success: { text: '舱门发出很长的呻吟。里面是散落的货箱、两卷没烂透的布、几块还能用的木板，还有一股煤油味。', fx: fx({}, { cloth: 2, wood: 2, metal: 1 }, {}, ['bp_bandage']) } },
       { label: '从破洞爬进去', hint: '看隐蔽 · 铁片/布料', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'stealth', dc: 6 },
         success: { text: '你从破洞滑进船舱，脚下踩到一块硬东西。是铁片，还有一卷没湿透的布。', fx: fx({}, { metal: 2, cloth: 1 }) },
         fail: { text: '破洞边缘的锈铁划开你的小腿。你抓着一卷布退了出来。', fx: fx({ health: -1 }, { cloth: 1 }) } },
-      { label: '翻找船长室', hint: '看精神 · 颜料/旧书/钱', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'mind', dc: 6 },
+      { label: '翻找船长室', hint: '看精神 · 颜料/旧书/钱 · 可能获得图纸（简易净水器）', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'mind', dc: 6 },
         success: { text: '船长室的抽屉里有一罐没干的颜料、一本泡胀的旧书，还有一小袋硬币。', fx: fx({}, { paint: 1, book: 1 }, {}, ['bp_purifier'], 20) },
         fail: { text: '你被一张挂在墙上的旧照片吓了一跳。抽屉是空的。', fx: fx({ mind: -1 }, {}, {}, []) } },
       { label: '找还能穿的衣服', hint: '模特专属 · 布料 +2 / 颜料 +1', risk: 'safe', classes: ['model'],
@@ -1981,7 +1985,7 @@ const NODES = {
         success: { text: '你把水烧开，等它凉。这是你三天里做过最文明的一件事。', fx: fx({}, { water: 2 }, {}, ['water']) } },
       { label: '用净水器过滤', hint: '需要净水器 · 淡水 +2（安全）', risk: 'safe', req: { flags: ['purifier'] },
         success: { text: '水穿过布和炭，滴进容器里。你喝了一口，尝到一点铁味，但没有怪味。', fx: fx({}, { water: 2 }, {}, ['water']) } },
-      { label: '挖坑过滤', hint: '布料 -1 / 铁片 -1 · 淡水 +2', risk: 'cost', req: { items: { cloth: 1, metal: 1 } }, cost: { items: { cloth: 1, metal: 1 } },
+      { label: '挖坑过滤', hint: '布料 -1 / 铁片 -1 · 淡水 +2 · 必得图纸（绷带）', risk: 'cost', req: { items: { cloth: 1, metal: 1 } }, cost: { items: { cloth: 1, metal: 1 } },
         success: { text: '你用铁片挖了一个坑，铺上布，让水慢慢渗过去。很慢，但能喝。', fx: fx({}, { water: 2 }, {}, ['water', 'bp_bandage']) } },
       { label: '查看上游', hint: '发现污染源 · 精神 -1', risk: 'safe',
         success: { text: '上游躺着一头死鹿，肚子胀得发亮。你退回来，把喝下去的水吐了一半。', fx: fx({ mind: -1 }, {}, {}, ['dead_animal']) } }
@@ -2009,7 +2013,7 @@ const NODES = {
     desc: '洞口有一堆旧灰。深处传来滴水声，也传来某种动物翻身的声音。',
     choices: [
       { label: '深入探查', hint: '体力 -1 · 铁片/火种', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'stealth', dc: 5 },
-        success: { text: '你在洞壁的裂缝里找到几片铁矿石，还有一块被水冲来的火种石。', fx: fx({}, { metal: 2, fire: 1 }) },
+        success: { text: '你在洞壁的裂缝里找到一小堆铁矿石，还有一块被水冲来的火种石。', fx: fx({}, { metal: 3, fire: 1 }) },
         fail: { text: '一只蝙蝠擦着你的脸飞过去。你撞在石壁上，手肘破了。', fx: fx({ health: -1, mind: -1 }, {}, {}, []) } },
       { label: '占窝过夜', hint: '建立营地 · 精神 +1', risk: 'safe',
         success: { text: '你把洞口的兽骨踢开，铺上一层干草。这里至少不会涨潮。', fx: fx({ mind: 1 }, {}, {}, ['shelter', 'camp']) } },
@@ -2110,7 +2114,7 @@ const NODES = {
     tag: '探索', once: true,
     desc: '走廊里全是卷子，风一吹，像一群白鸟。黑板上还留着半道没解完的方程。',
     choices: [
-      { label: '翻教室', hint: '布料/纸/旧书', risk: 'safe',
+      { label: '翻教室', hint: '布料/纸/旧书 · 必得图纸（调制颜料）', risk: 'safe',
         success: { text: '你从讲台抽屉里翻出一本没被雨泡透的书，还有一卷没发霉的布。', fx: fx({}, { book: 1, cloth: 1 }, {}, ['bp_pigment']) } },
       { label: '去图书馆', hint: '教师专属 · 旧书 +2 / 精神 +2', risk: 'safe', classes: ['teacher'],
         success: { text: '图书馆的天花板塌了一半。你在角落里找到两本干燥的书，像找到两个活人。', fx: fx({ mind: 2 }, { book: 2 }, {}, ['library']) } },
@@ -2144,7 +2148,7 @@ const NODES = {
         success: { text: '他用酒精洗了手，动作很稳。你疼得咬住袖子，但伤口终于干净了。', fx: fx({ health: 3 }, {}, { city: 1 }, ['wound_treated']) } },
       { label: '买药', hint: '钱 -25 · 药品 +1', risk: 'cost', req: { money: 25 }, cost: { money: 25 },
         success: { text: '他从抽屉最里面摸出一盒药，像摸出一件违禁品。', fx: fx({}, { medicine: 1 }, {}, []) } },
-      { label: '帮忙整理药品', hint: '精神 +1 · 城市声望 +2', risk: 'safe',
+      { label: '帮忙整理药品', hint: '精神 +1 · 城市声望 +2 · 必得图纸（草药膏/金疮药）', risk: 'safe',
         success: { text: '你帮他把空药盒按字母排好。他看了你一眼，说：“你以前是干什么的？”', fx: fx({ mind: 1 }, {}, { city: 2 }, ['clinic_help', 'bp_herb_medicine', 'bp_salve']) } }
     ]
   },
@@ -2184,7 +2188,7 @@ const NODES = {
     tag: '探索', repeatable: true, daily: true,
     desc: '林子边缘的草长到腰。你总觉得背后有东西，但每次回头，只有草在动。',
     choices: [
-      { label: '砍柴', hint: '体力 -1 · 木料 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
+      { label: '砍柴', hint: '体力 -1 · 木料 +2 · 必得图纸（拐杖）', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你用石头砸断两根枯枝，手被磨出了泡。', fx: fx({}, { wood: 2 }, {}, ['bp_cane']) } },
       { label: '采浆果', hint: '食物 +1 · 可能中毒', risk: 'cost', check: { stat: 'mind', dc: 5 },
         success: { text: '你只摘认识的几种，装了半捧。', fx: fx({}, { food: 1 }) },
@@ -2214,10 +2218,10 @@ const NODES = {
     tag: '探索', once: true,
     desc: '一条被踩出来的细路，两边挂着风干的兽骨。路上的脚印很新。',
     choices: [
-      { label: '跟踪脚印', hint: '看隐蔽 · 发现猎物', risk: 'cost', check: { stat: 'stealth', dc: 6 },
+      { label: '跟踪脚印', hint: '看隐蔽 · 发现猎物 · 可能获得图纸（肉干）', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '脚印通到一个水洼。你看见一头鹿，它没有看见你。', fx: fx({}, { food: 2 }, {}, ['found_deer', 'bp_jerky']) },
         fail: { text: '你踩断一根树枝。鹿跑了，灌木里传来一声低吼。', fx: fx({}, {}, {}, ['beast_near']) } },
-      { label: '收集兽骨', hint: '铁片/材料', risk: 'safe',
+      { label: '收集兽骨', hint: '铁片/材料 · 必得图纸（简易陷阱）', risk: 'safe',
         success: { text: '你挑了几根结实的骨头，用石头砸成尖片。', fx: fx({}, { metal: 1, bone_knife: 1 }, {}, ['bp_trap']) } },
       { label: '战斗', hint: '进入战斗 · 野猪', risk: 'deadly', combat: 'boar' }
     ]
@@ -2307,7 +2311,7 @@ const NODES = {
         fail: { text: '一块石头在你脚下松开。你滑了下来，手掌全是血。', fx: fx({ health: -2 }, {}, {}, []) } },
       { label: '在崖下捡碎石', hint: '安全 · 铁片 +1', risk: 'safe',
         success: { text: '你在碎石堆里挑了一块含铁的石头。', fx: fx({}, { metal: 1 }) } },
-      { label: '用绳子下降', hint: '需要绳子 · 安全取矿', risk: 'safe', req: { items: { rope: 1 } },
+      { label: '用绳子下降', hint: '需要绳子 · 安全取矿 · 必得图纸（鱼叉/铁爪绳）', risk: 'safe', req: { items: { rope: 1 } },
         success: { text: '你把绳子系在石柱上，慢慢降下去。裂缝里有不少矿。', fx: fx({}, { metal: 2, fire: 1 }, {}, ['bp_spear', 'bp_grapple']) } }
     ]
   },
@@ -2319,7 +2323,7 @@ const NODES = {
     choices: [
       { label: '喝水', hint: '淡水 +2 · 健康 +1', risk: 'safe',
         success: { text: '水很甜。你喝饱了，又把容器灌满。', fx: fx({ health: 1 }, { water: 2 }, {}, ['water']) } },
-      { label: '采苔藓/草药', hint: '草药 +2', risk: 'safe',
+      { label: '采苔藓/草药', hint: '草药 +2 · 必得图纸（草药膏/安神茶/金疮药）', risk: 'safe',
         success: { text: '你采了两把苔藓和几株草药。', fx: fx({}, { herb: 2 }, {}, ['bp_herb_medicine', 'bp_tea', 'bp_salve']) } },
       { label: '捡一捆干柴', hint: '木料 +2 · 体力 -1', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '泉边有一片被雷劈过的矮树，枝干早就晒干了。你捆了一捆，扛在肩上往回走。', fx: fx({}, { wood: 2 }) } },
@@ -2383,7 +2387,7 @@ const NODES = {
       { label: '摘果子', hint: '食物 +2 · 可能中毒', risk: 'cost', check: { stat: 'mind', dc: 5 },
         success: { text: '你挑了颜色最正常的一种。味道很酸，但能吃。', fx: fx({}, { food: 2 }) },
         fail: { text: '你咬了一口，嘴唇立刻肿了。', fx: fx({ health: -1 }, {}, {}, []) } },
-      { label: '割藤蔓', hint: '绳子 +2 · 体力 -1', risk: 'cost', cost: { stats: { stamina: 1 } },
+      { label: '割藤蔓', hint: '绳子 +2 · 体力 -1 · 必得图纸（调制颜料）', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你用石片割下两截粗藤，搓成绳子。', fx: fx({}, { rope: 2 }, {}, ['bp_pigment']) } },
       { label: '劈一段枯树', hint: '体力 -1 · 木料 +2', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '一棵倒下的老树已经空了心，皮层还结实。你掰下几块，抱在怀里。', fx: fx({}, { wood: 2 }) } },
@@ -2446,7 +2450,7 @@ const NODES = {
       { label: '沿矿脉走', hint: '看体力 · 铁片/宝石', risk: 'deadly', check: { stat: 'mind', dc: 7 },
         success: { text: '你跟着矿脉走到一个石室。地上散着几块发亮的矿石，缝里还卡着几枚旧币。', fx: fx({}, { metal: 3 }, {}, [], 30) },
         fail: { text: '你走了很久，又回到同一个岔口。你开始分不清方向。', fx: fx({ mind: -2, stamina: -1 }, {}, {}, ['lost']) } },
-      { label: '做记号再走', hint: '需要布料 · 安全探索', risk: 'safe', req: { items: { cloth: 1 } }, cost: { items: { cloth: 1 } },
+      { label: '做记号再走', hint: '需要布料 · 安全探索 · 必得图纸（简易净水器）', risk: 'safe', req: { items: { cloth: 1 } }, cost: { items: { cloth: 1 } },
         success: { text: '你把布条系在岔口的石头上。每条路都试过之后，你找到了正确的一条。', fx: fx({}, { metal: 2, fire: 1 }, {}, ['cave_mapped', 'bp_purifier']) } },
       { label: '退回洞口', hint: '安全 · 什么也不拿', risk: 'safe',
         success: { text: '你退了出来。黑暗在身后合上，像一张嘴。', fx: fx({ mind: -1 }, {}, {}, []) } }
@@ -2474,8 +2478,8 @@ const NODES = {
     id: 'comm_island', region: 'island', title: '部落的差事', sub: '委托 · 每日', tag: '委托', repeatable: true, daily: true,
     desc: '一个穿草裙的孩子在林子口等你，手里捧着一张树皮，上面用炭画着今天要办的事：修一段栅栏，再给火堆添柴。',
     choices: [
-      { label: '老老实实办完', hint: '体力 -1 · 孤岛声望 +8 · 食物 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
-        success: { text: '你把栅栏修好，又把柴摞齐。孩子跑回去报信，回来时手里多了一捧烤过的果仁。', fx: fx({}, { food: 1 }, { here: 8 }) } },
+      { label: '老老实实办完', hint: '体力 -1 · 孤岛声望 +8 · 食物 +1 · 木料 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你把栅栏修好，又把柴摞齐，剩下的木条也归了你。孩子跑回去报信，回来时手里多了一捧烤过的果仁。', fx: fx({}, { food: 1, wood: 1 }, { here: 8 }) } },
       { label: '干一半，顺手拿点祭品', hint: '看隐蔽 · 声望 +4 / 被抓声望 +2', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'stealth', dc: 6 },
         success: { text: '你修完栅栏，角落里的一小份祭品顺手进了口袋。没人看见。', fx: fx({}, { food: 2 }, { here: 4 }, ['shrined']) },
         fail: { text: '你伸手的时候，孩子正看着你。他没说话，只是把树皮收了回去。', fx: fx({ mind: -1 }, {}, { here: 2 }) } },
@@ -2517,8 +2521,8 @@ const NODES = {
     id: 'comm_sea', region: 'sea', title: '码头的活儿', sub: '委托 · 每日', tag: '委托', repeatable: true, daily: true,
     desc: '一个瘸腿的老船工冲你招手：“帮我补半个时辰的网，我分你一壶水。”',
     choices: [
-      { label: '蹲下来补网', hint: '体力 -1 · 大海声望 +8 · 淡水 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
-        success: { text: '你补得很慢，但很结实。老船工点点头，把壶塞到你手里，壶里是干净的水。', fx: fx({}, { water: 1 }, { here: 8 }) } },
+      { label: '蹲下来补网', hint: '体力 -1 · 大海声望 +8 · 淡水 +1 · 布料 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你补得很慢，但很结实。老船工点点头，把壶塞到你手里，壶里是干净的水，网边剩下的一小卷麻布也给了你。', fx: fx({}, { water: 1, cloth: 1 }, { here: 8 }) } },
       { label: '边补边套话', hint: '看精神 · 声望 +4 · 钱 +20', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'mind', dc: 5 },
         success: { text: '你从网眼聊到船，从船聊到哪片海不咬人。老船工讲得高兴，塞给你几枚钱。', fx: fx({}, {}, { here: 4 }, ['sea_rumor'], 20) },
         fail: { text: '你问得太急，老船工起了疑，闭上嘴不再说话。网也没补完。', fx: fx({}, {}, { here: 2 }) } },
@@ -2662,7 +2666,7 @@ Object.assign(NODES, {
     tag: '探索', once: true,
     desc: '这片沙滩的白得反常，踩下去才知道全是碎骨。潮水一退，又冲上来一些，像有人一直在往这里送。',
     choices: [
-      { label: '挑几根整骨带走', hint: '铁片 +1 · 骨刀 +1 · 简易陷阱图纸', risk: 'safe',
+      { label: '挑几根整骨带走', hint: '铁片 +1 · 骨刀 +1 · 必得图纸（简易陷阱）', risk: 'safe',
         success: { text: '你挑了两根直的，在石头上磨出刃。磨的时候，你想起墙根下也在磨骨头的那些人，也想起他们怎么用木条和绳捆出个夹子。这副夹子的做法，你记下了。', fx: fx({}, { metal: 1, bone_knife: 1 }, {}, ['bp_trap']) } },
       { label: '往下挖，看沙子埋了什么', hint: '体力 -1 · 钱 +15', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你挖到一层湿沙，里面嵌着几枚生锈的硬币和一只铁扣。骨头太多，你没敢再往下。', fx: fx({}, {}, {}, [], 15) } },
@@ -2691,8 +2695,8 @@ Object.assign(NODES, {
     choices: [
       { label: '顺着石阵看潮水', hint: '精神 +2 · 认清潮汛', risk: 'safe',
         success: { text: '你一块一块看过去，读懂了那些横代表什么。潮水涨到哪一块，还要几天，你心里有了数。', fx: fx({ mind: 2 }, {}, {}, ['tide_known']) } },
-      { label: '搬开最靠水的一块看底下', hint: '体力 -1 · 铁片 +1 · 钱 +10', risk: 'cost', cost: { stats: { stamina: 1 } },
-        success: { text: '石头底下压着一只锈铁盒，里面是几枚钱和一小截刻刀。你把石头搬回原位，只当没动过。', fx: fx({}, { metal: 1 }, {}, [], 10) } },
+      { label: '搬开最靠水的一块看底下', hint: '体力 -1 · 铁片 +2 · 钱 +10', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '石头底下压着一只锈铁盒，里面是几枚钱、两片好铁和一小截刻刀。你把石头搬回原位，只当没动过。', fx: fx({}, { metal: 2 }, {}, [], 10) } },
       { label: '替那道没刻完的横补上', hint: '精神 +1 · 部落声望 +1', risk: 'safe',
         success: { text: '你捡了块尖石，替它刻完。刻完才发现，这道横比前面的都深。', fx: fx({ mind: 1 }, {}, { island: 1 }, []) } }
     ]
@@ -3525,8 +3529,8 @@ Object.assign(NODES, {
     tag: '探索', once: true,
     desc: '一条早干了的河从沙里穿过，河床全是圆滚滚的卵石。一座断桥横在中间，桥下没有水。',
     choices: [
-      { label: '在卵石下翻找', hint: '体力 -1 · 铁片 +1 · 钱 +10', risk: 'cost', cost: { stats: { stamina: 1 } },
-        success: { text: '你翻开几块大石头，底下压着被水冲来的杂物，有锈铁，也有几枚钱。', fx: fx({}, { metal: 1 }, {}, [], 10) } },
+      { label: '在卵石下翻找', hint: '体力 -1 · 铁片 +2 · 钱 +10', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你翻开几块大石头，底下压着被水冲来的杂物，有两片锈铁，也有几枚钱。', fx: fx({}, { metal: 2 }, {}, [], 10) } },
       { label: '沿河床找水眼', hint: '看精神 · 淡水 +1 / 失败体力 -1', risk: 'cost', check: { stat: 'mind', dc: 5 },
         success: { text: '你在河床最低处挖沙，挖到深处，沙子潮了，再往下，渗出一汪浑水。滤一滤能喝。', fx: fx({}, { water: 1 }, {}, []) },
         fail: { text: '你挖了半天，越挖越干。手磨破了，只剩一坑更干的热沙。', fx: fx({ stamina: -1 }, {}, {}, []) } }
@@ -3811,8 +3815,8 @@ Object.assign(NODES, {
     tag: '探索', once: true,
     desc: '洞壁上长满幽蓝的水晶，自己发着光，把整座洞照成一片水下似的蓝。水从晶尖一滴一滴落。',
     choices: [
-      { label: '敲下一块水晶', hint: '体力 -1 · 铁片 +1 · 钱 +25', risk: 'cost', cost: { stats: { stamina: 1 } },
-        success: { text: '你敲下一块晶，光在它里头流动。外头的人从没见过这样的东西，能换不少钱。', fx: fx({}, { metal: 1 }, {}, [], 25) } },
+      { label: '敲下一块水晶', hint: '体力 -1 · 铁片 +2 · 钱 +25', risk: 'cost', cost: { stats: { stamina: 1 } },
+        success: { text: '你敲下一块晶，光在它里头流动；晶座底下还嵌着两片铁。外头的人从没见过这样的东西，能换不少钱。', fx: fx({}, { metal: 2 }, {}, [], 25) } },
       { label: '在水晶光里静坐', hint: '精神 +2', risk: 'safe',
         success: { text: '蓝光一起一落，像在呼吸。你坐在光里，觉得心里那些乱糟糟的念头，都被照得透明了。', fx: fx({ mind: 2 }, {}, {}, []) } }
     ]
@@ -3834,8 +3838,8 @@ Object.assign(NODES, {
     tag: '探索', once: true,
     desc: '一条地下暗河从黑暗里流出来又流回去，水面偶尔泛起一点光。石岸窄，脚下就是水。',
     choices: [
-      { label: '沿地下河往前走', hint: '看体力 · 铁片 +1 · 精神 +1 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
-        success: { text: '你贴着石岸走，河水在脚边流。半路捡到块被水磨亮的矿石，还能往前看见一线亮。', fx: fx({ mind: 1 }, { metal: 1 }, {}, []) },
+      { label: '沿地下河往前走', hint: '看体力 · 铁片 +2 · 精神 +1 / 失败受伤', risk: 'cost', check: { stat: 'stamina', dc: 6 },
+        success: { text: '你贴着石岸走，河水在脚边流。半路捡到两块被水磨亮的矿石，还能往前看见一线亮。', fx: fx({ mind: 1 }, { metal: 2 }, {}, []) },
         fail: { text: '石岸的泥一滑，你半个身子落进冰冷的水里，呛了好几口，狼狈地爬回岸上。', fx: fx({ health: -1 }, {}, {}, []) } },
       { label: '喝一口地下河的水', hint: '淡水 +1', risk: 'safe',
         success: { text: '水凉得透心，很干净。你灌满一壶。这水在这黑里流了不知道多久，还是清的。', fx: fx({}, { water: 1 }, {}, []) } }
@@ -12438,7 +12442,7 @@ function m_tideNight(day) {
   };
 }
 /* 一级营地：干货架 */
-RECIPES.push({ id: 'dryshelf', name: '干货架', cost: { wood: 2, rope: 1 }, desc: '异潮 ≥58 时存粮每夜会坏；做了它，每夜少坏 1 份粮食（吞没档也一样生效）。', fx: fx({}, {}, {}, ['dryshelf']) });
+RECIPES.push({ id: 'dryshelf', name: '干货架', cost: { wood: 2, rope: 1 }, desc: '把存粮架离地面，潮气侵不到粮上。', fx: fx({}, {}, {}, ['dryshelf']) });
 Object.keys(CLASSES).forEach(c => {
   if (CLASSES[c].blueprints && !CLASSES[c].blueprints.includes('dryshelf')) CLASSES[c].blueprints.push('dryshelf');
 });
@@ -13945,6 +13949,7 @@ function makeState(clsId, subject) {
     mindWearStep: 0,
     bizUsed: {},
     shopStock: {},
+    upgrades: {},
     ended: false,
     endingKey: null,
     combat: null,
@@ -14011,6 +14016,7 @@ function continueGame() {
     if (!Array.isArray(S.visionRecent)) S.visionRecent = [];
     if (!S.bizUsed) S.bizUsed = {};
     if (!S.shopStock) S.shopStock = {};
+    if (!S.upgrades) S.upgrades = {};
     if (!Array.isArray(S.history)) S.history = [];
     if (typeof S.bagDot !== 'boolean') S.bagDot = false;
     if (typeof S.hard !== 'boolean') S.hard = false;
@@ -14179,11 +14185,61 @@ function recipeIsBuilt(r) {
   if (r.fx.items && Object.keys(r.fx.items).length) return false;   // 会产出可反复制作/消耗的物品，不算一次性
   return flags.every(f => hasFlag(f));
 }
+/* ---------------- 营地设施升级（白名单：火堆 / 干货架 / 净水器 / 拐杖） ----------------
+   每个等级一条：txt 供界面显示，其余字段供 advanceDay 读取，描述与实装同源。 */
+const UPG_MAX = 5;
+const UPG_COST = [null, null,
+  { metal: 2, wood: 1, cloth: 1 },
+  { metal: 3, wood: 2, cloth: 2 },
+  { metal: 4, wood: 3, cloth: 3 },
+  { metal: 5, wood: 4, cloth: 4 }];
+const UPG = {
+  campfire: [null,
+    { txt: '过夜体力 +2，压力回落 3，精神 +1；心不烦（压力 <20、精神 <8）时精神再 +1。', rest: 2, stress: 3, mind: 1, calm: 1, dry: 0 },
+    { txt: '过夜体力 +3，压力回落 4，精神 +1；心不烦（压力 <20、精神 <8）时精神再 +1。', rest: 3, stress: 4, mind: 1, calm: 1, dry: 0 },
+    { txt: '过夜体力 +3，压力回落 4，精神 +2；心不烦（压力 <20、精神 <8）时精神再 +1。', rest: 3, stress: 4, mind: 2, calm: 1, dry: 0 },
+    { txt: '过夜体力 +4，压力回落 5，精神 +2；心不烦（压力 <20、精神 <8）时精神再 +1。', rest: 4, stress: 5, mind: 2, calm: 1, dry: 0 },
+    { txt: '过夜体力 +5，压力回落 6，精神 +3；心不烦（压力 <20、精神 <8）时精神再 +1；潮夜存粮再少坏 1 份。', rest: 5, stress: 6, mind: 3, calm: 1, dry: 1 }
+  ],
+  dryshelf: [null,
+    { txt: '潮位 ≥58 时存粮少坏 1 份（吞没档 2 份减到 1 份）。', spoil: 1, drain: 0, food: 0 },
+    { txt: '存粮少坏 1 份；潮位 ≥58 的夜里，饱食少耗 1 份。', spoil: 1, drain: 1, food: 0 },
+    { txt: '存粮不再坏；潮位 ≥58 的夜里，饱食少耗 1 份。', spoil: 2, drain: 1, food: 0 },
+    { txt: '存粮不再坏；潮夜饱食少耗 1 份；每夜存粮还剩 1–6 份时，晾出 1 份干粮（食物 +1）。', spoil: 2, drain: 1, food: 1 },
+    { txt: '存粮不再坏；潮夜饱食少耗 2 份；每夜存粮还剩 1–6 份时，晾出 1 份干粮（食物 +1）。', spoil: 2, drain: 2, food: 1 }
+  ],
+  purifier: [null,
+    { txt: '水边的「用净水器过滤」选项可用（产物联动事件里也一样）。', water: 0, health: 0 },
+    { txt: '每晨滤出淡水 +1。', water: 1, health: 0 },
+    { txt: '每晨滤出淡水 +2。', water: 2, health: 0 },
+    { txt: '每晨滤出淡水 +2、健康 +1。', water: 2, health: 1 },
+    { txt: '每晨滤出淡水 +3、健康 +1。', water: 3, health: 1 }
+  ],
+  cane: [null,
+    { txt: '潮位 ≥58 的夜里不再少恢复 1 点体力；危险坡道出现「拄拐通过」的安全选项。', rest: 0, check: 0 },
+    { txt: '每夜体力恢复 +1；潮夜不再因潮气少恢复体力。', rest: 1, check: 0 },
+    { txt: '每夜体力恢复 +1；体力类的冒险检定 +1。', rest: 1, check: 1 },
+    { txt: '每夜体力恢复 +2；体力类的冒险检定 +1。', rest: 2, check: 1 },
+    { txt: '每夜体力恢复 +2；体力类的冒险检定 +2。', rest: 2, check: 2 }
+  ]
+};
+function structLv(id) {
+  const lv = (S && S.upgrades && S.upgrades[id]) || 0;
+  return lv || (hasFlag(id) ? 1 : 0);   // 旧档 / 事件里现场制作 → 视为 Lv1
+}
+function caneCheckBonus() {
+  const lv = structLv('cane');
+  return lv ? UPG.cane[lv].check : 0;
+}
 function craftableRecipes() {
   if (!S) return [];
   return RECIPES.filter(r => {
-    const doneFlag = recipeIsBuilt(r);
-    if (doneFlag || !recipeKnown(r.id)) return false;
+    if (!recipeKnown(r.id)) return false;
+    if (UPG[r.id] && recipeIsBuilt(r)) {
+      const lv = structLv(r.id);
+      return lv < UPG_MAX && Object.entries(UPG_COST[lv + 1]).every(([id, n]) => itemCount(id) >= n);
+    }
+    if (recipeIsBuilt(r)) return false;
     return Object.entries(r.cost).every(([id, n]) => itemCount(id) >= n);
   });
 }
@@ -14521,7 +14577,7 @@ function explainStat(key) {
       name: '体力',
       meaning: '行动与冒险的底子：战斗伤害随它提升（每 4 点 +1），奔跑、攀爬、硬扛这类事每 2 点 +1。行动和战斗都会消耗，睡觉恢复。体力为 0 时进入「力竭」：还能做事，但每耗一点行动力，健康 -1。',
       bad: v <= 0
-        ? '已经力竭——再做事就是拿健康硬换：每花一点行动力，健康 -1，归零就倒下。战斗伤害也只剩 2。立刻睡下（+3，有火堆 +5）。'
+        ? '已经力竭——再做事就是拿健康硬换：每花一点行动力，健康 -1，归零就倒下。战斗伤害也只剩 2。立刻睡下（火堆升得越高，醒来恢复得越多）。'
         : (v <= 2 ? '体力告急——战斗伤害和体力类的事都在吃紧，这时候打起来很吃亏，先睡一觉。' : '')
     },
     food: {
@@ -14679,7 +14735,7 @@ function grantDailyReward(silent) {
   for (let i = 0; i < 2; i++) { const id = pick(pool); addItem(id, 1); got.push(ITEMS[id].name); }
   deltas.push({ cls: 'gold', label: `材料 ${got.join('、')}` });
   addLog('今日主线完成，换来一份实打实的回报。');
-  addHistory('今日主线', S.qday.title, '把今天该做的事都做完，获得了图纸与材料。');
+  addHistory('今日主线', S.qday.title, bp ? '把今天该做的事都做完，获得了图纸与材料。' : '把今天该做的事都做完，换来了一些材料。');
   if (silent) {
     toastHTML(`<b>今日主线完成</b> · ${deltas.map(d => d.label).join('，')}`, 4200);
     renderPanels();
@@ -14716,8 +14772,8 @@ function renderQuests() {
   if (rw) {
     rw.className = 'quest-reward' + (q.rewarded ? ' done' : '');
     rw.innerHTML = q.rewarded
-      ? '<span class="qr-tag">已完成</span>奖励已到手：一张图纸 + 材料 ×2'
-      : '<span class="qr-tag">完成奖励</span>一张图纸 + 材料 ×2';
+      ? '<span class="qr-tag">已完成</span>已到手：图纸 + 材料 ×2'
+      : '<span class="qr-tag">完成奖励</span>必得一张图纸 + 材料 ×2';
   }
   $('quest-list').innerHTML = q.items.map(([id, label]) => {
     const done = qDoneToday(id);
@@ -15167,6 +15223,7 @@ function runDice(c, ctx) {
   const ca = CLASSES[S.cls].action;
   if (ca.stat === st) bonus += ca.bonus;
   if (st === 'stealth' && hasItem('lockpick')) bonus += 1;
+  if (st === 'stamina') bonus += caneCheckBonus();
   const roll = roll6();
   const total = roll + bonus;
   const ok = total >= c.check.dc;
@@ -15591,7 +15648,7 @@ const CLASS_BIZ = {
       { flag: null,           name: '一堆石头', income: 0,  cost: 0,   verb: '',           desc: '还没有人来。' },
       { flag: 'shrine_stones', name: '石堆',     income: 2,  cost: 15,  verb: '垒一座石堆', desc: '几块石头，一根褪色的羽毛。有人开始对着它低头。' },
       { flag: 'shrine_altar',  name: '木龛',     income: 4,  cost: 40,  verb: '搭一座木龛', desc: '龛里开始堆东西：骨珠、干粮、一张画歪的人脸。' },
-      { flag: 'shrine_stone',  name: '石祠',     income: 8,  cost: 90,  verb: '凿一座石祠', desc: '四面刻着潮水的纹路。跪的人，比站的人多了。', bp: true },
+      { flag: 'shrine_stone',  name: '石祠',     income: 8,  cost: 90,  verb: '凿一座石祠', desc: '四面刻着潮水的纹路。跪的人，比站的人多了。开成之后，必得一张图纸。', bp: true },
       { flag: 'shrine_temple', name: '圣殿',     income: 14, cost: 180, verb: '立起圣殿',   desc: '整座岛都知道，潮水退了该往哪儿走——往你这里。' }
     ],
     daily: {
@@ -15611,7 +15668,7 @@ const CLASS_BIZ = {
       { flag: null,          name: '一块空石板', income: 0,  cost: 0,   verb: '',            desc: '还没有人来听课。' },
       { flag: 'teach_slate', name: '街角的石板', income: 2,  cost: 15,  verb: '把石板刷平',  desc: '一支秃粉笔，一块还算平的石头。' },
       { flag: 'teach_room',  name: '半间旧教室', income: 5,  cost: 40,  verb: '收拾出半间教室', desc: '漏风，但坐得下十几个孩子。' },
-      { flag: 'teach_hall',  name: '城里的学堂', income: 9,  cost: 90,  verb: '把学堂开进城里', desc: '门口有人排队，等一个能读信的位置。', bp: true },
+      { flag: 'teach_hall',  name: '城里的学堂', income: 9,  cost: 90,  verb: '把学堂开进城里', desc: '门口有人排队，等一个能读信的位置。开成之后，必得一张图纸。', bp: true },
       { flag: 'teach_school',name: '一所真正的学校', income: 14, cost: 180, verb: '让钟声响起来', desc: '钟一响，半座城的孩子都往这里跑。' }
     ],
     daily: {
@@ -15631,7 +15688,7 @@ const CLASS_BIZ = {
       { flag: null,         name: '一双空手', income: 0,  cost: 0,   verb: '',               desc: '还没有能藏东西的地方。' },
       { flag: 'thief_stash',name: '墙缝里的藏货', income: 2,  cost: 12,  verb: '在墙缝里做个夹层', desc: '顺来的东西塞进去，等风声过去。' },
       { flag: 'thief_fence',name: '一条销赃的路子', income: 5,  cost: 36,  verb: '搭上收赃的人',   desc: '城南有人收你的货，不问来路。' },
-      { flag: 'thief_gang', name: '一伙肯听你的人', income: 9,  cost: 80,  verb: '收几个肯跟着你的', desc: '他们管你叫哥，你只求他们别出事。', bp: true },
+      { flag: 'thief_gang', name: '一伙肯听你的人', income: 9,  cost: 80,  verb: '收几个肯跟着你的', desc: '他们管你叫哥，你只求他们别出事。开成之后，必得一张图纸。', bp: true },
       { flag: 'thief_web',  name: '半座城的地下图', income: 14, cost: 160, verb: '把地下的路连成网', desc: '哪扇门的锁松了，你先知道。' }
     ],
     daily: {
@@ -15652,7 +15709,7 @@ const CLASS_BIZ = {
       { flag: null,        name: '一口冷锅', income: 0, cost: 0,   verb: '',               desc: '锅里还剩最后半把米。' },
       { flag: 'cook_coldpot', name: '支起来的锅', income: 1, cost: 12,  verb: '把锅支起来',     desc: '半把米也能熬出一锅稀的。' },
       { flag: 'cook_stove',  name: '简易灶', income: 2, cost: 36,  verb: '垒一个挡风的灶', desc: '石头垒的灶，风大也能点着。' },
-      { flag: 'cook_kitchen',name: '营地伙房', income: 3, cost: 80,  verb: '把伙房支起来',   desc: '天不亮就有人排队，等一碗热的。', bp: true },
+      { flag: 'cook_kitchen',name: '营地伙房', income: 3, cost: 80,  verb: '把伙房支起来',   desc: '天不亮就有人排队，等一碗热的。开成之后，必得一张图纸。', bp: true },
       { flag: 'cook_feast',  name: '荒野食堂', income: 5, cost: 160, verb: '把食堂开到路口', desc: '连路过的人都知道，这儿有一口不会空的锅。' }
     ],
     daily: {
@@ -16069,7 +16126,7 @@ function priestModal() {
     actions.push(`<button class="btn" onclick="priestHeal()">请他处理伤口（食物 -2 · 健康 +3）</button>`);
   }
   if (S.cls === 'model' && !hasFlag('got_plan') && rep >= 40) {
-    actions.push(`<button class="btn primary" onclick="priestPlan()">求一副能走路的腿</button>`);
+    actions.push(`<button class="btn primary" onclick="priestPlan()">求一副能走路的腿（必得假肢图纸）</button>`);
   }
   if (hasFlag('priest_hint')) {
     body += `<p class="modal-sub">“鼓声不是给人听的，”老人说，“是给神听的。神只会下来看站得直的人。”</p>`;
@@ -16284,28 +16341,71 @@ function openCraft() {
   if (!S || S.ended) return;
   const knownList = RECIPES.filter(r => recipeKnown(r.id));
   const lockedList = RECIPES.filter(r => !recipeKnown(r.id));
+  const costText = cost => Object.entries(cost).map(([id, n]) => `${ITEMS[id] ? ITEMS[id].name : id}×${n}`).join('、');
+  const canAfford = cost => Object.entries(cost).every(([id, n]) => itemCount(id) >= n);
   const cards = knownList.map(r => {
     const doneFlag = recipeIsBuilt(r);
-    const parts = Object.entries(r.cost).map(([id, n]) => `${ITEMS[id] ? ITEMS[id].name : id}×${n}`).join('、');
-    const ok = Object.entries(r.cost).every(([id, n]) => itemCount(id) >= n);
-    const owned = itemCount(r.id);
-    const ownedLabel = owned > 0 ? `已有 ×${owned}` : (doneFlag ? '已有' : '还没有');
-    const ownedCls = owned > 0 || doneFlag ? 'yes' : 'no';
-    const btn = doneFlag
-      ? '<button class="btn" disabled>已完成</button>'
-      : `<button class="btn${ok ? '' : ' dim'}" onclick="craft('${r.id}')">制作</button>`;
-    return `<div class="recipe${doneFlag ? ' done' : ''}">
-      <div><div class="recipe-name">${r.name}${r.camp ? '<span class="recipe-alias">＝营地</span>' : ''}<span class="recipe-owned ${ownedCls}">${ownedLabel}</span></div><div class="recipe-desc">${r.desc}</div>
-      <div class="recipe-cost ${ok ? 'ok' : 'no'}">${parts}</div></div>
+    const lv = structLv(r.id);
+    const upg = UPG[r.id];
+    let btn, costLine = '', lvChip = '', upLines = '', ownedLabel = '', ownedCls = '';
+    if (upg && lv >= 1) {
+      lvChip = `<span class="recipe-lv">Lv ${lv} / ${UPG_MAX}</span>`;
+      upLines = `<div class="recipe-up"><b>Lv ${lv}</b>：${upg[lv].txt}</div>`;
+      if (lv < UPG_MAX) {
+        const cost = UPG_COST[lv + 1];
+        const ok = canAfford(cost);
+        upLines += `<div class="recipe-up next"><b>下一级 Lv ${lv + 1}</b>：${upg[lv + 1].txt}</div>`;
+        costLine = `<div class="recipe-cost ${ok ? 'ok' : 'no'}">升级：${costText(cost)}</div>`;
+        btn = `<button class="btn${ok ? '' : ' dim'}" onclick="upgradeCraft('${r.id}')">升级</button>`;
+      } else {
+        btn = '<button class="btn" disabled>已满级</button>';
+      }
+    } else {
+      const ok = canAfford(r.cost);
+      const owned = itemCount(r.id);
+      ownedLabel = owned > 0 ? `已有 ×${owned}` : (doneFlag ? '已有' : '还没有');
+      ownedCls = owned > 0 || doneFlag ? 'yes' : 'no';
+      costLine = `<div class="recipe-cost ${ok ? 'ok' : 'no'}">${costText(r.cost)}</div>`;
+      if (upg) upLines = `<div class="recipe-up"><b>Lv 1</b>：${upg[1].txt}</div>`;
+      btn = doneFlag
+        ? '<button class="btn" disabled>已完成</button>'
+        : `<button class="btn${ok ? '' : ' dim'}" onclick="craft('${r.id}')">制作</button>`;
+    }
+    const ownedTag = ownedLabel ? `<span class="recipe-owned ${ownedCls}">${ownedLabel}</span>` : '';
+    return `<div class="recipe${doneFlag && (!upg || lv >= UPG_MAX) ? ' done' : ''}">
+      <div><div class="recipe-name">${r.name}${r.camp ? '<span class="recipe-alias">＝营地</span>' : ''}${lvChip}${ownedTag}</div><div class="recipe-desc">${r.desc}</div>${upLines}
+      ${costLine}</div>
       ${btn}
     </div>`;
   }).join('');
   const lockedNote = lockedList.length
-    ? `<div class="recipe-locked-note">还有 ${lockedList.length} 张图纸没到手：${lockedList.map(r => r.name).join('、')}。在探索、交易和每日主线奖励里逐步解锁。</div>`
+    ? `<div class="recipe-locked-note">还有 ${lockedList.length} 张图纸没到手：${lockedList.map(r => r.name).join('、')}。在标着「必得图纸」的探索选项、交易和每日主线奖励里逐步解锁。</div>`
     : '';
-  const campNote = '<p class="recipe-hint">任务里的「营地」＝火堆；「制作一件工具」＝任意做出一件东西。</p>';
-  openModal(modalHead('制作', '工作台', '图纸决定你能做什么。先掌握手边这两三样，剩下的靠探索、交易和每日主线一点点解锁。制作不消耗行动点。') +
+  const campNote = '<p class="recipe-hint">任务里的「营地」＝火堆；「制作一件工具」＝任意做出一件东西。火堆、干货架、净水器、拐杖可升到 Lv5，每级多要一些铁片、木料、布料；「体力检定」只算探索与夜里遭遇里掷骰的判定。</p>';
+  openModal(modalHead('制作', '工作台', '图纸决定你能做什么。先掌握手边这两三样，剩下的靠标着图纸的探索选项、交易和每日主线一点点解锁。制作与升级都不消耗行动点。') +
     campNote + `<div class="recipe-list">${cards}${cards ? '' : '<div class="recipe-locked-note">暂时还没有可做的配方。去探索或完成今日主线拿图纸。</div>'}</div>` + lockedNote, { wide: true });
+}
+function upgradeCraft(id) {
+  if (!S || S.ended) return;
+  const r = RECIPES.find(x => x.id === id);
+  const upg = UPG[id];
+  if (!r || !upg) return;
+  const lv = structLv(id);
+  if (lv < 1) { toast('先把它做出来。'); return; }
+  if (lv >= UPG_MAX) { toast('已经满级了。'); return; }
+  const cost = UPG_COST[lv + 1];
+  const lack = Object.entries(cost)
+    .filter(([item, n]) => itemCount(item) < n)
+    .map(([item, n]) => `${ITEMS[item] ? ITEMS[item].name : item}×${n - itemCount(item)}`);
+  if (lack.length) { toast(`材料不够，还缺 ${lack.join('、')}。`); return; }
+  Object.entries(cost).forEach(([item, n]) => removeItem(item, n));
+  (S.upgrades = S.upgrades || {})[id] = lv + 1;
+  addLog(`把${r.name}升级到了 Lv${lv + 1}。`);
+  toast(`升级成功：${r.name} Lv${lv + 1}`);
+  renderPanels();
+  syncDailyQuest(true);
+  autosave();
+  openCraft();
 }
 function craft(id) {
   const r = RECIPES.find(x => x.id === id);
@@ -16319,6 +16419,7 @@ function craft(id) {
   Object.entries(r.cost).forEach(([item, n]) => removeItem(item, n));
   applyFx(r.fx);
   addFlag('crafted');
+  if (UPG[r.id]) (S.upgrades = S.upgrades || {})[r.id] = 1;
   if (r.id === 'prosthetic') addFlag('prepared');
   addLog(`制作了${r.name}。`);
   if (r.id === 'prosthetic') {
@@ -16384,6 +16485,7 @@ function craftForEvent(recipeId, evId) {
   S.ap--;
   applyFx(r.fx);
   addFlag('crafted');
+  if (UPG[r.id]) (S.upgrades = S.upgrades || {})[r.id] = 1;
   addLog(`现场赶工，做出${r.name}（-1 行动点）。`);
   toast(`现场赶工：${r.name}`);
   renderAll();
@@ -16408,6 +16510,7 @@ function openRep() {
 const FLAG_LABELS = {
   water: '找到饮用水', wound_treated: '处理过伤口', camp: '建立营地', shelter: '找到避风处',
   campfire: '生起火堆', purifier: '制作净水器', cane: '制作拐杖', prosthetic: '制作假肢',
+  dryshelf: '搭起干货架',
   heard_drum: '听见部落鼓声', saw_tribe: '见过部落', met_tribe: '接触了部落', ritual: '参加过仪式',
   tide_known: '记住退潮路线', taught: '教过部落孩子', library: '找到旧书', stole_relic: '拿走过圣物',
   temple_ally: '获得祭司信任', got_plan: '获得假肢图纸', sold_relic: '卖过圣物',
@@ -16524,7 +16627,10 @@ function openJournal(tab) {
   const q = S.qday || dayQuests(S.day, S.cls);
   const qItems = q && q.items ? q.items : [];
   const questHTML = qItems.length ? qItems.map(([id, label]) => `<li class="${qDoneToday(id) ? 'done' : ''}"><span class="qmark">${qDoneToday(id) ? '✓' : ''}</span><span>${label}</span></li>`).join('') : '<li>走到最后。</li>';
-  const flags = S.flags.filter(f => FLAG_LABELS[f]).map(f => FLAG_LABELS[f]);
+  const flags = S.flags.filter(f => FLAG_LABELS[f]).map(f => {
+    const lv = UPG[f] ? structLv(f) : 0;
+    return FLAG_LABELS[f] + (lv > 1 ? ` · Lv${lv}` : '');
+  });
   const flagHTML = flags.length ? flags.map(f => `<span class="cc-stat">${f}</span>`).join('') : '<span class="cc-stat">暂无</span>';
   const logHTML = S.log.slice(0, 20).map(l => `<div class="log-entry"><b>第${l.day}天</b> ${l.text}</div>`).join('') || '<div class="empty">还没有记录。</div>';
   const body = `<h3>今日主线</h3><ul class="quest-list">${questHTML}</ul>
@@ -16776,6 +16882,7 @@ function chooseNight(i) {
     let bonus = Math.floor((S.stats[st] || 0) / 2) + (c.check.bonus || 0);
     const ca = CLASSES[S.cls].action;
     if (ca.stat === st) bonus += ca.bonus;
+    if (st === 'stamina') bonus += caneCheckBonus();
     br = ((roll6() + bonus) >= c.check.dc) ? c.success : c.fail;
   }
   const deltas = paid.concat(applyFx(br && br.fx));
@@ -16806,6 +16913,11 @@ function advanceDay() {
   const prevTide = S.tide || 0;
   const beforeStats = Object.assign({}, S.stats);
   const beforeMoney = S.money;
+  const cfU = structLv('campfire') ? UPG.campfire[structLv('campfire')] : null;
+  const dsU = structLv('dryshelf') ? UPG.dryshelf[structLv('dryshelf')] : null;
+  const puU = structLv('purifier') ? UPG.purifier[structLv('purifier')] : null;
+  const caneLv = structLv('cane');
+  const caneU = caneLv ? UPG.cane[caneLv] : null;
   // 异潮：每天上涨，越往后涨得越快。第二十二天的「异潮退去」只是那一段故事的收尾，新的一局照样涨。
   S.tide = clamp(prevTide + 3 + Math.floor(S.day / 3), 0, 100);
   const tide = S.tide;
@@ -16816,17 +16928,23 @@ function advanceDay() {
   if (tide >= 30) drain += 1;                 // 上涨：异潮抽走热量，更饿
   if (tide >= 58) drain += 1;                 // 漫溢：潮气蚀得人更虚
   if (tide >= 75) drain += 1;                 // 吞没：一夜抵两夜
+  if (tide >= 58 && dsU && dsU.drain) drain = Math.max(0, drain - dsU.drain); // 干货架：潮夜少耗
   if (drain) S.stats.food = clamp(S.stats.food - drain, 0, 10);
   // 存粮变质：潮水漫上来，没吃完的东西先坏；干货架能少坏一份
   if (tide >= 58 && S.stats.food > 0) {
     let spoil = Math.min(S.stats.food, tide >= 75 ? 2 : 1);
-    if (hasFlag('dryshelf')) spoil = Math.max(0, spoil - 1);
+    const spoilCut = (dsU ? dsU.spoil : 0) + (cfU ? cfU.dry : 0);
+    if (spoilCut) spoil = Math.max(0, spoil - spoilCut);
     if (spoil > 0) {
       S.stats.food = clamp(S.stats.food - spoil, 0, 10);
       addLog(`潮气浸了存粮，坏了 ${spoil} 份食物。`);
     } else {
-      addLog('干货架把粮食架离了地面，这一夜一点没坏。');
+      addLog('架高的存粮一点没坏，灶火也把潮气烘干了。');
     }
+  }
+  if (dsU && dsU.food && S.stats.food > 0 && S.stats.food <= 6) {
+    S.stats.food = clamp(S.stats.food + dsU.food, 0, 10);
+    addLog('干货架上晾着的干粮收了：食物 +1。');
   }
   if (S.stats.food <= 0) {
     const starveHurt = tide >= 58 ? 2 : 1;
@@ -16854,9 +16972,9 @@ function advanceDay() {
   let nightMind = 0;
   if (!hasCamp) { nightMind -= 1; addLog('没有像样的营地，精神 -1。'); }
   // 火堆过夜：基础的安神（额外 +1 精神）；心不烦（压力 < 20）时再多暖一分
-  if (hasFlag('campfire')) {
-    nightMind += 1;
-    if ((S.stress || 0) < 20 && S.stats.mind < 8) nightMind += 1;
+  if (cfU) {
+    nightMind += cfU.mind;
+    if ((S.stress || 0) < 20 && S.stats.mind < 8) nightMind += cfU.calm;
   }
   if (tide >= 30) { nightMind -= 1; addLog('异潮上涨，夜里睡不踏实：精神 -1。'); }
   if (tide >= 58) { nightMind -= 1; addLog('异潮漫到近处，脑子里一直嗡嗡响，睡不沉：精神 -1。'); }
@@ -16876,13 +16994,14 @@ function advanceDay() {
     addLog('接连的噩梦磨薄了精神：精神 -1。');
   }
   let rest = 3;
-  if (hasFlag('campfire')) rest += 2;
+  if (cfU) rest += cfU.rest;
   else if (hasFlag('camp') || hasFlag('shelter')) rest += 1;
   if (m_hasTrait('night_eye')) rest += 1;   // 特质·夜视：夜里看得清、睡得浅
   if (m_hasTrait('weak_knee')) rest -= 1;   // 特质·旧伤：阴天里腿疼
+  if (caneU) rest += caneU.rest;
   if (tide >= 58) {
     // 漫溢：夜里睡不安稳，少恢复 1 点体力；拄着拐杖撑一撑，能把这 1 点找回来
-    const tideRestLoss = hasFlag('cane') ? 0 : 1;
+    const tideRestLoss = caneLv ? 0 : 1;
     rest = Math.max(1, rest - tideRestLoss);
   }
   rest = Math.max(0, rest);
@@ -16901,13 +17020,19 @@ function advanceDay() {
   // 精神压力：每天都在往身上积，越没依靠、精神越差积得越快
   let stressGain = 6 + Math.floor(S.day / 2) + Math.floor(tide / 25);
   if (!hasCamp) stressGain += 2;
-  if (hasFlag('campfire')) stressGain -= 1;
+  if (cfU) stressGain -= 1;
   if (S.stats.mind <= 2) stressGain += 2;
   if (m_hasTrait('optimist')) stressGain -= 2;   // 特质·乐天：压力积得慢
   S.stress = clamp((S.stress || 0) + Math.max(1, stressGain), 0, 100);
   // 安神：有火堆的一夜能把压力压下去一些
-  if (hasFlag('campfire')) S.stress = clamp(S.stress - 3, 0, 100);
+  if (cfU) S.stress = clamp(S.stress - cfU.stress, 0, 100);
   else if (hasCamp) S.stress = clamp(S.stress - 1, 0, 100);
+  // 净水器：每晨滤出清水（高阶也养人）
+  if (puU && (puU.water || puU.health)) {
+    if (puU.water) addItem('water', puU.water);
+    if (puU.health) S.stats.health = clamp(S.stats.health + puU.health, 0, 10);
+    addLog(`净水器滤出一夜清水：淡水 +${puU.water}${puU.health ? '、健康 +1' : ''}。`);
+  }
   if (S.cls === 'boss') {
     const inc = bossIncome();
     if (inc > 0) {
@@ -17084,7 +17209,8 @@ function stressChoose(tier, i) {
   if (c.cost) payCost(c.cost);
   let br = c, result = c.result || '';
   if (c.check) {
-    const bonus = Math.floor((S.stats[c.check.stat] || 0) / 2) + (c.check.bonus || 0);
+    let bonus = Math.floor((S.stats[c.check.stat] || 0) / 2) + (c.check.bonus || 0);
+    if (c.check.stat === 'stamina') bonus += caneCheckBonus();
     const ok = roll6() + bonus >= c.check.dc;
     br = ok ? c.success : c.fail;
     result = br.text || '';
