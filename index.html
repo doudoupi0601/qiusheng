@@ -1428,6 +1428,28 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
 .te-row.up{color:var(--jade-2)}
 .te-row.down{color:var(--blood-2)}
 
+/* ---------- 补给站（看激励视频换补给） ---------- */
+.quick-btn.supply{color:var(--gold-2);border-color:rgba(201,162,39,.5)}
+.quick-btn.supply:hover{color:#fff;border-color:var(--gold)}
+.supply-list{display:flex;flex-direction:column;gap:10px}
+.supply-card{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:rgba(255,255,255,.02);border-radius:3px;padding:12px 14px}
+.supply-card.is-maxed{opacity:.55}
+.supply-ico{flex:0 0 auto;width:34px;height:34px;display:grid;place-items:center;border:1px solid rgba(201,162,39,.4);border-radius:50%;color:var(--gold-2);font-family:var(--display);font-size:16px}
+.supply-body{flex:1;min-width:0}
+.supply-name{font-family:var(--display);font-size:16px;letter-spacing:.05em;color:var(--parch)}
+.supply-flavor{font-size:11.5px;line-height:1.6;color:var(--parch-faint);margin:3px 0 5px}
+.supply-tag{font-family:var(--sans);font-size:10.5px;letter-spacing:.06em;color:var(--gold-2)}
+.supply-go{flex:0 0 auto;padding:9px 14px;font-size:12px}
+.ad-box{display:flex;flex-direction:column;align-items:center;gap:12px;padding:26px 0 18px}
+.ad-spinner{width:34px;height:34px;border:2px solid rgba(201,162,39,.25);border-top-color:var(--gold);border-radius:50%;animation:adSpin .9s linear infinite}
+@keyframes adSpin{to{transform:rotate(360deg)}}
+.ad-note{font-family:var(--sans);font-size:11.5px;letter-spacing:.05em;color:var(--parch-dim)}
+.ad-actions{display:flex;justify-content:center;margin-top:6px}
+@media (max-width:720px){
+  .supply-card{flex-wrap:wrap}
+  .supply-go{width:100%}
+}
+
 </style>
 </head>
 <body>
@@ -1518,6 +1540,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
           <button class="quick-btn" id="btn-explore">探索</button>
           <button class="quick-btn" id="btn-inventory">背包</button>
           <button class="quick-btn" id="btn-craft">制作</button>
+          <button class="quick-btn supply" id="btn-supply">补给</button>
           <button class="quick-btn brick" id="btn-business" hidden>经营</button>
           <button class="quick-btn" id="btn-rep">声望</button>
           <button class="quick-btn" id="btn-journal">日志</button>
@@ -1545,6 +1568,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
       <button data-nav="map">地图</button>
       <button data-nav="inventory">背包</button>
       <button data-nav="craft">制作</button>
+      <button data-nav="supply">补给</button>
       <button data-nav="rep">声望</button>
       <button data-nav="journal">日志</button>
       <button data-nav="history">历程</button>
@@ -1679,7 +1703,7 @@ const ITEMS = {
   metal:    { name: '铁片', icon: '铁', desc: '制作材料。', material: true },
   herb:     { name: '草药', icon: '草', desc: '使用后健康 +1。', use: { stats: { health: 1 } } },
   medicine: { name: '药品', icon: '药', desc: '健康 +3。', use: { stats: { health: 3 } } },
-  bandage:  { name: '绷带', icon: '绷', desc: '健康 +2。', use: { stats: { health: 2 } } },
+  bandage:  { name: '绷带', icon: '绷', desc: '健康 +3。', use: { stats: { health: 3 } } },
   fire:     { name: '火种', icon: '火', desc: '制作/煮水用。', material: true },
   rope:     { name: '绳子', icon: '绳', desc: '制作材料。', material: true },
   relic:    { name: '圣物', icon: '圣', desc: '部落的圣物。可用于仪式、交易或结局。', quest: true },
@@ -1691,32 +1715,32 @@ const ITEMS = {
   harmonica:{ name: '口琴', icon: '琴', desc: '使用后精神 +2。', use: { stats: { mind: 2 } } },
   testtube: { name: '试管', icon: '管', desc: '使用后健康 +1。', use: { stats: { health: 1 } } },
   whistle:  { name: '哨子', icon: '哨', desc: '使用后体力 +2。', use: { stats: { stamina: 2 } } },
-  spear:    { name: '鱼叉', icon: '叉', desc: '战斗伤害 +2。', tool: true },
-  trap:     { name: '陷阱', icon: '陷', desc: '探索食物类节点额外 +1 食物。', tool: true },
+  spear:    { name: '鱼叉', icon: '叉', desc: '战斗伤害 +3。', tool: true },
+  trap:     { name: '陷阱', icon: '陷', desc: '探索食物类节点额外 +2 食物。', tool: true },
   pigment:  { name: '颜料罐', icon: '罐', desc: '可用于部落仪式或伪装。', material: true },
   mask:     { name: '部落面具', icon: '面', desc: '使用后隐蔽 +1（永久）。', use: { stats: { stealth: 1 } } },
   charm:    { name: '骨制护符', icon: '符', desc: '使用后精神 +1（永久）。', use: { stats: { mind: 1 } } },
   bone_knife:{ name: '骨刀', icon: '骨', desc: '战斗伤害 +1。', tool: true },
   prosthetic_plan:{ name: '假肢图纸', icon: '图', desc: '制作假肢的关键图纸。', quest: true },
   three_color_umbrella:{ name: '三色伞', icon: '伞', desc: '骨柄三色伞。持有它，入睡时若精神 ≤4，则精神 +1。', tool: true },
-  jerky:    { name: '肉干', icon: '干', desc: '使用后饱食 +3、体力 +1，比生食顶饿。', use: { stats: { food: 3, stamina: 1 } } },
-  tea:      { name: '安神茶', icon: '茶', desc: '使用后精神 +3。', use: { stats: { mind: 3 } } },
-  salve:    { name: '金疮药', icon: '膏', desc: '使用后健康 +4。', use: { stats: { health: 4 } } },
+  jerky:    { name: '肉干', icon: '干', desc: '使用后饱食 +3、体力 +2，比生食顶饿。', use: { stats: { food: 3, stamina: 2 } } },
+  tea:      { name: '安神茶', icon: '茶', desc: '使用后精神 +4。', use: { stats: { mind: 4 } } },
+  salve:    { name: '金疮药', icon: '膏', desc: '使用后健康 +5。', use: { stats: { health: 5 } } },
   grapple:  { name: '铁爪绳', icon: '爪', desc: '逃跑时更容易脱身（+1）。', tool: true }
 };
 
 const RECIPES = [
   { id: 'cane', name: '拐杖', cost: { wood: 1, cloth: 1 }, desc: '移动与探索的体力消耗 -1（最低 1）。', fx: fx({}, {}, {}, ['cane']) },
-  { id: 'bandage', name: '绷带', cost: { cloth: 1, herb: 1 }, desc: '得到 1 份绷带，使用后健康 +2。', fx: fx({}, { bandage: 1 }) },
+  { id: 'bandage', name: '绷带', cost: { cloth: 1, herb: 1 }, desc: '得到 1 份绷带，使用后健康 +3。', fx: fx({}, { bandage: 1 }) },
   { id: 'purifier', name: '简易净水器', cost: { metal: 1, wood: 1, cloth: 1 }, desc: '饮水不再感染，可直接处理淡水。', fx: fx({}, {}, {}, ['purifier']) },
   { id: 'campfire', name: '火堆', camp: true, cost: { wood: 2, fire: 1 }, desc: '这就是任务里的“营地”：生起火堆，就算有了落脚处。夜间精神 +1，可煮水、烤食物。', fx: fx({}, {}, {}, ['campfire']) },
-  { id: 'spear', name: '鱼叉', cost: { wood: 1, metal: 1 }, desc: '得到 1 把鱼叉，战斗伤害 +2。', fx: fx({}, { spear: 1 }) },
-  { id: 'trap', name: '简易陷阱', cost: { wood: 1, rope: 1 }, desc: '得到 1 个陷阱，探索食物节点额外 +1 食物。', fx: fx({}, { trap: 1 }) },
+  { id: 'spear', name: '鱼叉', cost: { wood: 1, metal: 1 }, desc: '得到 1 把鱼叉，战斗伤害 +3。', fx: fx({}, { spear: 1 }) },
+  { id: 'trap', name: '简易陷阱', cost: { wood: 1, rope: 1 }, desc: '得到 1 个陷阱，探索食物节点额外 +2 食物。', fx: fx({}, { trap: 1 }) },
   { id: 'pigment', name: '调制颜料', cost: { herb: 2, cloth: 1 }, desc: '得到 1 罐颜料，可用于伪装或部落仪式。', fx: fx({}, { pigment: 1 }) },
   { id: 'herb_medicine', name: '草药膏', cost: { herb: 2, fire: 1 }, desc: '得到 1 份药品，使用后健康 +3。', fx: fx({}, { medicine: 1 }) },
-  { id: 'jerky', name: '肉干', cost: { food: 2, fire: 1 }, desc: '得到 1 份肉干，使用后饱食 +3、体力 +1，比生食顶饿。', fx: fx({}, { jerky: 1 }) },
-  { id: 'tea', name: '安神茶', cost: { herb: 1, water: 1, fire: 1 }, desc: '得到 1 份安神茶，使用后精神 +3。', fx: fx({}, { tea: 1 }) },
-  { id: 'salve', name: '金疮药', cost: { herb: 3, fire: 1 }, desc: '得到 1 份金疮药，使用后健康 +4，比药品更顶用。', fx: fx({}, { salve: 1 }) },
+  { id: 'jerky', name: '肉干', cost: { food: 2, fire: 1 }, desc: '得到 1 份肉干，使用后饱食 +3、体力 +2，比生食顶饿。', fx: fx({}, { jerky: 1 }) },
+  { id: 'tea', name: '安神茶', cost: { herb: 1, water: 1, fire: 1 }, desc: '得到 1 份安神茶，使用后精神 +4。', fx: fx({}, { tea: 1 }) },
+  { id: 'salve', name: '金疮药', cost: { herb: 3, fire: 1 }, desc: '得到 1 份金疮药，使用后健康 +5，比药品更顶用。', fx: fx({}, { salve: 1 }) },
   { id: 'grapple', name: '铁爪绳', cost: { rope: 2, metal: 1 }, desc: '得到 1 副铁爪绳，逃跑时更容易脱身（+1）。', fx: fx({}, { grapple: 1 }) },
   { id: 'prosthetic', name: '木铁假肢', cost: { wood: 2, metal: 1, cloth: 1, rope: 1 }, desc: '制作一副能走路的假肢。这是模特线的核心目标。', fx: fx({}, {}, {}, ['prosthetic']) }
 ];
@@ -8972,6 +8996,110 @@ EVENTS.push(...STORY_BEAT_EVENTS);
 
 </script>
 <script>
+/* 求生 · 精神奖励降频（显式规则，载入后确定性执行一次）
+ *
+ * 背景：此前几乎每个事件都挂着「精神 +」，一个事件里常常两三个选项都加精神，
+ * 精神随手可得、不再稀缺。这里不改任何单项数值大小（+1 仍是 +1），只减少
+ * 「+精神」这个奖励出现的次数——把「补精神」从默认选项还原成一次主动选择。
+ *
+ * 规则：
+ *   A. 同一事件里若有多于一处给 +精神，只保留加得最多的那一处；
+ *      其余若本身还带别的奖励（物资/声望/钱/其他属性），就去掉它的精神，
+ *      并从提示里删掉「精神 +N」这一段。本身只有精神的选项跳过，免得变成空选项。
+ *   B. 普通事件（非命线）里「仅靠一条选项补精神、且该选项不含其他奖励」的，
+ *      只对探索/天灾/交易/日常/异象/产物联动这类偏机能的标签，按出现顺序每 3 个
+ *      收掉 1 个，改为 +1 饱食——把「坐着看/发呆」类白给的精神换成一口吃的。
+ *   命线（beat）只做 A，不动它的投入线情感选项。
+ *
+ * 想整体回退：删掉 index.html 里对 mind_tune.js 的引用即可（数据本身未被改动）。
+ */
+(function tuneMindFrequency() {
+  const events = (typeof EVENTS !== 'undefined') ? EVENTS : null;
+  if (!events || !Array.isArray(events)) return;
+  const beatIds = new Set(
+    (typeof STORY_BEAT_EVENTS !== 'undefined' ? STORY_BEAT_EVENTS : []).map(e => e.id)
+  );
+  const SAFE_TAGS = { '探索': 1, '天灾': 1, '交易': 1, '日常': 1, '异象': 1, '产物联动': 1 };
+
+  const statMind = f => (f && f.stats) ? (f.stats.mind || 0) : 0;
+  const outcomes = c => {
+    const a = [];
+    if (c.success) a.push(c.success);
+    if (c.fail) a.push(c.fail);
+    if (c.fx) a.push({ fx: c.fx });
+    return a;
+  };
+  const choiceMind = c => {
+    let m = 0;
+    for (const o of outcomes(c)) m += Math.max(0, statMind(o.fx));
+    return m;
+  };
+  const otherReward = c => {
+    for (const o of outcomes(c)) {
+      const f = o.fx;
+      if (!f) continue;
+      const st = f.stats || {};
+      if (Object.keys(st).some(k => k !== 'mind' && st[k] > 0)) return true;
+      if (f.items && Object.keys(f.items).length) return true;
+      if (f.rep && Object.keys(f.rep).length) return true;
+      if (f.money) return true;
+    }
+    return false;
+  };
+  const hintParts = c => (c.hint || '').split('·').map(s => s.trim()).filter(Boolean);
+  const stripMind = c => {
+    for (const o of outcomes(c)) {
+      if (o.fx && o.fx.stats && o.fx.stats.mind > 0) delete o.fx.stats.mind;
+    }
+    c.hint = hintParts(c).filter(p => !/^精神\s*\+\d+$/.test(p)).join(' · ');
+  };
+  const toFood = c => {
+    for (const o of outcomes(c)) {
+      if (o.fx && o.fx.stats && o.fx.stats.mind > 0) {
+        delete o.fx.stats.mind;
+        o.fx.stats.food = (o.fx.stats.food || 0) + 1;
+      }
+    }
+    const pp = hintParts(c).filter(p => !/^精神\s*\+\d+$/.test(p));
+    if (!pp.some(p => /^饱食\s*\+/.test(p))) pp.push('饱食 +1');
+    c.hint = pp.join(' · ');
+  };
+
+  let singleCounter = 0;
+  for (const ev of events) {
+    if (!ev || ev._mindTuned || !ev.choices) continue;
+    ev._mindTuned = true;
+    const mindCs = ev.choices.filter(c => choiceMind(c) > 0);
+    if (!mindCs.length) continue;
+    const isBeat = beatIds.has(ev.id);
+
+    // 规则 A：一个事件最多保留一处 +精神
+    if (mindCs.length >= 2) {
+      let keep = mindCs[0];
+      for (const c of mindCs) if (choiceMind(c) > choiceMind(keep)) keep = c;
+      for (const c of mindCs) {
+        if (c === keep) continue;
+        if (otherReward(c)) stripMind(c);
+      }
+    }
+
+    // 规则 B：纯精神的安全机能选项，每 3 个换 1 个成 +1 饱食
+    if (!isBeat && SAFE_TAGS[ev.tag]) {
+      const rem = ev.choices.filter(c => choiceMind(c) > 0);
+      if (rem.length === 1) {
+        singleCounter++;
+        if (singleCounter % 3 === 0) {
+          const c = rem[0];
+          const foodCost = (c.cost && c.cost.items && c.cost.items.food) || (c.req && c.req.items && c.req.items.food);
+          if (!otherReward(c) && !foodCost) toFood(c);
+        }
+      }
+    }
+  }
+})();
+
+</script>
+<script>
 /* 求生 · 世界正典与扩展层（meta.js）
    载入顺序：data → nodes → events → story → meta → game
    这里放：世界正典、跨职业揭示、结局批注/钩子、世界档案、
@@ -11090,7 +11218,7 @@ function applyFx(f) {
   const items = Object.assign({}, f.items || {});
   if (S.cls === 'teacher' && items.book) { items.book += 1; addLog('教师·阅读：额外获得 1 本旧书。'); }
   if (S.cls === 'cook' && items.food) { items.food += 1; addLog('炊事兵：额外获得 1 份食物。'); }
-  if (items.food && hasItem('trap')) { items.food += 1; addLog('陷阱收获：食物 +1。'); }
+  if (items.food && hasItem('trap')) { items.food += 2; addLog('陷阱收获：食物 +2。'); }
 
   for (const id in items) {
     const n = items[id];
@@ -11215,7 +11343,7 @@ function chargeExploreFood() {
     addLog(`这一趟走下来，肚子又空了些：饱食 -${took}。`);
     deltas.push({ cls: 'down', label: `探索耗力 · 饱食 -${took}`, stat: 'food', amt: -took });
   }
-  // 空腹赶路：饱食见底后，每两次行动再磨掉 1 点精神
+  // 空腹赶路：饱食见底后，每两次行动磨掉 1 点精神，并额外再磨 1 点健康（两者并存，不互相替换）
   if (S.stats.food <= 0) {
     S.starveStep = (S.starveStep || 0) + 1;
     if (S.starveStep >= 2) {
@@ -11227,6 +11355,17 @@ function chargeExploreFood() {
         if (mb > 0 && S.stats.mind <= 0) S.mindBroken = true;
         addLog('肚子里一粒米都没有，脑子开始发空：精神 -1。');
         deltas.push({ cls: 'down', label: '饿着赶路 · 精神 -1', stat: 'mind', amt: -1 });
+      }
+      const bh = S.stats.health;
+      S.stats.health = clamp(bh - 1, 0, 10);
+      if (bh > S.stats.health) {
+        addLog('空着肚子硬撑，旧伤又裂了：健康 -1。');
+        deltas.push({ cls: 'down', label: '饿着赶路 · 健康 -1', stat: 'health', amt: -1 });
+        if (S.stats.health <= 0 && !S.ended) {
+          S.ended = true;
+          if (!S.deathCause) S.deathCause = '连日饿着，身子到底没撑住。';
+          setTimeout(() => { if (!S.endingKey) showEnding('dead'); }, 300);
+        }
       }
     }
   } else {
@@ -11292,7 +11431,7 @@ function choiceAvail(c) {
 }
 
 function weaponBonus() {
-  if (hasItem('spear')) return 2;
+  if (hasItem('spear')) return 3;
   if (hasItem('knife')) return 1;
   if (hasItem('bone_knife')) return 1;
   return 0;
@@ -11552,6 +11691,7 @@ function renderAll() {
   renderLog();
   renderScene();
   updateBadges();
+  syncSupplyEntry();
 }
 function renderPanels() {
   if (!S) return;
@@ -11684,7 +11824,7 @@ function explainTide() {
   openModal(modalHead('异潮', `${tt.label} · ${tv}`, '它一直在涨') +
     `<p>没人说得清它是什么，大家只肯叫它「异潮」。它不像水，却守着水的规矩：每天多一点，退得永远比涨得慢。你能看见的东西越来越少，替你拿主意的、看不见的东西越来越多——这就是它涨的意思。</p>
      <div class="tide-rule-list">${rows}</div>
-     <p class="recipe-hint">涨势也吃人力：每完成一次探索都要实实在在耗掉饱食——第 1–3 天每探两次才耗 1 点，第 4–10 天每趟 1 点，第 11 天起每趟 2 点。饱食见底后还在赶路，每两次行动精神 -1。</p>
+     <p class="recipe-hint">涨势也吃人力：每完成一次探索都要实实在在耗掉饱食——第 1–3 天每探两次才耗 1 点，第 4–10 天每趟 1 点，第 11 天起每趟 2 点。饱食见底后还在赶路，每两次行动精神 -1、健康也 -1。</p>
      <p class="recipe-hint">异潮不只吃身子，也吃心：上涨（30）起夜里精神 -1，漫溢（58）再 -1，吞没（75）再 -1；漫溢之后，你从人或事里找回的那点精神，也会被潮气压下一截；越往后，越容易被拖进「幻境」。</p>
      <p class="recipe-hint">遭遇里的选择、帮过的人，能让它一时退一点；但一天最多压下 6 点，涨势永远比退势快。</p>
      <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
@@ -11907,7 +12047,7 @@ function explainStat(key) {
       name: '饱食',
       meaning: '每天的热量：每过一夜按职业消耗（模特几乎不耗，老板 2，其余 1；异潮变强后额外 +1）。每完成一次探索也要耗力——第 1–3 天每探两次才耗 1 点，第 4–10 天每趟 1 点，第 11 天起每趟 2 点。靠进食补充。',
       bad: v <= 0
-        ? '饱食见底——每过一夜体力 -2、健康 -1；饿着赶路时，每两次行动还会磨掉 1 点精神，撑不住就会倒下。赶紧吃东西。'
+        ? '饱食见底——每过一夜体力 -2、健康 -1；饿着赶路时，每两次行动还会磨掉 1 点精神、1 点健康，撑不住就会倒下。赶紧吃东西。'
         : (v <= 2 ? '饱食将尽——随时可能挨饿，先找点吃的。' : '')
     },
     health: {
@@ -13281,6 +13421,98 @@ function closeModal() {
   $('modal-root').innerHTML = '';
   // 关掉弹窗后重算异象：离开幻境要立刻收；回到游戏则按真实精神值来
   if (typeof renderMindFx === 'function') renderMindFx();
+}
+
+/* ---------------- 补给站（看激励视频换补给） ---------------- */
+/* 三个常驻补给点：都是「可恢复的消耗品」，不碰进度/属性上限/结局。
+   点开→拉起视频→看完才发放；真实广告 SDK 接入时只需实现 window.__rewardAdAdapter.watch(id, cb)。 */
+const SUPPLY_POINTS = [
+  { id: 'meal', stat: 'food',   amt: 3, name: '一碗热面', icon: '食', flavor: '街角有人支了个面摊，热气和油香一起涌上来。一碗下肚，胃里终于有了底。' },
+  { id: 'med',  stat: 'health', amt: 2, name: '寻医包扎', icon: '药', flavor: '破药铺里还有个会包扎的人。他替你换了药，手法糙，却管用。' },
+  { id: 'calm', stat: 'mind',   amt: 2, name: '火边安神', icon: '静', flavor: '你讨了一壶温酒，坐在火边慢慢啜。那些在脑子里打转的东西，暂时安静下去。' }
+];
+const SUPPLY_LABEL = { food: '饱食', health: '健康', mind: '精神' };
+
+function supplyBlockedReason() {
+  const gs = document.getElementById('game-screen');
+  if (!S || (gs && gs.classList.contains('hidden'))) return '还没开局';
+  if (S.ended) return '已经走到终局';
+  if (overlayIsUp()) return '仪式页开着';
+  if (S.combat) return '战斗中走不开';
+  if (S.scene && S.scene.type === 'finale') return '终局当前';
+  if (S.scene && S.scene.type === 'event') {
+    const ev = (typeof findEventById === 'function') ? findEventById(S.scene.id) : null;
+    if (ev && ev.beat) return '命线当前，先把手头这段走完';
+  }
+  return '';
+}
+
+function openSupply() {
+  const why = supplyBlockedReason();
+  if (why) { toast(why + '，这会儿用不了补给。'); return; }
+  const cards = SUPPLY_POINTS.map((p, i) => {
+    const cur = S.stats[p.stat];
+    const maxed = cur >= 10;
+    return `<div class="supply-card${maxed ? ' is-maxed' : ''}">
+      <div class="supply-ico">${p.icon}</div>
+      <div class="supply-body">
+        <div class="supply-name">${p.name}</div>
+        <div class="supply-flavor">${p.flavor}</div>
+        <div class="supply-tag">${maxed ? `${SUPPLY_LABEL[p.stat]}已经满了` : `${SUPPLY_LABEL[p.stat]} +${p.amt} · 现在 ${cur}/10`}</div>
+      </div>
+      <button class="btn supply-go" ${maxed ? 'disabled' : ''} onclick="supplyWatch(${i})">${maxed ? '已满' : '看视频补给'}</button>
+    </div>`;
+  }).join('');
+  openModal(modalHead('补给站', '路边补给', '不急。看一小段视频，就能换一份补给——只补给身子，不替你走路，也不影响行动。') +
+    `<div class="supply-list">${cards}</div>`, { wide: true, cls: 'supply-modal' });
+}
+
+function supplyWatch(i) {
+  const p = SUPPLY_POINTS[i];
+  if (!p || !S || S.ended) return;
+  if (S.stats[p.stat] >= 10) { toast(`${SUPPLY_LABEL[p.stat]}已经满了，这一份先留着。`); return; }
+  openModal(modalHead('看一段视频', p.name, '看完这一段，补给就送到你手上。') +
+    `<div class="ad-box"><div class="ad-spinner"></div><div class="ad-note" id="ad-note">正在拉起视频…</div></div>
+     <div class="ad-actions"><button class="btn ghost" type="button" onclick="closeModal()">先不用了</button></div>`);
+  playRewardAd('supply_' + p.id, () => {
+    closeModal();
+    const deltas = applyFx(fx({ [p.stat]: p.amt }, {}, {}, []));
+    addLog(`补给站：${p.name}，${SUPPLY_LABEL[p.stat]} +${p.amt}。`);
+    toastDeltas(deltas, `补给 · ${p.name}`);
+    renderPanels();
+    autosave();
+  });
+}
+
+/* 激励视频占位：优先用真实适配器 window.__rewardAdAdapter.watch(adId, ok=>{)；没有就走约 3 秒模拟。 */
+function playRewardAd(adId, onDone) {
+  const adapter = (typeof window !== 'undefined') ? window.__rewardAdAdapter : null;
+  if (adapter && typeof adapter.watch === 'function') {
+    adapter.watch(adId, ok => {
+      if (ok) onDone();
+      else { closeModal(); toast('视频没看完，补给没有送到。'); }
+    });
+    return;
+  }
+  const note = $('ad-note');
+  let left = 3;
+  if (note) note.textContent = `模拟视频播放中… ${left}s（真实广告接口待接入）`;
+  const tick = setInterval(() => {
+    const box = document.querySelector('.ad-box');
+    if (!box || !box.isConnected) { clearInterval(tick); return; }
+    left -= 1;
+    if (left > 0) { if (note) note.textContent = `模拟视频播放中… ${left}s（真实广告接口待接入）`; }
+    else { clearInterval(tick); onDone(); }
+  }, 1000);
+}
+
+/* 补给入口随场景显隐：命线/终局/战斗/仪式页期间不出现 */
+function syncSupplyEntry() {
+  const blocked = !!supplyBlockedReason();
+  const btn = document.getElementById('btn-supply');
+  if (btn) btn.hidden = blocked;
+  const navBtn = document.querySelector('.bottom-nav [data-nav="supply"]');
+  if (navBtn) navBtn.hidden = blocked;
 }
 
 function priestModal() {
@@ -14966,6 +15198,8 @@ function bindUI() {
   $('btn-inventory').onclick = openInventory;
   $('btn-inventory-2').onclick = openInventory;
   $('btn-craft').onclick = openCraft;
+  const supplyBtn = $('btn-supply');
+  if (supplyBtn) supplyBtn.onclick = openSupply;
   const bizBtn = $('btn-business');
   if (bizBtn) bizBtn.onclick = openClassBiz;
   $('btn-rep').onclick = openRep;
@@ -14981,6 +15215,7 @@ function bindUI() {
       if (nav === 'map') openMap();
       else if (nav === 'inventory') openInventory();
       else if (nav === 'craft') openCraft();
+      else if (nav === 'supply') openSupply();
       else if (nav === 'rep') openRep();
       else if (nav === 'journal') openJournal();
       else if (nav === 'history') openHistory();
