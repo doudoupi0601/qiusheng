@@ -1460,6 +1460,22 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   .d22-warn,.d22-bar i{animation:none!important;transition:none!important}
 }
 
+/* 第二十二天 · 门开时涌出的白光：从门心涨满全屏，再淡去露出「异潮退去」 */
+.d22-whiteflash{
+  position:fixed;left:var(--fx,50%);top:var(--fy,50%);
+  width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;
+  pointer-events:none;z-index:300;opacity:0;transform:scale(.2);
+  background:radial-gradient(circle,#ffffff 0%,#ffffff 58%,#fffdf7 76%,rgba(255,253,247,.9) 90%,rgba(255,253,247,0) 100%);
+  transition:transform .78s cubic-bezier(.42,.02,.62,.4),opacity .16s ease;
+}
+.d22-whiteflash.grow{transform:scale(160);opacity:1}
+.d22-whiteflash.fade{opacity:0;transition:opacity .95s ease}
+@media(prefers-reduced-motion:reduce){
+  .d22-whiteflash{transition:none}
+  .d22-whiteflash.grow{transform:scale(160);opacity:1}
+  .d22-whiteflash.fade{opacity:0}
+}
+
 /* ---------- 未寄出的信：背包里的专属道具 ---------- */
 .item-card.letter{
   border-color:rgba(201,162,39,.4);
@@ -3213,39 +3229,14 @@ function fateScene(c, P, o) {
 
 /* ---------------- 场景 · 第二十二天 ---------------- */
 function mirror(c, P, o, v) {
-  const intro = v === 'intro';
+  // 第二十二天的梦：一扇随层数逼近、最后一层打开的门（见 pD22Door）
+  if (v === 'intro') { pD22Door(c, P, o); return; }
   const hz = 44;
   c.fillStyle = vg(c, 0, hz, P.sky); c.fillRect(0, 0, W, hz);
   starfield(c, P, hz, o);
   cloudBands(c, P, hz, o, 2);
   const T = o.t || 0;
-  if (intro) {
-    sunMoon(c, P, 80, 20, o);
-    for (let i = 0; i < 32; i++) {
-      c.globalAlpha = (0.35 + (i % 3) * 0.15) * (0.65 + 0.35 * Math.sin(T * 1.3 + i * 0.7));
-      rect(c, i * 5 + 1, hz - 2 - (i % 2), 3, 1, RAINBOW[i % 5]);
-    }
-    c.globalAlpha = 1;
-    glow(c, 80, 28, 34, 'rgba(159,216,232,.30)');
-    rect(c, 72, 12, 16, 32, 'rgba(159,216,232,.10)');
-    rect(c, 73, 13, 14, 31, 'rgba(191,230,242,.18)');
-    c.globalAlpha = 0.30 * (0.8 + 0.2 * Math.sin(T * 1.1)); rect(c, 75, 15, 10, 29, 'rgba(234,249,255,1)'); c.globalAlpha = 1;
-    c.globalAlpha = 0.5;
-    rect(c, 72, 12, 1, 32, '#bfe6f2'); rect(c, 87, 12, 1, 32, '#bfe6f2');
-    rect(c, 72, 12, 16, 1, '#bfe6f2');
-    c.globalAlpha = 1;
-    c.fillStyle = vg(c, hz, H, [[0, '#0c1430'], [1, '#060a18']]); c.fillRect(0, hz, W, H - hz);
-    c.globalAlpha = 0.18 * (0.7 + 0.3 * Math.sin(T * 1.6)); rect(c, 74, hz + 1, 12, 12, '#bfe6f2'); c.globalAlpha = 1;
-    for (let i = 0; i < 24; i++) {
-      c.globalAlpha = 0.08 + o.r() * 0.12;
-      rect(c, o.r() * W, hz + 3 + o.r() * (H - hz), 2 + o.r() * 8, 1, P.water);
-    }
-    c.globalAlpha = 1;
-    person(c, 80, 74, '#0a0c16', 'stand');
-    c.globalAlpha = 0.18;
-    person(c, 80, 60, '#0a0c16', 'stand');
-    c.globalAlpha = 1;
-  } else {
+  {
     sunMoon(c, P, 116, 38, o);
     c.fillStyle = vg(c, hz, 52, P.sea); c.fillRect(0, hz, W, 52 - hz);
     c.globalAlpha = 0.4; rect(c, 0, hz, W, 1, P.water); c.globalAlpha = 1;
@@ -3390,45 +3381,114 @@ function pFate(c, P, o) {
   for (let i = 0; i < 24; i++) rect(c, o.r() * PW, 350 + o.r() * 50, 2 + o.r() * 9, 1, P.water);
   c.globalAlpha = 1;
 }
-function pD22(c, P, o, v) {
-  const intro = v === 'intro';
+/* ---- 第二十二天：「门」随每一层击溃一步步逼近，最后一层打开、涌出白光 ----
+   进度与开门状态由 meta.js 经 window.PixelArt.setD22Door 写入。 */
+const D22DOOR = { from: 0, target: 0, startMs: 0, dur: 0, openMs: 0 };
+function setD22Door(s) {
+  if (!s) return;
+  const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  if (typeof s.prog === 'number') {
+    const p = Math.max(0, Math.min(1, s.prog));
+    if (s.animate) {
+      D22DOOR.from = d22DoorRead().prog; D22DOOR.target = p;
+      D22DOOR.startMs = now; D22DOOR.dur = (typeof s.dur === 'number' ? s.dur : 560);
+    } else {
+      D22DOOR.from = p; D22DOOR.target = p; D22DOOR.startMs = 0; D22DOOR.dur = 0;
+    }
+  }
+  if (s.open === true) D22DOOR.openMs = now;
+  else if (s.open === false) D22DOOR.openMs = 0;
+}
+function d22DoorRead() {
+  const now = (typeof performance !== 'undefined' ? performance.now() : Date.now());
+  let k = 1;
+  if (D22DOOR.dur > 0 && D22DOOR.startMs) k = Math.min(1, Math.max(0, (now - D22DOOR.startMs) / D22DOOR.dur));
+  const e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+  const open = D22DOOR.openMs ? Math.max(0, Math.min(1, (now - D22DOOR.openMs) / 640)) : 0;
+  return { prog: D22DOOR.from + (D22DOOR.target - D22DOOR.from) * e, open: open };
+}
+function pD22Door(c, P, o) {
   const T = o.t || 0;
-  if (intro) {
-    c.fillStyle = vg(c, 0, 252, P.sky); c.fillRect(0, 0, PW, 252);
-    pStars(c, P, o, 80, 200);
-    glow(c, 97, 130, 54, 'rgba(159,216,232,.30)');
-    c.globalAlpha = 0.65 * (0.8 + 0.2 * Math.sin(T * 1.2)); disc(c, 97, 96, 4, 'rgba(223,242,255,1)'); c.globalAlpha = 1;
-    rect(c, 76, 70, 43, 182, 'rgba(159,216,232,.10)');
-    rect(c, 78, 72, 39, 180, 'rgba(191,230,242,.18)');
-    c.globalAlpha = 0.28 * (0.8 + 0.2 * Math.sin(T * 1.1)); rect(c, 81, 75, 33, 177, 'rgba(234,249,255,1)'); c.globalAlpha = 1;
-    c.globalAlpha = 0.5;
-    rect(c, 76, 70, 1, 182, '#bfe6f2'); rect(c, 118, 70, 1, 182, '#bfe6f2');
-    rect(c, 76, 70, 43, 1, '#bfe6f2');
+  const st = d22DoorRead();
+  const prog = st.prog;
+  const open = st.open * st.open * (3 - 2 * st.open);
+  const W = 160, H = 90, HZ = 58;
+  // 天 / 水
+  c.fillStyle = vg(c, 0, HZ, P.sky); c.fillRect(0, 0, W, HZ);
+  c.fillStyle = vg(c, HZ, H, [[0, '#0b1024'], [1, '#05070f']]); c.fillRect(0, HZ, W, H - HZ);
+  for (let i = 0; i < 34; i++) {
+    c.globalAlpha = (0.16 + o.r() * 0.5) * (0.55 + 0.45 * Math.sin(T * 1.1 + i * 1.7));
+    px(c, o.r() * W, o.r() * (HZ - 6), P.star);
+  }
+  c.globalAlpha = 1;
+  for (let i = 0; i < 26; i++) {
+    c.globalAlpha = 0.05 + o.r() * 0.10;
+    rect(c, o.r() * W, HZ + 2 + o.r() * (H - HZ), 2 + o.r() * 8, 1, P.water);
+  }
+  c.globalAlpha = 1;
+  // 门几何：近大远小（每一步都会更大一点）
+  const scale = (0.34 + prog * 1.02) * (1 + 0.12 * open);
+  const dw = Math.max(3, Math.round(20 * scale));
+  const dh = Math.max(6, Math.round(42 * scale));
+  const bx = Math.round(W / 2);
+  const by = Math.round(HZ - 2 + prog * 22);
+  const x0 = Math.round(bx - dw / 2), y0 = Math.round(by - dh);
+  // 门后的光晕（越近越亮，开门时炸开）
+  c.globalAlpha = Math.min(1, 0.16 + prog * 0.30 + open * 0.55);
+  glow(c, bx, by - dh * 0.5, Math.max(9, dw * 1.6), 'rgba(191,230,242,.85)');
+  c.globalAlpha = 1;
+  // 门在水面上的倒影
+  c.globalAlpha = 0.10 + prog * 0.14 + open * 0.32;
+  c.fillStyle = vg(c, by, Math.min(H, by + 18), [[0, 'rgba(191,230,242,.55)'], [1, 'rgba(191,230,242,0)']]);
+  c.fillRect(x0 - 3, by, dw + 6, Math.min(H, by + 18) - by);
+  c.globalAlpha = 1;
+  // 门框
+  const fw = Math.max(1, Math.round(dw * 0.10));
+  rect(c, x0 - fw, y0 - fw, dw + fw * 2, dh + fw, '#181334');
+  c.globalAlpha = 0.42 + prog * 0.3 + open * 0.28;
+  rect(c, x0 - 1, y0 - 1, dw + 2, dh + 1, 'rgba(191,230,242,.5)');
+  c.globalAlpha = 1;
+  const pad = Math.max(1, Math.round(dw * 0.10));
+  const ix = x0 + pad, iy = y0 + pad;
+  const iw = Math.max(1, dw - pad * 2), ih = Math.max(1, dh - pad);
+  // 门内的白光（开门时涌出）
+  if (open > 0.02) {
+    c.globalAlpha = Math.min(1, 0.25 + open);
+    c.fillStyle = vg(c, iy, iy + ih, [[0, '#ffffff'], [0.5, '#eaf7ff'], [1, '#d2ecfb']]);
+    c.fillRect(ix, iy, iw, ih);
     c.globalAlpha = 1;
-    for (let i = 0; i < 39; i++) {
-      c.globalAlpha = (0.35 + (i % 3) * 0.15) * (0.65 + 0.35 * Math.sin(T * 1.3 + i * 0.7));
-      rect(c, i * 5 + 1, 249 - (i % 2), 3, 1, RAINBOW[i % 5]);
-    }
+  }
+  // 两扇门板：开门时向两侧滑开
+  const gap = Math.max(1, Math.round(dw * 0.07));
+  const lw = Math.max(1, Math.floor((iw - gap) / 2));
+  const slide = Math.round((lw + gap) * open);
+  const leafGrad = [[0, '#182148'], [1, '#0c1130']];
+  c.save();
+  c.beginPath(); c.rect(ix, iy, iw, ih); c.clip();
+  const leftX = ix - slide, rightX = ix + lw + gap + slide;
+  c.fillStyle = vg(c, iy, iy + ih, leafGrad); c.fillRect(leftX, iy, lw, ih);
+  c.fillStyle = vg(c, iy, iy + ih, leafGrad); c.fillRect(rightX, iy, lw, ih);
+  c.globalAlpha = 0.10 + prog * 0.10;
+  rect(c, leftX + lw - 1, iy + 1, 1, ih - 2, '#9fd8e8');
+  rect(c, rightX, iy + 1, 1, ih - 2, '#9fd8e8');
+  c.globalAlpha = 1;
+  c.restore();
+  // 中缝漏出的光
+  c.globalAlpha = Math.min(1, 0.22 + prog * 0.4 + open * 0.6);
+  rect(c, ix + lw, iy, Math.max(1, gap), ih, '#cfeaff');
+  c.globalAlpha = 1;
+  // 门楣上读不懂的几个字
+  if (dw >= 9) {
+    c.globalAlpha = 0.20 + prog * 0.2;
+    const ty = y0 - Math.max(1, Math.round(dh * 0.05));
+    for (let i = 0; i < 3; i++) rect(c, x0 + Math.round(dw * (0.26 + i * 0.2)), ty, Math.max(1, Math.round(dw * 0.05)), 1, '#9fd8e8');
     c.globalAlpha = 1;
-    c.fillStyle = vg(c, 252, PH, [[0, '#0c1430'], [1, '#060a18']]); c.fillRect(0, 252, PW, PH - 252);
-    c.globalAlpha = 0.34 * (0.7 + 0.3 * Math.sin(T * 1.6));
-    c.fillStyle = vg(c, 253, 306, [[0, 'rgba(191,230,242,.5)'], [1, 'rgba(191,230,242,0)']]);
-    c.fillRect(86, 253, 22, 53);
-    for (let i = 0; i < 5; i++) {
-      c.globalAlpha = 0.13 - i * 0.02;
-      rect(c, 88 + (i % 2) * 10 + Math.sin(T * 1.4 + i) * 1.5, 260 + i * 8, 8 - (i % 3), 1, '#bfe6f2');
-    }
-    c.globalAlpha = 1;
-    for (let i = 0; i < 34; i++) {
-      c.globalAlpha = 0.08 + o.r() * 0.12;
-      rect(c, o.r() * PW, 256 + o.r() * (PH - 260), 2 + o.r() * 9, 1, P.water);
-    }
-    c.globalAlpha = 1;
-    person(c, 97, 402, '#0a0c16', 'stand');
-    c.globalAlpha = 0.16;
-    person(c, 97, 386, '#0a0c16', 'stand');
-    c.globalAlpha = 1;
-  } else {
+  }
+}
+function pD22(c, P, o, v) {
+  if (v === 'intro') { pD22Door(c, P, o); return; }
+  const T = o.t || 0;
+  {
     c.fillStyle = vg(c, 0, 250, P.sky); c.fillRect(0, 0, PW, 250);
     pStars(c, P, o, 34, 120);
     sunMoon(c, P, 138, 108, o);
@@ -3624,7 +3684,7 @@ if (document.readyState === 'loading') {
   renderAll();
 }
 /* 供游戏主脚本在动态弹出弹窗后调用：把新出现的 <canvas data-art> 挂进动画循环 */
-window.PixelArt = { render, renderAll, make };
+window.PixelArt = { render, renderAll, make, setD22Door };
 })();
 
 </script>
@@ -14841,6 +14901,13 @@ function m_day22EverCleared(st) {
   return st.clears > 0 || st.cleared === true;
 }
 let m_day22JustCrossed = false;
+let m_day22DoorStarted = false; /* 门是否已经起步（首次打开不播放大动作，之后每层击溃都逼近一步） */
+let m_day22Finishing = false;   /* 最后一层开门→白光→过渡期间，锁住重复点击 */
+
+function m_day22SetDoor(prog, animate, open) {
+  if (!(window.PixelArt && window.PixelArt.setD22Door)) return;
+  window.PixelArt.setD22Door({ prog: prog, animate: !!animate, open: open });
+}
 
 const M_DAY22 = [
   {
@@ -15026,6 +15093,7 @@ const M_DAY22 = [
 
 function m_startDay22(replay) {
   if (!m_d22Unlocked()) { toast('封底还没有显影。把五个人的最好结局都走一遍，或者活到第二十一天、集齐五封信。'); return; }
+  m_day22Finishing = false;
   let st = m_day22State();
   if (replay && m_day22EverCleared(st)) {
     st = { i: 0, mind: 10, lastText: '', cleared: false, clears: st.clears || 0 };
@@ -15034,14 +15102,19 @@ function m_startDay22(replay) {
     m_day22ShowDone(); return;
   }
   m_day22Save(st);
+  m_day22DoorStarted = false; /* 重新走进来：门直接出现在该在的位置，不再从别处滑来 */
   m_day22Show();
 }
 function m_day22Show() {
+  if (m_day22Finishing) return; /* 开门→白光→过渡期间不再重绘层页 */
   const st = m_day22State();
   if (st.i >= M_DAY22.length) { m_day22ShowDone(); return; }
   const ev = M_DAY22[st.i];
   const total = M_DAY22.length;
   const pct = Math.round((st.i / total) * 100);
+  // 门随层数逼近：第一次进入直接就位，之后每击溃一层都在原地放大一步
+  m_day22SetDoor(st.i / (total - 1), m_day22DoorStarted, false);
+  m_day22DoorStarted = true;
   const stateTxt = st.mind <= 0
     ? '你已经越过了那条线。这扇门，只给精神异常的人开。'
     : '你还清醒着。可要走进下一层，得先把“清醒”让出来。';
@@ -15085,6 +15158,7 @@ function m_day22Show() {
   if (typeof kickMindFx === 'function') kickMindFx(500);
 }
 function m_day22Dive() {
+  if (m_day22Finishing) return;
   const st = m_day22State();
   const ev = M_DAY22[st.i];
   if (!ev) { m_day22ShowDone(); return; }
@@ -15094,10 +15168,45 @@ function m_day22Dive() {
   st.i += 1;
   if (wasSane && st.mind <= 0) m_day22JustCrossed = true;
   m_day22Save(st);
-  if (st.i >= M_DAY22.length) m_day22Finish(st);
+  if (st.i >= M_DAY22.length) m_day22DoorFinish(st);
   else m_day22Show();
 }
+/* 最后一层击溃：门开 → 门里涌出白光、涨满全屏 → 白光后面换成「异潮退去 · 没有人走到过这里」→ 白光淡去 */
+function m_day22DoorFinish(st) {
+  if (m_day22Finishing) return;
+  m_day22Finishing = true;
+  m_day22SetDoor(1, false, true); /* 门放到最大并打开 */
+  setTimeout(() => {
+    m_day22WhiteFlash(() => {
+      const first = m_day22Finish(st, true);
+      m_day22ShowDone(first);
+    });
+  }, 430);
+}
+function m_day22WhiteFlash(onCovered) {
+  let fx = '50%', fy = '50%';
+  const cv = document.querySelector('.modal-d22-live .modal-d22-art .px-art');
+  if (cv) {
+    const r = cv.getBoundingClientRect();
+    fx = (r.left + r.width * 0.5) + 'px';
+    fy = (r.top + r.height * 0.52) + 'px';
+  }
+  const el = document.createElement('div');
+  el.className = 'd22-whiteflash';
+  el.style.setProperty('--fx', fx);
+  el.style.setProperty('--fy', fy);
+  document.body.appendChild(el);
+  requestAnimationFrame(() => requestAnimationFrame(() => { if (el.isConnected) el.classList.add('grow'); }));
+  setTimeout(() => {
+    if (typeof onCovered === 'function') { try { onCovered(); } catch (e) { /* ignore */ } }
+    setTimeout(() => {
+      el.classList.add('fade');
+      setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 1000);
+    }, 340);
+  }, 760);
+}
 function m_day22Stay() {
+  if (m_day22Finishing) return;
   const st = m_day22State();
   const ev = M_DAY22[st.i];
   if (!ev) return;
@@ -15110,11 +15219,14 @@ function m_day22Stay() {
   m_day22Show();
 }
 function m_day22Exit() {
+  if (m_day22Finishing) return;
   m_day22Save(m_day22State());
+  m_day22DoorStarted = false;
+  m_day22SetDoor(0, false, false);
   closeModal();
   toast('进度已经记下。下次还能从这一层继续。');
 }
-function m_day22Finish(st) {
+function m_day22Finish(st, deferShow) {
   const first = (st.clears || 0) === 0;
   st.cleared = true;
   st.clears = (st.clears || 0) + 1;
@@ -15128,10 +15240,14 @@ function m_day22Finish(st) {
     if (typeof renderTide === 'function') renderTide();
     if (typeof autosave === 'function') autosave();
   }
-  m_day22ShowDone(first);
+  if (!deferShow) m_day22ShowDone(first);
+  return first;
 }
 function m_day22ShowDone(first) {
+  m_day22Finishing = false;
   const st = m_day22State();
+  m_day22DoorStarted = false;
+  m_day22SetDoor(0, false, false);
   const body = `<div class="d22-wrap d22-done">
     <div class="modal-d22-art"><canvas class="px-art" data-art="d22:end" data-s="4"></canvas></div>
     <div class="d22-done-mark">异潮 · 已退</div>
