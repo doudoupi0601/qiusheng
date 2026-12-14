@@ -13600,8 +13600,18 @@ function m_rec(cls, key) { return (m_arch()[cls] || []).find(r => r.key === key)
 /* 只有走到过真实结局，才算把这本名册翻开；困在幻境里的结局留在档案里，却点不亮世界。 */
 function m_has(cls, key) { const r = m_rec(cls, key); return !!r && !r.fake; }
 function m_hasFake(cls, key) { const r = m_rec(cls, key); return !!r && !!r.fake; }
-/* 结局簿里真正露面的四个键：3 个真实 + 1 个幻境 */
-function m_displayKeys(cls) { return (M_MAIN_KEYS[cls] || []).concat(['dream']); }
+/* 结局簿里真正露面的键：3 个真实 + 1 个幻境；集齐过五封信（或已走过守夜人）后，
+   终局多出的「守夜人」也跟着露面，簿里的数目与终局选项对齐 */
+function m_nightwatchRevealed() {
+  const arch = m_arch();
+  if (Object.keys(arch).some(cls => (arch[cls] || []).some(r => r && r.key === 'nightwatchman'))) return true;
+  return M_FRAGMENTS.every(f => m_progHasLetter(f.id));
+}
+function m_displayKeys(cls) {
+  const ks = (M_MAIN_KEYS[cls] || []).concat(['dream']);
+  if (m_nightwatchRevealed()) ks.push('nightwatchman');
+  return ks;
+}
 function m_clsHasMain(cls) { return M_MAIN_KEYS[cls].some(k => m_has(cls, k)) || m_progMainDone(cls); }
 /* 支线结局不再作为结局收进档案；改成「支线走到了头」的跨周目记录来点亮世界档案。
    旧档里收过的支线结局仍然算数。 */
@@ -14576,9 +14586,9 @@ function m_syncStartD22Link() {
   if (!m_d22Unlocked()) { btn.hidden = true; return; }
   const st = m_day22State();
   btn.hidden = false;
-  btn.textContent = m_day22EverCleared(st)
-    ? '第二十二天 · 异潮已退'
-    : (st.i > 0 ? `第二十二天 · 第 ${st.i + 1} 层` : '第二十二天');
+  btn.textContent = (!m_day22EverCleared(st) && st.i > 0)
+    ? `第二十二天 · 第 ${st.i + 1} 层`
+    : '第二十二天';
   btn.onclick = () => m_startDay22();
 }
 
@@ -14630,7 +14640,8 @@ function openEndingBook(cls) {
     const fake = !!(rec && rec.fake);
     const e = ENDINGS[cls] && ENDINGS[cls][key];
     const title = got && e ? e.title : '？？？';
-    const thumb = got ? `<canvas class="book-thumb" data-art="${cls}:${fake ? 'dream' : key}" data-s="1"></canvas>` : '';
+    const artKey = key === 'nightwatchman' ? 'd22:end' : `${cls}:${fake ? 'dream' : key}`;
+    const thumb = got ? `<canvas class="book-thumb" data-art="${artKey}" data-s="1"></canvas>` : '';
     return `<div class="book-slot${got ? ' got' : ''}${fake ? ' fake' : ''}">
       <span class="book-mark">${got ? '✓' : '·'}</span>${thumb}
       <span class="book-title">${title}</span>
@@ -14640,6 +14651,8 @@ function openEndingBook(cls) {
   const mainKeys = M_MAIN_KEYS[cls] || [];
   const main = mainKeys.map(k => row(k, m_mainClue(cls, k))).join('');
   const dream = row('dream', '某个一直在叫你的声音。精神崩过的人，才听得见。');
+  const nw = m_nightwatchRevealed()
+    ? row('nightwatchman', '五页名册拼在一起时，终局里会多出一条路。') : '';
   const total = endingTotal(cls);
   const got = m_displayKeys(cls).filter(k => m_rec(cls, k)).length;
   const deaths = (typeof loadDeathArchive === 'function' ? (loadDeathArchive()[cls] || []) : []);
@@ -14647,7 +14660,8 @@ function openEndingBook(cls) {
     <div class="book-progress">已收集 ${got} / ${total}</div>
     <div class="book-progress book-deaths">意外终局 ${deaths.length} 次 · 没走到结局就倒下，不算收集</div>
     <div class="book-group"><div class="book-kicker">真实世界结局</div>${main}</div>
-    <div class="book-group"><div class="book-kicker">幻境结局</div>${dream}</div>`;
+    <div class="book-group"><div class="book-kicker">幻境结局</div>${dream}</div>
+    ${nw ? `<div class="book-group"><div class="book-kicker">隐藏结局</div>${nw}</div>` : ''}`;
   openModal(modalHead(`结局簿 · ${c.person}`, `${c.name}的结局`, '有些脸，要走到尽头才看得清') + body, { wide: true, foot: '合上' });
   if (window.PixelArt) window.PixelArt.renderAll();
 }
@@ -16740,7 +16754,7 @@ function renderStats() {
   renderMindFx();
   const mindLvl = mindFxLevel();
   const mindChip = S.ended || mindLvl < 1 ? ''
-    : `<span class="mind-chip" id="mind-chip" data-level="${mindLvl}" onclick="event.stopPropagation();explainMindFx()" title="点开看看这是怎么回事">精神异常</span>`;
+    : `<span class="mind-chip" id="mind-chip" data-level="${mindLvl}" onclick="event.stopPropagation();explainMindFx()" title="点开看看这是怎么回事">异常</span>`;
   let html = '';
   [['stamina', '体力'], ['food', '饱食'], ['health', '健康'], ['mind', '精神'], ['stealth', '隐蔽']].forEach(([k, name]) => {
     const v = S.stats[k];
@@ -17245,6 +17259,46 @@ function combatLootSummary(enemyId) {
   return parts.join('、');
 }
 
+/* ---------------- 事件奖励再平衡（v97） ----------------
+   一个事件同时给出不止一种奖励时，「精神 +n」这一项换成钱 +5~+8；
+   已经给钱的事件只撤掉这份精神奖励、不再补钱。只有一个奖励的事件原样保留。 */
+function rebalanceReward(holder) {
+  if (!holder || holder._rbDone) return 0;
+  const f = holder.fx;
+  if (!f) return 0;
+  const st = f.stats || {};
+  if (!(st.mind > 0)) return 0;
+  let n = 0;
+  for (const k in st) if (st[k] > 0) n++;
+  for (const k in (f.items || {})) if (f.items[k] > 0) n++;
+  for (const k in (f.rep || {})) if (f.rep[k] > 0) n++;
+  if ((f.money || 0) > 0) n++;
+  if (n < 2) return 0;
+  holder._rbDone = true;
+  st.mind = 0;
+  if ((f.money || 0) > 0) return -1;   // 已有钱：只撤精神，不再补钱
+  const add = 5 + Math.floor(Math.random() * 4);
+  f.money = add;
+  return add;
+}
+/* 把选项 hint 里的「精神 +n」一并改掉，保证显示与结算一致 */
+function rebalanceChoiceReward(c) {
+  if (!c) return;
+  let add = 0;
+  if (c.success) {
+    add = rebalanceReward(c.success);
+    if (c.fail) rebalanceReward(c.fail);
+  } else if (c.fx) {
+    add = rebalanceReward(c);   // 门面事件把 fx 直接挂在选项上
+  }
+  if (add === 0) return;
+  const segs = (c.hint || '').split(' · ');
+  const i = segs.findIndex(s => /^精神\s*\+\d+$/.test(s.trim()));
+  if (i < 0) return;
+  if (add > 0) segs[i] = `钱 +${add}`;
+  else segs.splice(i, 1);
+  c.hint = segs.join(' · ');
+}
 // 只有真正能拿到信的选项才配特殊底色（如信的「收好」，拒收选项不换色）
 function choiceGivesLetter(c) {
   const items = (c && c.success && c.success.fx && c.success.fx.items) || {};
@@ -17256,6 +17310,7 @@ function renderChoices(choices, ctx, allowClassAction) {
   const list = $('choice-list');
   list.innerHTML = '';
   choices.forEach(c => {
+    rebalanceChoiceReward(c);
     const av = choiceAvail(c);
     if (av.hidden) return;
     const b = document.createElement('button');
@@ -18173,6 +18228,7 @@ function openBizEvent() {
   const ev = pendingBizEvent;
   if (!ev) return;
   const choices = ev.choices.map((c, i) => {
+    rebalanceChoiceReward(c);
     const av = choiceAvail(c);
     return `<button class="choice risk-${c.risk || 'safe'}" ${av.ok ? '' : 'disabled'} onclick="bizEventChoose(${i})"><span class="choice-label">${c.label}</span><span class="choice-hint">${c.hint || ''}</span><span class="risk-tag">门面</span></button>`;
   }).join('');
@@ -19975,10 +20031,11 @@ function migrateEndingTitles() {
   });
   if (changed) saveEndingArchive(arch);
 }
-/* 每个职业结局簿只算 4 个：3 个真实 + 1 个幻境（隐藏的守夜人、旧支线不计入） */
+/* 结局簿：3 个真实 + 1 个幻境；集齐过五封信（或已走过守夜人）后，
+   终局多出的「守夜人」也在簿里露面，与终局选项数目对齐。旧支线不计入 */
 function endingTotal(cls) {
   const realN = (typeof M_MAIN_KEYS !== 'undefined' && M_MAIN_KEYS[cls]) ? M_MAIN_KEYS[cls].length : 3;
-  return realN + 1;
+  return realN + 1 + (typeof m_nightwatchRevealed === 'function' && m_nightwatchRevealed() ? 1 : 0);
 }
 function recordEndingArchive() {
   if (!S || !S.endingKey) return;
