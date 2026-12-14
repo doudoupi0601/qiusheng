@@ -1626,13 +1626,13 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   grid-template-columns:none;text-align:center;margin:2px 0 18px;
 }
 .start-stage{display:flex;justify-content:center;width:100%;max-width:100%}
-.start-frame{width:100%;max-width:440px;margin:0 auto;border-radius:12px}
+.start-frame{width:100%;max-width:none;margin:0 auto;border-radius:12px}
 .start-intro{text-align:center}
 .start-intro .start-head{justify-content:center;align-items:flex-end;flex-wrap:wrap;gap:10px}
 .start-intro .start-title{font-size:clamp(58px,17vw,82px);margin:6px 0 2px}
 .start-intro .start-title-note{margin:0}
-.start-intro .start-sub{margin:12px auto 0;max-width:440px;line-height:1.95}
-.mode-switch{display:flex;width:100%;max-width:440px;margin:0 auto;border-radius:10px}
+.start-intro .start-sub{margin:12px auto 0;max-width:none;line-height:1.95}
+.mode-switch{display:flex;width:100%;max-width:none;margin:0 auto;border-radius:10px}
 .mode-opt{flex:1;padding:12px 10px}
 .mode-hint{margin:10px auto 20px}
 .start-section-label{margin:6px 0 12px}
@@ -14960,13 +14960,12 @@ function m_day22ShowDone(first) {
     }
   }
 
-  /* 整数倍缩放，保住像素颗粒；空间不够时才退为 1:1 缩放 */
+  /* 画幅撑满内容列宽，与下方文本/卡片左右对齐（image-rendering:pixelated 保住像素颗粒） */
   function layout() {
     if (!stage || !frame) return;
     const avail = stage.clientWidth;
     if (!avail) return;
-    const k = Math.floor(avail / W);
-    frame.style.width = (k >= 2 ? W * k : avail) + 'px';
+    frame.style.width = Math.floor(avail) + 'px';
   }
   layout();
   if (window.ResizeObserver && stage) new ResizeObserver(layout).observe(stage);
