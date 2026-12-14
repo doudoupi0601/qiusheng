@@ -179,9 +179,9 @@ button{font-family:inherit;color:inherit}
 }
 #start-scene{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-rendering:pixelated}
 .start-stage-cap{
-  position:absolute;left:11px;bottom:8px;z-index:2;pointer-events:none;
-  font-family:var(--sans);font-size:10px;letter-spacing:.26em;
-  color:rgba(232,223,191,.62);text-shadow:0 1px 2px rgba(0,0,0,.9);
+  position:absolute;right:11px;bottom:7px;z-index:2;pointer-events:none;
+  font-family:var(--serif);font-size:9.5px;letter-spacing:.1em;
+  color:rgba(232,223,191,.34);text-shadow:0 1px 2px rgba(0,0,0,.9);
 }
 .start-intro{min-width:0}
 .start-intro .start-kicker{opacity:.9}
@@ -1797,6 +1797,268 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   .modal-title{font-size:21px}
 }
 
+/* =====================================================================
+   首页 · 对齐 ui-preview（v94）
+   —— 顶图 → 居中大标题「21 天」→ 副标题「异潮正在靠近」→ 继续卡
+   → 模式 → 分节 → 职业卡（通栏）→ 三链接 → 脚注。
+   —— 纯样式覆盖，不动任何逻辑 / id；图片宽度 = 内容列宽 = 卡片宽。
+   ===================================================================== */
+#start-screen{padding:20px 16px 44px}
+#start-screen .start-inner{
+  display:flex;flex-direction:column;align-items:stretch;
+  width:100%;max-width:100%;text-align:center;
+}
+/* 顶图上方的小标 */
+#start-screen .start-kicker{
+  font-family:var(--sans);font-size:11px;letter-spacing:.34em;
+  text-transform:uppercase;color:var(--gold);opacity:.85;text-align:center;margin-bottom:12px;
+}
+/* 像素舞台：撑满内容列宽（图片 = UI 列宽），与职业卡等宽 */
+#start-screen .start-stage{display:block;width:100%}
+#start-screen .start-frame{width:100%;max-width:none;margin:0 auto;border-radius:12px}
+/* 居中大标题 + 副标题 */
+#start-screen .start-title{
+  font-family:var(--display);font-weight:400;font-size:clamp(56px,16vw,80px);line-height:1;
+  letter-spacing:.12em;margin:18px 0 0;text-align:center;color:var(--parch);
+  text-shadow:0 0 34px rgba(232,223,191,.14);
+}
+#start-screen .start-sub{
+  font-family:var(--sans);font-size:12px;letter-spacing:.3em;color:var(--fog);
+  text-align:center;margin:10px 0 0;max-width:none;line-height:1.8;
+}
+/* 继续上次：从底部悬浮改为标题下的卡片 */
+#start-screen .start-continue{
+  position:static;left:auto;right:auto;bottom:auto;transform:none;z-index:auto;
+  max-width:none;box-shadow:none;backdrop-filter:none;white-space:normal;overflow:visible;color:inherit;
+  display:flex;align-items:center;gap:12px;width:100%;text-align:left;
+  margin:18px 0 0;padding:12px 14px;cursor:pointer;
+  border:1px solid rgba(201,162,39,.42);border-radius:12px;background:rgba(20,26,34,.7);
+  transition:border-color .2s,background .2s;
+}
+#start-screen .start-continue[hidden]{display:none}
+#start-screen .start-continue:hover{border-color:var(--gold);background:rgba(28,35,45,.85);transform:none}
+#start-screen .start-continue .sc-ico{
+  width:32px;height:32px;flex:0 0 auto;display:grid;place-items:center;border-radius:50%;
+  border:1px solid rgba(201,162,39,.5);color:var(--gold-2);font-family:var(--display);font-size:15px;
+}
+#start-screen .start-continue .sc-main{flex:1;min-width:0}
+#start-screen .start-continue .sc-title{display:block;font-family:var(--sans);font-size:13px;letter-spacing:.06em;color:var(--parch);font-weight:600}
+#start-screen .start-continue .sc-meta{display:block;font-family:var(--sans);font-size:10.5px;letter-spacing:.06em;color:var(--parch-faint);margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#start-screen .start-continue .sc-arrow{font-style:normal;color:var(--gold-2);font-size:17px}
+#start-screen.has-save .start-inner{padding-bottom:0}
+/* 模式 / 提示 / 分节 */
+#start-screen .mode-switch{display:flex;width:100%;margin:20px auto 0;border-radius:10px}
+#start-screen .mode-opt{flex:1}
+#start-screen .mode-hint{margin:10px auto 0}
+#start-screen .start-section-label{margin:20px 0 12px}
+
+/* ---- 职业卡：通栏布局（顶部 标签+进度 / 主次名 / hook / 属性 / 结局 / 底部按钮） ---- */
+#start-screen .class-grid{display:flex;flex-direction:column;gap:10px;margin:4px 0 18px;text-align:left}
+#start-screen .class-card,
+#start-screen .class-card.selected{
+  display:block;grid-template-columns:none;grid-column:auto;
+  padding:14px 15px;border-radius:12px;
+}
+#start-screen .class-card .cc-top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#start-screen .class-card .cc-tag{
+  font-family:var(--sans);font-size:9px;letter-spacing:.16em;color:var(--gold);opacity:.92;
+  border:1px solid rgba(201,162,39,.3);border-radius:3px;padding:2px 7px;
+}
+#start-screen .class-card .cc-prog{font-family:var(--sans);font-size:10px;letter-spacing:.04em;color:var(--parch-faint);opacity:.85;white-space:nowrap}
+#start-screen .class-card .cc-namerow{display:flex;align-items:baseline;gap:10px;margin:9px 0 0}
+#start-screen .class-card .cc-name{font-family:var(--display);font-size:23px;letter-spacing:.07em;line-height:1.1;margin:0}
+#start-screen .class-card .cc-role{font-family:var(--sans);font-size:11px;letter-spacing:.14em;color:var(--gold-2);opacity:.85;margin:0}
+#start-screen .class-card .cc-hook{
+  font-size:12.5px;line-height:1.7;color:var(--parch-dim);font-style:italic;
+  border-left:2px solid rgba(201,162,39,.35);padding-left:10px;margin:9px 0 0;
+}
+#start-screen .class-card .cc-stats{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+#start-screen .class-card .cc-stat{
+  font-family:var(--sans);font-size:9.5px;letter-spacing:.04em;color:var(--parch-dim);
+  background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.06);border-radius:3px;padding:2px 7px;
+}
+#start-screen .class-card .cc-endings{margin-top:9px;border:0;padding-top:0}
+#start-screen .class-card .cc-ending-row{display:flex;flex-wrap:wrap;gap:5px}
+#start-screen .class-card .cc-foot{display:flex;align-items:center;gap:8px;margin-top:11px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.09)}
+#start-screen .class-card .cc-book{
+  font-family:var(--sans);font-size:10px;letter-spacing:.06em;color:var(--gold-2);
+  background:rgba(201,162,39,.07);border:1px solid rgba(201,162,39,.32);border-radius:3px;
+  padding:6px 11px;white-space:nowrap;cursor:pointer;
+}
+#start-screen .class-card .cc-foot .cc-death-btn{
+  flex:1;text-align:right;font-family:var(--sans);font-size:10px;letter-spacing:.02em;
+  color:var(--parch-faint);background:none;border:0;padding:0;cursor:pointer;
+}
+#start-screen .class-card .cc-foot .cc-death-btn:hover{color:var(--gold-2)}
+/* 选中后的开局 / 随机：卡片底部通栏 */
+#start-screen .class-card .cc-actions{display:none}
+#start-screen .class-card.selected .cc-actions{
+  position:static;display:flex;flex-direction:column;gap:8px;width:auto;
+  right:auto;top:auto;bottom:auto;margin-top:12px;
+}
+#start-screen .class-card.selected .cc-actions .btn{width:100%;padding:11px 12px;font-size:13px;line-height:1.5;letter-spacing:.06em;white-space:normal}
+
+/* 底部三链接（等宽胶囊按钮；第 22 天仅在封底显影后出现，仍是五彩） */
+#start-screen .start-links{display:flex;gap:8px;margin-top:4px}
+#start-screen .start-links .link-btn{
+  flex:1;padding:12px 4px;border:1px solid rgba(255,255,255,.08);border-radius:9px;
+  background:rgba(255,255,255,.03);color:var(--parch-dim);text-align:center;
+  font-family:var(--sans);font-size:11px;letter-spacing:.1em;
+}
+#start-screen .start-links .link-btn::after{display:none}
+#start-screen .start-links .link-btn:hover,
+#start-screen .start-links .link-btn:active{border-color:var(--line-strong);color:var(--gold-2)}
+#start-screen .start-links .link-btn[hidden]{display:none}
+#start-screen .start-links .link-btn.d22-entry{
+  color:transparent;
+  background:linear-gradient(120deg,#ff5f9e,#ffd166,#7ad17a,#6fb3ff,#b07cff,#ff5f9e);
+  background-size:220% 100%;
+  -webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;
+  animation:visionChoiceFlow 7s linear infinite;border-color:rgba(176,124,255,.4);
+}
+#start-screen .start-note{margin-top:16px;text-align:center}
+
+/* =====================================================================
+   游戏页 + 弹窗 · 对齐 ui-preview（v94）
+   —— 行动点独立行、场景像素插画横幅、潮条单行带天数、属性带上限；
+   弹窗：低调圆形关闭钮 + 底部粘性主按钮（sheet-foot）。
+   纯样式覆盖，不动逻辑 / id。
+   ===================================================================== */
+
+/* ---------- 1. 顶栏：职业在前、行动点独立一行 ---------- */
+.class-chip{
+  border:1px solid rgba(255,255,255,.09);border-radius:7px;
+  padding:5px 9px;background:rgba(20,26,34,.55);
+}
+.ap-row{
+  display:flex;align-items:center;gap:9px;
+  padding:0 12px 8px;max-width:none;margin:0;
+}
+.ap-row-label{
+  font-family:var(--sans);font-size:9.5px;letter-spacing:.16em;color:var(--parch-faint);
+  white-space:nowrap;flex:0 0 auto;
+}
+.ap-row .ap-pips{display:flex;gap:2px;flex:1;min-width:0}
+.ap-row .ap-pip{
+  width:auto;flex:1;height:7px;border:0;border-radius:1px;
+  background:rgba(255,255,255,.08);transform:skewX(-16deg);
+}
+.ap-row .ap-pip.on{background:var(--gold);box-shadow:0 0 5px rgba(201,162,39,.3)}
+.ap-row .ap-pips.low .ap-pip.on{
+  background:var(--blood-2);box-shadow:0 0 7px rgba(212,106,99,.5);
+  animation:pipPulse 1.6s ease-in-out infinite;
+}
+.ap-row-num{
+  flex:0 0 auto;font-family:var(--sans);font-size:9.5px;letter-spacing:.04em;
+  color:var(--parch-faint);white-space:nowrap;min-width:44px;text-align:right;
+}
+
+/* ---------- 2. 属性：值与上限之间更紧 ---------- */
+.stat .stat-val{font-size:15px}
+.stat .stat-cap{font-size:9px;color:var(--parch-faint);letter-spacing:0;margin-left:1px}
+
+/* ---------- 3. 异潮：单行（标签 · 轨道 · 第 N 天） ---------- */
+.tide-strip{padding:2px 12px 9px;gap:9px}
+.tide-strip-track{height:5px;border-radius:3px}
+.tide-strip-fill{border-radius:3px}
+.tide-strip-label{font-size:9.5px;letter-spacing:.05em}
+.tide-strip-day{
+  flex:0 0 auto;font-family:var(--sans);font-size:9px;letter-spacing:.04em;
+  color:var(--parch-faint);white-space:nowrap;text-align:right;
+}
+
+/* ---------- 4. 今日主线：压紧成一条卡 ---------- */
+.quest-panel{padding:11px 13px 12px;border-radius:12px}
+.quest-panel .panel-kicker{font-size:9px;letter-spacing:.22em}
+.quest-title{font-size:16px;margin:3px 0 4px;line-height:1.35}
+.quest-reward{margin:0 0 7px;padding:5px 9px;font-size:10px;border-radius:7px}
+.quest-list{gap:5px}
+.quest-list li{font-size:11.5px;line-height:1.55}
+
+/* ---------- 5. 场景卡：顶部像素插画横幅 ---------- */
+.scene-art{
+  position:relative;margin:-22px -18px 12px;
+  border-radius:16px 16px 0 0;overflow:hidden;
+  aspect-ratio:160/84;background:#05070d;
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.scene-art canvas{
+  display:block;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;
+}
+.scene-art::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 40px 6px rgba(4,6,10,.5);
+}
+.scene-art-cap{
+  position:absolute;left:10px;bottom:7px;z-index:2;
+  font-family:var(--sans);font-size:8.5px;letter-spacing:.18em;
+  color:rgba(232,223,191,.6);text-shadow:0 1px 5px #000;
+}
+/* 插画本身成了画框，金线角标收起 */
+.scene-card .scene-corner{display:none}
+.scene-loc{margin-bottom:10px}
+.scene-loc #scene-loc{font-size:9px;letter-spacing:.18em}
+.scene-region-btn{border-radius:6px;padding:4px 9px}
+.scene-title{font-size:26px;margin:5px 0 4px}
+.scene-desc{margin-top:12px;font-size:14px;line-height:1.85}
+
+/* ---------- 6. 弹窗：低调圆形关闭钮 + 粘性底部主按钮 ---------- */
+.modal .modal-close{
+  width:30px;height:30px;border-radius:50%;
+  display:grid;place-items:center;
+  border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);
+  color:var(--parch-dim);font-size:16px;line-height:1;
+}
+.modal .modal-close:hover{
+  background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.18);color:var(--parch);
+}
+.modal.has-foot{padding-bottom:0}
+.modal-foot{
+  position:sticky;bottom:0;z-index:4;
+  margin:16px -18px 0;padding:11px 18px calc(13px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,rgba(14,18,24,.72),rgba(11,15,21,.98));
+  border-top:1px solid rgba(255,255,255,.06);
+}
+.modal-foot .btn{width:100%;padding:12px;font-size:13px;letter-spacing:.06em}
+
+/* ---------- 7. 弹窗横幅插画（规则 / 商店 / 终局） ---------- */
+.sheet-art{
+  position:relative;margin:0 0 13px;border:1px solid rgba(255,255,255,.1);
+  border-radius:9px;overflow:hidden;aspect-ratio:160/90;background:#0b1016;
+  box-shadow:inset 0 0 30px rgba(0,0,0,.5);
+}
+.sheet-art canvas{
+  position:absolute;inset:0;width:100%;height:100%;
+  object-fit:cover;image-rendering:pixelated;
+}
+.sheet-art .cap{
+  position:absolute;left:10px;bottom:8px;z-index:2;
+  font-family:var(--sans);font-size:8.5px;letter-spacing:.16em;
+  color:rgba(232,223,191,.72);text-shadow:0 1px 6px #000;
+}
+
+/* ---------- 8. 看视频补给：道具行 ---------- */
+.supply-item{display:flex;align-items:center;gap:11px;justify-content:center;margin:4px 0 0}
+.supply-item .si-ico{
+  width:36px;height:36px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:16px;color:var(--gold);
+  border:1px solid rgba(201,162,39,.4);background:rgba(201,162,39,.08);
+}
+.supply-item .si-name{font-size:15px;color:var(--parch)}
+.supply-item .si-eff{font-family:var(--sans);font-size:10px;color:var(--jade-2,#8fc4ab);margin-top:3px}
+.modal .supply-flavor{text-align:center;margin:0 0 4px}
+
+/* 桌面端：底部导航跟随居中列（修正 v91 规则顺序被后面的 left:0 覆盖） */
+@media (min-width:561px){
+  .bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:560px}
+}
+
+/* 窄屏属性卡：带状态小标时，值与上限宁可换行，也不把「精神」劈成两半 */
+.stat .stat-top{flex-wrap:wrap;row-gap:2px}
+.stat .stat-name{white-space:nowrap;flex-wrap:nowrap}
+.stat .stat-val{margin-left:auto}
+.stat .mind-chip,.stat .critical-chip,.stat .exhaust-chip{white-space:nowrap}
+
 </style>
 </head>
 <body>
@@ -1805,22 +2067,20 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
     <div class="start-bg"></div>
     <div class="start-grain"></div>
     <div class="start-inner">
-      <div class="start-hero">
-        <div class="start-stage" id="start-stage">
-          <div class="start-frame" id="start-frame">
-            <canvas id="start-scene" width="160" height="90" aria-label="像素插画：夜海岸边，守夜的人与将熄未熄的营火"></canvas>
-            <div class="start-stage-cap">夜岸 · 火未熄</div>
-          </div>
-        </div>
-        <div class="start-intro">
-          <div class="start-kicker">纯文字生存</div>
-          <div class="start-head">
-            <h1 class="start-title">21<span>天</span></h1>
-            <p class="start-title-note">但波斯国的魔君拦阻我二十一日</p>
-          </div>
-          <p class="start-sub">你在一阵陌生的风里醒来。身无长物，四下无人。<br>远处，异潮正在靠近。</p>
+      <div class="start-kicker">夏末 · 无名海岸</div>
+      <div class="start-stage" id="start-stage">
+        <div class="start-frame" id="start-frame">
+          <canvas id="start-scene" width="160" height="90" aria-label="像素插画：夜海岸边，守夜的人与将熄未熄的营火"></canvas>
+          <div class="start-stage-cap">——但波斯国的魔君拦阻我二十一日</div>
         </div>
       </div>
+      <h1 class="start-title">21<span>天</span></h1>
+      <p class="start-sub">异潮正在靠近</p>
+      <button class="start-continue" id="btn-continue" type="button" hidden>
+        <span class="sc-ico" aria-hidden="true">续</span>
+        <span class="sc-main"><b class="sc-title">继续上次</b><span class="sc-meta"></span></span>
+        <i class="sc-arrow" aria-hidden="true">›</i>
+      </button>
       <div class="mode-switch" id="mode-switch" role="group" aria-label="选择模式">
         <button class="mode-opt" id="btn-mode-standard" type="button" data-mode="standard">标准模式</button>
         <button class="mode-opt" id="btn-mode-hard" type="button" data-mode="hard">苦行模式</button>
@@ -1828,16 +2088,13 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
       <p class="mode-hint" id="mode-hint">标准：随时存档，死亡可读档重来。</p>
       <div class="start-section-label">选择一个人 · 活过这 21 天</div>
       <div class="class-grid" id="class-grid"></div>
-      <div class="start-actions">
-        <button class="btn ghost" id="btn-rules" type="button">玩法手册</button>
-        <button class="btn ghost" id="btn-worldarch" type="button">世界档案</button>
-      </div>
       <div class="start-links">
+        <button class="link-btn" id="btn-rules" type="button">玩法手册</button>
+        <button class="link-btn" id="btn-worldarch" type="button">世界档案</button>
         <button class="link-btn d22-entry" id="btn-d22" type="button" hidden>第二十二天</button>
       </div>
       <p class="start-note">5 位角色 · 21 天 · 探索 / 选择 / 行动 / 制作 / 战斗 / 声望</p>
     </div>
-    <button class="btn ghost" id="btn-continue" hidden>继续上次</button>
   </section>
 
   <section id="game-screen" class="screen hidden">
@@ -1853,17 +2110,19 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
       </div>
       <div class="topbar-right">
         <div class="hard-badge" id="hard-badge" hidden onclick="showHardRules()" title="点开查看苦行规则">苦行</div>
-        <div class="ap-block">
-          <div class="ap-label">行动</div>
-          <div class="ap-pips" id="ap-pips"></div>
-        </div>
         <div class="class-chip" id="class-chip">模特</div>
       </div>
     </header>
+    <div class="ap-row" id="ap-row">
+      <span class="ap-row-label">行动点</span>
+      <div class="ap-pips" id="ap-pips"></div>
+      <span class="ap-row-num" id="ap-row-num"></span>
+    </div>
     <div class="stats-bar" id="stats-bar"></div>
     <div class="tide-strip" id="tide-strip" data-tier="calm" onclick="explainTide()" title="点开看看潮位是什么">
-      <div class="tide-strip-track"><div class="tide-strip-fill" id="tide-strip-fill"></div><i class="tide-mark m1"></i><i class="tide-mark m2"></i><i class="tide-mark m3"></i></div>
       <span class="tide-strip-label" id="tide-strip-label">平静 6</span>
+      <div class="tide-strip-track"><div class="tide-strip-fill" id="tide-strip-fill"></div><i class="tide-mark m1"></i><i class="tide-mark m2"></i><i class="tide-mark m3"></i></div>
+      <span class="tide-strip-day" id="tide-strip-day"></span>
     </div>
     <div class="voice-bar" id="voice-bar" hidden><span class="voice-bar-text" id="voice-bar-text"></span></div>
     </div>
@@ -1880,6 +2139,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
 
       <section class="center">
         <div class="scene-card" id="scene-card">
+          <div class="scene-art" id="scene-art"></div>
           <div class="scene-loc"><span id="scene-loc">当前位置 · 海滩</span><button class="scene-region-btn" id="scene-region-btn" type="button">孤岛</button></div>
           <div class="scene-corner tl"></div><div class="scene-corner tr"></div>
           <div class="scene-corner bl"></div><div class="scene-corner br"></div>
@@ -14174,6 +14434,7 @@ function m_afterIntro() {
  * ------------------------------------------------------------------ */
 function m_openRules(first) {
   const body = `
+    <div class="sheet-art"><canvas class="px-art" data-art="beach" data-s="2"></canvas><div class="cap">夜岸 · 火未熄</div></div>
     <div class="rules-kicker">${first ? '第一天 · 先读这三句' : '玩法手册'}</div>
     <p class="rules-lead">活到第 21 天，再决定你要成为谁。潮水每天都在涨。</p>
     <h3>每天怎么过</h3>
@@ -14187,9 +14448,10 @@ function m_openRules(first) {
     <h3>因果与特质</h3>
     <p>帮过或坑过的人，过些天会回来找你。第 5 / 10 / 15 天早晨，可在篝火边选一个特质，从此跟着你。</p>
     <h3>苦行与结局</h3>
-    <p>开头可选【苦行】：死亡删档、只在夜里存档、看视频补给减半，结局仍进档案。每个职业 3 个真实结局 + 1 个幻境结局；集齐五封信，还有一扇小门。开局后点顶栏红色「苦行」可随时重看规则。</p>
-    <div class="modal-actions"><button class="btn primary" onclick="closeModal()">${first ? '开始这 21 天' : '知道了'}</button></div>`;
-  openModal(modalHead(first ? '怎么玩' : '玩法手册', first ? '21 天 · 先活下去' : '规则') + body, { wide: true });
+    <p>开头可选【苦行】：死亡删档、只在夜里存档、看视频补给减半，结局仍进档案。每个职业 3 个真实结局 + 1 个幻境结局；集齐五封信，还有一扇小门。开局后点顶栏红色「苦行」可随时重看规则。</p>`;
+  openModal(modalHead(first ? '怎么玩' : '玩法手册', first ? '21 天 · 先活下去' : '规则') + body,
+    { wide: true, foot: first ? '开始这 21 天' : '知道了' });
+  if (window.PixelArt) window.PixelArt.renderAll();
 }
 
 /* ------------------------------------------------------------------
@@ -14283,8 +14545,8 @@ function m_worldPageHTML() {
 }
 function m_openWorldArchive() {
   openModal(modalHead('世界档案', '还没读完的页', '走到别人的结局里去，字才会浮出来') +
-    `<div class="world-archive">${m_worldPageHTML()}</div><div class="modal-actions"><button class="btn primary" onclick="closeModal()">合上</button></div>`,
-    { wide: true });
+    `<div class="world-archive">${m_worldPageHTML()}</div>`,
+    { wide: true, foot: '合上' });
 }
 /* 标题页的「第二十二天」入口：封底显影后直接出现在开始屏，不用先进一局再从菜单里翻。 */
 function m_syncStartD22Link() {
@@ -14364,9 +14626,8 @@ function openEndingBook(cls) {
     <div class="book-progress">已收集 ${got} / ${total}</div>
     <div class="book-progress book-deaths">意外终局 ${deaths.length} 次 · 没走到结局就倒下，不算收集</div>
     <div class="book-group"><div class="book-kicker">真实世界结局</div>${main}</div>
-    <div class="book-group"><div class="book-kicker">幻境结局</div>${dream}</div>
-    <div class="modal-actions"><button class="btn primary" onclick="closeModal()">合上</button></div>`;
-  openModal(modalHead(`结局簿 · ${c.person}`, `${c.name}的结局`, '有些脸，要走到尽头才看得清') + body, { wide: true });
+    <div class="book-group"><div class="book-kicker">幻境结局</div>${dream}</div>`;
+  openModal(modalHead(`结局簿 · ${c.person}`, `${c.name}的结局`, '有些脸，要走到尽头才看得清') + body, { wide: true, foot: '合上' });
   if (window.PixelArt) window.PixelArt.renderAll();
 }
 
@@ -14421,8 +14682,10 @@ function m_showFinaleChecklist(cb) {
     ? `<div class="fcheck-callout">五封信都齐了。带着它们走到最后——名册的封底会替你翻开一页。</div>`
     : '';
   openModal(modalHead('终局之前', '你走到今天', `第 ${S.day} 天 · 最后一步`) +
-    `<p class="recipe-hint">这些是你带到终局的全部。看一眼，再往里走。</p><div class="finale-check">${rows}</div>${letterCallout}
-     <div class="modal-actions"><button class="btn primary" onclick="m_beginFinaleNow()">走进终局</button></div>`, { wide: true, noClose: true });
+    `<div class="sheet-art"><canvas class="px-art" data-art="${S.cls}:survivor" data-s="2"></canvas><div class="cap">潮水退下去的地方</div></div>
+     <p class="recipe-hint">这些是你带到终局的全部。看一眼，再往里走。</p><div class="finale-check">${rows}</div>${letterCallout}`,
+    { wide: true, noClose: true, foot: { label: '走进终局', onclick: 'm_beginFinaleNow()' } });
+  if (window.PixelArt) window.PixelArt.renderAll();
 }
 function m_beginFinaleNow() {
   const cb = m_pendingFinaleCb;
@@ -15295,9 +15558,8 @@ function openTravelRefuse(to) {
     <div class="refuse-progress">
       <div class="rp-main">「${name}」声望：<b>${repTier(rep)}</b>（${rep} / 40）</div>
       <div class="rp-hint">继续在${name}探索、帮这里的人做事；声望到「熟悉」，去${dest}的路自会开。</div>
-    </div>
-    <div class="modal-actions"><button class="btn primary" onclick="closeModal()">再走走</button></div>`;
-  openModal(modalHead('走不出去', '路还没开', `${name} · 声望未到「熟悉」`) + body, { wide: true });
+    </div>`;
+  openModal(modalHead('走不出去', '路还没开', `${name} · 声望未到「熟悉」`) + body, { wide: true, foot: '再走走' });
 }
 
 function addLog(text) {
@@ -15922,26 +16184,26 @@ function renderStart() {
     card.setAttribute('role', 'button');
     card.tabIndex = 0;
     card.setAttribute('aria-label', `选择${c.person}·${c.name}`);
+    // 已达成结局的小签：保留点开回顾的入口（点签直接看那一段结局）
     const endings = recs.length
-      ? `<div class="cc-endings"><div class="cc-endings-head">已达成结局 ${recs.length}/${total}</div><div class="cc-ending-row">${recs.map(r => `<button type="button" class="cc-ending${r.fake ? ' fake' : ''}" data-key="${htmlEsc(r.key)}">✓ ${htmlEsc(r.title)}</button>`).join('')}</div></div>`
-      : `<div class="cc-endings"><div class="cc-endings-head cc-endings-none">结局 0/${total} · 还没有走到头</div></div>`;
-    const bookBtn = `<button type="button" class="cc-book" data-cls="${c.id}">结局簿 →</button>`;
-    const deathBtn = `<div class="cc-deaths"><button type="button" class="cc-death-btn" data-cls="${c.id}">意外终局 ${deaths.length} 次 →</button></div>`;
-    // 选中的职业卡右侧让出空白，纵向放「以该职业开局 / 随机开局」；没选中的卡不显示这两个按钮
+      ? `<div class="cc-endings"><div class="cc-ending-row">${recs.map(r => `<button type="button" class="cc-ending${r.fake ? ' fake' : ''}" data-key="${htmlEsc(r.key)}">✓ ${htmlEsc(r.title)}</button>`).join('')}</div></div>`
+      : '';
+    const prog = `结局 ${recs.length}/${total} · 意外终局 ${deaths.length}`;
+    // 选中后，开局 / 随机按钮落在卡片底部通栏（与预览稿一致）
     const actions = selectedClass === c.id
       ? `<div class="cc-actions">
-           <button type="button" class="btn primary cc-start">以【${c.person}·${c.name}】开局</button>
+           <button type="button" class="btn primary cc-start">以【${c.name} · ${c.person}】开局</button>
            <button type="button" class="btn ghost cc-random">随机开局</button>
          </div>`
       : '';
     card.innerHTML =
-      `<div class="cc-tag">${c.tag}</div>` +
-      `<div class="cc-name">${c.person}</div>` +
-      `<div class="cc-role">${c.name}</div>` +
-      `<div class="cc-surface">${c.surface}</div>` +
-      `<div class="cc-hook">“${c.hook}”</div>` +
+      `<div class="cc-top"><span class="cc-tag">${c.tag}</span><span class="cc-prog">${prog}</span></div>` +
+      `<div class="cc-namerow"><span class="cc-name">${c.name}</span><span class="cc-role">${c.person}</span></div>` +
+      `<p class="cc-hook">“${c.hook}”</p>` +
       `<div class="cc-stats">${Object.entries(c.stats).map(([k, v]) => `<span class="cc-stat">${STAT_NAMES[k]} ${v}</span>`).join('')}</div>` +
-      endings + bookBtn + deathBtn + actions;
+      endings +
+      `<div class="cc-foot"><button type="button" class="cc-book" data-cls="${c.id}">结局簿 →</button><button type="button" class="cc-death-btn cc-mini" data-cls="${c.id}">意外终局 ${deaths.length} 次 →</button></div>` +
+      actions;
     card.onclick = () => { selectedClass = c.id; renderStart(); };
     card.onkeydown = (e) => {
       if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectedClass = c.id; renderStart(); }
@@ -15969,11 +16231,16 @@ function renderStart() {
   const hasSave = !!(save && save.cls && CLASSES[save.cls]);
   cont.hidden = !hasSave;
   $('start-screen').classList.toggle('has-save', hasSave);
+  const scTitle = cont.querySelector('.sc-title');
+  const scMeta = cont.querySelector('.sc-meta');
   if (hasSave) {
+    const cls = CLASSES[save.cls];
     const regName = REGIONS[save.region] ? REGIONS[save.region].name : '';
-    cont.textContent = `继续 · 第 ${save.day} 天 · ${CLASSES[save.cls].name}${regName ? ' · ' + regName : ''}${save.hard ? ' · 苦行' : ''}`;
+    if (scTitle) scTitle.textContent = '继续上次';
+    if (scMeta) scMeta.textContent = `第 ${save.day} 天 · ${cls.name} · ${cls.person}${regName ? ' · ' + regName : ''} · ${save.hard ? '苦行' : '标准'}`;
   } else {
-    cont.textContent = '继续上次';
+    if (scTitle) scTitle.textContent = '继续上次';
+    if (scMeta) scMeta.textContent = '';
   }
 }
 
@@ -16001,9 +16268,8 @@ function showRecap() {
       <div class="recap-meta">${cls.name}${S.subjectName ? '·' + S.subjectName : ''} · 行动 <b>${S.ap}</b>/${S.apMax} 点</div>
     </div>
     ${tideLine}
-    ${questBlock}
-    <div class="modal-actions"><button class="btn primary" onclick="closeModal()">接着活下去</button></div>`;
-  openModal(modalHead('继续这 21 天', `第 ${S.day} 天`, `${cls.name}${S.subjectName ? ' · ' + S.subjectName : ''}`) + body);
+    ${questBlock}`;
+  openModal(modalHead('继续这 21 天', `第 ${S.day} 天`, `${cls.name}${S.subjectName ? ' · ' + S.subjectName : ''}`) + body, { foot: '接着活下去' });
 }
 
 /* ---------------- 渲染 ---------------- */
@@ -16144,10 +16410,12 @@ function renderTop() {
   const pipsEl = $('ap-pips');
   pipsEl.innerHTML = pips;
   pipsEl.classList.toggle('low', S.ap > 0 && S.ap <= 3 && !S.ended);
+  const apNum = $('ap-row-num');
+  if (apNum) apNum.textContent = `${S.ap} / ${S.apMax}`;
   document.body.classList.toggle('ap-empty', S.ap <= 0 && !S.ended);
   const chip = $('class-chip');
   const clsDef = CLASSES[S.cls];
-  chip.textContent = `${clsDef.person} · ${clsDef.short || clsDef.name}` + (S.subjectName ? '·' + S.subjectName : '');
+  chip.textContent = `${clsDef.short || clsDef.name} · ${clsDef.person}` + (S.subjectName ? '·' + S.subjectName : '');
   chip.title = `${clsDef.person} · ${clsDef.name}${S.subjectName ? '（' + S.subjectName + '）' : ''}`;
   const bizBtn = $('btn-business');
   if (bizBtn) {
@@ -16210,10 +16478,9 @@ function renderTide() {
     const fill = $('tide-strip-fill');
     if (fill) fill.style.width = `${tv}%`;
     const label = $('tide-strip-label');
-    if (label) {
-      const next = tt.key === 'calm' ? 30 : tt.key === 'rise' ? 58 : tt.key === 'overflow' ? 75 : 0;
-      label.textContent = next ? `${tt.label} ${tv} · 距下一阶 ${next - tv}` : `${tt.label} ${tv}`;
-    }
+    if (label) label.textContent = `异潮 · ${tt.label}`;
+    const dayLbl = $('tide-strip-day');
+    if (dayLbl) dayLbl.textContent = `第 ${S.day} / ${TOTAL_DAYS} 天`;
   }
   if (water) {
     water.setAttribute('data-tier', tt.key);
@@ -16233,8 +16500,7 @@ function maybeTideIntro() {
   openModal(modalHead('异潮', '又涨了一点', `第 ${S.day} 天 · 潮位 ${S.tide}`) +
     `<p>从你醒来那天起，有什么东西一直在涨。不是雨，也不是海——是那些你说不清、却处处遇得上的事：答应过的话开始讨债，走过的路悄悄改了道，昨天还认得的人，眼神里多了一点你看不懂的东西。</p>
      <p>这里的人不给它起名字，只指着天边那道线说：又涨了。它像水一样守着规矩，却比水记仇得多。涨得越高，日子越紧：肚子更空，睡也不安稳，连你以为握得住的事，都开始被别的东西拿走主意。</p>
-     <p class="recipe-hint">别等它漫到脚边才想到抬头。还肯往高处走的人，才活得久。</p>
-     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">记住了</button></div>`, { wide: true });
+     <p class="recipe-hint">别等它漫到脚边才想到抬头。还肯往高处走的人，才活得久。</p>`, { wide: true, foot: '记住了' });
 }
 
 function explainTide() {
@@ -16252,8 +16518,7 @@ function explainTide() {
      <div class="tide-rule-list">${rows}</div>
      <p class="recipe-hint">涨势也吃人力：饱食上限 20，每完成一次探索都要实实在在耗掉它——第 1–3 天每探两次才耗 1 点，第 4–10 天每趟 1 点，第 11 天起每趟 2 点。饿空时会自动从背包吃一份（顺序：食物 → 淡水 → 肉干）；一点吃的都没有还在赶路，每两次行动精神 -1、健康也 -1。</p>
      <p class="recipe-hint">异潮不只吃身子，也吃心：上涨（30）起夜里精神 -1，漫溢（58）再 -1，吞没（75）再 -1；漫溢之后，你从人或事里找回的那点精神，也会被潮气压下一截；越往后，越容易被拖进「幻境」。</p>
-     <p class="recipe-hint">遭遇里的选择、帮过的人，能让它一时退一点；但一天最多压下 6 点，涨势永远比退势快。</p>
-     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
+     <p class="recipe-hint">遭遇里的选择、帮过的人，能让它一时退一点；但一天最多压下 6 点，涨势永远比退势快。</p>`, { wide: true, foot: '知道了' });
 }
 
 /* 精神异常只看精神值本身：精神 ≤0 即异常，跌得越深越重。压力只负责推高幻境出现的频率。
@@ -16294,8 +16559,7 @@ function explainMindFx() {
      <p>「精神」是一条会跌成负数的命脉：上限 10，最低 -99。它跌到 <b>0 及以下</b>，就会进入精神异常——画面轻颤、文字发抖、五彩小人穿过屏幕，过几秒恢复，然后过一会儿再来。这不是设备故障，是身体在替你说话。</p>
      <p class="recipe-hint">精神异常时，身子也跟着虚：每完成两次行为，健康再 -1，直到你把精神养回来。</p>
      <p>受伤、挨饿、受挫、噩梦、异潮，都会把精神往下压；营地、火堆、有人说话、读一本旧书，能把它慢慢找回来——但异潮越大，夜里精神掉得越快，找回来的也会被潮气压掉一部分。精神陷得越深，越容易被拖进「幻境」；异潮漫溢之后，就算精神还撑着，也随时可能被拖进去。</p>
-     <p class="recipe-hint">精神 ≤0 轻度异常，≤-20 中度，≤-50 重度。别硬扛——硬扛下去，会走进「幻境」。</p>
-     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
+     <p class="recipe-hint">精神 ≤0 轻度异常，≤-20 中度，≤-50 重度。别硬扛——硬扛下去，会走进「幻境」。</p>`, { wide: true, foot: '知道了' });
 }
 /* 精神异象按「发作—恢复—间隔」循环：每次发作一两秒，恢复后随机等 5–15 秒再来。 */
 let mindEpisodeTimer = null, mindNextTimer = null;
@@ -16452,7 +16716,7 @@ function renderStats() {
     else if (k === 'health') label = `<span class="stat-name">${name}${healthChip}</span>`;
     else label = `<span>${name}</span>`;
     const max = statMax(k);
-    const valTxt = max > 10 ? `${v}<span class="stat-cap">/${max}</span>` : `${v}`;
+    const valTxt = `${v}<span class="stat-cap">/${max}</span>`;
     html += `<div class="stat${warn ? ' warn' : ''}" data-stat="${k}" onclick="explainStat('${k}')" title="点击查看">
       <div class="stat-top">${label}<span class="stat-val">${valTxt}</span></div>
       <div class="stat-bar"><div class="stat-fill" style="width:${Math.max(0, Math.min(100, v / max * 100))}%"></div></div>
@@ -16638,8 +16902,7 @@ function grantDailyReward(silent) {
   } else {
     const line = deltas.map(d => `<span class="delta ${d.cls}">${d.label}</span>`).join('');
     openModal(modalHead('今日主线 · 完成', S.qday.title, `第 ${S.day} 天`) +
-      `<p>把今天该做的事都做完了。天还没黑，你已经比早上多了一点底气。</p><div class="delta-line">${line}</div>
-       <div class="modal-actions"><button class="btn primary" onclick="closeModal()">收下</button></div>`, { wide: true });
+      `<p>把今天该做的事都做完了。天还没黑，你已经比早上多了一点底气。</p><div class="delta-line">${line}</div>`, { wide: true, foot: '收下' });
     renderPanels();
   }
   autosave();
@@ -16743,6 +17006,33 @@ function renderLog() {
 }
 
 /* ---------------- 场景 ---------------- */
+/* 场景像素插画：按区域挑一张最贴的画（素材随 art.js 走），色调即语义 */
+const SCENE_ART = {
+  island: ['beach', '', '退潮 · 船腹 · 脚印'],
+  city: ['boss:patron', '', '码头 · 霓虹 · 雨水'],
+  wilderness: ['cook:camp', '', '荒草 · 风 · 远山'],
+  sea: ['fate', '', '夜海 · 一盏舱灯'],
+  mountain: ['mountain', '', '石门 · 雾 · 新路'],
+  desert: ['beach', 'dusk', '沙丘 · 残阳'],
+  jungle: ['cook:camp', 'good', '藤蔓 · 火光'],
+  cave: ['thief:shadow', '', '洞口 · 月光']
+};
+function renderSceneArt() {
+  const box = $('scene-art');
+  if (!box || !S) return;
+  let art, tone = '', cap = '';
+  if (S.scene && S.scene.type === 'finale') {
+    art = S.cls + ':survivor'; cap = '潮水退下去的地方';
+  } else {
+    const m = SCENE_ART[S.region] || SCENE_ART.island;
+    art = m[0]; tone = m[1]; cap = m[2];
+  }
+  const key = art + '|' + tone;
+  if (box.dataset.key === key) return;
+  box.dataset.key = key;
+  box.innerHTML = `<canvas class="px-art" data-art="${art}"${tone ? ` data-tone="${tone}"` : ''} data-s="2"></canvas><div class="scene-art-cap">${cap}</div>`;
+  if (window.PixelArt) window.PixelArt.render(box.querySelector('canvas'));
+}
 function renderScene() {
   if (!S) return;
   const out = $('outcome');
@@ -16752,6 +17042,7 @@ function renderScene() {
   const pb = $('product-banner');
   if (pb) { pb.classList.add('hidden'); pb.innerHTML = ''; }
   renderSceneLoc();
+  renderSceneArt();
   if (S.scene.type === 'node') return renderNodeScene();
   if (S.scene.type === 'event') return renderEventScene();
   if (S.scene.type === 'finale') return renderFinale();
@@ -17449,7 +17740,7 @@ function openMap() {
     <div class="region-nodes">${cards}</div>
     <div class="travel-row"><span>跨区域：任意前往，不再要求相邻，每次 1 行动点（剩余 ${S.ap}）</span><span>当前「${REGIONS[cur].name}」：${repTier(curRep)}（${curRep}）</span></div>
     ${storyTravel}`;
-  openModal(modalHead('地图', '八域图', `第 ${S.day} 天 · 当前：${REGIONS[cur].name}`) + body, { wide: true });
+  openModal(modalHead('地图', '八域图', `第 ${S.day} 天 · 当前：${REGIONS[cur].name}`) + body, { wide: true, foot: '合上' });
 }
 
 function selectNode(nid) {
@@ -17998,7 +18289,15 @@ function openModal(html, opts) {
   opts = opts || {};
   const backdropClick = opts.noClose ? '' : ' onclick="if(event.target===this)closeModal()"';
   const closeBtn = opts.noClose ? '' : '<button class="modal-close" type="button" aria-label="关闭" onclick="closeModal()">×</button>';
-  $('modal-root').innerHTML = `<div class="modal-backdrop"${backdropClick}><div class="modal${opts.wide ? ' wide' : ''}${opts.cls ? ' ' + opts.cls : ''}" onclick="event.stopPropagation()">${closeBtn}${html}</div></div>`;
+  let foot = '';
+  if (opts.foot) {
+    const isObj = typeof opts.foot !== 'string';
+    const label = isObj ? opts.foot.label : opts.foot;
+    const onclick = isObj ? (opts.foot.onclick || 'closeModal()') : 'closeModal()';
+    const btnCls = (isObj && opts.foot.ghost) ? 'btn ghost' : 'btn primary';
+    foot = `<div class="modal-foot"><button class="${btnCls}" type="button" onclick="${onclick}">${label}</button></div>`;
+  }
+  $('modal-root').innerHTML = `<div class="modal-backdrop"${backdropClick}><div class="modal${opts.wide ? ' wide' : ''}${opts.cls ? ' ' + opts.cls : ''}${foot ? ' has-foot' : ''}" onclick="event.stopPropagation()">${closeBtn}${html}${foot}</div></div>`;
 }
 function closeModal() {
   $('modal-root').innerHTML = '';
@@ -18029,8 +18328,7 @@ function showHardRules() {
        <div class="tide-rule-row"><span class="tide-rule-tier">补给</span><span class="tide-rule-desc">看视频补给减半：热面 饱食 +3、包扎 健康 +1、安神 精神 +1。</span></div>
        <div class="tide-rule-row"><span class="tide-rule-tier">道具</span><span class="tide-rule-desc">开局多一串素珠（精神 +2、体力 -1）；走到第 10 天，潮线上会有人留 2 块盐饼（饱食 +2、精神 +1）。</span></div>
        <div class="tide-rule-row"><span class="tide-rule-tier">幻境</span><span class="tide-rule-desc">多出两场只在苦行出现的幻境；结局页与世界档案的后日谈各有一段苦行专属文字。</span></div>
-     </div>
-     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">知道了</button></div>`, { wide: true });
+     </div>`, { wide: true, foot: '知道了' });
 }
 
 function supplyBlockedReason() {
@@ -18051,8 +18349,10 @@ function supplyWatch(i) {
   if (S.stats[p.stat] >= statMax(p.stat)) { toast(`${SUPPLY_LABEL[p.stat]}已经满了，这一份先留着。`); return; }
   const amt = supplyAmt(p);
   openModal(modalHead('看一段视频', p.name, `看完这一段，补给就送到你手上。${S.hard ? '（苦行：补给减半）' : ''}`) +
-    `<div class="ad-box"><div class="ad-spinner"></div><div class="ad-note" id="ad-note">正在拉起视频…</div></div>
-     <div class="ad-actions"><button class="btn ghost" type="button" onclick="closeModal()">先不用了</button></div>`);
+    `<div class="supply-item"><span class="si-ico">${p.icon}</span><div><div class="si-name">${p.name}</div><div class="si-eff">${SUPPLY_LABEL[p.stat]} +${amt}</div></div></div>
+     <div class="ad-box"><div class="ad-spinner"></div><div class="ad-note" id="ad-note">正在拉起视频…</div></div>
+     <p class="recipe-hint supply-flavor">${p.flavor}</p>`,
+    { foot: { label: '先不用了', ghost: true } });
   playRewardAd('supply_' + p.id, () => {
     closeModal();
     const deltas = applyFx(fx({ [p.stat]: amt }, {}, {}, []));
@@ -18191,6 +18491,12 @@ function ensureShopStock(key) {
   S.shopStock[key] = stock;
   return stock;
 }
+const SHOP_ART = {
+  black_market: ['boss:patron', '末日城市 · 旧地铁口'],
+  sea_market: ['fate', '走私船 · 舱底灯'],
+  mysterious: ['thief:shadow', '巷口 · 一只手'],
+  tribe: ['cook:camp', '部落 · 火与盐']
+};
 function shopModal(key) {
   const shop = SHOPS[key];
   if (!shop) return;
@@ -18221,7 +18527,10 @@ function shopModal(key) {
   const wallet = cur === 'money' ? `现有 ${S.money} 钱` : `现有 ${itemCount('food')} 食物`;
   const priceNote = cur === 'money' ? m_shopPriceNote() : '';
   const noteBlock = priceNote ? `<p class="recipe-hint shop-memory">${priceNote}</p>` : '';
-  openModal(modalHead(`交易 · ${shop.name}`, shop.name, `${shop.intro} · ${wallet}`) + noteBlock + `<div>${rows || '<div class="empty">没有什么可换的。</div>'}</div>` + localBlock + extra, { wide: true });
+  const shopArt = SHOP_ART[key] || SHOP_ART.black_market;
+  const banner = `<div class="sheet-art"><canvas class="px-art" data-art="${shopArt[0]}" data-s="2"></canvas><div class="cap">${shopArt[1]}</div></div>`;
+  openModal(modalHead(`交易 · ${shop.name}`, shop.name, `${shop.intro} · ${wallet}`) + banner + noteBlock + `<div>${rows || '<div class="empty">没有什么可换的。</div>'}</div>` + localBlock + extra, { wide: true, foot: '合上' });
+  if (window.PixelArt) window.PixelArt.renderAll();
 }
 function buyShop(key, id) {
   const shop = SHOPS[key];
@@ -18291,7 +18600,7 @@ function openInventory() {
       ${usable ? '<div class="ic-use">点击使用</div>' : (it.material ? '<div class="ic-use" style="color:var(--parch-faint)">材料</div>' : '<div class="ic-use" style="color:var(--parch-faint)">工具 / 任务物品</div>')}
     </div>`;
   }).join('') : '<div class="empty">背包是空的。</div>';
-  openModal(modalHead('背包', '物资', `钱 ${S.money} · 第 ${S.day} 天`) + `<div class="item-grid">${cards}</div>`, { wide: true });
+  openModal(modalHead('背包', '物资', `钱 ${S.money} · 第 ${S.day} 天`) + `<div class="item-grid">${cards}</div>`, { wide: true, foot: '合上' });
 }
 function useItem(id) {
   if (!S || S.ended || S.combat) return;
@@ -18379,7 +18688,7 @@ function openCraft() {
     : '';
   const campNote = '<p class="recipe-hint">任务里的「营地」＝火堆；「制作一件工具」＝任意做出一件东西。火堆、干货架、净水器、拐杖可升到 Lv5，每级多要一些铁片、木料、布料；「体力检定」只算探索与夜里遭遇里掷骰的判定。</p>';
   openModal(modalHead('制作', '工作台', '图纸决定你能做什么。先掌握手边这两三样，剩下的靠标着图纸的探索选项、交易和每日主线一点点解锁。制作与升级都不消耗行动点。') +
-    campNote + `<div class="recipe-list">${cards}${cards ? '' : '<div class="recipe-locked-note">暂时还没有可做的配方。去探索或完成今日主线拿图纸。</div>'}</div>` + lockedNote, { wide: true });
+    campNote + `<div class="recipe-list">${cards}${cards ? '' : '<div class="recipe-locked-note">暂时还没有可做的配方。去探索或完成今日主线拿图纸。</div>'}</div>` + lockedNote, { wide: true, foot: '合上' });
 }
 function upgradeCraft(id) {
   if (!S || S.ended) return;
@@ -18500,7 +18809,7 @@ function openRep() {
       <div class="rep-note">${v >= 60 ? '探索该区域时，额外获得 1 件物资。' : v >= 40 ? '已解锁该区域的交易。' : '声望达到 40 解锁该区域交易，60 解锁额外物资。'}</div>
     </div>`;
   }).join('');
-  openModal(modalHead('声望', '八域关系', '声望以区域独立计算：陌生 / 初识 / 熟悉 / 熟络 / 自己人。') + rows, { wide: true });
+  openModal(modalHead('声望', '八域关系', '声望以区域独立计算：陌生 / 初识 / 熟悉 / 熟络 / 自己人。') + rows, { wide: true, foot: '合上' });
 }
 
 const FLAG_LABELS = {
@@ -18634,7 +18943,7 @@ function openJournal(tab) {
     <h3>沿途记得的事</h3><div class="cc-stats">${flagHTML}</div>
     <h3>行迹</h3><div class="log-list" style="max-height:300px">${logHTML}</div>
     <div class="modal-actions"><button class="btn ghost" onclick="m_openWorldArchive()">世界档案 →</button></div>`;
-  openModal(modalHead('日志', '21 天记录', `${CLASSES[S.cls].name}${S.subjectName ? '·' + S.subjectName : ''} · 第 ${S.day} 天 · 剩余行动 ${S.ap}`) + body, { wide: true });
+  openModal(modalHead('日志', '21 天记录', `${CLASSES[S.cls].name}${S.subjectName ? '·' + S.subjectName : ''} · 第 ${S.day} 天 · 剩余行动 ${S.ap}`) + body, { wide: true, foot: '合上' });
 }
 
 function openHistory() {
@@ -18662,7 +18971,7 @@ function openHistory() {
   const legend = hist.length
     ? '<p class="recipe-hint">「重要决策」会改写结局；「主线」是职业故事的推进；「里程碑」是抵达、异潮这样的节点。</p>'
     : '';
-  openModal(modalHead('历程', '你走过的路', `${CLASSES[S.cls].name}${S.subjectName ? '·' + S.subjectName : ''} · 共 ${hist.length} 段 · 新的在前`) + legend + `<div class="hist-list">${body}</div>`, { wide: true });
+  openModal(modalHead('历程', '你走过的路', `${CLASSES[S.cls].name}${S.subjectName ? '·' + S.subjectName : ''} · 共 ${hist.length} 段 · 新的在前`) + legend + `<div class="hist-list">${body}</div>`, { wide: true, foot: '合上' });
 }
 
 /* ---------------- 战斗 ---------------- */
@@ -18825,8 +19134,8 @@ function combatWin() {
   const costLine = costs.length
     ? `<p class="recipe-hint">代价：${costs.map(d => d.label).join('、')}。</p>` : '';
   openModal(modalHead('战斗 · 胜利', e.name, `第 ${S.day} 天`) +
-    `<p>${flavor}</p>${gainLine}${costLine}
-     <div class="modal-actions"><button class="btn primary" onclick="afterCombatWin()">收下</button></div>`, { wide: true });
+    `<p>${flavor}</p>${gainLine}${costLine}`,
+    { wide: true, foot: { label: '收下', onclick: 'afterCombatWin()' } });
 }
 function afterCombatWin() {
   closeModal();
@@ -19283,7 +19592,7 @@ function stressChoose(tier, i) {
   addFlag('stress_seen_' + ev.id);
   addHistory(ev.title, c.label, result, 'story');
   addLog(`幻境：${ev.title}。`);
-  openModal(modalHead('幻境', ev.title, ev.sub) + `<p>${result.replace(/\n/g, '<br>')}</p>${deltaLineHTML(deltas)}<div class="modal-actions"><button class="btn primary" onclick="closeModal()">醒来</button></div>`, { wide: true, noClose: true, cls: 'modal-vision' });
+  openModal(modalHead('幻境', ev.title, ev.sub) + `<p>${result.replace(/\n/g, '<br>')}</p>${deltaLineHTML(deltas)}`, { wide: true, noClose: true, cls: 'modal-vision', foot: '醒来' });
   renderPanels();
   syncDailyQuest(true);
   autosave();
@@ -19720,10 +20029,9 @@ function openEndingArchive(cls, key) {
       <div class="arc-chapters">${chapters}</div></div>
     <div class="arc-block"><div class="arc-kicker">支线</div><div class="arc-alts">${alts}</div></div>
     <div class="arc-block"><div class="arc-kicker">关键选择</div>
-      ${choices ? `<div class="arc-choices">${choices}</div>` : '<div class="arc-dim">这一程没有留下值得记的事。</div>'}</div>
-    <div class="modal-actions"><button class="btn primary" onclick="closeModal()">合上</button></div>`;
+      ${choices ? `<div class="arc-choices">${choices}</div>` : '<div class="arc-dim">这一程没有留下值得记的事。</div>'}</div>`;
   openModal(modalHead('结局回顾', rec.title, `${c.person} · ${c.name} · 第 ${rec.day} 天${rec.date ? ' · ' + rec.date : ''}`) + body,
-    { wide: true, cls: fake ? 'modal-ending-fake' : '' });
+    { wide: true, foot: '合上', cls: fake ? 'modal-ending-fake' : '' });
   if (window.PixelArt) window.PixelArt.renderAll();
 }
 
@@ -19739,8 +20047,7 @@ function openDeathArchive(cls) {
     : '<div class="empty">还没有意外终局。第一次撑不住的时候，这里会替你记下。</div>';
   openModal(modalHead('意外终局', `${c.person}的意外终局`, `共 ${list.length} 次 · 没走到结局就倒下，不算收集`) +
     `<p class="recipe-hint">这些不是结局，只记次数。每一次先倒下，都替你标出了下一次该绕开的地方。</p>
-     <div class="death-list">${rows}</div>
-     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">合上</button></div>`, { wide: true });
+     <div class="death-list">${rows}</div>`, { wide: true, foot: '合上' });
 }
 
 /* ---------------- 倒下弹窗：返回首页 / 看视频回到上一步 ---------------- */
@@ -19776,7 +20083,7 @@ function deathReviveWatch() {
   if (!S || !stepSnapshot) return;
   openModal(modalHead('看一段视频', '回到上一步', '看完这一段，你会回到倒下之前。') +
     `<div class="ad-box"><div class="ad-spinner"></div><div class="ad-note" id="ad-note">正在拉起视频…</div></div>
-     <div class="ad-actions"><button class="btn ghost" type="button" onclick="closeModal();showDeathModal();">先不看</button></div>`, { noClose: true });
+     <div class="ad-actions"><button class="btn ghost" type="button" onclick="closeModal();showDeathModal();">先不看</button></div>`, { noClose: true, cls: 'modal-death' });
   playRewardAd('revive', () => deathRevive(), () => { closeModal(); showDeathModal(); });
 }
 function deathRevive() {
@@ -20061,7 +20368,7 @@ function init() {
   renderStart();
   const kicker = document.querySelector('.start-kicker');
   const note = document.querySelector('.start-note');
-  if (kicker) kicker.textContent = '纯文字生存';
+  if (kicker) kicker.textContent = '夏末 · 无名海岸';
   if (note) note.textContent = `5 位角色 · ${TOTAL_DAYS} 天 · 探索 / 选择 / 行动 / 制作 / 战斗 / 声望`;
 }
 if (document.readyState === 'loading') {
