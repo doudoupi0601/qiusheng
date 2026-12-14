@@ -2080,6 +2080,15 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   color:#f2e9ff;
 }
 
+/* ---------- 10. v99：补给告急——饿了没粮 / 濒死 / 精神异常无书可读时，吸边按钮微微呼吸 ---------- */
+@keyframes supplyUrgent {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(224,180,96,0); border-color: rgba(214,169,90,.28); }
+  50%      { box-shadow: 0 0 12px 2px rgba(224,180,96,.30); border-color: rgba(224,180,96,.72); }
+}
+.supply-dock.urgent .supply-dock-btn:not(:disabled) {
+  animation: supplyUrgent 2.4s ease-in-out infinite;
+}
+
 </style>
 </head>
 <body>
@@ -18485,11 +18494,25 @@ function playRewardAd(adId, onDone, onFail) {
   }, 1000);
 }
 
+/* v99：告急——饿了没粮、命悬一线、精神异常又无旧书可读时，吸边补给按钮轻轻呼吸 */
+function supplyUrgent() {
+  if (!S || S.ended) return false;
+  if ((S.stats.health || 0) < 4) return true;
+  const hasFood = Object.keys(ITEMS).some(id => {
+    const u = ITEMS[id] && ITEMS[id].use;
+    return u && u.stats && u.stats.food > 0 && itemCount(id) > 0;
+  });
+  if ((S.stats.food || 0) < 5 && !hasFood) return true;
+  if (mindFxLevel() >= 1 && itemCount('book') < 1) return true;
+  return false;
+}
+
 /* 场边补给吸边按钮：命线/终局/战斗/仪式页期间整组隐藏；对应属性满时单键禁用 */
 function syncSupplyEntry() {
   const dock = document.getElementById('supply-dock');
   if (!dock) return;
   dock.classList.toggle('hidden', !!supplyBlockedReason());
+  dock.classList.toggle('urgent', supplyUrgent());
   dock.querySelectorAll('.supply-dock-btn').forEach(btn => {
     const p = SUPPLY_POINTS[+btn.getAttribute('data-supply')];
     if (!p || !S) return;
