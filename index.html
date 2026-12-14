@@ -16763,7 +16763,7 @@ function renderStats() {
       ? `<span class="mind-chip exhaust-chip" onclick="event.stopPropagation();explainStat('stamina')" title="点开看看这是怎么回事">力竭</span>`
       : '';
     const healthChip = k === 'health' && v < 4 && !S.ended
-      ? `<span class="critical-chip" onclick="event.stopPropagation();explainStat('health')" title="点开看看这是怎么回事">病危濒死</span>`
+      ? `<span class="critical-chip" onclick="event.stopPropagation();explainStat('health')" title="点开看看这是怎么回事">濒死</span>`
       : '';
     let label;
     if (k === 'mind') label = `<span class="stat-name">${name}${mindChip}</span>`;
@@ -16805,7 +16805,7 @@ function explainStat(key) {
     health: {
       name: '健康',
       meaning: '从 10 往下掉：战斗和事故会损伤它，归零就倒下（终局）。药品、包扎、找人处理、休息都能补回来。',
-      bad: v <= 3 ? '生命垂危（病危濒死）——每走完一趟探索，精神再 -1；战斗中再挨一下就危险，归零直接终局。先治伤再说。' : ''
+      bad: v <= 3 ? '生命垂危（濒死）——每走完一趟探索，精神再 -1；战斗中再挨一下就危险，归零直接终局。先治伤再说。' : ''
     },
     mind: {
       name: '精神',
