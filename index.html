@@ -15909,6 +15909,7 @@ function renderStart() {
   if (!grid) return;
   grid.innerHTML = '';
   migrateDeathArchive();
+  migrateEndingTitles();
   harvestSavedProgress();
   if (typeof m_syncStartD22Link === 'function') m_syncStartD22Link();
   const archive = loadEndingArchive();
@@ -19601,6 +19602,21 @@ function migrateDeathArchive() {
   });
   if (archChanged) saveEndingArchive(arch);
   if (deathChanged) saveDeathArchive(deaths);
+}
+/* 结局改过名的，把旧档里存下来的旧标题一次换成现行标题（如模特幻境「灯亮着」→「回到舞台」） */
+function migrateEndingTitles() {
+  const arch = loadEndingArchive();
+  let changed = false;
+  Object.keys(arch).forEach(cls => {
+    const arr = arch[cls];
+    if (!Array.isArray(arr)) return;
+    arr.forEach(r => {
+      if (!r || !r.key) return;
+      const e = (ENDINGS[cls] || {})[r.key];
+      if (e && e.title && r.title !== e.title) { r.title = e.title; changed = true; }
+    });
+  });
+  if (changed) saveEndingArchive(arch);
 }
 /* 每个职业结局簿只算 4 个：3 个真实 + 1 个幻境（隐藏的守夜人、旧支线不计入） */
 function endingTotal(cls) {
