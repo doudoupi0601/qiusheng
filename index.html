@@ -2089,6 +2089,12 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
   animation: supplyUrgent 2.4s ease-in-out infinite;
 }
 
+/* ---------- 11. v100：「看视频」矢量小标——复制自「重新随机事件」按钮的视频图标 ---------- */
+.supply-dock-btn{position:relative}
+.sd-ad{position:absolute;top:3px;left:4px;width:10px;height:10px;color:var(--gold-2);opacity:.85;pointer-events:none}
+.sd-ad svg{display:block;width:100%;height:100%}
+.btn .btn-video-ico{width:13px;height:13px;vertical-align:-2px;margin-right:6px}
+
 </style>
 </head>
 <body>
@@ -2225,12 +2231,15 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
 
     <div class="supply-dock" id="supply-dock" aria-label="路边补给">
       <button class="supply-dock-btn" type="button" data-supply="0" onclick="supplyWatch(0)" title="看视频 · 一碗热面">
+        <span class="sd-ad" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg></span>
         <span class="sd-ico">食</span><span class="sd-name">热面</span><span class="sd-effect">饱食+3</span>
       </button>
       <button class="supply-dock-btn" type="button" data-supply="1" onclick="supplyWatch(1)" title="看视频 · 寻医包扎">
+        <span class="sd-ad" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg></span>
         <span class="sd-ico">药</span><span class="sd-name">包扎</span><span class="sd-effect">健康+2</span>
       </button>
       <button class="supply-dock-btn" type="button" data-supply="2" onclick="supplyWatch(2)" title="看视频 · 火边安神">
+        <span class="sd-ad" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg></span>
         <span class="sd-ico">静</span><span class="sd-name">安神</span><span class="sd-effect">精神+2</span>
       </button>
     </div>
@@ -20188,7 +20197,7 @@ function showDeathModal() {
   const canRevive = !S.hard && !!stepSnapshot;
   const actions = canRevive
     ? `<button class="btn ghost" onclick="deathGoHome()">返回首页</button>
-       <button class="btn primary" onclick="deathReviveWatch()">看视频复活 · 回到上一步</button>`
+       <button class="btn primary" onclick="deathReviveWatch()"><svg class="btn-video-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="4.5" width="19" height="15" rx="3"/><path d="M10 9l5 3-5 3z" fill="currentColor" stroke="none"/></svg>看视频复活 · 回到上一步</button>`
     : `<button class="btn ghost" onclick="deathGoHome()">返回首页</button>`;
   const hint = canRevive
     ? '<p class="recipe-hint">复活会把你送回倒下的上一步：所有数值回到那时，只有健康被放回 4。这一局之后想再来，仍可用存档。</p>'
