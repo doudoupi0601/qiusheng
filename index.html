@@ -64,7 +64,8 @@ button{font-family:inherit;color:inherit}
     radial-gradient(520px 360px at 30% 28%, rgba(95,143,122,.16), transparent 65%),
     radial-gradient(620px 420px at 72% 68%, rgba(201,162,39,.10), transparent 68%),
     conic-gradient(from 200deg at 50% 50%, rgba(255,255,255,.025), transparent 28%, rgba(255,255,255,.018) 55%, transparent 80%);
-  animation:drift 18s ease-in-out infinite alternate;
+  animation:drift 34s ease-in-out infinite alternate;
+  opacity:.55;
 }
 .start-grain{position:absolute;inset:0;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 .start-inner{position:relative;width:min(1120px,100%);text-align:center;animation:fadeUp .8s cubic-bezier(.22,.8,.25,1) both}
@@ -159,6 +160,55 @@ button{font-family:inherit;color:inherit}
 #btn-continue:hover,#btn-continue:focus-visible{
   transform:translateX(-50%) translateY(-1px);
   border-color:var(--gold);color:var(--gold-2);
+}
+/* 首页像素舞台：画布是首页唯一的持续动效，背景光晕降级为陪衬 */
+.start-hero{
+  display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,1fr);
+  gap:clamp(22px,3.4vw,48px);align-items:center;text-align:left;
+  margin:4px 0 30px;
+}
+.start-stage{display:flex;justify-content:flex-start;min-width:0}
+.start-frame{
+  position:relative;line-height:0;border-radius:6px;overflow:hidden;
+  background:#05070d;
+  box-shadow:0 0 0 1px rgba(201,162,39,.24),0 0 0 3px rgba(0,0,0,.55),0 26px 60px -26px #000,0 0 52px -22px rgba(255,150,60,.4);
+}
+.start-frame::after{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  box-shadow:inset 0 0 0 1px rgba(255,255,255,.045),inset 0 -46px 56px -34px rgba(0,0,0,.85);
+}
+#start-scene{display:block;width:100%;height:auto;image-rendering:crisp-edges;image-rendering:pixelated}
+.start-stage-cap{
+  position:absolute;left:11px;bottom:8px;z-index:2;pointer-events:none;
+  font-family:var(--sans);font-size:10px;letter-spacing:.26em;
+  color:rgba(232,223,191,.62);text-shadow:0 1px 2px rgba(0,0,0,.9);
+}
+.start-intro{min-width:0}
+.start-intro .start-kicker{opacity:.9}
+.start-intro .start-head{justify-content:flex-start;align-items:flex-end;gap:14px}
+.start-intro .start-title{font-size:clamp(50px,5.6vw,86px);margin:12px 0 4px}
+.start-intro .start-title-note{margin:0 0 10px}
+.start-intro .start-sub{margin:16px 0 0;max-width:none;line-height:1.95}
+.start-section-label{
+  display:flex;align-items:center;justify-content:center;gap:14px;
+  font-family:var(--sans);font-size:11px;letter-spacing:.3em;color:var(--gold-2);
+  opacity:.78;margin:2px 0 14px;
+}
+.start-section-label::before,.start-section-label::after{
+  content:"";height:1px;width:min(76px,13vw);
+  background:linear-gradient(90deg,transparent,rgba(201,162,39,.5));
+}
+.start-section-label::after{background:linear-gradient(90deg,rgba(201,162,39,.5),transparent)}
+@media(max-width:900px){
+  .start-hero{grid-template-columns:1fr;gap:22px;text-align:center;margin-bottom:26px}
+  .start-stage{max-width:560px;width:100%;margin:0 auto;justify-content:center}
+  .start-intro .start-head{justify-content:center}
+  .start-intro .start-title-note{margin-bottom:0}
+  .start-intro .start-sub{margin:14px auto 0;max-width:560px}
+}
+@media(max-width:640px){
+  .start-hero{text-align:left}
+  .start-intro .start-head{justify-content:flex-start}
 }
 .btn{
   border:1px solid var(--line-strong);background:transparent;color:var(--parch);
@@ -256,6 +306,26 @@ button{font-family:inherit;color:inherit}
 .tide-strip[data-tier="overflow"] .tide-strip-label{color:#d98a3d}
 .tide-strip[data-tier="flood"] .tide-strip-fill{background:linear-gradient(90deg,rgba(217,91,72,.6),#d95b48)}
 .tide-strip[data-tier="flood"] .tide-strip-label{color:#d95b48;animation:tidePulse 2.4s ease-in-out infinite}
+/* 异潮中的呼喊：吸顶在潮位条下方的紫黑条带，与顶栏分割线同宽；深紫半透 + 缓慢呼吸的光晕 */
+.voice-bar{
+  position:relative;width:100%;overflow:hidden;
+  padding:7px 18px 8px;
+  background:linear-gradient(90deg,rgba(38,14,58,.86),rgba(68,26,96,.80) 50%,rgba(34,12,52,.86));
+  border-top:1px solid rgba(150,84,208,.16);
+  box-shadow:inset 0 0 26px rgba(92,32,144,.20),inset 0 1px 0 rgba(190,140,230,.06);
+  color:#d8c3ef;
+  font-family:var(--serif);font-size:12px;line-height:1.62;letter-spacing:.02em;
+  text-align:center;
+}
+.voice-bar::before{
+  content:"";position:absolute;inset:0;pointer-events:none;
+  background:radial-gradient(120% 200% at 50% -50%,rgba(168,96,224,.30),transparent 62%);
+  animation:voiceBreath 5.2s ease-in-out infinite;
+}
+@keyframes voiceBreath{0%,100%{opacity:.45}50%{opacity:.95}}
+.voice-bar-text{position:relative;z-index:1}
+.voice-bar .vb-name{color:#efe1ff}
+.voice-bar .vb-warn{color:#e2564a;font-weight:700;letter-spacing:.03em}
 .stat{flex:1;min-width:104px;padding:7px 10px 8px;border:1px solid rgba(255,255,255,.055);background:rgba(20,26,34,.55);cursor:pointer;-webkit-tap-highlight-color:transparent;transition:background .2s,border-color .2s}
 .stat:hover{background:rgba(32,40,50,.72);border-color:rgba(255,255,255,.14)}
 .stat:active{background:rgba(40,50,62,.8)}
@@ -1509,6 +1579,224 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
 .ad-note{font-family:var(--sans);font-size:11.5px;letter-spacing:.05em;color:var(--parch-dim)}
 .ad-actions{display:flex;justify-content:center;margin-top:6px}
 
+/* ===== 像素插画接入 · 结局 / 全屏仪式 / 第二十二天 / 结局簿 ===== */
+.px-art{display:block;width:100%;height:auto;image-rendering:pixelated;image-rendering:crisp-edges;background:#0b1016}
+/* 结局头图：16:9 满宽，压在弹窗内容顶部 */
+.ending-art{position:relative;margin:2px 0 16px;border:1px solid var(--line-strong);border-radius:3px;overflow:hidden;aspect-ratio:160/90;background:#0b1016;box-shadow:inset 0 0 40px rgba(0,0,0,.5)}
+.ending-art .px-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ending-art-cap{position:absolute;left:11px;bottom:9px;z-index:2;font-family:var(--sans);font-size:9.5px;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.72);text-shadow:0 1px 8px #000}
+.ending-art.vision{border-color:rgba(176,124,255,.5);box-shadow:inset 0 0 40px rgba(120,60,200,.25)}
+/* 结局簿缩略图：只给已收集的格子 */
+.book-thumb{flex:none;align-self:center;width:54px;height:auto;border:1px solid rgba(255,255,255,.12);border-radius:2px;image-rendering:pixelated;image-rendering:crisp-edges;background:#0b1016}
+.book-slot.got .book-title{margin-left:2px}
+/* 全屏仪式：竖版像素垫底 + 压暗渐变，托住中央文字 */
+.day-overlay-art{position:absolute;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+.day-overlay-art .px-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.62}
+.day-overlay-art::after{content:'';position:absolute;inset:0;background:radial-gradient(130% 85% at 50% 42%,rgba(5,7,10,.32),rgba(5,7,10,.9) 78%)}
+.day-overlay>.day-overlay-inner{z-index:1}
+/* 第二十二天弹窗垫底像素 */
+.modal-d22-art{position:relative;margin:4px 0 14px;border:1px solid var(--line-strong);border-radius:3px;overflow:hidden;aspect-ratio:16/9;background:#0b1016}
+.modal-d22-art .px-art{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+
+/* =====================================================================
+   v91 · 整站视觉改版：手机优先中列 + 底部抽屉 + 圆角卡片
+   —— 纯样式覆盖，不动任何 DOM 结构 / id / 游戏逻辑；旧类名全部沿用。
+   同一套墨黑羊皮纸 + 金线配色，换成更柔、更圆、更贴手的移动观感。
+   ===================================================================== */
+
+/* ---------- 1. 外壳：桌面端把整站收进一条居中的手机列 ---------- */
+@media (min-width:561px){
+  #app{
+    max-width:560px;margin:0 auto;position:relative;z-index:1;
+    background:
+      radial-gradient(560px 380px at 50% -6%,rgba(43,74,69,.18),transparent 62%),
+      linear-gradient(180deg,rgba(12,17,23,.72),rgba(9,12,16,.9));
+    box-shadow:0 0 0 1px rgba(201,162,39,.10),0 30px 90px rgba(0,0,0,.55);
+    min-height:100vh;
+  }
+  .bottom-nav{left:50%;right:auto;transform:translateX(-50%);width:560px}
+  .supply-dock{right:calc(50% - 280px + 6px)}
+}
+
+/* ---------- 2. 首页：竖向手机版 ---------- */
+#start-screen{display:block;padding:26px 18px 40px}
+.start-inner{width:100%;max-width:100%}
+.start-hero{
+  display:flex;flex-direction:column;gap:16px;align-items:stretch;
+  grid-template-columns:none;text-align:center;margin:2px 0 18px;
+}
+.start-stage{display:flex;justify-content:center;width:100%;max-width:100%}
+.start-frame{width:100%;max-width:440px;margin:0 auto;border-radius:12px}
+.start-intro{text-align:center}
+.start-intro .start-head{justify-content:center;align-items:flex-end;flex-wrap:wrap;gap:10px}
+.start-intro .start-title{font-size:clamp(58px,17vw,82px);margin:6px 0 2px}
+.start-intro .start-title-note{margin:0}
+.start-intro .start-sub{margin:12px auto 0;max-width:440px;line-height:1.95}
+.mode-switch{display:flex;width:100%;max-width:440px;margin:0 auto;border-radius:10px}
+.mode-opt{flex:1;padding:12px 10px}
+.mode-hint{margin:10px auto 20px}
+.start-section-label{margin:6px 0 12px}
+.class-grid{display:flex;flex-direction:column;gap:10px;margin:6px 0 20px;text-align:left}
+.class-card{border-radius:12px}
+.start-actions{justify-content:center}
+.start-links{justify-content:center}
+.start-note{text-align:center}
+/* 选中的职业卡：内容左、按钮右（右侧纵向「以该职业开局 / 随机开局」保持） */
+.class-card.selected{padding-right:168px}
+.class-card.selected .cc-actions{right:12px;top:14px;bottom:14px;width:142px}
+#start-screen.has-save .start-inner{padding-bottom:112px}
+
+/* ---------- 3. 通用圆角（按钮 / 图标钮） ---------- */
+.btn{border-radius:9px}
+.icon-btn{border-radius:10px}
+
+/* ---------- 4. 游戏头部：顶栏 / 属性 / 异潮 ---------- */
+#game-screen{padding-bottom:92px}
+.game-header{background:rgba(10,14,19,.92)}
+.topbar{padding:10px 12px}
+.topbar-left{gap:8px}
+.topbar-right{flex:1 1 auto;min-width:0;justify-content:flex-end}
+.class-chip{max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top-trait{max-width:130px;overflow:hidden;text-overflow:ellipsis}
+.ap-block{gap:7px}
+.ap-pip{border-radius:3px}
+
+/* 属性：三列小卡（六项两行一次看全），label 与值同行、下方进度条 */
+.stats-bar{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;
+  padding:0 12px 10px;max-width:none;overflow:visible;
+}
+.stats-bar::-webkit-scrollbar{display:none}
+.stat{
+  min-width:0;padding:8px 10px 9px;border-radius:10px;
+  border:1px solid rgba(255,255,255,.06);
+  background:linear-gradient(180deg,rgba(27,34,44,.72),rgba(16,21,28,.74));
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.03);
+}
+.stat[data-stat="stamina"]{border-color:rgba(95,143,122,.22)}
+.stat[data-stat="health"]{border-color:rgba(155,59,55,.22)}
+.stat[data-stat="mind"]{border-color:rgba(140,110,190,.26)}
+.stat-top{justify-content:space-between;align-items:baseline;gap:6px}
+.stat-name{display:inline-flex;align-items:center;min-width:0}
+.stat-val{font-size:15px;white-space:nowrap}
+.stat-bar{height:5px;border-radius:3px;margin-top:7px}
+.stat-fill{border-radius:3px}
+.stat[data-stat="stamina"] .stat-fill{background:linear-gradient(90deg,#4a7a64,#8fc4ab)}
+.stat[data-stat="food"] .stat-fill{background:linear-gradient(90deg,#8a6f2a,#c9a227)}
+.stat[data-stat="health"] .stat-fill{background:linear-gradient(90deg,#9b3b37,#d46a63)}
+.stat[data-stat="mind"] .stat-fill{background:linear-gradient(90deg,#5b4a8a,#b07cff)}
+.stat[data-stat="stealth"] .stat-fill{background:linear-gradient(90deg,#4e5a68,#8a94a6)}
+.stat[data-stat="mind"] .stat-val{color:#d3c2ff}
+.stat.money-stat .stat-fill{background:linear-gradient(90deg,#8a6f2a,#e7c766)}
+.stat.money-stat .stat-val{color:var(--gold-2)}
+.stat .mind-chip,.stat .critical-chip,.stat .exhaust-chip{font-size:8px;padding:0 4px;margin-left:4px;letter-spacing:0}
+/* 异潮：圆润小条 */
+.tide-strip{padding:0 12px 10px;gap:9px;max-width:none}
+.tide-strip-track{height:6px;border-radius:4px}
+.tide-strip-fill{border-radius:4px}
+
+/* ---------- 5. 游戏主体：单列（今日主线 → 场景） ---------- */
+.game-grid{
+  display:flex;flex-direction:column;gap:12px;
+  max-width:none;padding:12px 12px 0;align-items:stretch;
+}
+.side{position:static;gap:12px}
+.left-side{order:1;position:static;display:flex;flex-direction:column;gap:10px}
+.center{order:2}
+.right-side{display:none}
+/* 快捷栏的每一项都已落在底部导航 / 场景按钮里，这里收起来，画面更干净 */
+.quick-actions{display:none}
+
+.quest-panel{padding:12px 14px;border-radius:12px}
+.quest-title{font-size:17px;margin-bottom:6px}
+.quest-reward{margin:-2px 0 8px;border-radius:8px}
+.quest-list{gap:6px}
+.quest-list li{font-size:12px}
+
+/* 场景卡：圆角、柔光 */
+.scene-card{
+  border-radius:16px;padding:22px 18px 20px;min-height:360px;
+  box-shadow:0 24px 60px rgba(0,0,0,.5);
+}
+.scene-corner{opacity:.42;width:16px;height:16px}
+.scene-corner.tl{left:10px;top:10px}.scene-corner.tr{right:10px;top:10px}
+.scene-corner.bl{left:10px;bottom:10px}.scene-corner.br{right:10px;bottom:10px}
+.scene-region-btn{border-radius:8px}
+.scene-title{font-size:28px}
+.scene-desc{margin-top:16px;font-size:15px;line-height:1.95}
+.choice-list{gap:8px;margin-top:18px}
+.choice{border-radius:12px;border-left-width:3px;padding:13px 14px}
+.choice:hover:not(:disabled){transform:translateX(2px)}
+.risk-tag{border-radius:5px}
+.outcome{border:1px solid rgba(201,162,39,.18);border-radius:12px;margin-top:16px}
+.delta-line{gap:10px}
+.scene-actions{gap:8px}
+.scene-actions .btn{border-radius:9px}
+
+/* ---------- 6. 底部导航：手机样式（所有宽度都显示，收进列内） ---------- */
+.bottom-nav{
+  display:flex;position:fixed;left:0;right:0;bottom:0;z-index:40;
+  background:rgba(10,14,19,.95);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
+  border-top:1px solid var(--line);
+  padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+}
+.bottom-nav button{
+  flex:1;border:0;background:transparent;color:var(--parch-faint);border-radius:8px;
+  font-family:var(--sans);font-size:10px;letter-spacing:.02em;padding:9px 1px;cursor:pointer;
+  transition:color .18s,background .18s;
+}
+.bottom-nav button:hover{color:var(--gold-2)}
+.bottom-nav button:active{color:var(--gold-2);background:rgba(201,162,39,.08)}
+.bottom-nav .endday{color:var(--gold);font-weight:600}
+
+/* ---------- 7. 场边补给：贴着手机列右缘 ---------- */
+.supply-dock{gap:8px}
+.supply-dock-btn{border-radius:12px 0 0 12px}
+
+/* ---------- 8. 弹窗：全部改成底部抽屉 ---------- */
+.modal-backdrop{
+  align-items:flex-end;justify-content:center;padding:0;
+  background:rgba(5,8,11,.58);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);
+}
+.modal{
+  width:min(560px,100%);max-width:560px;max-height:90vh;
+  border:1px solid var(--line-strong);border-bottom:0;border-radius:18px 18px 0 0;
+  padding:20px 18px calc(22px + env(safe-area-inset-bottom));
+  background:linear-gradient(172deg,#1a212b,#0e131a);
+  box-shadow:0 -24px 70px rgba(0,0,0,.62);
+  animation:sheetUp .34s cubic-bezier(.22,.8,.25,1) both;
+  overflow:auto;
+}
+.modal::before{
+  content:"";display:block;width:42px;height:4px;border-radius:2px;
+  background:rgba(255,255,255,.16);margin:-8px auto 14px;
+}
+.modal.wide{width:min(560px,100%);max-width:560px}
+.modal-head{border-bottom:1px solid var(--line);padding-bottom:11px;margin-bottom:14px}
+.modal-title{font-size:23px}
+.modal h3{font-size:17px}
+.modal-actions{gap:8px}
+.modal .btn,.modal-actions .btn{border-radius:9px}
+@keyframes sheetUp{from{transform:translateY(100%);opacity:.5}to{transform:none;opacity:1}}
+/* 第二十二天：仍是大抽屉，但去掉抓握条 */
+.modal.modal-day22{width:min(680px,100%);max-width:680px}
+.modal.modal-day22::before{display:none}
+/* 倒下：居中卡片，而不是抽屉 */
+.modal-backdrop:has(.modal-death){align-items:center;padding:18px}
+.modal.modal-death{
+  max-width:420px;width:100%;border-bottom:1px solid var(--line-strong);border-radius:16px;
+  padding-bottom:22px;animation:modalIn .3s cubic-bezier(.22,.8,.25,1) both;
+}
+.modal.modal-death::before{display:none}
+
+/* ---------- 9. 极窄屏（<430）：选中的职业卡按钮列再收窄一点，仍放右侧 ---------- */
+@media (max-width:430px){
+  .class-card.selected{padding-right:132px}
+  .class-card.selected .cc-actions{right:9px;top:12px;bottom:12px;width:114px;gap:7px}
+  .class-card.selected .cc-actions .btn{font-size:11px;padding:9px 6px;line-height:1.4}
+  .modal-title{font-size:21px}
+}
+
 </style>
 </head>
 <body>
@@ -1517,17 +1805,28 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
     <div class="start-bg"></div>
     <div class="start-grain"></div>
     <div class="start-inner">
-      <div class="start-kicker">纯文字生存</div>
-      <div class="start-head">
-        <h1 class="start-title">21<span>天</span></h1>
-        <p class="start-title-note">但波斯国的魔君拦阻我二十一日</p>
+      <div class="start-hero">
+        <div class="start-stage" id="start-stage">
+          <div class="start-frame" id="start-frame">
+            <canvas id="start-scene" width="160" height="90" aria-label="像素插画：夜海岸边，守夜的人与将熄未熄的营火"></canvas>
+            <div class="start-stage-cap">夜岸 · 火未熄</div>
+          </div>
+        </div>
+        <div class="start-intro">
+          <div class="start-kicker">纯文字生存</div>
+          <div class="start-head">
+            <h1 class="start-title">21<span>天</span></h1>
+            <p class="start-title-note">但波斯国的魔君拦阻我二十一日</p>
+          </div>
+          <p class="start-sub">你在一阵陌生的风里醒来。身无长物，四下无人。<br>远处，异潮正在靠近。</p>
+        </div>
       </div>
-      <p class="start-sub">你在一阵陌生的风里醒来。身无长物，四下无人。<br>远处，异潮正在靠近。</p>
       <div class="mode-switch" id="mode-switch" role="group" aria-label="选择模式">
         <button class="mode-opt" id="btn-mode-standard" type="button" data-mode="standard">标准模式</button>
         <button class="mode-opt" id="btn-mode-hard" type="button" data-mode="hard">苦行模式</button>
       </div>
       <p class="mode-hint" id="mode-hint">标准：随时存档，死亡可读档重来。</p>
+      <div class="start-section-label">选择一个人 · 活过这 21 天</div>
       <div class="class-grid" id="class-grid"></div>
       <div class="start-actions">
         <button class="btn ghost" id="btn-rules" type="button">玩法手册</button>
@@ -1566,6 +1865,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
       <div class="tide-strip-track"><div class="tide-strip-fill" id="tide-strip-fill"></div><i class="tide-mark m1"></i><i class="tide-mark m2"></i><i class="tide-mark m3"></i></div>
       <span class="tide-strip-label" id="tide-strip-label">平静 6</span>
     </div>
+    <div class="voice-bar" id="voice-bar" hidden><span class="voice-bar-text" id="voice-bar-text"></span></div>
     </div>
 
     <main class="game-grid">
@@ -1655,6 +1955,7 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
     <button class="hw-close" type="button" aria-label="关闭提醒" onclick="dismissHealthWarning()">×</button>
   </div>
   <div id="day-overlay" class="day-overlay hidden">
+    <div id="day-overlay-art" class="day-overlay-art" aria-hidden="true"></div>
     <div class="day-overlay-inner">
       <div class="day-overlay-ornament" aria-hidden="true">
         <span class="do-line"></span><span class="do-diamond"></span><span class="do-line"></span>
@@ -1666,6 +1967,1359 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
     </div>
   </div>
 </div>
+<script>
+/* 21天 · UI 预览像素素材库
+   160×90 逻辑画布，按 data-s 整数倍放大绘制（无插值）。
+   用法：<canvas data-art="model:queen" data-s="3"></canvas>
+        <canvas data-art="mountain" data-s="4"></canvas>（可加 data-tone 覆盖色调）
+   可用素材：
+     model:queen / priestess / survivor / dead
+     teacher:fire / honest / survivor / dead
+     boss:lord / patron / rich / dead
+     thief:righteous / wanted / shadow / dead
+     cook:lastmeal / leader / alone / dead
+     mountain（初到·山川）  fate（命线·夜海）  d22:intro / d22:end */
+(() => {
+'use strict';
+const W = 160, H = 90;
+const RAINBOW = ['#ff8fbe', '#ffd166', '#7ad17a', '#6fb3ff', '#b07cff'];
+let NOW = 0; /* 当前这一帧的时间（秒），供各处微动效取用 */
+const REDUCED = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------------- 工具 ---------------- */
+const I = v => Math.round(v);
+function hash(str) {
+  let h = 2166136261;
+  for (let i = 0; i < str.length; i++) { h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function lcg(seed) {
+  let s = seed >>> 0 || 1;
+  return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; };
+}
+function rect(c, x, y, w, h, col) { c.fillStyle = col; c.fillRect(I(x), I(y), I(w), I(h)); }
+function px(c, x, y, col) { c.fillStyle = col; c.fillRect(I(x), I(y), 1, 1); }
+function disc(c, x, y, r, col) { c.fillStyle = col; c.beginPath(); c.arc(x, y, r, 0, Math.PI * 2); c.fill(); }
+function poly(c, pts, col) {
+  c.fillStyle = col; c.beginPath(); c.moveTo(pts[0][0], pts[0][1]);
+  for (let i = 1; i < pts.length; i++) c.lineTo(pts[i][0], pts[i][1]);
+  c.closePath(); c.fill();
+}
+function glow(c, x, y, r, col) {
+  const a0 = c.globalAlpha;
+  c.globalAlpha = a0 * (0.88 + 0.12 * Math.sin(NOW * 1.4 + x * 0.13 + y * 0.09));
+  const g = c.createRadialGradient(x, y, 0, x, y, r);
+  g.addColorStop(0, col); g.addColorStop(1, 'rgba(0,0,0,0)');
+  c.fillStyle = g; c.fillRect(x - r, y - r, r * 2, r * 2);
+  c.globalAlpha = a0;
+}
+function vg(c, y0, y1, stops) {
+  const g = c.createLinearGradient(0, y0, 0, y1);
+  stops.forEach(s => g.addColorStop(s[0], s[1]));
+  return g;
+}
+function line(c, x0, y0, x1, y1, col, w) {
+  c.strokeStyle = col; c.lineWidth = w || 1;
+  c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke();
+}
+
+/* ---------------- 色调 ---------------- */
+const TONES = {
+  good: {
+    sky: [[0, '#171331'], [0.4, '#4d2c4c'], [0.72, '#b05a4a'], [1, '#f2a563']],
+    sea: [[0, '#20404c'], [1, '#3f7377']],
+    sun: '#ffe0a0', sunR: 5, glowRGB: '255,196,140',
+    land: '#101820', land2: '#0a1015', land3: '#1b242c', rock: '#242b33',
+    accent: '#ffca7a', fire: '#ff9440', star: '#ffeccd', water: '#f5c58a', cloudRGB: '255,210,170'
+  },
+  dusk: {
+    sky: [[0, '#1a1430'], [0.45, '#43304f'], [0.78, '#8a5560'], [1, '#d69a76']],
+    sea: [[0, '#1e2e3a'], [1, '#3d5a5e']],
+    sun: '#ffd9a8', sunR: 5, glowRGB: '240,190,150',
+    land: '#0f1319', land2: '#090c10', land3: '#1a2028', rock: '#232a32',
+    accent: '#e8b878', fire: '#f29a4a', star: '#f0dcc8', water: '#d8b48e', cloudRGB: '240,205,170'
+  },
+  plain: {
+    sky: [[0, '#121820'], [0.45, '#2c3944'], [0.78, '#5d6d78'], [1, '#8a99a2']],
+    sea: [[0, '#263842'], [1, '#4a5f68']],
+    sun: '#d8dee0', sunR: 5, glowRGB: '190,205,214',
+    land: '#11161b', land2: '#0a0e12', land3: '#1a2027', rock: '#222932',
+    accent: '#dcd7c6', fire: '#e7a763', star: '#dfe8ec', water: '#b9c6cb', cloudRGB: '200,214,222'
+  },
+  bad: {
+    sky: [[0, '#08080f'], [0.5, '#231018'], [0.8, '#521a1f'], [1, '#7a2626']],
+    sea: [[0, '#1a1c24'], [1, '#34343c']],
+    sun: '#e14a3a', sunR: 6, glowRGB: '226,80,63',
+    land: '#0a0a0f', land2: '#060609', land3: '#151219', rock: '#1b1720',
+    accent: '#e2605a', fire: '#c94c34', star: '#c56a62', water: '#cf665c', cloudRGB: '210,120,112'
+  },
+  fantasy: {
+    sky: [[0, '#120e30'], [0.45, '#35266b'], [0.8, '#6a5aa8'], [1, '#9a8cd0']],
+    sea: [[0, '#1d2856'], [1, '#4660a0']],
+    sun: '#eef3ff', sunR: 5, glowRGB: '178,166,255',
+    land: '#0e1126', land2: '#080a1a', land3: '#181b38', rock: '#171a33',
+    accent: '#cbb8ff', fire: '#8fd0ff', star: '#ffffff', water: '#a8e0ee', cloudRGB: '190,180,255'
+  },
+  arrival: {
+    sky: [[0, '#101a20'], [0.45, '#22414a'], [0.78, '#5d8a83'], [1, '#c9c58f']],
+    sea: [[0, '#17323a'], [1, '#3a6666']],
+    sun: '#fff0c4', sunR: 5, glowRGB: '230,226,180',
+    land: '#0d1517', land2: '#070d0f', land3: '#182325', rock: '#1a2426',
+    accent: '#e7c766', fire: '#ffb05a', star: '#eef2da', water: '#cfe0c2', cloudRGB: '220,228,200'
+  },
+  fate: {
+    sky: [[0, '#080f16'], [0.5, '#122436'], [0.85, '#2b4a56'], [1, '#537d7c']],
+    sea: [[0, '#0e2430'], [1, '#214a4e']],
+    sun: '#cfe6dc', sunR: 5, glowRGB: '150,190,190',
+    land: '#070d12', land2: '#04080b', land3: '#0e1a20', rock: '#0b141a',
+    accent: '#e7c766', fire: '#ffb05a', star: '#d9f0e6', water: '#a9d8c9', cloudRGB: '160,200,200'
+  },
+  d22in: {
+    sky: [[0, '#0d0b26'], [0.5, '#241d57'], [0.85, '#3a4c8c'], [1, '#4f77a8']],
+    sea: [[0, '#0c1430'], [1, '#182a4e']],
+    sun: '#dff2ff', sunR: 4, glowRGB: '159,216,232',
+    land: '#0a0e22', land2: '#06081a', land3: '#12162e', rock: '#151a33',
+    accent: '#bfe6f2', fire: '#8fd0ff', star: '#ffffff', water: '#9fd8e8', cloudRGB: '170,190,255'
+  },
+  d22end: {
+    sky: [[0, '#1b2536'], [0.45, '#3e5a6e'], [0.78, '#c99a72'], [1, '#f6d8a2']],
+    sea: [[0, '#2c4652'], [1, '#54787a']],
+    sun: '#ffeabf', sunR: 5, glowRGB: '250,214,160',
+    land: '#4a4232', land2: '#241f16', land3: '#3a3428', rock: '#3a3428',
+    accent: '#e7c766', fire: '#ffb05a', star: '#fdf2d8', water: '#e8d2a8', cloudRGB: '250,224,180'
+  }
+};
+
+/* ---------------- 通用零件 ---------------- */
+function starfield(c, P, hz, o) {
+  const T = o.t || 0;
+  for (let i = 0; i < 42; i++) {
+    const tw = 0.62 + 0.38 * Math.sin(T * (0.8 + (i % 5) * 0.3) + i * 1.9);
+    c.globalAlpha = (0.18 + o.r() * 0.55) * tw;
+    px(c, o.r() * W, o.r() * hz * 0.6, P.star);
+  }
+  c.globalAlpha = 1;
+}
+function cloudBands(c, P, hz, o, n) {
+  const T = o.t || 0;
+  for (let i = 0; i < (n || 3); i++) {
+    const y = hz * (0.22 + 0.2 * i) + o.r() * 5;
+    const w = 46 + o.r() * 74, x = o.r() * (W - w);
+    const dx = Math.sin(T * 0.16 + i * 1.6) * 4;
+    c.globalAlpha = (0.05 + o.r() * 0.06) * (0.85 + 0.15 * Math.sin(T * 0.5 + i));
+    rect(c, x + dx, y, w, 2 + (o.r() < 0.4 ? 1 : 0), `rgba(${P.cloudRGB},1)`);
+    c.globalAlpha = 0.04;
+    rect(c, x + dx + 8, y + 2, w * 0.6, 1, `rgba(${P.cloudRGB},1)`);
+  }
+  c.globalAlpha = 1;
+}
+function sunMoon(c, P, x, y, o) {
+  const r = P.sunR, T = o.t || 0;
+  const breathe = 1 + 0.05 * Math.sin(T * 0.9 + x * 0.05);
+  glow(c, x, y, r * 7 * breathe, `rgba(${P.glowRGB},0.30)`);
+  c.globalAlpha = 0.18 * (0.85 + 0.15 * Math.sin(T * 0.7 + x)); disc(c, x, y, r * 2.1, P.sun); c.globalAlpha = 1;
+  disc(c, x, y, r, P.sun);
+}
+function seaBand(c, P, hz, bottom, o, sunX, w) {
+  w = w || W;
+  const T = o.t || 0;
+  c.fillStyle = vg(c, hz, bottom, P.sea); c.fillRect(0, hz, w, bottom - hz);
+  for (let i = 0; i < 30; i++) {
+    const y = hz + 2 + o.r() * (bottom - hz - 3);
+    c.globalAlpha = (0.06 + o.r() * 0.12) * (0.7 + 0.3 * Math.sin(T * 1.4 + i * 1.7));
+    const dx = (o.r() * (w - 9) + T * 4) % (w - 9);
+    rect(c, dx, y, 2 + o.r() * 7, 1, P.water);
+  }
+  if (sunX != null) {
+    for (let y = hz + 2; y < bottom; y += 3) {
+      const w = 2 + o.r() * 9;
+      c.globalAlpha = (0.15 + o.r() * 0.18) * (0.6 + 0.4 * Math.sin(T * 2.1 + y * 0.7));
+      rect(c, sunX - w / 2 + (o.r() - 0.5) * 8 + Math.sin(T * 1.4 + y * 0.3) * 1.4, y, w, 1, P.water);
+    }
+  }
+  c.globalAlpha = 0.45; rect(c, 0, hz, w, 1, P.water); c.globalAlpha = 1;
+}
+function sandBand(c, P, y0, o, tint, w, bottom) {
+  w = w || W; bottom = bottom || H;
+  const T = o.t || 0;
+  c.fillStyle = vg(c, y0, bottom, [[0, tint || P.land3], [1, P.land2]]);
+  c.fillRect(0, y0, w, bottom - y0);
+  for (let i = 0; i < 90; i++) {
+    c.globalAlpha = 0.04 + o.r() * 0.12;
+    const sx = o.r() * w, sy = y0 + 2 + o.r() * (bottom - y0 - 2);
+    c.globalAlpha *= 0.6 + 0.4 * Math.sin(T * 2.2 + sx * 0.25);
+    px(c, sx, sy, P.water);
+  }
+  c.globalAlpha = 1;
+}
+function tideEdge(c, P, y, o, amp, w) {
+  w = w || W;
+  const T = o.t || 0;
+  for (let x = 0; x < w; x += 2) {
+    const yy = y + Math.round(Math.sin((x + o.seed + T * 10) * 0.13) * (amp || 1.6));
+    c.globalAlpha = 0.30 + 0.15 * Math.sin(x * 0.7 + o.seed + T * 1.6);
+    px(c, x, yy, P.water);
+  }
+  c.globalAlpha = 1;
+}
+function person(c, x, gy, col, pose) {
+  if (pose === 'crouch') {
+    disc(c, x, gy - 7, 2, col);
+    rect(c, x - 3, gy - 5, 7, 4, col);
+    rect(c, x - 4, gy - 2, 8, 2, col);
+    return;
+  }
+  disc(c, x, gy - 10, 2, col);
+  rect(c, x - 2, gy - 8, 4, 5, col);
+  if (pose === 'sit') { rect(c, x - 3, gy - 3, 7, 3, col); return; }
+  if (pose === 'walk') { rect(c, x - 3, gy - 3, 3, 3, col); rect(c, x + 1, gy - 3, 2, 3, col); return; }
+  if (pose === 'staff') {
+    rect(c, x - 2, gy - 3, 2, 3, col); rect(c, x + 1, gy - 3, 2, 3, col);
+    line(c, x + 4, gy - 13, x + 4, gy, '#2a2820', 1);
+    return;
+  }
+  rect(c, x - 2, gy - 3, 2, 3, col); rect(c, x + 1, gy - 3, 2, 3, col);
+}
+function personSmall(c, x, gy, col, sit) {
+  disc(c, x, gy - 6, 1.6, col);
+  rect(c, x - 1, gy - 5, 3, 3, col);
+  if (sit) rect(c, x - 2, gy - 2, 5, 2, col);
+  else { rect(c, x - 1, gy - 2, 1, 2, col); rect(c, x + 1, gy - 2, 1, 2, col); }
+}
+function fire(c, x, gy, s, P, o, dim, hue) {
+  const dream = hue === 'dream';
+  const T = o.t || 0;
+  glow(c, x, gy - 5 * s, 26 * s, dream ? `rgba(180,140,255,${dim ? 0.14 : 0.34})` : `rgba(255,150,70,${dim ? 0.12 : 0.30})`);
+  rect(c, x - 6 * s, gy - 1, 12 * s, 2, '#221610');
+  rect(c, x - 4 * s, gy - 2, 9 * s, 1, '#382414');
+  const flick = 1 + 0.12 * Math.sin(T * 7.1 + x * 0.9) + 0.06 * Math.sin(T * 11.7 + x * 1.9);
+  const h = (dim ? 5 : 9) * s * flick;
+  const sway = Math.sin(T * 3.2 + x * 0.4) * s * 0.5;
+  const col = dream ? ['#9a6bff', '#ff8fbe', '#eaf3ff'] : ['#dd6a2c', '#ffab4e', '#ffe29b'];
+  poly(c, [[x - 3 * s, gy - 2], [x - s, gy - 2 - h * 0.5], [x + sway, gy - 2 - h], [x + 1.5 * s, gy - 2 - h * 0.45], [x + 3 * s, gy - 2]], col[0]);
+  poly(c, [[x - 1.5 * s, gy - 2], [x + sway * 0.7, gy - 2 - h * 0.78], [x + 1.5 * s, gy - 2]], col[1]);
+  poly(c, [[x - s * 0.6, gy - 2], [x + sway * 0.5, gy - 2 - h * 0.5], [x + s * 0.6, gy - 2]], col[2]);
+  for (let i = 0; i < 4; i++) {
+    const ph = o.r(), ax = o.r(), ay = o.r();
+    const cyc = (T * 0.55 + ph + i * 0.25) % 1;
+    c.globalAlpha = (0.20 + ph * 0.35) * (0.35 + 0.65 * (1 - cyc));
+    px(c, x + (ax - 0.5) * 11 * s + Math.sin(T * 1.6 + ph * 6.28) * 1.4,
+       gy - 3 - h * 0.5 - cyc * 11 * s - ay * 2,
+       dream ? RAINBOW[i % 5] : P.fire);
+  }
+  c.globalAlpha = 1;
+}
+function skull(c, x, y, col) {
+  rect(c, x - 3, y, 6, 4, col);
+  rect(c, x - 2, y + 4, 4, 1, col);
+  px(c, x - 2, y + 1, '#0a0a0e'); px(c, x + 1, y + 1, '#0a0a0e');
+}
+function boat(c, x, y, s, P, lit, o) {
+  const T = (o && o.t) || 0;
+  y += Math.sin(T * 1.1 + x * 0.07) * 0.8;
+  const w = 12 * s;
+  poly(c, [[x - w, y], [x + w, y], [x + w * 0.7, y + 3 * s], [x - w * 0.72, y + 3 * s]], '#0a0d12');
+  rect(c, x, y - 13 * s, 1, 13 * s, '#0a0d12');
+  poly(c, [[x + 1, y - 12 * s], [x + 8 * s, y - 4 * s], [x + 1, y - 4 * s]], '#0d1116');
+  if (lit) {
+    glow(c, x - 4 * s, y - 2 * s, 8 * s, 'rgba(255,190,100,0.45)');
+    px(c, x - 4 * s, y - 2 * s, '#ffd27a');
+  }
+}
+function ship(c, x, y, s) {
+  rect(c, x - 10 * s, y, 20 * s, 3 * s, '#0c1014');
+  rect(c, x + 7 * s, y - 2 * s, 3 * s, 2 * s, '#0c1014');
+  rect(c, x - 7 * s, y - 2 * s, 2 * s, 2 * s, '#0c1014');
+  rect(c, x - 5 * s, y - 9 * s, 1, 9 * s, '#0c1014');
+  rect(c, x + 4 * s, y - 7 * s, 1, 7 * s, '#0c1014');
+  poly(c, [[x - 5 * s, y - 9 * s], [x + 3 * s, y - 9 * s], [x - 5 * s, y - 3 * s]], '#10151b');
+  poly(c, [[x + 4 * s, y - 7 * s], [x + 10 * s, y - 7 * s], [x + 4 * s, y - 3 * s]], '#0e1318');
+}
+function lantern(c, x, gy, s, P, lit) {
+  rect(c, x, gy - 13 * s, 1, 13 * s, '#1c140d');
+  rect(c, x - 2 * s, gy - 16 * s, 5 * s, 4 * s, '#2a1d12');
+  if (lit) {
+    glow(c, x, gy - 14 * s, 9 * s, 'rgba(255,190,100,0.5)');
+    rect(c, x - s, gy - 15 * s, 2.6 * s, 3 * s, '#ffd27a');
+  } else {
+    rect(c, x - s, gy - 15 * s, 2.6 * s, 3 * s, '#4a3a2a');
+  }
+}
+function windowView(c, P, x, y, w, h, o) {
+  c.save();
+  c.beginPath(); c.rect(x, y, w, h); c.clip();
+  c.fillStyle = vg(c, y, y + h, P.sky); c.fillRect(x, y, w, h);
+  const hz = y + h * 0.62;
+  c.fillStyle = vg(c, hz, y + h, P.sea); c.fillRect(x, hz, w, y + h - hz);
+  const sx = x + w * 0.62, sy = hz - 4;
+  if (P !== TONES.bad) { glow(c, sx, sy, 12, `rgba(${P.glowRGB},0.5)`); disc(c, sx, sy, 2.5, P.sun); }
+  if (P === TONES.bad) {
+    const T = o.t || 0;
+    for (let i = 0; i < 20; i++) {
+      const rx = x + o.r() * w, ry = y + ((o.r() * h + T * 26) % h);
+      c.globalAlpha = 0.2; line(c, rx, ry, rx - 2, ry + 4, P.water, 1);
+    }
+    c.globalAlpha = 1;
+  }
+  c.restore();
+  c.strokeStyle = '#2c241a'; c.lineWidth = 1;
+  c.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  rect(c, x + w / 2 - 1, y, 2, h, '#2c241a');
+  rect(c, x, y + h / 2 - 1, w, 2, '#2c241a');
+}
+function blackboard(c, x, y, w, h, o) {
+  rect(c, x, y, w, h, '#0e1712');
+  c.strokeStyle = '#2a2318'; c.lineWidth = 1; c.strokeRect(x + 0.5, y + 0.5, w - 1, h - 1);
+  c.globalAlpha = 0.5; c.strokeStyle = '#cfc9b4';
+  c.beginPath(); c.moveTo(x + 10, y + 12); c.lineTo(x + 22, y + 12); c.stroke();
+  c.beginPath(); c.moveTo(x + 16, y + 12); c.lineTo(x + 14, y + 22); c.stroke();
+  c.beginPath(); c.moveTo(x + 12, y + 17); c.lineTo(x + 21, y + 17); c.stroke();
+  c.beginPath(); c.moveTo(x + 9, y + 22); c.lineTo(x + 21, y + 22); c.stroke();
+  c.beginPath(); c.moveTo(x + 34, y + 22); c.lineTo(x + 42, y + 22); c.stroke();
+  c.beginPath(); c.moveTo(x + 38, y + 22); c.lineTo(x + 33, y + 12); c.stroke();
+  c.beginPath(); c.moveTo(x + 33, y + 18); c.lineTo(x + 30, y + 15); c.stroke();
+  c.beginPath(); c.moveTo(x + 36, y + 15); c.lineTo(x + 39, y + 12); c.stroke();
+  for (let i = 0; i < 3; i++) {
+    c.beginPath(); c.moveTo(x + 50 + i * 10, y + 14); c.lineTo(x + 54 + i * 10, y + 14); c.stroke();
+    c.beginPath(); c.moveTo(x + 52 + i * 10, y + 14); c.lineTo(x + 52 + i * 10, y + 21); c.stroke();
+  }
+  c.globalAlpha = 1;
+  rect(c, x + 2, y + h - 2, 10, 1, 'rgba(207,201,180,.25)');
+}
+function desk(c, x, y, w) {
+  rect(c, x, y, w, 4, '#2a2016');
+  rect(c, x, y + 4, w, 1, '#1a130c');
+  rect(c, x + 2, y + 5, 2, 11, '#221a11');
+  rect(c, x + w - 5, y + 5, 2, 11, '#221a11');
+}
+function candle(c, x, y, P, lit, o) {
+  rect(c, x, y - 5, 2, 5, '#d8cfb9');
+  if (lit) {
+    glow(c, x + 1, y - 7, 9, 'rgba(255,190,100,.5)');
+    const fl = 3 + 0.8 * Math.sin(NOW * 8 + x * 1.3) + 0.3 * Math.sin(NOW * 13.1 + x);
+    rect(c, x + 1, y - 5 - fl, 1.2, fl, '#ffd27a');
+    px(c, x + 1, y - 6 - fl, '#fff0c8');
+  } else {
+    rect(c, x + 1, y - 8, 1, 2, 'rgba(160,160,170,.35)');
+  }
+}
+function books(c, x, y) {
+  rect(c, x, y - 2, 9, 2, '#4a3a2a');
+  rect(c, x + 1, y - 4, 7, 2, '#5a4a34');
+  rect(c, x - 1, y - 6, 8, 2, '#3e3024');
+}
+function bowl(c, x, gy, col) {
+  rect(c, x - 2, gy - 2, 5, 2, col);
+  rect(c, x - 1, gy, 3, 1, col);
+}
+function steam(c, x, y, n, o) {
+  const T = (o && o.t) || 0;
+  const drift = (T * 3.2) % 12;
+  for (let i = 0; i < n; i++) {
+    for (let k = 0; k < 5; k++) {
+      c.globalAlpha = (0.12 - k * 0.02) * (0.7 + 0.3 * Math.sin(T * 2.2 + i * 1.4 + k));
+      px(c, x + Math.sin((y + k * 3 + i * 9 + T * 6) * 0.5) * 2 + i * 3 - 4, y - k * 3 - drift, '#e8e4d8');
+    }
+  }
+  c.globalAlpha = 1;
+}
+function weather(c, P, o) {
+  const T = o.t || 0;
+  if (o.tone === 'bad') {
+    for (let i = 0; i < 70; i++) {
+      const x = (o.r() * W + T * 6) % (W + 4) - 2;
+      const y = (o.r() * H + T * 34) % H;
+      c.globalAlpha = (0.10 + o.r() * 0.10) * (0.8 + 0.2 * Math.sin(T * 3 + i));
+      line(c, x, y, x - 2, y + 5, P.water, 1);
+    }
+    c.globalAlpha = 1;
+  } else if (o.tone === 'fantasy' || o.tone === 'd22in') {
+    for (let i = 0; i < 34; i++) {
+      const ph = 0.55 + 0.45 * Math.sin(T * 2.4 + i * 1.8);
+      c.globalAlpha = (0.35 + o.r() * 0.5) * ph;
+      const x = o.r() * W, y = o.r() * H * 0.75;
+      px(c, x + Math.sin(T * 0.8 + i) * 1.5, y - ((T * 1.4 + i * 7) % 9), RAINBOW[(o.r() * 5) | 0]);
+    }
+    c.globalAlpha = 1;
+  } else {
+    for (let i = 0; i < 8; i++) {
+      c.globalAlpha = (0.12 + o.r() * 0.25) * (0.6 + 0.4 * Math.sin(T * 1.8 + i * 2.3));
+      const x = o.r() * W, y = 40 + ((o.r() * 40 - T * 2.5) % 40 + 40) % 40;
+      px(c, x, y, P.star);
+    }
+    c.globalAlpha = 1;
+  }
+}
+
+/* 幻境专属：若有若无的炫彩层（只压在已有画面上，不改变构图） */
+function chromaLayer(c, o, y0, y1) {
+  const T = o.t || 0;
+  for (let i = 0; i < 4; i++) {
+    c.globalAlpha = (0.05 + o.r() * 0.04) * (0.6 + 0.4 * Math.sin(T * 0.7 + i * 1.9));
+    const by = y0 + (y1 - y0) * (0.1 + i * 0.2) + o.r() * 5 + Math.sin(T * 0.5 + i * 2.1) * 2;
+    rect(c, 0, by, W, 1, RAINBOW[(o.r() * 5) | 0]);
+  }
+  for (let i = 0; i < 24; i++) {
+    c.globalAlpha = (0.25 + o.r() * 0.4) * (0.55 + 0.45 * Math.sin(T * 1.7 + i * 2.4));
+    const x = o.r() * W + Math.sin(T * 0.9 + i) * 1.6;
+    const y = y0 + o.r() * (y1 - y0) + Math.cos(T * 0.7 + i * 1.3) * 1.6;
+    px(c, x, y, RAINBOW[(o.r() * 5) | 0]);
+  }
+  glow(c, W / 2 - 10, (y0 + y1) / 2, 34, 'rgba(255,143,190,.07)');
+  glow(c, W / 2 + 10, (y0 + y1) / 2, 34, 'rgba(111,179,255,.07)');
+  c.globalAlpha = 1;
+}
+
+/* ---------------- 场景 · 海岸（模特线） ---------------- */
+function shore(c, P, o, v) {
+  const hz = 36, sunX = o.sunX ?? 122, sunY = o.sunY ?? 22;
+  c.fillStyle = vg(c, 0, hz, P.sky); c.fillRect(0, 0, W, hz);
+  starfield(c, P, hz, o);
+  cloudBands(c, P, hz, o, 2);
+  sunMoon(c, P, sunX, sunY, o);
+  seaBand(c, P, hz, 62, o, sunX);
+  sandBand(c, P, 60, o);
+  tideEdge(c, P, 60, o, 1.4);
+  poly(c, [[128, 60], [144, 48], [160, 52], [160, 90], [118, 90]], P.rock);
+  poly(c, [[132, 60], [146, 50], [160, 53], [160, 62], [136, 62]], v === 'dead' ? '#2a2028' : '#3a4248');
+  poly(c, [[0, 72], [10, 66], [20, 72], [24, 90], [0, 90]], P.rock);
+
+  if (v === 'queen') {
+    const cx = 104, base = 84;
+    const bone = '#cfc6ae', boneDim = '#a89f88';
+    for (const bx of [cx - 9, cx, cx + 9]) {
+      rect(c, bx - 1, base - 12, 2, 12, bx === cx ? bone : boneDim);
+      rect(c, bx - 2, base - 13, 4, 2, bone);
+    }
+    rect(c, cx - 12, base - 1, 25, 2, bone);
+    rect(c, cx - 12, base + 1, 25, 1, boneDim);
+    c.globalAlpha = 0.55; rect(c, cx - 11, base - 2, 23, 1, '#e8b878'); c.globalAlpha = 1;
+    skull(c, cx, base - 19, bone);
+    for (let i = -1; i <= 1; i++) {
+      const rx = cx + i * 9, ry = base - 25;
+      glow(c, rx, ry, 5, 'rgba(231,199,102,.35)');
+      px(c, rx, ry - 1, '#e7c766'); px(c, rx - 1, ry, '#e7c766');
+      px(c, rx + 1, ry, '#e7c766'); px(c, rx, ry + 1, '#e7c766');
+      c.globalAlpha = 0.5; line(c, rx, ry + 2, rx, base - 14, '#8a6f2a', 1); c.globalAlpha = 1;
+    }
+    person(c, cx, base - 2, '#10131a', 'sit');
+    rect(c, cx + 4, base - 10, 1, 8, '#1a1d24');
+    line(c, cx + 8, base - 10, cx + 11, base, '#2a2820', 1);
+    rect(c, cx + 11, base - 2, 10, 1, '#2a2820');
+    fire(c, 40, 80, 0.95, P, o);
+  } else if (v === 'priestess') {
+    person(c, 92, 80, '#10131a', 'staff');
+    personSmall(c, 80, 80, '#141821', false);
+    rect(c, 56, 70, 17, 2, '#3a4248');
+    rect(c, 57, 69, 15, 1, '#2a3138');
+    for (let i = 0; i < 3; i++) {
+      const rx = 60 + i * 5;
+      glow(c, rx, 66, 4, 'rgba(231,199,102,.30)');
+      px(c, rx, 66, '#e7c766');
+    }
+    boat(c, 142, 58, 0.75, P, true, o);
+    fire(c, 36, 79, 0.7, P, o);
+    for (let i = 0; i < 9; i++) px(c, 46 + i * 6, 83 - (i % 2), 'rgba(232,223,191,.22)');
+  } else if (v === 'survivor') {
+    for (let i = 0; i < 3; i++) {
+      c.globalAlpha = 0.10 - i * 0.02;
+      rect(c, 12 + i * 10, 50 + i * 9, 120 - i * 18, 3, `rgba(${P.cloudRGB},1)`);
+    }
+    c.globalAlpha = 1;
+    person(c, 92, 70, '#0e1117', 'walk');
+    rect(c, 96, 62, 3, 4, '#1c2028');
+    for (let i = 0; i < 8; i++) {
+      px(c, 92 - i * 6, 71 + (i % 2) * 2, 'rgba(232,223,191,.20)');
+      px(c, 92 - i * 6 + 2, 73 + (i % 2) * 2, 'rgba(232,223,191,.12)');
+    }
+    line(c, 64, 64, 62, 75, '#2a2820', 1);
+    line(c, 40, 77, 54, 78, '#20262c', 1);
+  } else if (v === 'dead') {
+    disc(c, 70, 62, 2, '#0d0f14');
+    rect(c, 73, 61, 12, 4, '#0d0f14');
+    rect(c, 80, 59, 2, 7, '#0d0f14');
+    c.globalAlpha = 0.55;
+    rect(c, 72, 66, 15, 1, '#5a1a18');
+    rect(c, 77, 67, 8, 1, '#5a1a18');
+    c.globalAlpha = 1;
+    c.globalAlpha = 0.3; rect(c, 66, 60, 22, 1, P.water); c.globalAlpha = 1;
+    line(c, 102, 68, 109, 65, '#a89f88', 2);
+    line(c, 106, 73, 113, 75, '#cfc6ae', 1);
+    skull(c, 115, 66, '#a89f88');
+    line(c, 120, 61, 126, 70, '#2a2820', 1);
+    line(c, 129, 66, 133, 75, '#2a2820', 1);
+    rect(c, 34, 78, 8, 1, '#1c1410');
+    c.globalAlpha = 0.18;
+    for (let k = 0; k < 5; k++) px(c, 36 + (k % 2), 77 - k * 2, '#9aa0a8');
+    c.globalAlpha = 1;
+  } else if (v === 'dream') {
+    const cx = 104, base = 84;
+    const bone = '#cfc6ae', boneDim = '#a89f88';
+    disc(c, 48, 15, 3, 'rgba(255,143,190,.55)');
+    glow(c, 48, 15, 12, 'rgba(255,143,190,.20)');
+    c.globalAlpha = 0.25;
+    person(c, cx - 4, base - 2, '#ff8fbe', 'sit');
+    person(c, cx + 4, base - 2, '#6fb3ff', 'sit');
+    c.globalAlpha = 1;
+    for (const bx of [cx - 9, cx, cx + 9]) {
+      rect(c, bx - 1, base - 12, 2, 12, bx === cx ? bone : boneDim);
+      rect(c, bx - 2, base - 13, 4, 2, bone);
+    }
+    rect(c, cx - 12, base - 1, 25, 2, bone);
+    rect(c, cx - 12, base + 1, 25, 1, boneDim);
+    for (let i = 0; i < 3; i++) px(c, cx - 11 + i * 9, base - 13, RAINBOW[i]);
+    skull(c, cx, base - 19, bone);
+    for (let i = -1; i <= 1; i++) {
+      const rx = cx + i * 9, ry = base - 25 + Math.round(Math.sin(i * 2 + o.seed) * 2);
+      glow(c, rx, ry, 6, 'rgba(255,143,190,.30)');
+      px(c, rx, ry - 1, RAINBOW[i + 1]); px(c, rx - 1, ry, RAINBOW[i + 1]);
+      px(c, rx + 1, ry, RAINBOW[i + 1]); px(c, rx, ry + 1, RAINBOW[i + 1]);
+      c.globalAlpha = 0.4; line(c, rx, ry + 2, rx, base - 14, '#8a6f9a', 1); c.globalAlpha = 1;
+    }
+    for (let i = 0; i < 3; i++) {
+      px(c, cx - 14 + i * 14, base - 33 - (i % 2) * 3, RAINBOW[(i + 2) % 5]);
+    }
+    person(c, cx, base - 2, '#10131a', 'sit');
+    rect(c, cx + 4, base - 10, 1, 8, '#1a1d24');
+    fire(c, 40, 80, 0.95, P, o, false, 'dream');
+    chromaLayer(c, o, 0, 62);
+  }
+}
+
+/* ---------------- 场景 · 教室（教师线） ---------------- */
+function room(c, P, o, v) {
+  c.fillStyle = vg(c, 0, 74, [[0, P.land3], [1, P.land2]]); c.fillRect(0, 0, W, 74);
+  for (let i = 0; i < 8; i++) {
+    const x = o.r() * W, y = o.r() * 60;
+    c.globalAlpha = 0.15; line(c, x, y, x + 3, y + 5, P.rock);
+  }
+  c.globalAlpha = 1;
+  windowView(c, P, 108, 12, 38, 40, o);
+  blackboard(c, 12, 12, 76, 40, o);
+  c.fillStyle = vg(c, 74, H, [[0, P.rock], [1, P.land2]]); c.fillRect(0, 74, W, H - 74);
+  for (let x = 0; x < W; x += 16) { c.globalAlpha = 0.25; rect(c, x, 74, 1, H - 74, P.land2); }
+  c.globalAlpha = 1;
+  desk(c, 50, 58, 76);
+  books(c, 62, 58);
+  if (v === 'fire') {
+    candle(c, 92, 58, P, true, o);
+    personSmall(c, 30, 76, '#101419', false);
+    personSmall(c, 44, 76, '#101419', false);
+    personSmall(c, 58, 76, '#101419', false);
+    person(c, 86, 76, '#141821', 'stand');
+    rect(c, 82, 64, 3, 6, '#1c2230');
+    glow(c, 80, 30, 40, `rgba(${P.glowRGB},0.10)`);
+    for (let i = 0; i < 6; i++) px(c, 70 + o.r() * 8, 48 + o.r() * 6, 'rgba(232,226,208,.4)');
+  } else if (v === 'honest') {
+    candle(c, 92, 58, P, true, o);
+    rect(c, 72, 56, 4, 2, '#b89a62');
+    rect(c, 72, 56, 4, 1, '#d0b37a');
+    personSmall(c, 36, 76, '#0f1318', true);
+    personSmall(c, 50, 76, '#0f1318', true);
+    c.globalAlpha = 0.12; poly(c, [[70, 76], [88, 74], [80, 80]], 'rgba(240,220,190,1)'); c.globalAlpha = 1;
+  } else if (v === 'survivor') {
+    candle(c, 92, 58, P, false, o);
+    poly(c, [[60, 60], [66, 58], [72, 60], [66, 61]], '#b9b2a0');
+    line(c, 66, 58, 64, 60, '#8a8272', 1);
+    person(c, 58, 76, '#101419', 'sit');
+    rect(c, 56, 70, 6, 2, '#101419');
+    c.globalAlpha = 0.14; rect(c, 0, 74, W, 4, `rgba(${P.cloudRGB},1)`); c.globalAlpha = 1;
+    glow(c, 127, 30, 26, 'rgba(190,205,214,.16)');
+  } else if (v === 'dead') {
+    rect(c, 58, 76, 4, 1, '#d8cfb9');
+    candle(c, 92, 58, P, false, o);
+    disc(c, 70, 64, 2, '#0c0e12');
+    rect(c, 66, 66, 12, 3, '#0c0e12');
+    rect(c, 76, 69, 1, 4, '#5a1a18');
+    rect(c, 64, 70, 4, 1, '#5a1a18');
+    poly(c, [[52, 70], [58, 68], [62, 71], [56, 72]], '#3a332a');
+    c.globalAlpha = 0.5;
+    for (let k = 0; k < 4; k++) px(c, 84 + (k % 2) * 2, 74 - k * 2, '#cfc9b4');
+    c.globalAlpha = 1;
+  } else if (v === 'dream') {
+    candle(c, 92, 58, P, true, o);
+    person(c, 86, 76, '#141821', 'stand');
+    for (let i = 0; i < 4; i++) {
+      c.globalAlpha = 0.30;
+      personSmall(c, 22 + i * 12, 76, RAINBOW[i], i % 2 === 0);
+      c.globalAlpha = 1;
+    }
+    for (let i = 0; i < 8; i++) {
+      c.globalAlpha = 0.35 + o.r() * 0.4;
+      px(c, 14 + o.r() * 78, 32 + o.r() * 18, RAINBOW[(o.r() * 5) | 0]);
+    }
+    c.globalAlpha = 0.2; rect(c, 12, 12, 76, 1, RAINBOW[2]); rect(c, 12, 40, 76, 1, RAINBOW[0]); c.globalAlpha = 1;
+    chromaLayer(c, o, 0, 74);
+  }
+}
+
+/* ---------------- 场景 · 码头（老板线） ---------------- */
+function harbor(c, P, o, v) {
+  const hz = 42;
+  c.fillStyle = vg(c, 0, hz, P.sky); c.fillRect(0, 0, W, hz);
+  starfield(c, P, hz, o);
+  cloudBands(c, P, hz, o, 2);
+  const sunX = o.sunX ?? 128;
+  sunMoon(c, P, sunX, o.sunY ?? 26, o);
+  seaBand(c, P, hz, 70, o, sunX);
+  const ships = v === 'lord' ? 5 : v === 'patron' ? 2 : v === 'rich' ? 1 : v === 'dream' ? 1 : 2;
+  for (let i = 0; i < ships; i++) {
+    ship(c, 18 + i * 21 + (o.r() - 0.5) * 5, 45 + (i % 2), 0.8 + (i % 2) * 0.18);
+  }
+  sandBand(c, P, 66, o, P.rock);
+  rect(c, 88, 60, 72, 2, '#2e2418');
+  rect(c, 88, 62, 72, 1, '#1c150d');
+  for (const bx of [92, 110, 128, 146, 158]) rect(c, bx, 62, 2, 10, '#241b11');
+  rect(c, 98, 52, 12, 8, '#3a2c1c');
+  rect(c, 98, 52, 12, 1, '#52402a');
+  rect(c, 98, 55, 12, 1, '#2a1f13');
+  rect(c, 112, 55, 8, 5, '#332618');
+  rect(c, 89, 53, 6, 7, '#3a2c1c');
+  rect(c, 89, 55, 6, 1, '#5a4830');
+  lantern(c, 152, 60, 1, P, v !== 'dead');
+  if (v === 'lord') {
+    rect(c, 100, 50, 1, 2, '#c9a227');
+    rect(c, 95, 49, 12, 1, '#c9a227');
+    line(c, 95, 49, 94, 53, '#c9a227', 1);
+    line(c, 107, 49, 108, 53, '#c9a227', 1);
+    rect(c, 92, 53, 5, 1, '#c9a227');
+    rect(c, 106, 53, 5, 1, '#c9a227');
+    person(c, 122, 60, '#0c0f13', 'stand');
+    rect(c, 119, 52, 3, 4, '#2a2014');
+    for (let i = 0; i < 7; i++) px(c, 94 + o.r() * 40, 58 + o.r() * 2, '#e7c766');
+  } else if (v === 'patron') {
+    line(c, 28, 84, 34, 62, '#2a2014', 1);
+    line(c, 40, 84, 34, 62, '#2a2014', 1);
+    rect(c, 25, 56, 18, 13, '#171b20');
+    rect(c, 26, 57, 16, 11, '#2b3a40');
+    poly(c, [[27, 66], [32, 61], [36, 64], [41, 59], [41, 67]], '#4a5a50');
+    disc(c, 38, 60, 2, '#e7c766');
+    rect(c, 24, 68, 20, 1, '#3a2c1c');
+    person(c, 48, 84, '#0c0f13', 'stand');
+    line(c, 45, 74, 52, 74, '#2a2014', 1);
+    glow(c, 152, 46, 16, 'rgba(255,190,100,.25)');
+  } else if (v === 'rich') {
+    rect(c, 96, 55, 6, 5, '#4a3a26');
+    rect(c, 97, 54, 4, 1, '#5a4830');
+    rect(c, 88, 61, 10, 2, '#3a2f1e');
+    for (let i = 0; i < 12; i++) px(c, 88 + o.r() * 34, 57 + o.r() * 4, '#e7c766');
+    person(c, 122, 60, '#0c0f13', 'sit');
+    candle(c, 116, 60, P, true, o);
+  } else if (v === 'dead') {
+    poly(c, [[6, 66], [16, 64], [20, 70], [8, 72]], '#141820');
+    disc(c, 108, 58, 2, '#0c0e12');
+    rect(c, 104, 59, 10, 3, '#0c0e12');
+    rect(c, 110, 62, 1, 5, '#5a1a18');
+    for (let i = 0; i < 10; i++) px(c, 100 + o.r() * 26, 59 + o.r() * 3, '#dfe8e8');
+    rect(c, 118, 57, 3, 3, '#7a8a86');
+    for (let i = 0; i < 5; i++) px(c, 92 + o.r() * 34, 60 + o.r() * 2, '#e7c766');
+  } else if (v === 'dream') {
+    c.globalAlpha = 0.30;
+    for (let i = 0; i < 4; i++) ship(c, 24 + i * 24, 46 + (i % 2), 1.05);
+    c.globalAlpha = 1;
+    person(c, 122, 60, '#0c0f13', 'stand');
+    rect(c, 100, 50, 1, 2, RAINBOW[0]);
+    rect(c, 95, 49, 12, 1, RAINBOW[1]);
+    line(c, 95, 49, 94, 53, RAINBOW[2], 1);
+    line(c, 107, 49, 108, 53, RAINBOW[3], 1);
+    for (let i = 0; i < 14; i++) {
+      c.globalAlpha = 0.3 + o.r() * 0.5;
+      px(c, 88 + o.r() * 50, 54 + o.r() * 8, RAINBOW[(o.r() * 5) | 0]);
+    }
+    c.globalAlpha = 1;
+    glow(c, 152, 46, 18, 'rgba(255,143,190,.25)');
+    chromaLayer(c, o, 0, 66);
+  }
+  for (let i = 0; i < 3; i++) {
+    const bx = 30 + o.r() * 60, by = 20 + o.r() * 10;
+    px(c, bx, by, P.star); px(c, bx + 1, by - 1, P.star); px(c, bx + 2, by, P.star);
+  }
+}
+
+/* ---------------- 场景 · 屋顶（小偷线） ---------------- */
+function roof(c, P, o, v) {
+  c.fillStyle = vg(c, 0, 58, P.sky); c.fillRect(0, 0, W, 58);
+  starfield(c, P, 58, o);
+  cloudBands(c, P, 58, o, 3);
+  sunMoon(c, P, o.sunX ?? 126, o.sunY ?? 18, o);
+  const far = [[0, 40, 26], [26, 34, 22], [48, 44, 30], [78, 30, 24], [102, 38, 30], [132, 32, 28]];
+  c.globalAlpha = 0.85;
+  far.forEach(([x, top, w]) => rect(c, x, top + 10, w, 60, P.land2));
+  c.globalAlpha = 1;
+  poly(c, [[0, 62], [26, 54], [56, 62], [86, 52], [120, 60], [160, 54], [160, 90], [0, 90]], P.land);
+  rect(c, 0, 62, 56, 28, P.land);
+  rect(c, 56, 62, 64, 28, P.land);
+  for (let i = 0; i < 14; i++) {
+    const wx = 4 + (i % 7) * 8 + (o.r() < 0.3 ? 2 : 0), wy = 66 + ((i / 7) | 0) * 8;
+    if (o.r() < (v === 'shadow' ? 0.25 : 0.5)) {
+      c.globalAlpha = v === 'wanted' || v === 'dead' ? 0.35 : 0.7;
+      rect(c, wx, wy, 2, 3, v === 'wanted' || v === 'dead' ? '#8a4a42' : '#e7c766');
+    }
+  }
+  c.globalAlpha = 1;
+  if (v === 'righteous') {
+    glow(c, 36, 56, 18, 'rgba(255,200,120,.4)');
+    rect(c, 31, 50, 10, 16, '#ffd9a0');
+    rect(c, 33, 50, 6, 16, '#ffe9c4');
+    person(c, 34, 66, '#2a2014', 'stand');
+    person(c, 52, 60, '#0c0f13', 'stand');
+    rect(c, 44, 55, 4, 3, '#e7c766');
+    person(c, 70, 52, '#0c0f13', 'crouch');
+    line(c, 44, 62, 40, 76, '#3a3226', 1);
+  } else if (v === 'wanted') {
+    rect(c, 14, 30, 12, 15, '#cfc6ae');
+    c.strokeStyle = '#8a8272'; c.lineWidth = 1; c.strokeRect(14.5, 30.5, 11, 14);
+    disc(c, 20, 36, 2.5, '#8a8272');
+    rect(c, 17, 41, 6, 1, '#8a8272');
+    rect(c, 17, 43, 4, 1, '#8a8272');
+    person(c, 108, 52, '#0c0f13', 'walk');
+    rect(c, 112, 44, 4, 5, '#2a2014');
+    line(c, 96, 54, 92, 70, '#3a3226', 1);
+    px(c, 126, 58, '#e7c766');
+    c.globalAlpha = 0.4;
+    for (let i = 0; i < 4; i++) px(c, 130 + i * 3, 61 + (i % 2) * 2, 'rgba(232,223,191,.5)');
+    c.globalAlpha = 1;
+  } else if (v === 'shadow') {
+    c.globalAlpha = 0.10;
+    rect(c, 0, 46, W, 3, `rgba(${P.cloudRGB},1)`);
+    rect(c, 14, 52, 96, 2, `rgba(${P.cloudRGB},1)`);
+    c.globalAlpha = 1;
+    person(c, 88, 52, '#0a0c10', 'crouch');
+    glow(c, 126, 18, 26, 'rgba(200,220,230,.18)');
+    line(c, 88, 54, 84, 74, '#20242a', 1);
+  } else if (v === 'dead') {
+    rect(c, 60, 54, 10, 36, '#05060a');
+    disc(c, 62, 62, 2, '#0b0d11');
+    rect(c, 60, 64, 9, 3, '#0b0d11');
+    c.globalAlpha = 0.5; rect(c, 62, 67, 8, 1, '#5a1a18'); c.globalAlpha = 1;
+    line(c, 70, 56, 68, 74, '#3a3226', 1);
+    for (let i = 0; i < 6; i++) px(c, 74 + o.r() * 16, 62 + o.r() * 4, '#e7c766');
+  } else if (v === 'dream') {
+    c.globalAlpha = 0.55;
+    rect(c, 31, 50, 10, 16, RAINBOW[1]);
+    rect(c, 33, 50, 6, 16, RAINBOW[4]);
+    c.globalAlpha = 1;
+    glow(c, 36, 57, 20, 'rgba(255,143,190,.30)');
+    person(c, 34, 66, '#2a2014', 'stand');
+    c.globalAlpha = 0.28;
+    person(c, 31, 66, '#ff8fbe', 'stand');
+    person(c, 52, 60, '#6fb3ff', 'stand');
+    c.globalAlpha = 1;
+    rect(c, 44, 55, 4, 3, RAINBOW[0]);
+    for (let i = 0; i < 10; i++) {
+      const wx = 4 + (i % 5) * 9, wy = 66 + ((i / 5) | 0) * 8;
+      rect(c, wx, wy, 2, 3, RAINBOW[(i + o.seed) % 5]);
+    }
+    chromaLayer(c, o, 0, 58);
+  }
+}
+
+/* ---------------- 场景 · 营地（炊事兵线） ---------------- */
+function camp(c, P, o, v) {
+  const hz = 32;
+  c.fillStyle = vg(c, 0, hz, P.sky); c.fillRect(0, 0, W, hz);
+  starfield(c, P, hz, o);
+  cloudBands(c, P, hz, o, 2);
+  sunMoon(c, P, o.sunX ?? 116, o.sunY ?? 20, o);
+  poly(c, [[0, 30], [22, 20], [44, 28], [70, 18], [96, 26], [122, 18], [146, 26], [160, 22], [160, 50], [0, 50]], P.land3);
+  c.fillStyle = vg(c, 46, H, [[0, P.land3], [1, P.land2]]); c.fillRect(0, 46, W, H - 46);
+  for (let i = 0; i < 60; i++) {
+    c.globalAlpha = 0.05 + o.r() * 0.12;
+    px(c, o.r() * W, 48 + o.r() * (H - 50), P.water);
+  }
+  c.globalAlpha = 1;
+  poly(c, [[104, 58], [128, 34], [152, 58]], '#2a2418');
+  poly(c, [[108, 58], [128, 38], [148, 58]], '#1c1810');
+  poly(c, [[124, 58], [128, 40], [132, 58]], '#0e0c08');
+  line(c, 128, 34, 128, 24, '#2a2418', 1);
+  line(c, 78, 48, 66, 66, '#33291a', 1);
+  line(c, 78, 48, 90, 66, '#33291a', 1);
+  line(c, 78, 48, 78, 64, '#33291a', 1);
+  line(c, 78, 56, 78, 60, '#4a3a26', 1);
+  rect(c, 72, 60, 12, 5, '#3a3226');
+  rect(c, 71, 60, 14, 1, '#5a5040');
+  rect(c, 73, 65, 10, 1, '#1c1710');
+  steam(c, 78, 58, 3, o);
+  fire(c, 78, 72, 0.8, P, o);
+  if (v === 'lastmeal') {
+    const cols = ['#cfc6ae', '#b8ae96', '#a89f88'];
+    for (let i = 0; i < 7; i++) bowl(c, 40 + i * 10, 78, cols[i % 3]);
+    personSmall(c, 52, 74, '#0c0f13', true);
+    personSmall(c, 64, 74, '#0c0f13', true);
+    personSmall(c, 88, 74, '#0c0f13', true);
+    person(c, 102, 74, '#0e1116', 'stand');
+    rect(c, 99, 62, 3, 8, '#1a1e26');
+  } else if (v === 'leader') {
+    for (let i = 0; i < 4; i++) {
+      person(c, 50 + i * 11, 66, '#0c0f13', 'walk');
+      rect(c, 52 + i * 11, 57, 3, 5, '#2a2418');
+    }
+    person(c, 96, 66, '#0e1116', 'walk');
+    rect(c, 92, 54, 10, 4, '#3a3226');
+    rect(c, 91, 54, 12, 1, '#5a5040');
+    line(c, 108, 52, 108, 74, '#2a2418', 1);
+    poly(c, [[109, 52], [118, 54], [109, 57]], '#7a3a2e');
+    fire(c, 78, 74, 0.6, P, o);
+    for (let i = 0; i < 6; i++) px(c, 46 + i * 11, 74 - (i % 2), 'rgba(232,223,191,.20)');
+  } else if (v === 'alone') {
+    c.globalAlpha = 0.10;
+    rect(c, 0, 50, W, 3, `rgba(${P.cloudRGB},1)`);
+    rect(c, 20, 40, 90, 2, `rgba(${P.cloudRGB},1)`);
+    c.globalAlpha = 1;
+    bowl(c, 72, 78, '#b8ae96');
+    personSmall(c, 84, 74, '#0c0f13', true);
+    fire(c, 60, 74, 0.35, P, o, true);
+    for (let i = 0; i < 4; i++) line(c, 20 + i * 34, 46, 18 + i * 34, 34, '#1a1e14', 1);
+    c.globalAlpha = 0.2;
+    line(c, 44, 62, 52, 74, '#33291a', 1);
+    line(c, 44, 62, 40, 74, '#33291a', 1);
+    c.globalAlpha = 1;
+  } else if (v === 'dead') {
+    rect(c, 82, 64, 12, 5, '#3a3226');
+    rect(c, 82, 69, 12, 1, '#1c1710');
+    c.globalAlpha = 0.6; rect(c, 82, 64, 12, 2, '#4a4232'); c.globalAlpha = 1;
+    for (let i = 0; i < 12; i++) px(c, 84 + o.r() * 18, 70 + o.r() * 3, '#8a7a5a');
+    c.globalAlpha = 0.35; rect(c, 80, 71, 22, 1, '#6a5a3a'); c.globalAlpha = 1;
+    disc(c, 104, 66, 2, '#0c0f13');
+    rect(c, 100, 68, 9, 3, '#0c0f13');
+    rect(c, 104, 71, 1, 3, '#5a1a18');
+    fire(c, 70, 74, 0.3, P, o, true);
+  } else if (v === 'dream') {
+    const cols = RAINBOW;
+    for (let i = 0; i < 7; i++) {
+      const bx = 40 + i * 10;
+      glow(c, bx, 76, 5, 'rgba(255,143,190,.18)');
+      bowl(c, bx, 78, cols[(i + o.seed) % 5]);
+    }
+    c.globalAlpha = 0.32;
+    personSmall(c, 52, 74, RAINBOW[0], true);
+    personSmall(c, 64, 74, RAINBOW[2], true);
+    personSmall(c, 88, 74, RAINBOW[3], true);
+    c.globalAlpha = 1;
+    person(c, 102, 74, '#0e1116', 'stand');
+    rect(c, 99, 62, 3, 8, '#1a1e26');
+    for (let i = 0; i < 5; i++) {
+      c.globalAlpha = 0.20;
+      px(c, 58 + Math.sin((i * 9 + o.seed) * 0.5) * 2 + i * 2, 60 - i * 3, RAINBOW[i]);
+      px(c, 90 + Math.cos((i * 7 + o.seed) * 0.5) * 2 + i, 58 - i * 3, RAINBOW[(i + 2) % 5]);
+    }
+    c.globalAlpha = 1;
+    fire(c, 78, 72, 0.8, P, o, false, 'dream');
+    chromaLayer(c, o, 0, 46);
+  }
+}
+
+/* ---------------- 场景 · 海岸探索（游戏页） ---------------- */
+function beachScene(c, P, o) {
+  const hz = 36, sunX = o.sunX ?? 124, sunY = o.sunY ?? 20;
+  c.fillStyle = vg(c, 0, hz, P.sky); c.fillRect(0, 0, W, hz);
+  cloudBands(c, P, hz, o, 3);
+  sunMoon(c, P, sunX, sunY, o);
+  for (let i = 0; i < 2; i++) {
+    const bx = 34 + i * 9, by = 15 + i * 3;
+    c.globalAlpha = 0.5;
+    px(c, bx, by, P.star); px(c, bx + 1, by - 1, P.star); px(c, bx + 2, by, P.star);
+  }
+  c.globalAlpha = 1;
+  seaBand(c, P, hz, 60, o, sunX);
+  sandBand(c, P, 58, o);
+  tideEdge(c, P, 58, o, 1.4);
+  poly(c, [[130, 58], [146, 46], [160, 50], [160, 90], [122, 90]], P.rock);
+  poly(c, [[134, 58], [147, 48], [160, 51], [160, 60], [138, 60]], '#3a4248');
+  poly(c, [[90, 62], [110, 46], [128, 51], [135, 58], [131, 62], [96, 62]], '#5a3a30');
+  poly(c, [[94, 60], [110, 49], [126, 53], [131, 58], [98, 59]], '#724a3a');
+  c.globalAlpha = 0.7;
+  for (let i = 0; i < 4; i++) line(c, 99 + i * 7, 58 - i, 104 + i * 7, 53 - i * 2, '#3a2620', 1);
+  px(c, 112, 55, '#1a1014'); px(c, 118, 54, '#1a1014');
+  c.globalAlpha = 1;
+  c.globalAlpha = 0.5; rect(c, 92, 63, 44, 1, '#2a1f18'); c.globalAlpha = 1;
+  for (let i = 0; i < 9; i++) {
+    const fx = 26 + i * 8, fy = 80 - i * 1.6;
+    px(c, fx, fy, 'rgba(232,223,191,.30)');
+    px(c, fx + 1, fy + 1 + (i % 2), 'rgba(232,223,191,.22)');
+    px(c, fx + 2, fy + (i % 2), 'rgba(232,223,191,.14)');
+  }
+  fire(c, 36, 76, 0.30, P, o, true);
+  c.globalAlpha = 0.12;
+  for (let k = 0; k < 6; k++) px(c, 36 + (k % 2), 72 - k * 3, '#9aa0a8');
+  c.globalAlpha = 1;
+  line(c, 48, 76, 58, 77, '#3a3226', 1);
+  rect(c, 60, 74, 3, 3, '#4a3a26');
+}
+
+/* ---------------- 场景 · 初到山川 ---------------- */
+function mountain(c, P, o) {
+  c.fillStyle = vg(c, 0, 58, P.sky); c.fillRect(0, 0, W, 58);
+  starfield(c, P, 30, o);
+  cloudBands(c, P, 30, o, 3);
+  sunMoon(c, P, o.sunX ?? 118, o.sunY ?? 16, o);
+  poly(c, [[0, 44], [18, 28], [34, 36], [54, 20], [78, 32], [100, 22], [124, 34], [146, 26], [160, 32], [160, 90], [0, 90]], '#3a4d55');
+  const T = o.t || 0;
+  c.globalAlpha = 0.16 * (0.8 + 0.2 * Math.sin(T * 0.6)); rect(c, Math.sin(T * 0.22) * 4, 40, W, 5, `rgba(${P.cloudRGB},1)`); c.globalAlpha = 1;
+  poly(c, [[0, 58], [26, 40], [48, 50], [70, 36], [96, 48], [122, 38], [146, 48], [160, 42], [160, 90], [0, 90]], P.rock);
+  poly(c, [[0, 72], [30, 58], [58, 66], [86, 54], [112, 64], [140, 56], [160, 64], [160, 90], [0, 90]], P.land3);
+  const path = [[80, 88], [78, 82], [83, 76], [79, 70], [84, 64], [80, 58], [82, 52]];
+  c.globalAlpha = 0.55;
+  for (let i = 0; i < path.length - 1; i++) {
+    const [x1, y1] = path[i], [x2, y2] = path[i + 1];
+    for (let k = 0; k < 6; k++) px(c, x1 + (x2 - x1) * k / 6, y1 + (y2 - y1) * k / 6, '#c9c58f');
+  }
+  c.globalAlpha = 1;
+  rect(c, 72, 40, 3, 12, '#4a5c60');
+  rect(c, 87, 40, 3, 12, '#4a5c60');
+  rect(c, 70, 38, 22, 2, '#4a5c60');
+  rect(c, 72, 39, 2, 11, '#3a4a4c');
+  glow(c, 80, 40, 6, 'rgba(231,199,102,.45)');
+  rect(c, 79, 38, 2, 2, '#e7c766');
+  person(c, 80, 80, '#0c0f13', 'walk');
+  [[30, 16], [38, 20], [50, 14]].forEach(([bx, by]) => {
+    const by2 = by + Math.round(Math.sin(NOW * 1.3 + bx) * 0.6);
+    px(c, bx, by2, P.star); px(c, bx + 1, by2 - 1, P.star); px(c, bx + 2, by2, P.star);
+  });
+}
+
+/* ---------------- 场景 · 命线夜海 ---------------- */
+function fateScene(c, P, o) {
+  const hz = 46;
+  c.fillStyle = vg(c, 0, hz, P.sky); c.fillRect(0, 0, W, hz);
+  starfield(c, P, hz, o);
+  cloudBands(c, P, hz, o, 4);
+  sunMoon(c, P, 38, 18, o);
+  seaBand(c, P, hz, 76, o, null);
+  poly(c, [[0, hz], [10, hz - 4], [22, hz], [160, hz], [160, hz + 2], [0, hz + 2]], P.land2);
+  c.globalAlpha = 0.2; rect(c, 0, hz - 2, W, 4, `rgba(${P.cloudRGB},1)`); c.globalAlpha = 1;
+  boat(c, 100, 62, 1, P, true, o);
+  const T = o.t || 0;
+  for (let y = 64; y < 78; y += 3) {
+    c.globalAlpha = (0.2 - (y - 64) * 0.02) * (0.6 + 0.4 * Math.sin(T * 2.3 + y * 0.9));
+    rect(c, 96 - 1 + (o.r() - 0.5) * 3 + Math.sin(T * 1.7 + y) * 1.2, y, 3, 1, P.accent);
+  }
+  c.globalAlpha = 1;
+  c.globalAlpha = 0.25;
+  for (let i = 0; i < 18; i++) {
+    c.globalAlpha = 0.25 * (0.6 + 0.4 * Math.sin(T * 1.6 + i * 1.4));
+    rect(c, o.r() * W, 66 + o.r() * 20, 2 + o.r() * 6, 1, P.water);
+  }
+  c.globalAlpha = 1;
+}
+
+/* ---------------- 场景 · 第二十二天 ---------------- */
+function mirror(c, P, o, v) {
+  const intro = v === 'intro';
+  const hz = 44;
+  c.fillStyle = vg(c, 0, hz, P.sky); c.fillRect(0, 0, W, hz);
+  starfield(c, P, hz, o);
+  cloudBands(c, P, hz, o, 2);
+  const T = o.t || 0;
+  if (intro) {
+    sunMoon(c, P, 80, 20, o);
+    for (let i = 0; i < 32; i++) {
+      c.globalAlpha = (0.35 + (i % 3) * 0.15) * (0.65 + 0.35 * Math.sin(T * 1.3 + i * 0.7));
+      rect(c, i * 5 + 1, hz - 2 - (i % 2), 3, 1, RAINBOW[i % 5]);
+    }
+    c.globalAlpha = 1;
+    glow(c, 80, 28, 34, 'rgba(159,216,232,.30)');
+    rect(c, 72, 12, 16, 32, 'rgba(159,216,232,.10)');
+    rect(c, 73, 13, 14, 31, 'rgba(191,230,242,.18)');
+    c.globalAlpha = 0.30 * (0.8 + 0.2 * Math.sin(T * 1.1)); rect(c, 75, 15, 10, 29, 'rgba(234,249,255,1)'); c.globalAlpha = 1;
+    c.globalAlpha = 0.5;
+    rect(c, 72, 12, 1, 32, '#bfe6f2'); rect(c, 87, 12, 1, 32, '#bfe6f2');
+    rect(c, 72, 12, 16, 1, '#bfe6f2');
+    c.globalAlpha = 1;
+    c.fillStyle = vg(c, hz, H, [[0, '#0c1430'], [1, '#060a18']]); c.fillRect(0, hz, W, H - hz);
+    c.globalAlpha = 0.18 * (0.7 + 0.3 * Math.sin(T * 1.6)); rect(c, 74, hz + 1, 12, 12, '#bfe6f2'); c.globalAlpha = 1;
+    for (let i = 0; i < 24; i++) {
+      c.globalAlpha = 0.08 + o.r() * 0.12;
+      rect(c, o.r() * W, hz + 3 + o.r() * (H - hz), 2 + o.r() * 8, 1, P.water);
+    }
+    c.globalAlpha = 1;
+    person(c, 80, 74, '#0a0c16', 'stand');
+    c.globalAlpha = 0.18;
+    person(c, 80, 60, '#0a0c16', 'stand');
+    c.globalAlpha = 1;
+  } else {
+    sunMoon(c, P, 116, 38, o);
+    c.fillStyle = vg(c, hz, 52, P.sea); c.fillRect(0, hz, W, 52 - hz);
+    c.globalAlpha = 0.4; rect(c, 0, hz, W, 1, P.water); c.globalAlpha = 1;
+    c.fillStyle = vg(c, 52, H, [[0, '#4a4232'], [1, '#241f16']]); c.fillRect(0, 52, W, H - 52);
+    for (let i = 0; i < 80; i++) {
+      c.globalAlpha = 0.05 + o.r() * 0.15;
+      px(c, o.r() * W, 54 + o.r() * (H - 56), P.water);
+    }
+    c.globalAlpha = 1;
+    const paths = [
+      [[10, 86], [34, 78], [56, 74], [80, 70], [106, 64], [130, 57]],
+      [[22, 88], [46, 82], [70, 78], [94, 72], [118, 64]],
+      [[8, 80], [32, 72], [56, 68], [82, 63], [110, 58]]
+    ];
+    c.globalAlpha = 0.35;
+    paths.forEach(p => {
+      for (let i = 0; i < p.length - 1; i++) {
+        const [x1, y1] = p[i], [x2, y2] = p[i + 1];
+        for (let k = 0; k < 12; k++) px(c, x1 + (x2 - x1) * k / 12, y1 + (y2 - y1) * k / 12, P.water);
+      }
+    });
+    c.globalAlpha = 1;
+    for (let y = 54; y < 80; y += 2) {
+      c.globalAlpha = (0.22 - (y - 54) * 0.004) * (0.65 + 0.35 * Math.sin(T * 2 + y * 0.8));
+      rect(c, 110 - 3 + (o.r() - 0.5) * 4 + Math.sin(T * 1.5 + y) * 1.2, y, 6, 1, P.water);
+    }
+    c.globalAlpha = 1;
+    c.save();
+    c.beginPath(); c.rect(0, 0, W, hz); c.clip();
+    for (let i = 0; i < 5; i++) {
+      c.globalAlpha = 0.16 * (0.65 + 0.35 * Math.sin(T * 0.9 + i * 1.2));
+      c.strokeStyle = RAINBOW[4 - i]; c.lineWidth = 1;
+      c.beginPath(); c.arc(80, 104, 82 - i * 4, Math.PI, Math.PI * 2); c.stroke();
+    }
+    c.restore();
+    person(c, 134, 64, '#0c0e0a', 'walk');
+    rect(c, 136, 53, 4, 5, '#efe9d6');
+    px(c, 142, 56, '#e7c766');
+  }
+}
+
+/* ---------------- 竖屏全屏（195×422，手机 390×844 精确 2×） ---------------- */
+const PW = 195, PH = 422;
+function pWeather(c, P, o) {
+  const T = o.t || 0;
+  if (o.tone === 'fantasy' || o.tone === 'd22in') {
+    for (let i = 0; i < 46; i++) {
+      const ph = 0.55 + 0.45 * Math.sin(T * 2.4 + i * 1.8);
+      c.globalAlpha = (0.3 + o.r() * 0.5) * ph;
+      const x = o.r() * PW, y = o.r() * PH * 0.82;
+      px(c, x + Math.sin(T * 0.8 + i) * 1.5, y - ((T * 1.4 + i * 9) % 12), RAINBOW[(o.r() * 5) | 0]);
+    }
+  } else if (o.tone === 'bad') {
+    for (let i = 0; i < 130; i++) {
+      const x = (o.r() * PW + T * 7) % (PW + 4) - 2;
+      const y = (o.r() * PH + T * 46) % PH;
+      c.globalAlpha = (0.10 + o.r() * 0.10) * (0.8 + 0.2 * Math.sin(T * 3 + i));
+      line(c, x, y, x - 2, y + 5, P.water, 1);
+    }
+  } else {
+    for (let i = 0; i < 14; i++) {
+      c.globalAlpha = (0.10 + o.r() * 0.2) * (0.6 + 0.4 * Math.sin(T * 1.8 + i * 2.3));
+      const x = o.r() * PW, y = 30 + ((o.r() * (PH - 60) - T * 2.5) % (PH - 60) + (PH - 60)) % (PH - 60);
+      px(c, x, y, P.star);
+    }
+  }
+  c.globalAlpha = 1;
+}
+function pStars(c, P, o, n, top) {
+  const T = o.t || 0;
+  for (let i = 0; i < n; i++) {
+    const tw = 0.62 + 0.38 * Math.sin(T * (0.8 + (i % 5) * 0.3) + i * 1.9);
+    c.globalAlpha = (0.18 + o.r() * 0.5) * tw;
+    px(c, o.r() * PW, o.r() * top, P.star);
+  }
+  c.globalAlpha = 1;
+}
+function pMountain(c, P, o) {
+  c.fillStyle = vg(c, 0, 300, P.sky); c.fillRect(0, 0, PW, 300);
+  pStars(c, P, o, 70, 170);
+  for (let i = 0; i < 4; i++) {
+    const y = 50 + o.r() * 110, w = 50 + o.r() * 80, x = o.r() * (PW - w);
+    c.globalAlpha = 0.05 + o.r() * 0.05;
+    rect(c, x, y, w, 2, `rgba(${P.cloudRGB},1)`);
+  }
+  c.globalAlpha = 1;
+  sunMoon(c, P, 150, 86, o);
+  poly(c, [[0, 190], [26, 118], [52, 148], [84, 98], [112, 140], [142, 110], [170, 146], [195, 126], [195, 422], [0, 422]], '#3a4d55');
+  const T = o.t || 0;
+  [[0, 46, 168, .10], [58, 40, 172, .08], [130, 50, 166, .09]].forEach(([bx, bw, by, ba], i) => {
+    c.globalAlpha = ba * (0.7 + 0.3 * Math.sin(T * 0.5 + i * 1.7));
+    rect(c, bx + Math.sin(T * 0.22 + i) * 4, by, bw, 2, `rgba(${P.cloudRGB},1)`);
+    c.globalAlpha *= 0.6;
+    rect(c, bx + 6 + Math.sin(T * 0.22 + i) * 4, by + 3, bw * 0.7, 1, `rgba(${P.cloudRGB},1)`);
+  });
+  c.globalAlpha = 1;
+  poly(c, [[0, 250], [36, 194], [70, 222], [104, 182], [140, 222], [172, 198], [195, 220], [195, 422], [0, 422]], P.rock);
+  poly(c, [[0, 356], [48, 312], [96, 336], [144, 306], [195, 330], [195, 422], [0, 422]], P.land3);
+  const path = [[97, 418], [92, 394], [100, 370], [95, 348], [101, 332], [97, 322]];
+  c.globalAlpha = 0.55;
+  for (let i = 0; i < path.length - 1; i++) {
+    const [x1, y1] = path[i], [x2, y2] = path[i + 1];
+    for (let k = 0; k < 10; k++) px(c, x1 + (x2 - x1) * k / 10, y1 + (y2 - y1) * k / 10, '#c9c58f');
+  }
+  c.globalAlpha = 1;
+  rect(c, 88, 324, 3, 26, '#4a5c60');
+  rect(c, 104, 324, 3, 26, '#4a5c60');
+  rect(c, 85, 321, 25, 2, '#4a5c60');
+  rect(c, 88, 325, 2, 24, '#3a4a4c');
+  glow(c, 97, 324, 8, 'rgba(231,199,102,.5)');
+  rect(c, 96, 322, 2, 2, '#e7c766');
+  person(c, 97, 414, '#0c0f13', 'walk');
+  [[36, 40], [44, 46], [58, 36]].forEach(([bx, by]) => {
+    const by2 = by + Math.round(Math.sin(NOW * 1.3 + bx) * 0.6);
+    px(c, bx, by2, P.star); px(c, bx + 1, by2 - 1, P.star); px(c, bx + 2, by2, P.star);
+  });
+}
+function pFate(c, P, o) {
+  c.fillStyle = vg(c, 0, 200, P.sky); c.fillRect(0, 0, PW, 200);
+  pStars(c, P, o, 76, 120);
+  for (let i = 0; i < 4; i++) {
+    const y = 30 + o.r() * 90, w = 58 + o.r() * 90, x = o.r() * (PW - w);
+    c.globalAlpha = 0.05 + o.r() * 0.05;
+    rect(c, x, y, w, 2, `rgba(${P.cloudRGB},1)`);
+  }
+  c.globalAlpha = 1;
+  sunMoon(c, P, 60, 72, o);
+  seaBand(c, P, 196, PH, o, 60, PW);
+  const T = o.t || 0;
+  poly(c, [[0, 392], [30, 376], [62, 396], [96, 380], [132, 394], [166, 382], [195, 390], [195, 422], [0, 422]], P.land2);
+  c.globalAlpha = 0.16;
+  for (let i = 0; i < 9; i++)
+    rect(c, 4 + i * 21 + Math.sin(T * 0.3 + i * 1.6) * 3, 388 - (i % 2), 12, 1, `rgba(${P.cloudRGB},1)`);
+  c.globalAlpha = 1;
+  boat(c, 132, 330, 1.5, P, true, o);
+  for (let y = 336; y < 360; y += 3) {
+    c.globalAlpha = (0.2 - (y - 336) * 0.008) * (0.6 + 0.4 * Math.sin(T * 2.3 + y * 0.9));
+    rect(c, 125 + (o.r() - 0.5) * 4 + Math.sin(T * 1.7 + y) * 1.2, y, 4, 1, P.accent);
+  }
+  c.globalAlpha = 1;
+  c.globalAlpha = 0.22;
+  for (let i = 0; i < 24; i++) rect(c, o.r() * PW, 350 + o.r() * 50, 2 + o.r() * 9, 1, P.water);
+  c.globalAlpha = 1;
+}
+function pD22(c, P, o, v) {
+  const intro = v === 'intro';
+  const T = o.t || 0;
+  if (intro) {
+    c.fillStyle = vg(c, 0, 252, P.sky); c.fillRect(0, 0, PW, 252);
+    pStars(c, P, o, 80, 200);
+    glow(c, 97, 130, 54, 'rgba(159,216,232,.30)');
+    c.globalAlpha = 0.65 * (0.8 + 0.2 * Math.sin(T * 1.2)); disc(c, 97, 96, 4, 'rgba(223,242,255,1)'); c.globalAlpha = 1;
+    rect(c, 76, 70, 43, 182, 'rgba(159,216,232,.10)');
+    rect(c, 78, 72, 39, 180, 'rgba(191,230,242,.18)');
+    c.globalAlpha = 0.28 * (0.8 + 0.2 * Math.sin(T * 1.1)); rect(c, 81, 75, 33, 177, 'rgba(234,249,255,1)'); c.globalAlpha = 1;
+    c.globalAlpha = 0.5;
+    rect(c, 76, 70, 1, 182, '#bfe6f2'); rect(c, 118, 70, 1, 182, '#bfe6f2');
+    rect(c, 76, 70, 43, 1, '#bfe6f2');
+    c.globalAlpha = 1;
+    for (let i = 0; i < 39; i++) {
+      c.globalAlpha = (0.35 + (i % 3) * 0.15) * (0.65 + 0.35 * Math.sin(T * 1.3 + i * 0.7));
+      rect(c, i * 5 + 1, 249 - (i % 2), 3, 1, RAINBOW[i % 5]);
+    }
+    c.globalAlpha = 1;
+    c.fillStyle = vg(c, 252, PH, [[0, '#0c1430'], [1, '#060a18']]); c.fillRect(0, 252, PW, PH - 252);
+    c.globalAlpha = 0.34 * (0.7 + 0.3 * Math.sin(T * 1.6));
+    c.fillStyle = vg(c, 253, 306, [[0, 'rgba(191,230,242,.5)'], [1, 'rgba(191,230,242,0)']]);
+    c.fillRect(86, 253, 22, 53);
+    for (let i = 0; i < 5; i++) {
+      c.globalAlpha = 0.13 - i * 0.02;
+      rect(c, 88 + (i % 2) * 10 + Math.sin(T * 1.4 + i) * 1.5, 260 + i * 8, 8 - (i % 3), 1, '#bfe6f2');
+    }
+    c.globalAlpha = 1;
+    for (let i = 0; i < 34; i++) {
+      c.globalAlpha = 0.08 + o.r() * 0.12;
+      rect(c, o.r() * PW, 256 + o.r() * (PH - 260), 2 + o.r() * 9, 1, P.water);
+    }
+    c.globalAlpha = 1;
+    person(c, 97, 402, '#0a0c16', 'stand');
+    c.globalAlpha = 0.16;
+    person(c, 97, 386, '#0a0c16', 'stand');
+    c.globalAlpha = 1;
+  } else {
+    c.fillStyle = vg(c, 0, 250, P.sky); c.fillRect(0, 0, PW, 250);
+    pStars(c, P, o, 34, 120);
+    sunMoon(c, P, 138, 108, o);
+    c.save();
+    c.beginPath(); c.rect(0, 0, PW, 250); c.clip();
+    for (let i = 0; i < 5; i++) {
+      c.globalAlpha = 0.16 * (0.65 + 0.35 * Math.sin(T * 0.9 + i * 1.2));
+      c.strokeStyle = RAINBOW[4 - i]; c.lineWidth = 1;
+      c.beginPath(); c.arc(97, 430, 150 - i * 8, Math.PI, Math.PI * 2); c.stroke();
+    }
+    c.restore();
+    c.fillStyle = vg(c, 250, 276, P.sea); c.fillRect(0, 250, PW, 26);
+    c.globalAlpha = 0.4; rect(c, 0, 250, PW, 1, P.water); c.globalAlpha = 1;
+    for (let y = 253; y < 274; y += 3) {
+      c.globalAlpha = (0.2 - (y - 253) * 0.008) * (0.6 + 0.4 * Math.sin(T * 2.2 + y * 0.8));
+      rect(c, 134 + (o.r() - 0.5) * 6 + Math.sin(T * 1.6 + y) * 1.4, y, 6, 1, P.water);
+    }
+    c.globalAlpha = 1;
+    c.fillStyle = vg(c, 276, PH, [[0, '#4a4232'], [1, '#241f16']]); c.fillRect(0, 276, PW, PH - 276);
+    for (let i = 0; i < 130; i++) {
+      c.globalAlpha = 0.05 + o.r() * 0.14;
+      px(c, o.r() * PW, 278 + o.r() * (PH - 280), P.water);
+    }
+    c.globalAlpha = 1;
+    const paths = [
+      [[20, 410], [50, 392], [80, 370], [108, 350], [130, 336]],
+      [[46, 414], [74, 398], [100, 378], [124, 354], [133, 338]],
+      [[8, 394], [36, 380], [64, 362], [94, 346], [126, 338]]
+    ];
+    c.globalAlpha = 0.35;
+    paths.forEach(p => {
+      for (let i = 0; i < p.length - 1; i++) {
+        const [x1, y1] = p[i], [x2, y2] = p[i + 1];
+        for (let k = 0; k < 16; k++) px(c, x1 + (x2 - x1) * k / 16, y1 + (y2 - y1) * k / 16, P.water);
+      }
+    });
+    c.globalAlpha = 1;
+    for (let y = 278; y < 312; y += 2) {
+      c.globalAlpha = (0.20 - (y - 278) * 0.005) * (0.65 + 0.35 * Math.sin(T * 2 + y * 0.7));
+      rect(c, 138 - 3 + (o.r() - 0.5) * 4 + Math.sin(T * 1.5 + y) * 1.2, y, 6, 1, P.water);
+    }
+    c.globalAlpha = 1;
+    person(c, 138, 344, '#0c0e0a', 'walk');
+    rect(c, 140, 333, 4, 5, '#efe9d6');
+    px(c, 146, 336, '#e7c766');
+  }
+}
+function makeP(name, t, reuse) {
+  const parts = name.split(':');
+  const key = parts[0], sub = parts[1];
+  const spec = (VARIANTS[key] && VARIANTS[key][sub || 'main']) || {};
+  const o = Object.assign({}, spec, {
+    r: lcg(hash(name)),
+    seed: hash(name) % 997,
+    t: t || 0
+  });
+  o.tone = o.tone || 'good';
+  const P = TONES[o.tone] || TONES.good;
+  const cv = reuse || document.createElement('canvas');
+  cv.width = PW; cv.height = PH;
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  const draw = { mountain: pMountain, fate: pFate, d22: pD22 }[key];
+  if (!draw) return cv;
+  NOW = o.t;
+  draw(c, P, o, sub);
+  pWeather(c, P, o);
+  return cv;
+}
+
+/* ---------------- 变体 → 色调 / 构图参数 ---------------- */
+const VARIANTS = {
+  model: {
+    queen: { tone: 'good', sunX: 126, sunY: 20 },
+    priestess: { tone: 'dusk', sunX: 32, sunY: 26 },
+    survivor: { tone: 'plain', sunX: 26, sunY: 24 },
+    dead: { tone: 'bad', sunX: 124, sunY: 18 },
+    dream: { tone: 'fantasy', sunX: 126, sunY: 20 }
+  },
+  teacher: {
+    fire: { tone: 'good' },
+    honest: { tone: 'dusk' },
+    survivor: { tone: 'plain' },
+    dead: { tone: 'bad' },
+    dream: { tone: 'fantasy' }
+  },
+  boss: {
+    lord: { tone: 'good', sunX: 132, sunY: 24 },
+    patron: { tone: 'dusk', sunX: 30, sunY: 24 },
+    rich: { tone: 'plain', sunX: 126, sunY: 20 },
+    dead: { tone: 'bad', sunX: 128, sunY: 20 },
+    dream: { tone: 'fantasy', sunX: 128, sunY: 22 }
+  },
+  thief: {
+    righteous: { tone: 'good', sunX: 126, sunY: 16 },
+    wanted: { tone: 'dusk', sunX: 120, sunY: 20 },
+    shadow: { tone: 'plain', sunX: 126, sunY: 16 },
+    dead: { tone: 'bad', sunX: 130, sunY: 14 },
+    dream: { tone: 'fantasy', sunX: 126, sunY: 16 }
+  },
+  cook: {
+    lastmeal: { tone: 'good', sunX: 116, sunY: 18 },
+    leader: { tone: 'dusk', sunX: 30, sunY: 22 },
+    alone: { tone: 'plain', sunX: 118, sunY: 20 },
+    dead: { tone: 'bad', sunX: 120, sunY: 18 },
+    dream: { tone: 'fantasy', sunX: 116, sunY: 18 }
+  },
+  beach: { main: { tone: 'good', sunX: 124, sunY: 20 } },
+  mountain: { main: { tone: 'arrival' } },
+  fate: { main: { tone: 'fate' } },
+  d22: { intro: { tone: 'd22in' }, end: { tone: 'd22end' } }
+};
+const DRAW = { model: shore, teacher: room, boss: harbor, thief: roof, cook: camp, beach: beachScene, mountain, fate: fateScene, d22: mirror };
+
+/* ---------------- 渲染入口 ---------------- */
+function make(name, toneOverride, t, reuse) {
+  const cv = reuse || document.createElement('canvas');
+  cv.width = W; cv.height = H;
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  const parts = name.split(':');
+  const key = parts[0], sub = parts[1];
+  const spec = (VARIANTS[key] && VARIANTS[key][sub || 'main']) || {};
+  const o = Object.assign({}, spec, {
+    r: lcg(hash(name)),
+    seed: hash(name) % 997,
+    t: t || 0
+  });
+  if (toneOverride) o.tone = toneOverride;
+  o.tone = o.tone || 'good';
+  const P = TONES[o.tone] || TONES.good;
+  const draw = DRAW[key];
+  if (!draw) return cv;
+  NOW = o.t;
+  draw(c, P, o, sub);
+  weather(c, P, o);
+  return cv;
+}
+
+/* ---------------- 渲染入口 · 微动画循环 ---------------- */
+const ITEMS = [];
+let rafId = null;
+function drawItem(it, t) {
+  if (it.portrait) makeP(it.art.slice(2), t, it.cv);
+  else make(it.art, it.tone, t, it.cv);
+  const c = it.el.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  c.drawImage(it.cv, 0, 0, it.w * it.s, it.h * it.s);
+}
+function startLoop() {
+  if (rafId != null || REDUCED) return;
+  const tick = (now) => {
+    for (const it of ITEMS) {
+      if (!it.visible) continue;
+      if (!it.el.isConnected) { it.visible = false; continue; } /* 弹窗关掉后画布脱离文档，停画 */
+      if (now - it.last < 80) continue;
+      it.last = now;
+      drawItem(it, (now - it.t0) / 1000);
+    }
+    rafId = requestAnimationFrame(tick);
+  };
+  rafId = requestAnimationFrame(tick);
+}
+function render(el) {
+  if (el.__pa) return; /* 同一画布只注册一次，重复 renderAll 不叠加 */
+  el.__pa = 1;
+  const s = Math.max(1, +el.dataset.s || 1);
+  const art = el.dataset.art;
+  const portrait = art.indexOf('p:') === 0;
+  const w = portrait ? PW : W, h = portrait ? PH : H;
+  el.width = w * s; el.height = h * s;
+  const c = el.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  const cv = document.createElement('canvas');
+  cv.width = w; cv.height = h;
+  const it = {
+    el, art, tone: el.dataset.tone, s, w, h, portrait, cv,
+    t0: performance.now() + Math.random() * 240, last: -1e9, visible: true
+  };
+  ITEMS.push(it);
+  if ('IntersectionObserver' in window) {
+    new IntersectionObserver(es => { it.visible = es[0].isIntersecting; }, { rootMargin: '100px' }).observe(el);
+  }
+  drawItem(it, REDUCED ? 1.6 : 0);
+}
+function renderAll() {
+  document.querySelectorAll('canvas[data-art]').forEach(render);
+  startLoop();
+}
+if (document.readyState === 'loading') {
+  document.addEventListener('DOMContentLoaded', renderAll);
+} else {
+  renderAll();
+}
+/* 供游戏主脚本在动态弹出弹窗后调用：把新出现的 <canvas data-art> 挂进动画循环 */
+window.PixelArt = { render, renderAll, make };
+})();
+
+</script>
 <script>
 /* 求生 · 核心数据 */
 function fx(stats, items, rep, flags, money, tide) {
@@ -1692,7 +3346,7 @@ const CLASSES = {
     action: { name: '就地躲避', stat: 'stealth', bonus: 2, desc: '借助掩体脱身，看隐蔽 +2。' },
     stats: { stamina: 4, food: 12, health: 7, mind: -3, stealth: 6 },
     money: 0, foodDrain: 0, startRegion: 'island',
-    startItems: { cloth: 1 },
+    startItems: { cloth: 1, food: 2, medicine: 1 },
     blueprints: ['campfire', 'cane'],
     goal: '制作假肢，集齐 3 件圣物，成为部落的神使。',
     intro: '海水灌进嘴里。你摸到左腿的时候，只摸到一截空荡荡的裤管。\n远处有人在敲鼓。你身上只剩一件湿透的衬衣。',
@@ -1707,7 +3361,7 @@ const CLASSES = {
     action: { name: '逃跑', stat: 'stamina', bonus: 2, desc: '转身就跑，别回头。看体力 +2。' },
     stats: { stamina: 4, food: 10, health: 8, mind: 7, stealth: 3 },
     money: 0, foodDrain: 1, startRegion: 'city',
-    startItems: { cloth: 1 },
+    startItems: { cloth: 1, food: 2, medicine: 1 },
     blueprints: ['campfire', 'purifier', 'tea'],
     goal: '读懂这座城的字，让这里的人听你讲完最后一堂课。',
     intro: '你醒在废弃学校的走廊里，手里还握着半截粉笔。\n窗外的玻璃幕墙倒了一半，风把一张张卷子吹上街，像没人收的白鸟。',
@@ -1738,7 +3392,7 @@ const CLASSES = {
     action: { name: '潜行', stat: 'stealth', bonus: 2, desc: '把自己变成墙的一部分。看隐蔽 +2。' },
     stats: { stamina: 4, food: 10, health: 8, mind: 5, stealth: 7 },
     money: 0, foodDrain: 1, startRegion: 'cave',
-    startItems: { lockpick: 1, food: 1 },
+    startItems: { lockpick: 1, food: 4, medicine: 1, water: 2, jerky: 1 },
     blueprints: ['campfire', 'trap', 'grapple'],
     goal: '找到圣物，再决定是卖掉它，还是把它还回去。',
     intro: '你醒在洞穴的入口处，手已经先摸向口袋——空的。\n石缝里卡着一只锁得很好的箱子，像在等你。',
@@ -1753,7 +3407,7 @@ const CLASSES = {
     action: { name: '硬扛', stat: 'stamina', bonus: 2, desc: '不躲了，扛过去。看体力 +2，失败伤害 -1。' },
     stats: { stamina: 7, food: 12, health: 7, mind: 6, stealth: 2 },
     money: 0, foodDrain: 1, startRegion: 'wilderness',
-    startItems: { knife: 1, food: 2 },
+    startItems: { knife: 1, food: 2, medicine: 1 },
     blueprints: ['campfire', 'herb_medicine', 'jerky'],
     goal: '让身边的人吃上一顿热饭，再决定要不要继续当这个“首领”。',
     intro: '你醒在荒野的废弃营地里，手里还握着半截锅铲。\n帐篷外站着几个人，都在看你。他们叫你“班长”。',
@@ -1790,7 +3444,7 @@ const ITEMS = {
   testtube: { name: '试管', icon: '管', desc: '使用后健康 +1。', use: { stats: { health: 1 } } },
   whistle:  { name: '哨子', icon: '哨', desc: '使用后体力 +2。', use: { stats: { stamina: 2 } } },
   spear:    { name: '鱼叉', icon: '叉', desc: '战斗伤害 +3。', tool: true },
-  trap:     { name: '陷阱', icon: '陷', desc: '探索食物类节点额外 +2 食物。', tool: true },
+  trap:     { name: '陷阱', icon: '陷', desc: '探索食物类节点额外 +1 食物。', tool: true },
   pigment:  { name: '颜料罐', icon: '罐', desc: '可用于部落仪式或伪装。', material: true },
   mask:     { name: '部落面具', icon: '面', desc: '使用后隐蔽 +1（永久）。', use: { stats: { stealth: 1 } } },
   charm:    { name: '骨制护符', icon: '符', desc: '使用后精神 +1（永久）。', use: { stats: { mind: 1 } } },
@@ -1809,7 +3463,7 @@ const RECIPES = [
   { id: 'purifier', name: '简易净水器', cost: { metal: 1, wood: 1, cloth: 1 }, desc: '把浑水滤成能安心喝下的清水。', fx: fx({}, {}, {}, ['purifier']) },
   { id: 'campfire', name: '火堆', camp: true, cost: { wood: 2, fire: 1 }, desc: '这就是任务里的「营地」。有火的一夜，人会缓过来一些；生水也能煮开再喝。', fx: fx({}, {}, {}, ['campfire']) },
   { id: 'spear', name: '鱼叉', cost: { wood: 1, metal: 1 }, desc: '得到 1 把鱼叉，战斗伤害 +3。', fx: fx({}, { spear: 1 }) },
-  { id: 'trap', name: '简易陷阱', cost: { wood: 1, rope: 1, metal: 1 }, desc: '得到 1 个陷阱，探索食物节点额外 +2 食物。', fx: fx({}, { trap: 1 }) },
+  { id: 'trap', name: '简易陷阱', cost: { wood: 1, rope: 1, metal: 1 }, desc: '得到 1 个陷阱，探索食物节点额外 +1 食物。', fx: fx({}, { trap: 1 }) },
   { id: 'pigment', name: '调制颜料', cost: { herb: 2, cloth: 1 }, desc: '得到 1 罐颜料，可用于伪装或部落仪式。', fx: fx({}, { pigment: 1 }) },
   { id: 'herb_medicine', name: '草药膏', cost: { herb: 2, fire: 1 }, desc: '得到 1 份药品，使用后健康 +3。', fx: fx({}, { medicine: 1 }) },
   { id: 'jerky', name: '肉干', cost: { food: 2, fire: 1 }, desc: '得到 1 份肉干，使用后饱食 +10、体力 +3，最顶饿的一种。', fx: fx({}, { jerky: 1 }) },
@@ -12016,7 +13670,7 @@ function m_d22Unlocked() {
  *  这些结局不写解谜、不写批注，只在界面上换成五彩——不解释缘由。
  * ------------------------------------------------------------------ */
 const M_DREAM_ENDINGS = {
-  model: { title: '灯亮着', text: '你在很亮的后台醒来，腿还在。镜子里的你完整、干净，妆师的刷子停在半空。\n外面有人在喊你的名字，一场大秀正等着开场。你走出去，灯光像海水一样漫过来，落在身上，一点重量都没有。' },
+  model: { title: '回到舞台', text: '你在很亮的后台醒来，腿还在。镜子里的你完整、干净，妆师的刷子停在半空。\n外面有人在喊你的名字，一场大秀正等着开场。你走出去，灯光像海水一样漫过来，落在身上，一点重量都没有。' },
   teacher: { title: '下课', text: '铃声在走廊尽头响了。孩子们站起来，齐声说老师再见，窗外的玻璃幕墙完好无损。\n粉笔是新的，黑板擦得干干净净。你把最后一课讲完，没有人缺席，也没有人需要被救。\n回家路上，天很蓝。' },
   boss: { title: '靠岸', text: '船平稳地靠了岸，账一笔一笔结清，没有一个数字对不上。\n你在海边买了栋房子，画室朝南，画架上是那幅干净的山。有人敲门，是来谈生意的老朋友，笑得像从前。\n你终于可以睡一个不用数钱的觉。' },
   thief: { title: '物归原主', text: '你把最后一件东西放回了原处。收东西的人冲你点了点头，顺手请你在火边坐下。\n外面的阳光很好，洞口没有通缉令。走过小镇时，有人跟你打招呼，叫你师傅。\n二十年了，你第一次觉得自己的手是干净的。' },
@@ -12693,8 +14347,9 @@ function openEndingBook(cls) {
     const fake = !!(rec && rec.fake);
     const e = ENDINGS[cls] && ENDINGS[cls][key];
     const title = got && e ? e.title : '？？？';
+    const thumb = got ? `<canvas class="book-thumb" data-art="${cls}:${fake ? 'dream' : key}" data-s="1"></canvas>` : '';
     return `<div class="book-slot${got ? ' got' : ''}${fake ? ' fake' : ''}">
-      <span class="book-mark">${got ? '✓' : '·'}</span>
+      <span class="book-mark">${got ? '✓' : '·'}</span>${thumb}
       <span class="book-title">${title}</span>
       ${got ? '' : `<span class="book-clue">${clue}</span>`}
     </div>`;
@@ -12712,6 +14367,7 @@ function openEndingBook(cls) {
     <div class="book-group"><div class="book-kicker">幻境结局</div>${dream}</div>
     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">合上</button></div>`;
   openModal(modalHead(`结局簿 · ${c.person}`, `${c.name}的结局`, '有些脸，要走到尽头才看得清') + body, { wide: true });
+  if (window.PixelArt) window.PixelArt.renderAll();
 }
 
 /* ------------------------------------------------------------------
@@ -13073,6 +14729,7 @@ function m_day22Show() {
     ? `<div class="d22-last"><span class="d22-last-k">上一层</span><p>${st.lastText.replace(/\n/g, '<br>')}</p></div>`
     : '';
   const body = `<div class="d22-wrap">
+    <div class="modal-d22-art"><canvas class="px-art" data-art="d22:intro" data-s="3"></canvas></div>
     <div class="d22-hud">
       <div class="d22-bar"><i style="width:${pct}%"></i></div>
       <div class="d22-meta"><span>幻境 · 第 ${st.i + 1} / ${total} 层</span><span class="d22-mind${st.mind <= 0 ? ' neg' : ''}">精神 ${st.mind}</span></div>
@@ -13097,6 +14754,7 @@ function m_day22Show() {
   </div>`;
   openModal(modalHead('第二十二天', '幻境之下', '这些事，只在异潮退去之前发生') + body,
     { wide: true, cls: 'modal-vision modal-day22 modal-d22-live' });
+  if (window.PixelArt) window.PixelArt.renderAll();
   // 幻境里不看精神值：每一层都按最重一档把异象放全
   if (typeof renderMindFx === 'function') renderMindFx();
   if (typeof kickMindFx === 'function') kickMindFx(500);
@@ -13150,6 +14808,7 @@ function m_day22Finish(st) {
 function m_day22ShowDone(first) {
   const st = m_day22State();
   const body = `<div class="d22-wrap d22-done">
+    <div class="modal-d22-art"><canvas class="px-art" data-art="d22:end" data-s="4"></canvas></div>
     <div class="d22-done-mark">异潮 · 已退</div>
     <h2 class="d22-title">第二十二天</h2>
     ${first ? '<p class="d22-first">你走到了没有人走到过的地方。不是守住了岸，而是走回了梦里，把梦里那本名册抱了出来。</p>' : ''}
@@ -13163,9 +14822,175 @@ function m_day22ShowDone(first) {
   </div>`;
   openModal(modalHead('第二十二天', '异潮退去', '没有人走到过这里') + body,
     { wide: true, cls: 'modal-vision modal-day22' });
+  if (window.PixelArt) window.PixelArt.renderAll();
   // 异潮退去了：收掉异象，画面恢复平静
   if (typeof renderMindFx === 'function') renderMindFx();
 }
+
+</script>
+<script>
+/* 首页像素舞台 · 夜岸 · 未熄的火（微动，约 30fps，离开首页即停） */
+(() => {
+  const cv = document.getElementById('start-scene');
+  if (!cv) return;
+  const ctx = cv.getContext('2d');
+  if (!ctx) return;
+  const W = cv.width, H = cv.height;
+  const stage = document.getElementById('start-stage');
+  const frame = document.getElementById('start-frame');
+
+  const rgb = (c) => `rgb(${c[0] | 0},${c[1] | 0},${c[2] | 0})`;
+  const px = (a, b, c) => { ctx.fillStyle = Array.isArray(c) ? rgb(c) : c; ctx.fillRect(a, b, 1, 1); };
+  const rect = (a, b, w, h, c) => { ctx.fillStyle = c; ctx.fillRect(a, b, w, h); };
+  const blend = (a, b, c, alpha) => { ctx.globalAlpha = alpha; ctx.fillStyle = c; ctx.fillRect(a, b, 1, 1); ctx.globalAlpha = 1; };
+  const lerp = (p, q, k) => [p[0] + (q[0] - p[0]) * k, p[1] + (q[1] - p[1]) * k, p[2] + (q[2] - p[2]) * k];
+  const grad = (y0, y1, c0, c1, pow = 1) => {
+    for (let y = y0; y < y1; y++) {
+      const k = Math.pow((y - y0) / (y1 - y0), pow);
+      rect(0, y, W, 1, rgb(lerp(c0, c1, k)));
+    }
+  };
+  const disc = (cx, cy, r2, c) => {
+    const r = Math.ceil(Math.sqrt(r2));
+    for (let dy = -r; dy <= r; dy++)
+      for (let dx = -r; dx <= r; dx++)
+        if (dx * dx + dy * dy < r2) px(cx + dx, cy + dy, c);
+  };
+
+  let s = 11;
+  const rnd = () => { s = (s * 1103515245 + 12345) & 0x7fffffff; return s / 0x7fffffff; };
+  const stars = Array.from({ length: 44 }, () => ({
+    x: Math.floor(rnd() * W), y: Math.floor(rnd() * 44),
+    ph: rnd() * 6.283, sp: 0.6 + rnd() * 0.8, bright: rnd() < 0.25
+  }));
+  const waves = Array.from({ length: 30 }, () => ({
+    x: (rnd() * 170 - 4), y: 53 + Math.floor(rnd() * 18),
+    w: 2 + Math.floor(rnd() * 2), br: rnd() < 0.33
+  }));
+  const pebbles = [[12, 82], [24, 86], [131, 84], [140, 80], [98, 87], [105, 83], [17, 78], [136, 87]];
+  const embers = Array.from({ length: 6 }, () => ({ ph: rnd(), sp: 0.7 + rnd() * 0.8 }));
+
+  function draw(t) {
+    ctx.clearRect(0, 0, W, H);
+
+    grad(0, 50, [5, 9, 22], [15, 24, 43]);
+    for (const st of stars) {
+      const k = 0.5 + 0.5 * Math.sin(t * 0.0012 * st.sp + st.ph);
+      const base = st.bright ? [214, 222, 236] : [38, 48, 66];
+      px(st.x, st.y, rgb([base[0] * k, base[1] * k, base[2] * k]));
+    }
+
+    disc(126, 13, 30, [233, 225, 196]);
+    disc(123, 12, 3, [224, 214, 182]);
+    disc(129, 16, 2, [226, 217, 186]);
+    px(124, 9, 'rgb(244,238,216)');
+
+    for (let x = 8; x < 60; x++) {
+      const hgt = 2 + Math.round(Math.sin(x * 0.18) * 1.2 + Math.sin(x * 0.07) * 1.6);
+      rect(x, 50 - hgt, 1, hgt, 'rgb(11,19,30)');
+    }
+
+    grad(50, 73, [7, 22, 38], [13, 33, 50]);
+    const drift = t * 0.012;
+    for (const wv of waves) {
+      const x = ((wv.x + drift) % 176 + 176) % 176 - 8;
+      rect(x, wv.y, wv.w, 1, wv.br ? 'rgb(48,94,108)' : 'rgb(30,62,78)');
+    }
+
+    for (let y = 53; y < 71; y++) {
+      if (y % 2) continue;
+      const k = 0.075 + 0.06 * (0.5 + 0.5 * Math.sin(t * 0.003 + y * 0.4));
+      const x = 126 + Math.round(Math.sin(y * 0.5) * 2);
+      blend(x, y, 'rgb(190,196,196)', k);
+      blend(x - 1, y, 'rgb(214,218,218)', k * 0.6);
+      if (y > 60) blend(x + 2, y, 'rgb(170,180,185)', k * 0.6);
+    }
+
+    rect(0, 72, W, 3, 'rgb(20,26,28)');
+    grad(75, 90, [22, 18, 15], [30, 24, 19]);
+    for (const [x, y] of pebbles) rect(x, y, 2, 1, 'rgb(46,40,32)');
+
+    const glow = 0.045 + 0.018 * Math.sin(t * 0.004);
+    ctx.fillStyle = 'rgb(255,160,80)';
+    for (let dy = -3; dy <= 5; dy++)
+      for (let dx = -9; dx <= 9; dx++)
+        if (dx * dx + dy * dy < 85) { ctx.globalAlpha = glow; ctx.fillRect(72 + dx, 79 + dy, 1, 1); }
+    ctx.globalAlpha = 1;
+
+    const lean = Math.round(Math.sin(t * 0.0015) * 0.6);
+    const g = 'rgb(20,19,17)';
+    rect(56 + lean, 66, 3, 3, g);
+    rect(55 + lean, 69, 5, 7, g);
+    rect(55 + lean, 76, 6, 2, g);
+    rect(54 + lean, 78, 8, 2, g);
+    rect(54 + lean, 80, 2, 1, g);
+    rect(60 + lean, 71, 2, 4, g);
+    px(59 + lean, 69, 'rgb(92,70,42)');
+    px(60 + lean, 70, 'rgb(92,70,42)');
+    px(60 + lean, 72, 'rgb(84,64,40)');
+    px(59 + lean, 73, 'rgb(74,56,36)');
+    px(60 + lean, 75, 'rgb(74,56,36)');
+    px(61 + lean, 74, 'rgb(66,50,32)');
+    blend(60 + lean, 68, 'rgb(255,170,90)', 0.22);
+
+    rect(69, 81, 11, 2, 'rgb(56,40,26)');
+    rect(71, 79, 3, 2, 'rgb(78,56,34)');
+    rect(74, 79, 3, 2, 'rgb(70,50,30)');
+
+    const flick = Math.sin(t * 0.013) + Math.sin(t * 0.021 + 1.7) + Math.sin(t * 0.007 + 0.4);
+    const fh = 9 + Math.round(flick * 1.4);
+    const sway = Math.sin(t * 0.006) * 1.3;
+    for (let i = 0; i < fh; i++) {
+      const y = 80 - i;
+      const w = Math.max(1, Math.round(6 * (1 - i / fh)) + (i < 2 ? 1 : 0));
+      const off = Math.round(sway * (i / fh));
+      rect(74 - (w >> 1) + off, y, w, 1, 'rgb(255,146,54)');
+      if (i < fh * 0.6) { const w2 = Math.max(1, w - 2); rect(74 - (w2 >> 1) + off, y, w2, 1, 'rgb(255,204,96)'); }
+      if (i < fh * 0.3) rect(74 + off, y, 1, 1, 'rgb(255,244,196)');
+    }
+    rect(70, 79, 8, 1, 'rgb(255,100,40)');
+    if (fh > 10) px(74 + Math.round(sway), 80 - fh, 'rgb(255,255,255)');
+
+    for (const em of embers) {
+      const prog = ((t * 0.00009 * em.sp + em.ph) % 1);
+      const ey = Math.round(76 - prog * 15);
+      const ex = Math.round(72 + Math.sin(prog * 6.283 + em.ph * 6.283) * 4);
+      blend(ex, ey, prog < 0.5 ? 'rgb(255,220,140)' : 'rgb(255,150,70)', Math.max(0, 1 - prog) * 0.85);
+      if (prog < 0.2) blend(72, 76, 'rgb(255,180,90)', 0.3);
+    }
+  }
+
+  /* 整数倍缩放，保住像素颗粒；空间不够时才退为 1:1 缩放 */
+  function layout() {
+    if (!stage || !frame) return;
+    const avail = stage.clientWidth;
+    if (!avail) return;
+    const k = Math.floor(avail / W);
+    frame.style.width = (k >= 2 ? W * k : avail) + 'px';
+  }
+  layout();
+  if (window.ResizeObserver && stage) new ResizeObserver(layout).observe(stage);
+  window.addEventListener('resize', layout);
+  window.addEventListener('orientationchange', layout);
+
+  const startScreen = document.getElementById('start-screen');
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  if (reduce.matches) {
+    draw(1200);
+  } else {
+    const t0 = performance.now();
+    let last = -1e9;
+    const loop = (now) => {
+      requestAnimationFrame(loop);
+      if (document.hidden) return;
+      if (startScreen && startScreen.classList.contains('hidden')) return;
+      if (now - last < 33) return;
+      last = now;
+      draw(now - t0);
+    };
+    requestAnimationFrame(loop);
+  }
+})();
 
 </script>
 <script>
@@ -13675,12 +15500,13 @@ function applyFx(f) {
     let d = f.stats[k] || 0;
     if (!d) continue;
     const baseD = d;   // 事件给的原始值，用来判断“大起大落”这类门槛
-    // 精神值整体校准：只作用在基础值上（正向回涨约 +30%，整数化）；负向更常跌到 -2、-3
+    // 精神值整体校准：只作用在基础值上。正向回涨收紧到约 +15%（不再随手回满），
+    // 负向在事件里掉得更实一些，让精神的变化在过程里能感觉到，而不是全靠过夜一跌。
     if (k === 'mind') {
       if (d > 0) {
-        const grow = d * 0.3;
+        const grow = d * 0.15;
         d += Math.floor(grow) + (Math.random() < grow % 1 ? 1 : 0);
-      } else if (d > -3 && Math.random() < 0.5) {
+      } else if (d > -4 && Math.random() < 0.7) {
         d -= 1;
       }
     }
@@ -13705,7 +15531,7 @@ function applyFx(f) {
   const items = Object.assign({}, f.items || {});
   if (S.cls === 'teacher' && items.book) { items.book += 1; addLog('教师·阅读：额外获得 1 本旧书。'); }
   if (S.cls === 'cook' && items.food) { items.food += 1; addLog('炊事兵：额外获得 1 份食物。'); }
-  if (items.food && hasItem('trap')) { items.food += 2; addLog('陷阱收获：食物 +2。'); }
+  if (items.food && hasItem('trap')) { items.food += 1; addLog('陷阱收获：食物 +1。'); }
 
   for (const id in items) {
     const n = items[id];
@@ -13972,6 +15798,7 @@ function makeState(clsId, subject) {
     foodStep: 0,
     starveStep: 0,
     mindWearStep: 0,
+    cryAct: 0,
     bizUsed: {},
     shopStock: {},
     upgrades: {},
@@ -14035,6 +15862,7 @@ function continueGame() {
     if (typeof S.stress !== 'number') S.stress = 0;
     if (typeof S.mindBroken !== 'boolean') S.mindBroken = !!(S.stats && S.stats.mind <= 0);
     if (typeof S.mindWearStep !== 'number') S.mindWearStep = 0;
+    if (typeof S.cryAct !== 'number') S.cryAct = 0;
     if (typeof S.tide !== 'number') S.tide = 0;
     if (typeof S.tideDrop !== 'number') S.tideDrop = 0;
     if (typeof S.visionDay !== 'number') S.visionDay = 0;
@@ -14331,6 +16159,45 @@ function renderTop() {
   maybeTideIntro();
 }
 
+/* ---------------- 异潮中的呼喊 · 条带与文本 ---------------- */
+// 呼喊窗口：第 5 天出现，第 18 天清晨退去（与 resolveBranch 里的精神扣减窗口一致）。
+const VOICE_DAY_START = 5, VOICE_DAY_END = 17;
+// 各职业在命线前几段必会照面的人（存档只记旗标、不记真名，用他们在故事里的样子指代）
+const VOICE_OWN = {
+  model:   ['礁石后敲鼓的人', '脸上抹白泥的人', '只剩左臂的船夫'],
+  teacher: ['桥洞里写字的孩子', '还不会写自己名字的女孩', '卡车上的老头'],
+  boss:    ['卖水的走私船夫', '断了三指的老船夫', '收旧货的画商'],
+  thief:   ['留下记号的同行', '洞里的独眼女人', '巷子里领头的孩子'],
+  cook:    ['帐篷里等你开口的人', '锅边等粥的矿工', '偷食的那个孩子']
+};
+// 从本次存档拼出至多 3 个“你遇见过、又在潮声里喊你”的人：先在世的熟面孔，再补职业命线里的人。
+function tideVoiceNames() {
+  const v = [];
+  if (hasFlag('met_laoch')) v.push('摆渡的老秤');
+  if (hasFlag('met_xiaoman')) v.push('小满');
+  const own = VOICE_OWN[S.cls] || [];
+  for (let i = 0; i < own.length && v.length < 3; i++) {
+    if (!v.includes(own[i])) v.push(own[i]);
+  }
+  return v.slice(0, 3);
+}
+function tideVoiceHTML() {
+  const n = tideVoiceNames().map(x => `「<span class="vb-name">${x}</span>」`);
+  let heard;
+  if (n.length >= 3) heard = `有${n[0]}的声音，有${n[1]}的声音，好像还有${n[2]}的声音`;
+  else if (n.length === 2) heard = `有${n[0]}的声音，有${n[1]}的声音`;
+  else if (n.length === 1) heard = `有${n[0]}的声音`;
+  else heard = `有分辨不清的、一个接一个的声音`;
+  return `异潮中隐约传来阵阵呼喊，${heard}……这种呼喊太折磨人了，你的精神值会<span class="vb-warn">不定时大幅降低</span>！`;
+}
+function renderVoiceBar() {
+  const bar = $('voice-bar'), txt = $('voice-bar-text');
+  if (!bar) return;
+  const on = !!(S && !S.ended && S.day >= VOICE_DAY_START && S.day <= VOICE_DAY_END);
+  bar.hidden = !on;
+  if (on && txt) txt.innerHTML = tideVoiceHTML();
+}
+
 function renderTide() {
   if (!S) return;
   const strip = $('tide-strip');
@@ -14352,6 +16219,7 @@ function renderTide() {
     water.setAttribute('data-tier', tt.key);
     water.style.height = `${(tv * 0.26).toFixed(1)}%`;
   }
+  renderVoiceBar();
 }
 
 function maybeTideIntro() {
@@ -14622,7 +16490,7 @@ function explainStat(key) {
     },
     mind: {
       name: '精神',
-      meaning: '10 到 -99 的心理状态：营地、火堆、有人说话能回升；受伤、挨饿、创伤、异潮都会把它往下压。异潮越长压得越狠：上涨起夜里 -1，漫溢（58）再 -1，吞没（75）再 -1；漫溢之后，从人或事里找回的精神也会被潮气吃掉一截。',
+      meaning: '10 到 -99 的心理状态：营地、火堆、有人说话能回升；受伤、挨饿、创伤、异潮都会把它往下压。事件里那些硬着头皮选的、或没扛住的，精神掉得更实；夜里则收得轻些——异潮漫溢（58）起夜里 -1，吞没（75）再 -1；漫溢之后，从人或事里找回的精神也会被潮气吃掉一截。',
       bad: v <= 0
         ? '精神见底——已经进入精神异常状态，画面会颤、字会抖、彩光小人会跑过屏幕；每完成两次行为，健康再 -1。每晚会继续滑向「幻境」，越陷越深。尽量在营地过夜、找人说说话。'
         : (v <= 2 ? '精神危险——再往下就会跌进精神异常。先找地方歇一歇、说说话。' : '')
@@ -15251,6 +17119,7 @@ function pickChoice(c, ctx) {
   }
   const beatEv = ctx && ctx.type === 'event' ? findEventById(ctx.id) : null;
   const isBeat = !!(beatEv && beatEv.beat);
+  S._crySkip = isBeat;   // 命线段不算探索，不计入异潮呼喊的行动数
   if (S.ap <= 0 && !isBeat) { toast('行动点用完了，点击【结束今天】。'); return; }
   snapshotStep();
   exploreFoodPaid = false;
@@ -15331,6 +17200,16 @@ function removeDice() {
   if (d) d.remove();
 }
 
+/* 异潮中的呼喊 · 各职业听见的那一句话（潮不能真的点你的名，只点到一半，最磨人） */
+const CRY_LINES = {
+  model: '潮声里浮起半句祷词，像有人替你求，又像有人早把你忘了：潮在你耳边说话。',
+  teacher: '浪一层层压过来，像很多孩子念着同一个字，你分不清是哪一个：潮在你耳边说话。',
+  boss: '水面上有人在低声算账，数字对不上，报账声却越逼越近：潮在你耳边说话。',
+  thief: '潮里传来极轻的脚步，跟着你的节拍走。你回头，只有水：潮在你耳边说话。',
+  cook: '锅气混着潮腥涌上来，灶边有人喊开饭，喊的却不是你：潮在你耳边说话。',
+  _: '潮水忽然静了一瞬，像有什么张口欲言，最后又咽了回去：潮在你耳边说话。'
+};
+
 function resolveBranch(br, ctx, c, ok) {
   if (!br) { busy = false; pendingCosts = []; return; }
   const deltas = pendingCosts.concat(applyFx(br.fx));
@@ -15362,6 +17241,20 @@ function resolveBranch(br, ctx, c, ok) {
       addItem('food', 1);
       deltas.push({ cls: 'gold', label: '+1 食物（拾荒）' });
       addLog('老拾荒者的直觉：你又翻出一口吃的。');
+    }
+  }
+
+  // 异潮中的呼喊：D5-17 每 5 次探索，潮声里就有人在叫你的名字——点了你，却又不点破。
+  // 它让精神持续被往下拽，光靠事件里 +1/+2 的心气补不回来；要靠经营慢慢把底托住。
+  // （第 18 天清晨呼喊退去，见 advanceDay 里的一次性仪式。）
+  if (!S.ended && !S._crySkip && S.day >= 5 && S.day <= 17) {
+    S.cryAct = (S.cryAct || 0) + 1;
+    if (S.cryAct % 5 === 0) {
+      const beforeC = S.stats.mind;
+      S.stats.mind = clampMind(beforeC - 5);
+      if (beforeC > 0 && S.stats.mind <= 0) S.mindBroken = true;
+      deltas.push({ cls: 'down', label: '异潮中的呼喊 · 精神 -5', stat: 'mind', amt: -5 });
+      addLog((CRY_LINES[S.cls] || CRY_LINES._).slice(0, 42));
     }
   }
 
@@ -15612,6 +17505,9 @@ function mapTravel(id) {
 }
 
 /* ---------------- 老板 · 经营 ---------------- */
+/* 经营等级与天数对齐：每一级要「时间到」才能立起来，让低等级在中期还撑不起托底、
+   高等级在后期才到位——经营越厚，后期越稳，正好形成「前期轻松、后期更稳」的手感。 */
+const BIZ_GATE = [0, 4, 8, 12, 15]; // 第 i 级最早第几天可立（0级天然有）
 const BOSS_TIERS = [
   { flag: null,          name: '光杆老板', income: 0,  cost: 0,   verb: '起步',       desc: '还没有人跟着你。' },
   { flag: 'crew_small',  name: '三两人的班底', income: 4,  cost: 30,  verb: '雇几个帮手', desc: '替你看货、搬东西，顺便替你盯着别人的手。' },
@@ -15640,6 +17536,7 @@ function openBusiness() {
     let btn;
     if (owned) btn = '<span class="sr-owned">已在手</span>';
     else if (!next) btn = '<span class="sr-lock">先走到上一步</span>';
+    else if (S.day < (BIZ_GATE[i] || 0)) btn = `<span class="sr-lock">第 ${BIZ_GATE[i]} 天起可立</span>`;
     else btn = `<button class="btn" ${S.money < row.cost ? 'disabled' : ''} onclick="bossInvest(${i})">${row.verb} · ${row.cost} 钱</button>`;
     return `<div class="shop-row${owned ? ' owned' : ''}">
       <div><div class="sr-name">${row.name} <span class="sr-price">· 每日 +${row.income} 钱</span></div><div class="sr-desc">${row.desc}</div></div>${btn}
@@ -15696,6 +17593,7 @@ function bossInvest(i) {
   if (!row) return;
   if (bossTier() >= i) { toast('这一步已经在你手里了。'); return; }
   if (bossTier() !== i - 1) { toast('得先把上一步收进手里。'); return; }
+  if (S.day < (BIZ_GATE[i] || 0)) { toast(`班底还没到能撑起来的时候，第 ${BIZ_GATE[i]} 天起再说。`); return; }
   if (S.money < row.cost) { toast('钱不够。'); return; }
   S.money -= row.cost;
   addFlag(row.flag);
@@ -15779,10 +17677,10 @@ const CLASS_BIZ = {
     incomeDesc: '每天清晨，锅边多出几份别人匀给你的吃食。',
     tiers: [
       { flag: null,        name: '一口冷锅', income: 0, cost: 0,   verb: '',               desc: '锅里还剩最后半把米。' },
-      { flag: 'cook_coldpot', name: '支起来的锅', income: 1, cost: 12,  verb: '把锅支起来',     desc: '半把米也能熬出一锅稀的。' },
-      { flag: 'cook_stove',  name: '简易灶', income: 2, cost: 36,  verb: '垒一个挡风的灶', desc: '石头垒的灶，风大也能点着。' },
-      { flag: 'cook_kitchen',name: '营地伙房', income: 3, cost: 80,  verb: '把伙房支起来',   desc: '天不亮就有人排队，等一碗热的。开成之后，必得一张图纸。', bp: true },
-      { flag: 'cook_feast',  name: '荒野食堂', income: 5, cost: 160, verb: '把食堂开到路口', desc: '连路过的人都知道，这儿有一口不会空的锅。' }
+      { flag: 'cook_coldpot', name: '支起来的锅', income: 1, cost: 8,   verb: '把锅支起来',     desc: '半把米也能熬出一锅稀的。' },
+      { flag: 'cook_stove',  name: '简易灶', income: 2, cost: 22,  verb: '垒一个挡风的灶', desc: '石头垒的灶，风大也能点着。' },
+      { flag: 'cook_kitchen',name: '营地伙房', income: 3, cost: 48,  verb: '把伙房支起来',   desc: '天不亮就有人排队，等一碗热的。开成之后，必得一张图纸。', bp: true },
+      { flag: 'cook_feast',  name: '荒野食堂', income: 5, cost: 108, verb: '把食堂开到路口', desc: '连路过的人都知道，这儿有一口不会空的锅。' }
     ],
     daily: {
       label: '加菜', stat: 'stamina', dc: 6, hint: '食物 -1 · 看体力 · 成功得声望与谢礼',
@@ -16003,6 +17901,7 @@ function openClassBiz() {
     let btn;
     if (owned) btn = '<span class="sr-owned">已在手</span>';
     else if (!next) btn = '<span class="sr-lock">先走到上一步</span>';
+    else if (S.day < (BIZ_GATE[i] || 0)) btn = `<span class="sr-lock">第 ${BIZ_GATE[i]} 天起可立</span>`;
     else btn = `<button class="btn${S.money < row.cost ? ' dim' : ''}" onclick="classBizInvest(${i})">${row.verb} · ${row.cost} 钱</button>`;
     return `<div class="shop-row${owned ? ' owned' : ''}">
       <div><div class="sr-name">${row.name} <span class="sr-price">· 每日 +${row.income} ${cfg.unitName}</span></div><div class="sr-desc">${row.desc}</div></div>${btn}
@@ -16027,6 +17926,7 @@ function classBizInvest(i) {
   if (!row) return;
   if (bizTier(cls) >= i) { toast('这一步已经在你手里了。'); return; }
   if (bizTier(cls) !== i - 1) { toast('得先把上一步做起来。'); return; }
+  if (S.day < (BIZ_GATE[i] || 0)) { toast(`这摊事还没到能立起来的时候，第 ${BIZ_GATE[i]} 天起再说。`); return; }
   if (S.money < row.cost) { toast('钱不够。'); return; }
   S.money -= row.cost;
   addFlag(row.flag);
@@ -17004,6 +18904,32 @@ function tideTier(v) {
   if (v >= 30) return { key: 'rise', label: '上涨' };
   return { key: 'calm', label: '平静' };
 }
+/* 潮水盘剥：「异潮压力递增」落到囤积物资上——越到后期，咸水倒灌、潮气浸烂，
+   前期攒下的存货会被一点点吃掉；经营 3-4 级的仓房/门面保住大半。温和版，只蚀水和宽心物件。 */
+function bizProtectStored() {
+  const t = (S.cls === 'boss') ? bossTier() : bizTier(S.cls);
+  return [0, 0, 0, 0.5, 1][t] || 0;
+}
+function tideTollStored(tide) {
+  const keep = bizProtectStored();
+  const drop = (id, n) => { n = Math.min(n, S.items[id] || 0); if (n > 0) { S.items[id] -= n; if (S.items[id] <= 0) delete S.items[id]; } return n; };
+  if (tide >= 30) {
+    const loss = Math.round((1 + Math.floor(tide / 30)) * (1 - keep));
+    const l = drop('water', loss);
+    if (l) addLog(`咸水倒灌，${l} 份淡水变了味。`);
+  }
+  if (tide >= 58) {
+    const mindItems = ['harmonica', 'paint', 'ruler', 'tea'];
+    let loss = Math.round(1 * (1 - keep));
+    let lost = 0;
+    for (let i = 0; i < loss; i++) {
+      const have = mindItems.filter(id => (S.items[id] || 0) > 0);
+      if (!have.length) break;
+      lost += drop(have[Math.floor(Math.random() * have.length)], 1);
+    }
+    if (lost) addLog(`潮气浸上来了，${lost} 样能宽心的物件受了潮。`);
+  }
+}
 function advanceDay() {
   const cls = CLASSES[S.cls];
   const prevTide = S.tide || 0;
@@ -17014,6 +18940,10 @@ function advanceDay() {
   const puU = structLv('purifier') ? UPG.purifier[structLv('purifier')] : null;
   const caneLv = structLv('cane');
   const caneU = caneLv ? UPG.cane[caneLv] : null;
+  // 经营等级：越高，「门面/班底」越像一层挡潮的壳——寒夜有处躲、潮声没那么啃精神。
+  const bizT = (S.cls === 'boss') ? bossTier() : bizTier(S.cls);
+  const bizShelter = bizT >= 3;                           // 3级起：营盘/门面等于庇护所
+  const bizMindShield = [0, 0, 0, 1, 2][bizT] || 0;        // 3-4级：挡住几条潮夜精神惩罚
   // 异潮：每天上涨，越往后涨得越快。第二十二天的「异潮退去」只是那一段故事的收尾，新的一局照样涨。
   S.tide = clamp(prevTide + 3 + Math.floor(S.day / 3), 0, 100);
   const tide = S.tide;
@@ -17042,6 +18972,7 @@ function advanceDay() {
     S.stats.food = clamp(S.stats.food + dsU.food, 0, statMax('food'));
     addLog(`干货架上晾着的干粮收了：食物 +${dsU.food}。`);
   }
+  tideTollStored(tide); // 潮水盘剥：吃掉囤积的淡水/宽心物件（经营 3-4 级有仓房保住大半）
   // 早上醒来若已经饿空，自动吃一份背包里的食物再开始这一天
   autoEatIfStarving();
   if (S.stats.food <= 0) {
@@ -17057,13 +18988,14 @@ function advanceDay() {
     S.stats.mind = clampMind(S.stats.mind - 1);
     addLog('身上的伤磨了一夜，精神 -1。');
   }
-  const hasCamp = hasFlag('camp') || hasFlag('shelter') || hasFlag('campfire');
+  // 营火/营地之外，经营到 3 级的「营盘·门面」也算一处挡潮的壳（后期托底的一环）
+  const hasCamp = hasFlag('camp') || hasFlag('shelter') || hasFlag('campfire') || bizShelter;
   // 露宿：潮气夜里爬上身，没有挡头的地方，健康会被一点点啃掉；硬骨头扛得住冷
   const coldLoss = m_hasTrait('hard_bone') ? 0 : 1;
-  if (coldLoss > 0 && tide >= 58 && !hasCamp) {
+  if (coldLoss > 0 && !bizShelter && tide >= 58 && !hasCamp) {
     S.stats.health = clamp(S.stats.health - coldLoss, 0, 10);
     addLog('潮气夜里爬上身，没有营地挡一挡：健康 -1。');
-  } else if (coldLoss > 0 && tide >= 75 && !hasFlag('campfire')) {
+  } else if (coldLoss > 0 && !bizShelter && tide >= 75 && !hasFlag('campfire')) {
     S.stats.health = clamp(S.stats.health - coldLoss, 0, 10);
     addLog('水吞到近前，没有火堆把潮气逼开：健康 -1。');
   }
@@ -17074,22 +19006,28 @@ function advanceDay() {
     nightMind += cfU.mind;
     if ((S.stress || 0) < 20 && S.stats.mind < 8) nightMind += cfU.calm;
   }
-  if (tide >= 30) { nightMind -= 1; addLog('异潮上涨，夜里睡不踏实：精神 -1。'); }
-  if (tide >= 58) { nightMind -= 1; addLog('异潮漫到近处，脑子里一直嗡嗡响，睡不沉：精神 -1。'); }
-  if (tide >= 75) { nightMind -= 1; addLog('异潮吞到了脚边，压得你喘不过气：精神 -1。'); }
+  // 潮夜的精神惩罚：经营到 3-4 级，门面/班底替你把这些潮声挡掉一部分
+  let tideMindPen = (tide >= 58 ? 1 : 0) + (tide >= 75 ? 1 : 0);
+  const tidePenRaw = tideMindPen;
+  tideMindPen = Math.max(0, tideMindPen - bizMindShield);
+  if (tidePenRaw > 0) {
+    if (tideMindPen < tidePenRaw) addLog('门面挡在潮声和你之间，夜里竟安稳了些。');
+    if (tideMindPen > 0) addLog(`异潮${tide >= 75 ? '吞到了脚边' : '漫到近处'}，脑子里嗡嗡响，睡不沉：精神 -${tideMindPen}。`);
+  }
+  nightMind -= tideMindPen;
+  if (bizT >= 4) { nightMind += 1; } // 4级班底/门面：营地里有人气，精神夜里回一点（后期托底）
   if (m_hasTrait('fear_water')) { nightMind -= 1; addLog('怕水的毛病犯了，潮声一整夜没停：精神 -1。'); }
   if (nightMind) S.stats.mind = clampMind(S.stats.mind + nightMind);
-  // 压力积得越深，夜里的梦越磨人：精神按压力档位往下掉
+  // 压力积得越深，夜里的梦越磨人：精神按压力档位往下掉（幅度收轻，免得一夜骤降）
+  // 经营 3-4 级替你分忧：压力不再那么啃精神
   const stressNow = S.stress || 0;
-  if (stressNow >= 48) {
-    S.stats.mind = clampMind(S.stats.mind - 3);
-    addLog('噩梦一夜没停，你几乎没合眼：精神 -3。');
-  } else if (stressNow >= 24) {
+  const stressPen = (stressNow >= 48) ? Math.max(0, 2 - bizMindShield) : (stressNow >= 24 ? Math.max(0, 1 - bizMindShield) : 0);
+  if (stressPen >= 2) {
     S.stats.mind = clampMind(S.stats.mind - 2);
-    addLog('梦里一直有滴水声：精神 -2。');
-  } else if (stressNow >= 8) {
+    addLog('噩梦一夜没停，你几乎没合眼：精神 -2。');
+  } else if (stressPen >= 1) {
     S.stats.mind = clampMind(S.stats.mind - 1);
-    addLog('接连的噩梦磨薄了精神：精神 -1。');
+    addLog('梦里一直有滴水声：精神 -1。');
   }
   let rest = 3;
   if (cfU) rest += cfU.rest;
@@ -17151,6 +19089,18 @@ function advanceDay() {
     }
   }
 
+  // 经营托底：门面立起来以后，清晨替你把飘摇的心气稳住一些。
+  // 前期（0 级）不补；1-4 级每天 3/4/5/6，正好在异潮喊得最凶的中后期把精神接住。
+  {
+    const bt = (S.cls === 'boss') ? bossTier() : bizTier(S.cls);
+    const bizMindPk = [0, 3, 4, 5, 6];
+    const addMind = bizMindPk[bt] || 0;
+    if (addMind > 0) {
+      S.stats.mind = clampMind((S.stats.mind || 0) + addMind);
+      addLog(`门面替你稳住了心气：精神 +${addMind}。`);
+    }
+  }
+
   if (prevTide < tide && tideTier(prevTide).key !== tideTier(tide).key) {
     const tt = tideTier(tide);
     addLog(`异潮涨到了「${tt.label}」（${tide}）。`);
@@ -17206,10 +19156,23 @@ function advanceDay() {
   const tt = tideTier(S.tide);
   const tideLine = `异潮 ${S.tide} · ${tt.label}`;
   // 晨报并进当天的命线题头：一页全屏同时交代晨报与小段；没有命线要报时不单独再弹（避免与全屏页重叠）
-  const morningText = `${getMorning(S.day)}\n\n${tideLine}${nightLine}`;
+  let morningText = `${getMorning(S.day)}\n\n${tideLine}${nightLine}`;
+  // 第 5 天：晨间全屏第一次点破——呼喊来了，精神要被拖磨。
+  if (S.day === VOICE_DAY_START) {
+    morningText += `\n\n异潮中第一次浮出人的声音。异潮中出现呼喊，你的精神开始受到折磨——从今天起，它会时不时降低你的精神值。`;
+  }
   const due = typeof storyBeatDue === 'function' ? storyBeatDue() : null;
   if (due && !hasFlag('beat_news_' + due.event)) {
     window.__morningText = morningText;
+  }
+  // 第 18 天清晨：呼喊退去的一次性全屏（排在晨报之前，让玩家先看见“清明”）。
+  if (S.day === VOICE_DAY_END + 1) {
+    queueRitual({
+      tone: 'fate',
+      kicker: '异潮 · 潮声退去',
+      title: '前所未有的清明',
+      text: '异潮中的呼喊，今天早上忽然停了。\n那些一直贴在你耳朵后面的声音，一夜之间退回了水里，连回响都没有留下。\n你站在原地，听见的只有自己的呼吸。很久很久没有这样清楚过了——风往哪儿吹，下一步该踩在哪块石头上，你都看得分明。\n好像希望，就在不远的前面。'
+    });
   }
   flushRitual(() => m_afterMorning());
   toastDeltas(nightDeltas, '昨夜结算');
@@ -17729,7 +19692,12 @@ function openEndingArchive(cls, key) {
     ? `<div class="ending-notes"><div class="en-kicker">名册边角的批注</div>${anns.map(a => `<p>${htmlEsc(a.text)}</p>`).join('')}</div>`
     : '';
   const hardNote = rec.hard ? `<p class="ending-hard">苦行 · 这一局只走过一次，没有回头路。</p>` : '';
-  const body = `<div class="ending-text">${String(rec.text || '').replace(/\n/g, '<br>')}</div>
+  const artName = cls + ':' + (fake ? 'dream' : key);
+  const artBlock = `<div class="ending-art${fake ? ' vision' : ''}">
+      <canvas class="px-art" data-art="${artName}" data-s="4"></canvas>
+      <div class="ending-art-cap">${fake ? '幻境 · ' : ''}${c.name} · ${rec.title}</div>
+    </div>`;
+  const body = `${artBlock}<div class="ending-text">${String(rec.text || '').replace(/\n/g, '<br>')}</div>
     ${hook}${epi}${annBlock}${hardNote}
     <div class="arc-block"><div class="arc-kicker">命线 · ${htmlEsc(rec.mainName || '')}</div>
       <div class="arc-tagline">${htmlEsc(rec.mainTagline || '')}</div>
@@ -17741,6 +19709,7 @@ function openEndingArchive(cls, key) {
     <div class="modal-actions"><button class="btn primary" onclick="closeModal()">合上</button></div>`;
   openModal(modalHead('结局回顾', rec.title, `${c.person} · ${c.name} · 第 ${rec.day} 天${rec.date ? ' · ' + rec.date : ''}`) + body,
     { wide: true, cls: fake ? 'modal-ending-fake' : '' });
+  if (window.PixelArt) window.PixelArt.renderAll();
 }
 
 function openDeathArchive(cls) {
@@ -17850,11 +19819,19 @@ function showEnding(key) {
     ? `<div class="ending-d22">
         <div class="ed-kicker">名册的封底</div>
         <div class="ed-title">第二十二天</div>
+        <div class="modal-d22-art"><canvas class="px-art" data-art="d22:intro" data-s="4"></canvas></div>
         <p class="ed-text">${(viaLetters ? M_META_ENDING.textLetters : M_META_ENDING.text).replace(/\n/g, '<br>')}</p>
         <button class="btn primary d22-start" onclick="m_startDay22()">翻开封底 · 走进第二十二天 →</button>
       </div>`
     : '';
+  // 结局像素头图：职业×结局构图；幻境结局用 dream 变体（五彩若有若无）
+  const artName = S.cls + ':' + (fake ? 'dream' : key);
+  const artBlock = `<div class="ending-art${fake ? ' vision' : ''}">
+      <canvas class="px-art" data-art="${artName}" data-s="4"></canvas>
+      <div class="ending-art-cap">${fake ? '幻境 · ' : ''}${cls.name} · ${e.title}</div>
+    </div>`;
   const html = `<div class="modal-head"><div><div class="modal-kicker">结局</div><div class="ending-title">${e.title}</div></div></div>
+    ${artBlock}
     <div class="ending-text">${e.text.replace(/\n/g, '<br>')}</div>
     ${hook ? `<p class="ending-hook">${htmlEsc(hook)}</p>` : ''}
     ${revealBlock}
@@ -17868,6 +19845,7 @@ function showEnding(key) {
       <button class="btn ghost" onclick="backToTitle()">回到标题</button>
     </div>`;
   openModal(html, { wide: true, noClose: true, cls: fake ? 'modal-ending-fake' : '' });
+  if (window.PixelArt) window.PixelArt.renderAll();
   addLog(`结局：${e.title}。`);
   try { localStorage.removeItem(SAVE_KEY); } catch (err) { /* ignore */ }
 }
@@ -17943,6 +19921,17 @@ function openCeremonyOverlay(kicker, label, text, tone, cb, opts) {
   ov.dataset.tone = tone || '';
   $('day-overlay-day').textContent = label;
   $('day-overlay-text').textContent = text || '';
+  // 竖版像素垫底：只给「初到·一方水土」和「命线」两页，其他仪式页保持纯文字
+  const kickStr = kicker || '';
+  let artName = '';
+  if (/初到/.test(kickStr)) artName = 'p:mountain';
+  else if (/命线/.test(kickStr)) artName = 'p:fate';
+  const artLayer = document.getElementById('day-overlay-art');
+  if (artLayer) {
+    artLayer.innerHTML = artName ? `<canvas class="px-art" data-art="${artName}" data-s="2"></canvas>` : '';
+    artLayer.style.display = artName ? '' : 'none';
+  }
+  if (window.PixelArt) window.PixelArt.renderAll();
   ov.classList.remove('hidden', 'is-leaving');
   // 全屏页是唯一的"打断层"：先把还挂着的 toast 收掉，期间新 toast 排队
   clearToastsNow();
@@ -17951,6 +19940,8 @@ function openCeremonyOverlay(kicker, label, text, tone, cb, opts) {
     ov.classList.add('hidden');
     ov.classList.remove('is-leaving');
     ov.dataset.tone = '';
+    const al = document.getElementById('day-overlay-art');
+    if (al) { al.innerHTML = ''; al.style.display = 'none'; }
     if (cb) cb();
     kickMindFx(700 + Math.random() * 700);
     flushToastQueue();
