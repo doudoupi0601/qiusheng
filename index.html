@@ -18287,7 +18287,9 @@ function modalHead(kicker, title, sub) {
 }
 function openModal(html, opts) {
   opts = opts || {};
-  const backdropClick = opts.noClose ? '' : ' onclick="if(event.target===this)closeModal()"';
+  const backdropClick = opts.noClose
+    ? (opts.backdrop ? ` onclick="if(event.target===this)${opts.backdrop}()"` : '')
+    : ' onclick="if(event.target===this)closeModal()"';
   const closeBtn = opts.noClose ? '' : '<button class="modal-close" type="button" aria-label="关闭" onclick="closeModal()">×</button>';
   let foot = '';
   if (opts.foot) {
@@ -19160,7 +19162,12 @@ function endDay() {
   if (S.ap > 0 && checkStress()) return;
   const night = getNight(S.day);
   if (!night) return;
-  openModal(nightModalHTML(night), { noClose: true });
+  // 夜里还没做选择时什么都没发生：点抽屉上方的空白处 = 收回这一步，回到白日界面
+  openModal(nightModalHTML(night), { noClose: true, backdrop: 'cancelNight' });
+}
+function cancelNight() {
+  closeModal();
+  renderPanels();
 }
 function nightModalHTML(night, resultHTML) {
   const head = `<div class="modal-head"><div><div class="modal-kicker">夜晚</div><div class="modal-title">${night.title}</div><div class="modal-sub">第 ${S.day} 天结束 · 剩余行动 ${S.ap}</div></div></div>`;
