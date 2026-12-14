@@ -2100,6 +2100,9 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
 .icon-btn.sound-btn svg{display:block}
 .icon-btn.sound-btn.muted{opacity:.45}
 
+/* ---------- 13. v102：弹窗原地刷新不重播入场动画（修复购买时抽屉晃动） ---------- */
+.modal.no-anim{animation:none}
+
 </style>
 </head>
 <body>
@@ -18421,7 +18424,19 @@ function openModal(html, opts) {
     const btnCls = (isObj && opts.foot.ghost) ? 'btn ghost' : 'btn primary';
     foot = `<div class="modal-foot"><button class="${btnCls}" type="button" onclick="${onclick}">${label}</button></div>`;
   }
-  $('modal-root').innerHTML = `<div class="modal-backdrop"${backdropClick}><div class="modal${opts.wide ? ' wide' : ''}${opts.cls ? ' ' + opts.cls : ''}${foot ? ' has-foot' : ''}" onclick="event.stopPropagation()">${closeBtn}${html}${foot}</div></div>`;
+  // 弹窗开着时原地刷新（如购买后重列商店）：不重播入场动画、保住滚动位置，避免整个抽屉晃动
+  const root = $('modal-root');
+  const prev = root.querySelector('.modal');
+  const prevTop = prev ? prev.scrollTop : 0;
+  root.innerHTML = `<div class="modal-backdrop"${backdropClick}><div class="modal${opts.wide ? ' wide' : ''}${opts.cls ? ' ' + opts.cls : ''}${foot ? ' has-foot' : ''}" onclick="event.stopPropagation()">${closeBtn}${html}${foot}</div></div>`;
+  if (prev) {
+    const opened = root.querySelector('.modal');
+    if (opened) {
+      opened.classList.add('no-anim');
+      opened.scrollTop = prevTop;
+      requestAnimationFrame(() => { if (opened.isConnected) opened.scrollTop = prevTop; });
+    }
+  }
 }
 function closeModal() {
   $('modal-root').innerHTML = '';
@@ -18955,15 +18970,7 @@ function useItem(id) {
   renderPanels();
   syncDailyQuest(true);
   autosave();
-  // 重新渲染背包时保住原来的滚动位置，方便连续使用同一样东西
-  const modal = document.querySelector('#modal-root .modal');
-  const keepTop = modal ? modal.scrollTop : 0;
   openInventory();
-  const reopened = document.querySelector('#modal-root .modal');
-  if (reopened) {
-    reopened.scrollTop = keepTop;
-    requestAnimationFrame(() => { if (reopened.isConnected) reopened.scrollTop = keepTop; });
-  }
 }
 
 function recipeKnown(id) {
