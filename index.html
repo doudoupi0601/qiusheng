@@ -16390,7 +16390,7 @@ function buildBackdrop() {
     const img = new Image();
     img.src = src;
     if (img.complete) paintRegion(c, img);
-    else img.onload = () => { paintRegion(c, img); ST.backdropDirty = true; };
+    else img.onload = () => { paintRegion(c, img); ST.backdropDirty = true; if (ST.open && ST.ctx) frame(0); };
   } else {
     proceduralSky(c);
   }
@@ -16610,6 +16610,7 @@ function mount(el, opts) {
     im.onload = () => {
       /* 立绘已经是 320×180 光栅尺度的像素图，按 1:1 上屏 */
       rec.w = im.naturalWidth; rec.h = im.naturalHeight; rec.ok = true;
+      if (ST.open && ST.ctx) frame(0); /* 立绘到货即补画一帧，别等下一次 rAF */
     };
     im.src = src;
     ST.imgs[id] = rec;
@@ -16623,6 +16624,8 @@ function mount(el, opts) {
   ST.open = true;
   ST.last = performance.now();
   writeCaption(el);
+  /* 先同步画一帧：后台标签页 / 低端机上 rAF 若被延后，舞台也不会是一块空白 */
+  frame(0);
   cancelAnimationFrame(ST.raf);
   ST.raf = requestAnimationFrame(tick);
 }
@@ -16910,6 +16913,7 @@ window.Battle = {
   playerAttack, enemyAttack, enemyBlocked, defend, heal,
   playerDown, enemyDown, fleeAway,
   isOpen: () => ST.open,
+  _st: ST,
   _frame: frame,
   _stop: () => { cancelAnimationFrame(ST.raf); ST.raf = 0; }
 };
