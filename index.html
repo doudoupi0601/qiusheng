@@ -2131,6 +2131,15 @@ body.ap-empty .endday-btn,body.ap-empty .bottom-nav .endday{background:var(--blo
 /* ---------- 13. v102：弹窗原地刷新不重播入场动画（修复购买时抽屉晃动） ---------- */
 .modal.no-anim{animation:none}
 
+/* ---------- TapTap 宿主：胶囊避让（仅在 html.tap-host 下生效） ---------- */
+html.tap-host .topbar{
+  padding-top: calc(10px + env(safe-area-inset-top));
+  padding-right: calc(18px + 96px);
+}
+html.tap-host .health-warning{
+  top: calc(64px + env(safe-area-inset-top));
+}
+
 </style>
 </head>
 <body>
@@ -21964,6 +21973,121 @@ if (document.readyState === 'loading') {
 } else {
   init();
 }
+
+</script>
+<script>
+/* 《21 天》TapTap 宿主桥接层（v109 内联）
+   ① 宿主探测 + 胶囊避让  ② 登录探测（失败降级游客，不阻塞玩法）
+   ③ 把 TapTap 激励视频接到游戏已有的 window.__rewardAdAdapter 钩子
+   本地浏览器 / GitHub Pages 没有 tap 对象，整段空转，游戏照走原有 3 秒模拟。 */
+(function () {
+  'use strict';
+
+  var MAX_WAIT = 3000;   // 宿主对象最迟 3 秒内到位
+  var start = Date.now();
+  var booted = false;
+
+  function log() {
+    try { console.log.apply(console, ['[tap]'].concat([].slice.call(arguments))); } catch (e) {}
+  }
+
+  function getTap() {
+    return (typeof window.tap !== 'undefined' && window.tap) ? window.tap : null;
+  }
+
+  /* ---------- ③ 激励视频适配器 ---------- */
+  function installRewardAdapter(tap) {
+    if (typeof tap.createRewardedVideoAd !== 'function') return;
+    var ad = null;
+    try { ad = tap.createRewardedVideoAd({ orientation: 'portrait' }); } catch (e) { ad = null; }
+    if (!ad) return;
+
+    var pending = null;
+    function settle(ok) {
+      var cb = pending; pending = null;
+      if (cb) { try { cb(!!ok); } catch (e) {} }
+    }
+
+    try {
+      ad.onClose(function (res) { settle(!!(res && res.isEnded)); });   // 只有完整看完才发奖
+    } catch (e) {}
+    try {
+      ad.onError(function (err) {
+        var code = null;
+        try { code = Number(err && (err.errCode !== undefined ? err.errCode : err.errno)); } catch (e) {}
+        log('rewarded ad error', code, err && err.errMsg);
+        settle(false);
+      });
+    } catch (e) {}
+
+    window.__rewardAdAdapter = {
+      watch: function (adId, cb) {
+        pending = cb;
+        var fail = function () { settle(false); };
+        try {
+          Promise.resolve(ad.show()).catch(function () {
+            try {
+              Promise.resolve(ad.load()).then(function () { return ad.show(); }).catch(fail);
+            } catch (e) { fail(); }
+          });
+        } catch (e) { fail(); }
+      }
+    };
+    log('rewarded video adapter ready');
+  }
+
+  /* ---------- ② 登录探测（一期：不做服务端校验） ---------- */
+  function probeLogin(tap) {
+    if (typeof tap.login !== 'function') { window.__taptapLogin = 'guest'; return; }
+    window.__taptapLogin = 'guest';
+
+    function doLogin() {
+      try {
+        tap.login({
+          success: function (res) {
+            window.__taptapLogin = 'fresh';
+            window.__taptapLoginCode = (res && res.code) || '';
+            log('login ok');
+          },
+          fail: function () { window.__taptapLogin = 'guest'; log('login fail -> guest'); },
+          cancel: function () { window.__taptapLogin = 'guest'; }
+        });
+      } catch (e) { window.__taptapLogin = 'guest'; }
+    }
+
+    try {
+      if (typeof tap.checkSession === 'function') {
+        tap.checkSession({
+          success: function () { window.__taptapLogin = 'session'; log('session alive'); },
+          fail: doLogin
+        });
+      } else { doLogin(); }
+    } catch (e) { doLogin(); }
+  }
+
+  function boot(tap) {
+    if (booted) return;
+    booted = true;
+    try { document.documentElement.classList.add('tap-host'); } catch (e) {}
+    probeLogin(tap);
+    installRewardAdapter(tap);
+  }
+
+  function tick() {
+    if (booted) return;
+    var tap = getTap();
+    if (tap && typeof tap.login === 'function') { boot(tap); return; }
+    if (Date.now() - start > MAX_WAIT) { log('no host, standalone mode'); return; }
+    setTimeout(tick, 120);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', tick);
+  } else { tick(); }
+
+  /* 稳妥起见：宿主晚注入时再补一次 */
+  window.addEventListener('load', function () { setTimeout(tick, 0); });
+})();
 
 </script>
 </body>
