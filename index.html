@@ -3071,7 +3071,7 @@ function harbor(c, P, o, v) {
   }
 }
 
-/* ---------------- 场景 · 屋顶（小偷线） ---------------- */
+/* ---------------- 场景 · 屋顶（拾荒者线） ---------------- */
 function roof(c, P, o, v) {
   c.fillStyle = vg(c, 0, 58, P.sky); c.fillRect(0, 0, W, 58);
   starfield(c, P, 58, o);
@@ -3883,18 +3883,18 @@ const CLASSES = {
     endingKey: 'boss'
   },
   thief: {
-    id: 'thief', name: '小偷', short: '小偷', person: '侯三省', tag: '义贼的通缉令', accent: '#8b7fb0',
-    hook: '你醒来第一件事是摸口袋——空的。洞口石缝里有一只锁得很好的箱子，像专程在等你的手。',
+    id: 'thief', name: '拾荒者', short: '拾荒者', person: '侯三省', tag: '夜里的拾荒人', accent: '#8b7fb0',
+    hook: '你醒来第一件事是摸口袋——空的。洞口石缝里卡着一只旧木箱，锁扣锈死了，像专程留给肯想办法的人。',
     surface: '瘦小、不起眼，像谁都能踩一脚的流浪汉。',
-    truth: '二十年的老偷，开锁、扒窃、潜行样样精通；胜利条件却是被人信任。',
+    truth: '在废墟里翻找二十年，看锁、辨物、潜行样样在行；胜利条件却是被人信任。',
     passive: '潜行本能：隐蔽的提升额外 +1；洞穴声望起始为陌生。',
     action: { name: '潜行', stat: 'stealth', bonus: 2, desc: '把自己变成墙的一部分。看隐蔽 +2。' },
     stats: { stamina: 4, food: 10, health: 8, mind: 5, stealth: 7 },
     money: 0, foodDrain: 1, startRegion: 'cave',
     startItems: { lockpick: 1, food: 4, medicine: 1, water: 2, jerky: 1 },
     blueprints: ['campfire', 'trap', 'grapple'],
-    goal: '找到圣物，再决定是卖掉它，还是把它还回去。',
-    intro: '你醒在洞穴的入口处，手已经先摸向口袋——空的。\n石缝里卡着一只锁得很好的箱子，像在等你。',
+    goal: '找到圣物，再决定是把它换掉，还是把它还回去。',
+    intro: '你醒在洞穴的入口处，手已经先摸向口袋——空的。\n石缝里卡着一只旧木箱，锁扣锈死了，像在等你。',
     endingKey: 'thief'
   },
   cook: {
@@ -4061,10 +4061,10 @@ const ENDINGS = {
     dead: { title: '断药', text: '最后一粒药吃完了。你数着钱，数到一半，手就垂下去了。' }
   },
   thief: {
-    righteous: { title: '义贼', text: '你把圣物还了回去。收圣物的人没有为难你，反而给你让了条路。\n你偷了二十年，第一次被人请进门。' },
-    wanted: { title: '通缉犯', text: '你卖掉了圣物，换了一袋钱，连夜钻出了洞。\n你走的时候，洞口贴了一张画着你脸的通缉令。' },
+    righteous: { title: '归物', text: '你把圣物还了回去。收圣物的人没有为难你，反而给你让了条路。\n你在废墟里翻找二十年，第一次被人请进门。' },
+    wanted: { title: '没还回去的人', text: '你把圣物换成了一袋钱，连夜钻出了洞。\n你走的时候，洞口贴了一张画着你脸的告示，问谁见过这个人。' },
     shadow: { title: '影子', text: '你谁也没信，谁也没信你。你活下来了，像一道影子。\n这大概也算一种自由。' },
-    dead: { title: '最后一次', text: '你伸手去拿不该拿的东西。这一次，手没有收回来。' }
+    dead: { title: '最后一次', text: '天快亮时你还想再翻最后一遍。这一次，人没有站起来。后来有人路过，把一件旧外套盖在了你身上。' }
   },
   cook: {
     lastmeal: { title: '最后的灶', text: '你把最后一袋粮分成七份。七个人都活了，你饿了一夜。\n第二天，他们叫你“班长”。你纠正他们：炊事班，也是班。' },
@@ -4212,8 +4212,8 @@ const NODES = {
         success: { text: '你在沙地上写了一个“水”字。孩子们围过来，用手指跟着画。白泥人没有阻止。', fx: fx({}, {}, { island: 6 }, ['met_tribe', 'tribe_contact', 'taught']) } },
       { label: '用钱开路', hint: '老板专属 · 钱 -30 · 声望 +4', risk: 'cost', classes: ['boss'], cost: { money: 30 },
         success: { text: '你把硬币放在兽骨下。白泥人不懂钱，但他懂“你愿意给”。', fx: fx({}, {}, { island: 4 }, ['met_tribe', 'tribe_contact']) } },
-      { label: '偷圣物', hint: '小偷专属 · 看隐蔽 · 声望 -3', risk: 'deadly', classes: ['thief'], check: { stat: 'stealth', dc: 7 },
-        success: { text: '你从祭坛边摸走一件用布包着的东西。白泥人还在看别处。', fx: fx({}, { relic: 1 }, { island: -3 }, ['stole_relic', 'met_tribe']) },
+      { label: '带走圣物', hint: '拾荒者专属 · 看隐蔽 · 声望 -3', risk: 'deadly', classes: ['thief'], check: { stat: 'stealth', dc: 7 },
+        success: { text: '祭坛边落着一件用布包着的东西，落了很久，没人来收。你把它抱进怀里。白泥人还在看别处。', fx: fx({}, { relic: 1 }, { island: -3 }, ['stole_relic', 'met_tribe']) },
         fail: { text: '你的脚踩断了一根树枝。白泥人回过头，你只能跑。', fx: fx({ health: -2 }, {}, { island: -5 }, []) } },
       { label: '分饭', hint: '炊事兵专属 · 食物 -2 · 声望 +7', risk: 'cost', classes: ['cook'], req: { items: { food: 2 } }, cost: { items: { food: 2 } },
         success: { text: '你把食物分成小份，先递给最小的孩子。白泥人看着你的手，放下了骨杖。', fx: fx({}, {}, { island: 7 }, ['met_tribe', 'tribe_contact']) } },
@@ -4261,9 +4261,9 @@ const NODES = {
         success: { text: '地铁口后面堆着拆下来的枕木和破木箱。你挑了干燥的，扛回来几块。守摊的人看了一眼，没管。', fx: fx({}, { wood: 2 }) } },
       { label: '打听消息', hint: '钱 -20 · 情报 + 绷带', risk: 'cost', req: { money: 20 }, cost: { money: 20 },
         success: { text: '蒙脸人收了钱，低声说：“岛上的部落，只认断腿的人。”说完，他从布下摸出一卷绷带推给你。', fx: fx({ mind: 1 }, { bandage: 1 }, {}, ['market_info']) } },
-      { label: '顺手牵羊', hint: '小偷专属 · 看隐蔽', risk: 'deadly', classes: ['thief'], check: { stat: 'stealth', dc: 6 },
-        success: { text: '你从防水布下摸走一盒药。蒙脸人正在和另一个人讨价还价。', fx: fx({}, { medicine: 1 }, {}, []) },
-        fail: { text: '一只手抓住了你的手腕。你挣脱时撞翻了半张摊子。', fx: fx({ health: -1 }, {}, { city: -3 }, []) } }
+      { label: '捡走遗落', hint: '拾荒者专属 · 看隐蔽', risk: 'deadly', classes: ['thief'], check: { stat: 'stealth', dc: 6 },
+        success: { text: '防水布底下滚出一盒药，一直没人捡。你顺手收进袋子。蒙脸人正在和另一个人讨价还价。', fx: fx({}, { medicine: 1 }, {}, []) },
+        fail: { text: '你弯腰太急，撞翻了半张摊子。一只手抓住你的手腕，你挣开就跑。', fx: fx({ health: -1 }, {}, { city: -3 }, []) } }
     ]
   },
 
@@ -4291,9 +4291,9 @@ const NODES = {
       { label: '和他聊聊', hint: '看精神 · 和人说说话，心里会松快些', risk: 'safe', check: { stat: 'mind', dc: 5 },
         success: { text: '他说，岛上有一群“断腿的神”。他还说，黑市的人在收圣物。', fx: fx({ mind: 1 }, {}, { city: 1 }, ['thief_rumor']) },
         fail: { text: '他什么都不说，只盯着你的鞋。你走了。', fx: fx({}, {}, {}, []) } },
-      { label: '偷他的东西', hint: '小偷专属 · 看隐蔽', risk: 'deadly', classes: ['thief'], check: { stat: 'stealth', dc: 5 },
-        success: { text: '你从他怀里摸出半块干粮。他没有醒。你突然觉得自己很脏。', fx: fx({ mind: -1 }, { food: 1 }, { city: -1 }, []) },
-        fail: { text: '他抓住你的手，咬了一口。你甩开他，跑了。', fx: fx({ health: -1 }, {}, { city: -2 }, []) } }
+      { label: '翻他落下的包', hint: '拾荒者专属 · 看隐蔽', risk: 'deadly', classes: ['thief'], check: { stat: 'stealth', dc: 5 },
+        success: { text: '他身边的破布包里滚出半块干粮，落在灰里。你捡起来。他没有醒。你突然觉得自己很脏。', fx: fx({ mind: -1 }, { food: 1 }, { city: -1 }, []) },
+        fail: { text: '他忽然翻身抓住你的手，咬了一口。你甩开他，跑了。', fx: fx({ health: -1 }, {}, { city: -2 }, []) } }
     ]
   },
 
@@ -6943,8 +6943,8 @@ const TIME_EVENTS = [
       { label: '问他怕不怕夜', hint: '看精神 · 说上两句，心里松一点', risk: 'safe', check: { stat: 'mind', dc: 5 },
         success: { text: '他说：“怕的不是夜，是夜里还醒着的东西。”说完他就走了。', fx: fx({ mind: 1 }, {}, {}, ['night_warning']) },
         fail: { text: '他笑笑，没回答，举着灯走远了。', fx: fx({}, {}, {}, []) } },
-      { label: '吹灭他的灯，顺走东西', hint: '小偷专属 · 精神 -1', risk: 'cost', classes: ['thief'],
-        success: { text: '你一掌打灭灯，顺手摸走他腰间一个小袋。灯再亮时，你已经不见了。', fx: fx({ mind: -1, stealth: 1 }, { food: 1 }, {}, []) } }
+      { label: '吹灭他的灯，捡地上的东西', hint: '拾荒者专属 · 精神 -1', risk: 'cost', classes: ['thief'],
+        success: { text: '你一掌打灭灯。他愣在原地喊了两声，你弯腰把地上散落的干粮和一截蜡烛收进袋子，走的时候没再回头。', fx: fx({ mind: -1, stealth: 1 }, { food: 1 }, {}, []) } }
     ]
   }
 ];
@@ -7156,7 +7156,7 @@ const STORY_EVENTS = [
     ]
   },
 
-  /* —— 小偷 · 洞穴 —— */
+  /* —— 拾荒者 · 洞穴 —— */
   {
     id: 'th_wallet', title: '另一双手', tag: '主线', weight: 4, regions: ['cave'], classes: ['thief'],
     cond: () => S && S.day >= 1,
@@ -7176,7 +7176,7 @@ const STORY_EVENTS = [
     desc: '你把手伸进一道石缝，摸到一件用布包着的东西。布一打开，是块刻着纹路的骨头——圣物。洞外有人进进出出，都在找这个。你听见自己的心跳比平时快。',
     choices: [
       { label: '收好，决定有一天还回去', hint: '圣物 +1 · 精神 +2 · 洞穴声望 +2', risk: 'safe',
-        success: { text: '你把圣物重新包好，藏到最贴身的位置。偷了二十年，头一次想还点什么。', fx: fx({ mind: 2 }, { relic: 1 }, { cave: 2 }, ['relic_conscience']) } },
+        success: { text: '你把圣物重新包好，藏到最贴身的位置。翻找二十年，头一次想还点什么。', fx: fx({ mind: 2 }, { relic: 1 }, { cave: 2 }, ['relic_conscience']) } },
       { label: '先藏进深处，以后再说', hint: '圣物 +1 · 精神 -1', risk: 'safe',
         success: { text: '你把它塞进一条只有你找得到的岔道。有些东西，先拿着，再想怎么办。', fx: fx({ mind: -1 }, { relic: 1 }, {}, ['hid_relic']) } },
       { label: '现在就换成钱', hint: '需要圣物 · 钱 +50 · 洞穴声望 -5', risk: 'cost', req: { items: { relic: 1 } }, cost: { items: { relic: 1 } },
@@ -7190,7 +7190,7 @@ const STORY_EVENTS = [
     choices: [
       { label: '开锁，把东西分给大家', hint: '洞穴声望 +5 · 精神 +2', risk: 'safe',
         success: { text: '锁“咔”地一声开了。你把里面的东西一件件递出去，最后轮到自己，只剩一点。有人拍你的肩：“你手真巧。”你笑了笑，没说自己这双手干过什么。', fx: fx({ mind: 2 }, {}, { cave: 5 }, ['opened_shared']) } },
-      { label: '开锁，先摸走最值钱的', hint: '看隐蔽 · 独占', risk: 'cost', check: { stat: 'stealth', dc: 5 },
+      { label: '开锁，先给自己留一件', hint: '看隐蔽 · 独占', risk: 'cost', check: { stat: 'stealth', dc: 5 },
         success: { text: '你背过身，把最沉的一件塞进怀里，再把剩下的分出去。没人发现。你心里那点说不清的东西，比箱子还沉。', fx: fx({ mind: -1 }, { relic: 1 }, { cave: -2 }, ['stole_again']) },
         fail: { text: '你的手刚从箱子里抽出来，就被一只手按住了。“原来是你。”洞里安静下来。', fx: fx({ health: -1, mind: -1 }, {}, { cave: -3 }, []) } },
       { label: '假装打不开，走开', hint: '精神 -1', risk: 'safe',
@@ -7216,8 +7216,8 @@ const STORY_EVENTS = [
     desc: '终局前一晚，洞外的人都睡了。那件圣物就放在火堆边的石台上，没有人守，火光一起一落。你只要伸手，就跟这三天里做过的每一次一样容易。可是这一次，你的手在半空中停住了。',
     choices: [
       { label: '把手收回来', hint: '精神 +3 · 洞穴声望 +5', risk: 'safe',
-        success: { text: '你把手慢慢收回，插进袖子里，像按住一头要窜出去的兽。你站了很久，直到火又矮下去。偷了二十年，你第一次空着手离开一个能偷的地方。', fx: fx({ mind: 3 }, {}, { cave: 5 }, ['resisted']) } },
-      { label: '伸手，再偷一次', hint: '看隐蔽 · 偷了就走', risk: 'cost', check: { stat: 'stealth', dc: 6 },
+        success: { text: '你把手慢慢收回，插进袖子里，像按住一头要窜出去的兽。你站了很久，直到火又矮下去。翻找二十年，你第一次空着手离开一个能捡的地方。', fx: fx({ mind: 3 }, {}, { cave: 5 }, ['resisted']) } },
+      { label: '伸手，再拿一次', hint: '看隐蔽 · 拿了就走', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '你的手比脑子快。圣物进了怀里，你退进黑暗里。心跳得很稳——稳得让你有点恶心。', fx: fx({ mind: -2 }, { relic: 1 }, { cave: -4 }, ['stole_relic']) },
         fail: { text: '一只手从黑暗里扣住你的手腕。是守夜的老头，一直没睡。', fx: fx({ health: -2, mind: -1 }, {}, { cave: -5 }, []) } },
       { label: '守在石台边，替他们守一夜', hint: '体力 -1 · 精神 +2 · 洞穴声望 +3', risk: 'cost', cost: { stats: { stamina: 1 } },
@@ -7376,14 +7376,14 @@ const STORY_EVENTS = [
     ]
   },
   {
-    id: 'th_second_face', title: '第二张通缉令', tag: '主线', weight: 3, regions: ['cave'], classes: ['thief'],
+    id: 'th_second_face', title: '第二张告示', tag: '主线', weight: 3, regions: ['cave'], classes: ['thief'],
     cond: () => S && S.day >= 3 && hasFlag('seen_th_temptation'),
-    desc: '洞口又贴了一张通缉令，画的是你的脸，却比现在年轻十岁。画得像，也画得脏。有人站在那儿看，认出了你，却没出声。',
+    desc: '洞口又贴了一张告示，画的是你的脸，却比现在年轻十岁。画得像，也画得脏。有人站在那儿看，认出了你，却没出声。',
     choices: [
       { label: '走过去，向他道谢', hint: '洞穴声望 +6 · 精神 +2', risk: 'safe',
-        success: { text: '“你不揭发我？”他挠挠头：“你偷的那箱，本来就该还给洞里的老人。”你第一次觉得，这洞里也有讲理的人。', fx: fx({ mind: 2 }, {}, { cave: 6 }, ['thanked_witness']) } },
+        success: { text: '“你不揭发我？”他挠挠头：“你拿走的那箱，本来就该还给洞里的老人。”你第一次觉得，这洞里也有讲理的人。', fx: fx({ mind: 2 }, {}, { cave: 6 }, ['thanked_witness']) } },
       { label: '趁夜撕掉那张纸', hint: '看隐蔽 · 洞穴声望 +4', risk: 'cost', check: { stat: 'stealth', dc: 6 },
-        success: { text: '你贴着石壁把通缉令揭下来，卷成一团塞进口袋。第二天洞口空了半面墙，像少了一张脸。', fx: fx({}, {}, { cave: 4 }, []) },
+        success: { text: '你贴着石壁把告示揭下来，卷成一团塞进口袋。第二天洞口空了半面墙，像少了一张脸。', fx: fx({}, {}, { cave: 4 }, []) },
         fail: { text: '你伸手的时候，洞里有人咳了一声。你缩回手，通了告令边角被你扯破，反而更显眼。', fx: fx({ mind: -1 }, {}, { cave: -2 }, []) } },
       { label: '站在那里，看了它很久', hint: '洞穴声望 +1 · 精神 -1', risk: 'safe',
         success: { text: '年轻的你盯着你。你想起二十年前第一次伸手的那个下午，也是这么一张纸，没人在意。', fx: fx({ mind: -1 }, {}, { cave: 1 }, []) } }
@@ -7395,7 +7395,7 @@ const STORY_EVENTS = [
     desc: '你摸清了把圣物还回去的路，可那条路黑得能吞人，必须有人带。洞里肯带路的老守洞人，正等着你开口。',
     choices: [
       { label: '请老守洞人带路', hint: '洞穴声望 +7 · 精神 +1', risk: 'safe',
-        success: { text: '老人没问你偷过什么，只提了一盏灯走在前面。他说：“路我熟，手你得自己管住。”你跟在他身后，第一次觉得这洞里有一点暖。', fx: fx({ mind: 1 }, {}, { cave: 7 }, ['has_guide']) } },
+        success: { text: '老人没问你拿过什么，只提了一盏灯走在前面。他说：“路我熟，手你得自己管住。”你跟在他身后，第一次觉得这洞里有一点暖。', fx: fx({ mind: 1 }, {}, { cave: 7 }, ['has_guide']) } },
       { label: '自己摸黑走', hint: '看隐蔽 · 洞穴声望 +5', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '你贴着石壁一步步往里走，靠听回声认路。走到石台前，你的手比你以为的更稳。', fx: fx({}, {}, { cave: 5 }, ['walked_alone']) },
         fail: { text: '你走错了三条岔道，膝盖撞在石头上。退回来时，那只握着圣物的手一直在抖。', fx: fx({ health: -1 }, {}, { cave: -1 }, []) } },
@@ -7527,7 +7527,7 @@ const STORY_EVENTS = [
   {
     id: 'th_bag', title: '还给谁', tag: '主线', weight: 4, regions: ['cave'], classes: ['thief'],
     cond: () => S && S.day >= 14 && hasFlag('seen_th_watch') && hasFlag('route_a'),
-    desc: '你翻出降临那天就带在身上的一只旧布袋——里面是你这辈子偷过的、还没来得及出手的东西：一枚戒指、半张地契、一个掉了漆的长命锁。都不值什么钱了。可你一直背着它们。',
+    desc: '你翻出降临那天就带在身上的一只旧布袋——里面是你这辈子捡回来的、还没来得及换掉的东西：一枚戒指、半张地契、一个掉了漆的长命锁。都不值什么钱了。可你一直背着它们。',
     choices: [
       { label: '一户一户，还给人家', hint: '洞穴声望 +7 · 精神 +2', risk: 'safe',
         success: { text: '你挨家敲门，把东西放下就走，不等人问。有一户认出了长命锁，追出来喊你的名字——叫错了。你回头笑了一下。那天夜里，你背了二十年的布袋，头一次是空的。', fx: fx({ mind: 2 }, {}, { cave: 7 }, ['th_gave_bag']) } },
@@ -7694,7 +7694,7 @@ const STORY_EVENTS = [
       { label: '找块锐石，替自己刻一道', hint: '洞穴声望 +6 · 精神 +2', risk: 'safe',
         success: { text: '你刻得很小心，像生怕多划破了谁。刻完退后一步看，那道痕又细又浅，可在那片密密麻麻里，你第一次觉得自己也算这块石头的一部分。', fx: fx({ mind: 2 }, {}, { cave: 6 }, ['tallied_good']) } },
       { label: '把整面刻痕抹掉', hint: '洞穴声望 -2 · 精神 -1', risk: 'safe',
-        success: { text: '你用手掌把一片痕慢慢磨平。磨着磨着你慌了神——原来抹掉别人的好，比偷走别人的东西，手更抖。', fx: fx({ mind: -1 }, {}, { cave: -2 }, []) } },
+        success: { text: '你用手掌把一片痕慢慢磨平。磨着磨着你慌了神——原来抹掉别人的好，比拿走别人的东西，手更抖。', fx: fx({ mind: -1 }, {}, { cave: -2 }, []) } },
       { label: '多看几遍，把每道都记进心里', hint: '洞穴声望 +2 · 精神 +1', risk: 'safe',
         success: { text: '你没刻自己的。你就着火光一道一道看过去，把那些“借我灯”“替我守夜”一桩桩记下来。记着记着你发现，这些手都和你一样，只是在黑里替谁举了一会儿火。', fx: fx({ mind: 1 }, {}, { cave: 2 }, ['remembered_marks']) } }
     ]
@@ -7716,13 +7716,13 @@ const STORY_EVENTS = [
   {
     id: 'th_carve', title: '给你留的位置', tag: '主线', weight: 4, regions: ['cave'], classes: ['thief'],
     cond: () => S && S.day >= 16 && hasFlag('seen_th_bag') && hasFlag('route_a'),
-    desc: '祭坛那面墙上，刻着历来做成过一件事的人的名字。洞民把你领过去，石匠拿着凿子蹲在旁边，问你：“刻不刻？”你忽然想起洞口那些画着你脸的通缉令——同样是留下名字，一种是让人抓你，一种是让人记得你。',
+    desc: '祭坛那面墙上，刻着历来做成过一件事的人的名字。洞民把你领过去，石匠拿着凿子蹲在旁边，问你：“刻不刻？”你忽然想起洞口那些画着你脸的告示——同样是留下名字，一种是让人找你，一种是让人记得你。',
     choices: [
       { label: '刻上，就刻我这双手的主人', hint: '洞穴声望 +7 · 精神 +2', risk: 'safe',
         success: { text: '你把名字报给石匠。凿子一下一下，名字一点点显出来，跟你认识的自己越来越像。刻完有人念了一遍，念得有点像在为谁招魂，可你听着，第一次不怕被人叫出名字。', fx: fx({ mind: 2 }, {}, { cave: 7 }, ['carved_name']) } },
       { label: '摇头，做一个无名的人', hint: '洞穴声望 +4 · 精神 +1', risk: 'safe',
         success: { text: '“别刻，”你说，“我这双手做过的事，最好别有人记得。”石匠收起凿子，冲你点了个头。你转身走进洞里，觉得自己轻了，也空了，可这空，是你自己挑的。', fx: fx({ mind: 1 }, {}, { cave: 4 }, ['nameless']) } },
-      { label: '趁没人，自己偷偷刻上', hint: '精神 -1', risk: 'safe',
+      { label: '趁没人，自己悄悄刻上', hint: '精神 -1', risk: 'safe',
         success: { text: '等人都走了，你摸回墙边，在角落里自己刻了几笔。刻得歪，刻得急。刻完你才发现，躲了半辈子藏东西的人，最想要的，居然是被看见。', fx: fx({ mind: -1 }, {}, { cave: 1 }, []) } }
     ]
   },
@@ -8071,7 +8071,7 @@ const BRANCH_B_BOSS = [
   {
     id: 'bsb_pupil', title: '不收钱的画室', tag: '主线', weight: 4, classes: ['boss'],
     cond: () => S && S.day >= 10 && hasFlag('seen_bsb_price') && hasFlag('route_b'),
-    desc: '几个半大孩子挤在画廊门口偷看，手里握着半截炭。掌柜要赶人，你拦下了，说：“我这半面墙，借他们涂一天。”孩子们不敢进来，只把脚往门里挪了一点点。',
+    desc: '几个半大孩子挤在画廊门口探头，手里握着半截炭。掌柜要赶人，你拦下了，说：“我这半面墙，借他们涂一天。”孩子们不敢进来，只把脚往门里挪了一点点。',
     choices: [
       { label: '把自己的墙让出来，教他们画', hint: '精神 +2 · 本地声望 +4', risk: 'safe',
         success: { text: '你把自己的画摘下来，把那半面墙空出来给孩子们。他们画得一塌糊涂，墙上全是歪山歪水。掌柜捂着心口。你站在旁边，觉得这半面墙从没这么满过。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bsb_taught_kids', 'bsb_pupil']) } },
@@ -8110,7 +8110,7 @@ const BRANCH_B_BOSS = [
   }
 ];
 
-/* ---------------- 支线 B · 小偷：城里换名开锁铺 ---------------- */
+/* ---------------- 支线 B · 拾荒者：城里换名开锁铺 ---------------- */
 const BRANCH_B_THIEF = [
   {
     id: 'thb_name', title: '换个名字', tag: '主线', weight: 4, classes: ['thief'],
@@ -8142,21 +8142,21 @@ const BRANCH_B_THIEF = [
   {
     id: 'thb_partner', title: '找上门来的老同行', tag: '主线', weight: 4, classes: ['thief'],
     cond: () => S && S.day >= 10 && hasFlag('seen_thb_shop') && hasFlag('route_b'),
-    desc: '一个脸熟的人推门进来，把一袋钱拍在柜台上：“东街银楼，夜里。你开锁，我搬货，事成分你一半。”那袋钱，比修锁铺一个月挣的还多。他笑着，等你点头。',
+    desc: '一个脸熟的人推门进来，把一袋钱拍在柜台上：“码头那批封死的旧货箱，锁全锈烂了。你开箱，我点货，事成分你一半。”那袋钱，比修锁铺一个月挣的还多。他笑着，等你点头。',
     choices: [
       { label: '把钱推回去，重新看他一眼', hint: '精神 +2 · 本地声望 +4', risk: 'safe',
-        success: { text: '你把钱推回去。“我不干这个了。”他笑得僵在脸上。临走他回头：“洗白的人，我见多了，最后都回来了。”你说：“那我做第一个没回来的。”', fx: fx({ mind: 2 }, {}, { here: 4 }, ['thb_refused']) } },
-      { label: '答应，可只开锁不拿货', hint: '看隐蔽 · 钱 +80', risk: 'cost', check: { stat: 'stealth', dc: 6 },
-        success: { text: '你只开了锁，一样东西没碰。出了巷子，你把分到的钱数了一遍，手心是干的。你想，这样大概不算偷。可夜里醒来，你还是听见了银楼的铃声。', fx: fx({}, {}, {}, ['thb_heist'], 80) },
+        success: { text: '你把钱推回去。“我不接这种活了。”他笑得僵在脸上。临走他回头：“换名的人，我见多了，最后都回去了。”你说：“那我做第一个没回去的。”', fx: fx({ mind: 2 }, {}, { here: 4 }, ['thb_refused']) } },
+      { label: '答应，只管开箱不碰货', hint: '看隐蔽 · 钱 +80', risk: 'cost', check: { stat: 'stealth', dc: 6 },
+        success: { text: '你只开箱，货一件没多拿，全按单子点了数。收了工钱出码头，天正好亮。你数了两遍钱，手心是干的。可夜里醒来，你还是听见了箱扣弹开的那一声。', fx: fx({}, {}, {}, ['thb_heist'], 80) },
         fail: { text: '锁开到一半，里头的人惊醒了。你翻窗逃走，摔破了手肘。那袋钱没拿到，倒是把老同行也连累了。', fx: fx({ health: -1 }, {}, { here: -4 }, []) } },
-      { label: '直接接活，重操旧业', hint: '钱 +100 · 精神 -2', risk: 'cost',
-        success: { text: '你接下了那袋钱。那一夜你的手比任何时候都稳。回来后，你把钱压在枕头底下，第一次觉得它硌人。', fx: fx({ mind: -2 }, {}, {}, ['thb_heist'], 100) } }
+      { label: '直接接活，干一整天', hint: '钱 +100 · 精神 -2', risk: 'cost',
+        success: { text: '你接下了那袋钱，从晌午干到半夜，三十几口箱子全开了。回来后手抖得连钥匙都捏不住，你把钱压在枕头底下，第一次觉得它硌人。', fx: fx({ mind: -2 }, {}, {}, ['thb_heist'], 100) } }
     ]
   },
   {
     id: 'thb_mirror', title: '镜子铺的对门', tag: '主线', weight: 4, classes: ['thief'],
     cond: () => S && S.day >= 14 && hasFlag('seen_thb_partner') && hasFlag('route_b'),
-    desc: '对门新开了一间镜子铺。老板认识你——很多年前，你偷过他一只怀表。他隔着街看着你，一直看到天黑，什么也没说。',
+    desc: '对门新开了一间镜子铺。老板认识你——很多年前，你从他柜台上拿走一只怀表，再没还过钱。他隔着街看着你，一直看到天黑，什么也没说。',
     choices: [
       { label: '走过去，把怀表的钱还他', hint: '钱 -50 · 精神 +2 · 本地声望 +5', risk: 'cost', req: { money: 50 }, cost: { money: 50 },
         success: { text: '你把钱放到柜台上，说：“回表。”他数了数，把多余的钱推回来：“利息不用。”你们谁都没提那天的事。第二天，他在你铺子门口放了一面小镜子。', fx: fx({ mind: 2 }, {}, { here: 5 }, ['thb_returned_wallet']) } },
@@ -8283,7 +8283,7 @@ const REGION_EVENTS = [
       { label: '撬铁栅门', hint: '体力 -1 · 食物 +2 · 可能受伤 · 精神 -1', risk: 'cost', cost: { stats: { stamina: 1 } }, check: { stat: 'stamina', dc: 6 },
         success: { text: '铁栅门被你掰开一条缝。你挤出两罐没胀的罐头，手背蹭掉一块皮。', fx: fx({ health: -1 }, { food: 2 }, {}, []) },
         fail: { text: '铁栅门纹丝不动，你的掌心被划出一道口子。', fx: fx({ mind: -1, health: -1 }, {}, {}, []) } },
-      { label: '开锁', hint: '小偷专属 · 食物 +3', risk: 'safe', classes: ['thief'],
+      { label: '开锁', hint: '拾荒者专属 · 食物 +3', risk: 'safe', classes: ['thief'],
         success: { text: '你听了几秒锁芯的声音，两下就开了。锁比人心好懂。', fx: fx({}, { food: 3, cloth: 1 }, {}, []) } },
       { label: '翻外面的散货', hint: '安全 · 布料/铁片', risk: 'safe',
         success: { text: '你在倒下的货架间捡到一卷没拆封的布和一只铁皮饼干盒。', fx: fx({}, { cloth: 1, metal: 1 }, {}, []) } }
@@ -8312,7 +8312,7 @@ const REGION_EVENTS = [
         fail: { text: '门没开，你的肩膀先响了。你捂着胳膊退了出来。', fx: fx({ health: -1 }, {}, {}, []) } },
       { label: '读门上的说明和标签', hint: '教师专属 · 药品 +1 · 精神 +2', risk: 'safe', classes: ['teacher'],
         success: { text: '你辨认出里头的药名和剂量，从破损的传递窗伸手够到一盒对症的药。字，第一次换来了命。', fx: fx({ mind: 2 }, { medicine: 1 }, {}, []) } },
-      { label: '开锁', hint: '小偷专属 · 药品 +1', risk: 'safe', classes: ['thief'],
+      { label: '开锁', hint: '拾荒者专属 · 药品 +1', risk: 'safe', classes: ['thief'],
         success: { text: '锁是老式的，你用铁丝拨了两下。里间比外间干净，像还有人常来。', fx: fx({}, { medicine: 1 }, { city: 1 }, []) } }
     ]
   },
@@ -8391,7 +8391,7 @@ const REGION_EVENTS = [
       { label: '下水拽上来', hint: '看体力 · 布料/铁片/绳子', risk: 'cost', check: { stat: 'stamina', dc: 5 },
         success: { text: '你把它拖上岸，撬开。里面是一卷防雨布、几块铁件和一截好绳。', fx: fx({}, { cloth: 1, metal: 1, rope: 1 }, { sea: 1 }, []) },
         fail: { text: '浪把你拍在礁石上。箱子漂走了，你只抓回一截断绳。', fx: fx({ health: -1 }, { rope: 1 }, {}, []) } },
-      { label: '撬开锁扣再捞', hint: '小偷专属 · 食物/药品', risk: 'safe', classes: ['thief'],
+      { label: '撬开锁扣再捞', hint: '拾荒者专属 · 食物/药品', risk: 'safe', classes: ['thief'],
         success: { text: '你在水里就摸开了箱扣，先把值钱的塞进衣襟，箱子沉了也没人知道。', fx: fx({}, { medicine: 1, food: 1 }, {}, []) } },
       { label: '让它漂走', hint: '安全 · 精神 +1', risk: 'safe',
         success: { text: '你站在岸上看它撞上礁石，散了。有些东西，不是你的，捞上来也是负担。', fx: fx({ mind: 1 }, {}, {}, []) } }
@@ -8536,7 +8536,7 @@ const REGION_EVENTS = [
       { label: '爬上塔吊够集装箱', hint: '看体力 · 物资 / 摔伤', risk: 'deadly', check: { stat: 'stamina', dc: 7 },
         success: { text: '你顺着钢架爬到吊臂尽头，把箱子门撬开一条缝，翻出一盒药和几块铁件。下塔时腿一直在抖。', fx: fx({}, { medicine: 1, metal: 1 }, { city: 2 }) },
         fail: { text: '一根锈断的横杆在你脚下让了位。你抓住安全绳吊在半空，落到地面时脚踝已经肿了。', fx: fx({ health: -2 }, {}, {}, []) } },
-      { label: '开锁试试', hint: '小偷专属 · 物资', risk: 'safe', classes: ['thief'],
+      { label: '开锁试试', hint: '拾荒者专属 · 物资', risk: 'safe', classes: ['thief'],
         success: { text: '你三下两下开了塔吊操作间的门，下面还存着半箱润滑油和工具。', fx: fx({}, { metal: 2, fire: 1 }, { city: 1 }) } },
       { label: '在下面等它掉下来', hint: '安全 · 也许有收获', risk: 'safe',
         success: { text: '你在吊臂下坐了半个时辰。风晃了它很久，什么也没掉下来。', fx: fx({ mind: 1 }, {}, {}, []) } }
@@ -9013,13 +9013,13 @@ const MIRROR_EVENTS = [
         success: { text: '你们并排坐着，看钱一张张卷起来、发黑、变成光。他说自己做过一幅很好的画，后来卖了。“卖了多少？”“记不清了。”他说，“倒是记得画的是什么。”', fx: fx({ mind: 2 }, {}, {}, ['mirror_boss']) } },
       { label: '劝他把钱留着', hint: '精神 +1', risk: 'safe',
         success: { text: '他想了想，把钱收进口袋，又掏出来一张，添进火里。“留一张取暖，”他说，“剩下的，明天再说。”', fx: fx({ mind: 1 }, {}, {}, ['mirror_boss']) } },
-      { label: '趁他不注意摸走几张', hint: '看隐蔽 · 钱 +40 · 精神 -1', risk: 'cost', check: { stat: 'stealth', dc: 6 },
-        success: { text: '你摸走一叠，他盯着火堆，没回头。钱还带着他手心的温度，你忽然有点不好意思。', fx: fx({ mind: -1 }, {}, {}, ['mirror_boss'], 40) },
+      { label: '趁他不注意，从火堆边捡几张', hint: '看隐蔽 · 钱 +40 · 精神 -1', risk: 'cost', check: { stat: 'stealth', dc: 6 },
+        success: { text: '你从火堆边捡起一叠还没烧到的，他盯着火，没回头。钱还带着他手心的温度，你忽然有点不好意思。', fx: fx({ mind: -1 }, {}, {}, ['mirror_boss'], 40) },
         fail: { text: '“你要是想拿，”他头也不抬，“就多拿点。烧不完的。”你的手僵在半空。', fx: fx({ mind: -1 }, {}, {}, ['mirror_boss']) } }
     ]
   },
   {
-    id: 'n_thief', title: '偷面包的人', tag: '相遇', weight: 1,
+    id: 'n_thief', title: '讨面包的人', tag: '相遇', weight: 1,
     classes: ['model', 'teacher', 'boss', 'cook'],
     cond: () => S && S.day >= 1,
     desc: '一个瘦得像根柴的人被两个人追着跑，一头扎到你身后，怀里死死抱着一块面包。追的人停了下来，看着你，等你说点什么。',
@@ -9511,7 +9511,7 @@ const DAILY_EVENTS = [
     ]
   },
 
-  /* ---- 小偷 · 专属日常 ---- */
+  /* ---- 拾荒者 · 专属日常 ---- */
   {
     id: 'x_th_window', title: '亮着灯的窗', tag: '职业', weight: 2, time: ['night'], classes: ['thief'],
     desc: '一扇窗亮着，里面有人哄孩子睡觉。窗台上放着值钱的东西。',
@@ -9527,7 +9527,7 @@ const DAILY_EVENTS = [
     desc: '一个孩子把半块面包放在你脚边，说：“上次你追我，没追上，谢谢。”',
     choices: [
       { label: '把面包吃了', hint: '饱食 +1 · 精神 +1', risk: 'safe',
-        success: { text: '面包有点硬，你嚼了很久。孩子蹲在旁边看你吃，像在等一句评价。你说：比偷来的好吃。', fx: fx({ food: 1, mind: 1 }, {}, {}, []) } },
+        success: { text: '面包有点硬，你嚼了很久。孩子蹲在旁边看你吃，像在等一句评价。你说：比捡来的好吃。', fx: fx({ food: 1, mind: 1 }, {}, {}, []) } },
       { label: '还给他', hint: '声望 +2 · 精神 +2', risk: 'safe',
         success: { text: '你把面包塞回他手里。他没接稳，掉在地上，又赶紧捡起来吹了吹，自己咬了一口。', fx: fx({ mind: 2 }, {}, { here: 2 }, []) } }
     ]
@@ -10656,7 +10656,7 @@ EVENTS.push(
     ]
   },
 
-  /* ---------------- 小偷 ---------------- */
+  /* ---------------- 拾荒者 ---------------- */
   {
     id: 'ev_th_wallet', title: '地上的钱袋', tag: '际遇', weight: 2, classes: ['thief'],
     desc: '一只钱袋躺在路边，口子松着，露出几枚发亮的钱。不远处，一个背影正低着头找什么。你的手先于脑子动了一下。',
@@ -11080,7 +11080,7 @@ const NEW_CLASS_EVENTS_2 = [
     ]
   },
 
-  /* ==== 小偷 ==== */
+  /* ==== 拾荒者 ==== */
   {
     id: 'x_th_boots', title: '门口合脚的靴子', tag: '职业', weight: 2, classes: ['thief'],
     cond: () => S && S.day >= 2,
@@ -11099,8 +11099,8 @@ const NEW_CLASS_EVENTS_2 = [
     choices: [
       { label: '捡起来，追上去还给他', hint: '声望 +3 · 精神 +2', risk: 'safe',
         success: { text: '他把钱袋接过去，翻来覆去确认了一遍，抬头看你的眼神变了三次，最后说：“多谢。”', fx: fx({ mind: 2 }, {}, { here: 3 }, []) } },
-      { label: '踩着，等他走远', hint: '钱 +25 · 精神 -2', risk: 'safe',
-        success: { text: '你等他拐过前面，才把袋子捡起来。分量不轻。你数了一遍，又数了一遍。', fx: fx({ mind: -2 }, {}, {}, [], 25) } }
+      { label: '收进口袋，当作没人认领', hint: '钱 +25 · 精神 -2', risk: 'safe',
+        success: { text: '你喊了两声，前面那人没回头，拐过街角就不见了。你把袋子收进怀里。分量不轻。你数了一遍，又数了一遍。', fx: fx({ mind: -2 }, {}, {}, [], 25) } }
     ]
   },
   {
@@ -11117,7 +11117,7 @@ const NEW_CLASS_EVENTS_2 = [
   {
     id: 'x_th_apprentice', title: '想学手艺的孩子', tag: '职业', weight: 2, classes: ['thief'],
     cond: () => S && S.day >= 8,
-    desc: '一个十来岁的孩子跟了你一路，最后拦住你，说想拜你当师父学扒窃。',
+    desc: '一个十来岁的孩子跟了你一路，最后拦住你，说想拜你当师父学看锁。',
     choices: [
       { label: '劝他别干这行', hint: '精神 +2 · 声望 +1', risk: 'safe',
         success: { text: '你蹲下来跟他讲了半个时辰，讲得都是劝人回头的话。他似懂非懂，最后点点头走了。你希望他是真听进去了。', fx: fx({ mind: 2 }, {}, { here: 1 }, []) } },
@@ -11162,7 +11162,7 @@ const NEW_CLASS_EVENTS_2 = [
   {
     id: 'x_th_giveback', title: '想还回去的东西', tag: '职业', weight: 2, classes: ['thief'],
     cond: () => S && S.day >= 16,
-    desc: '你怀里有一样偷来的东西，一直没敢出手。今天路过它的主人家门口，门虚掩着。',
+    desc: '你怀里有一样捡来的东西，一直没敢出手。今天路过它的主人家门口，门虚掩着。',
     choices: [
       { label: '放回原处', hint: '精神 +3 · 声望 +2', risk: 'safe',
         success: { text: '你把东西放回原来的位置，摆得和它原来一样。退出来时，脚步比进去时重，心里却轻了。', fx: fx({ mind: 3 }, {}, { here: 2 }, ['th_gave_back']) } },
@@ -11173,24 +11173,24 @@ const NEW_CLASS_EVENTS_2 = [
   {
     id: 'x_th_hidegame', title: '藏在柜里的孩子', tag: '职业', weight: 2, classes: ['thief'],
     cond: () => S && S.day >= 18,
-    desc: '你摸进一间屋，衣柜门缝里有双眼睛。是个在玩藏猫猫的孩子，把手指竖在嘴前，冲你“嘘”。',
+    desc: '你钻进一间塌了顶的旧裁缝铺避雨，衣柜门缝里有双眼睛。是个在玩藏猫猫的孩子，把手指竖在嘴前，冲你“嘘”。',
     choices: [
       { label: '也蹲进柜子，陪他藏一会儿', hint: '精神 +2 · 声望 +1', risk: 'safe',
         success: { text: '你们挤在黑柜子里，谁也不出声。外面有人在喊孩子的名字，他捂着嘴笑，肩膀一抖一抖。', fx: fx({ mind: 2 }, {}, { here: 1 }, []) } },
-      { label: '趁他不出声，摸走桌上的东西', hint: '钱 +15 · 精神 -2', risk: 'safe',
-        success: { text: '你摸走了桌上的零钱。柜子里的孩子一直没出声，直到你关上。你走远了，才敢回头。', fx: fx({ mind: -2 }, {}, {}, [], 15) } }
+      { label: '趁他不出声，把柜台底下的旧铜收走', hint: '钱 +15 · 精神 -2', risk: 'safe',
+        success: { text: '你把柜台底下那堆旧铜片和几枚没人要的硬币收进袋子。柜子里的孩子一直没出声，直到你关上门。你走远了，才敢回头。', fx: fx({ mind: -2 }, {}, {}, [], 15) } }
     ]
   },
   {
-    id: 'x_th_lastjob', title: '天亮前最后一票', tag: '职业', weight: 2, classes: ['thief'],
+    id: 'x_th_lastjob', title: '天亮前的最后一批', tag: '职业', weight: 2, classes: ['thief'],
     cond: () => S && S.day >= 20,
-    desc: '天快亮了，那户人家的门锁，你早就摸熟了。今天要么得手，要么收手。',
+    desc: '天快亮了，西头那排空仓库的门栓，你早就摸熟了。今天要么进去翻一趟，要么收手。',
     choices: [
       { label: '收手，转身走进晨光里', hint: '精神 +3', risk: 'safe',
         success: { text: '你把手从口袋里拿出来，两手空空地走。天一点点亮，路上开始有人，你第一次觉得自己也能走在他们中间。', fx: fx({ mind: 3 }, {}, {}, ['th_stopped']) } },
-      { label: '最后一次，得手就走', hint: '看隐蔽 · 成功钱 +40 / 失败受伤被通缉', risk: 'deadly', check: { stat: 'stealth', dc: 7 },
-        success: { text: '你进去，出来，手脚干净。钱在怀里沉甸甸的，天却亮了。你顺着墙根走了很远，才敢直起腰。', fx: fx({ mind: -2 }, {}, {}, [], 40) },
-        fail: { text: '锁开了，人却醒了。你从二楼跳下去，落地时崴了脚。身后有人在喊，你一直跑到腿都麻了。', fx: fx({ health: -2, mind: -2 }, {}, { here: -3 }, []) } }
+      { label: '最后进去翻一趟', hint: '看隐蔽 · 成功钱 +40 / 失败受伤被追', risk: 'deadly', check: { stat: 'stealth', dc: 7 },
+        success: { text: '你进去，出来，只带走几样还能换钱的东西。钱在怀里沉甸甸的，天却亮了。你顺着墙根走了很远，才敢直起腰。', fx: fx({ mind: -2 }, {}, {}, [], 40) },
+        fail: { text: '门栓一响，塌下来的木梁砸偏了半面墙。你从窗口翻出去，落地时崴了脚。身后有人在喊，你一直跑到腿都麻了。', fx: fx({ health: -2, mind: -2 }, {}, { here: -3 }, []) } }
     ]
   },
 
@@ -11391,7 +11391,7 @@ const STORY_LINES = {
   },
   thief: {
     name: '一双手的归处',
-    tagline: '偷来的东西，总要还回去一样。',
+    tagline: '拿走的东西，总要还回去一样。',
     finaleRegion: 'cave', finaleLabel: '归还',
     chapters: [
       { region: 'cave',       label: '另一双手',     beats: ['bth1', 'bth2', 'bth3'] },
@@ -11540,7 +11540,7 @@ const FATE_EVENTS = [
     ]
   },
 
-  /* —— 小偷 · 第 3 站：大海 —— */
+  /* —— 拾荒者 · 第 3 站：大海 —— */
   {
     id: 's_thief_sea', title: '漂来的锁', tag: '命线', weight: 1, regions: ['sea'], classes: ['thief'], storyOnly: true,
     desc: '夜里，一艘搁浅的货船挂在浅滩上，货舱门上一把巨锁，锁孔里塞着纸条：谁开得开，船上的货就归谁。\n船主早跑了，围观的人举着火把，等着看你出丑。潮水还有两个钟头上岸。',
@@ -11555,7 +11555,7 @@ const FATE_EVENTS = [
         success: { text: '你喊起号子，几十个人一起拽缆绳。船一寸寸离开淤泥，停在干滩上。天亮时，船主回来，看见的是没被撬开的锁，和一群坐在船边等他的人。', fx: fx({ mind: 2 }, {}, { here: 4 }, []) } }
     ]
   },
-  /* —— 小偷 · 第 4 站：沙漠 —— */
+  /* —— 拾荒者 · 第 4 站：沙漠 —— */
   {
     id: 's_thief_desert', title: '沙下的一扇门', tag: '命线', weight: 1, regions: ['desert'], classes: ['thief'], storyOnly: true,
     desc: '风把一座沙丘吹开，露出一扇铜门，门上的锁有三层。门后可能是商队的窖藏，也可能就是商队自己。\n你把耳朵贴上去，听见门里有指甲刮石头的声音，一下，一下。',
@@ -11569,16 +11569,16 @@ const FATE_EVENTS = [
         success: { text: '你把沙一捧一捧推回去，盖住铜门，也盖住那点刮擦声。推到最后，你分不清自己是在埋门，还是在埋别的东西。', fx: fx({ mind: 2 }, {}, {}, []) } }
     ]
   },
-  /* —— 小偷 · 第 5 站：山川 —— */
+  /* —— 拾荒者 · 第 5 站：山川 —— */
   {
     id: 's_thief_mine', title: '山里的老锁匠', tag: '命线', weight: 1, regions: ['mountain'], classes: ['thief'], storyOnly: true,
     desc: '山顶有个老锁匠，一辈子只做一种锁，也一辈子只开自己做的锁。\n他把一串钥匙放在你面前：“我快死了，想找个能开最后一层的人。那层锁在洞里，锁着全村的粮。”',
     choices: [
       { label: '跟他学，把最后一层打开，粮还给大家', hint: '体力 -1 · 隐蔽 +1 · 精神 +2 · 山川声望 +5 · 圣物 +1', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你在他床边学了三天。第四天，你下到洞里，手比任何时候都稳。最后一层开的不是锁，是全村人的粮仓。老锁匠在洞口等你，把锁芯里藏着的一枚圣物塞给你：“这个，也替我还了。”', fx: fx({ mind: 2, stealth: 1 }, { relic: 1 }, { here: 5 }, []) } },
-      { label: '直接偷走钥匙，自己开', hint: '看隐蔽 · 钱 +80 · 圣物 +1 · 精神 -1', risk: 'cost', check: { stat: 'stealth', dc: 6 },
-        success: { text: '你把钥匙摸走时，老人闭着眼，像睡着了。粮仓开了，你装满口袋，也拿走了锁芯里那枚圣物。走下山顶时，你回头看了一眼，老人的窗户还亮着灯。', fx: fx({ mind: -1 }, { relic: 1 }, { here: -3 }, [], 80) },
-        fail: { text: '你的手刚碰到钥匙，老人睁开了眼。他没喊，也没动，只是看着你。你把钥匙放了回去。', fx: fx({ mind: -1 }, {}, {}, []) } },
+      { label: '自己开，粮不还了', hint: '看隐蔽 · 钱 +80 · 圣物 +1 · 精神 -1', risk: 'cost', check: { stat: 'stealth', dc: 6 },
+        success: { text: '你拿着钥匙下到洞里，开了最后一层。粮装满了口袋，锁芯里那枚圣物也被你带走了。下山时你回头看了一眼——老人的窗户还亮着灯，像在等一个人回来。', fx: fx({ mind: -1 }, { relic: 1 }, { here: -3 }, [], 80) },
+        fail: { text: '你在洞里耽搁太久，村里人举着火把下来了。你把钥匙放回桌上，装作什么也没发生。', fx: fx({ mind: -1 }, {}, {}, []) } },
       { label: '陪他坐到天亮，什么锁也不开', hint: '精神 +2 · 山川声望 +3 · 圣物 +1', risk: 'safe',
         success: { text: '你陪他坐到天亮，听他讲每一把锁的来历。天快亮时，他把锁芯里那枚圣物放进你手里：“开了一辈子锁，最后才明白，有些东西不是锁在里头的，是交给愿意背着走的人。”', fx: fx({ mind: 2 }, { relic: 1 }, { here: 3 }, []) } }
     ]
@@ -11846,15 +11846,15 @@ const FATE_EVENTS = [
     ]
   },
 
-  /* ================= 支线 · 小偷 ================= */
+  /* ================= 支线 · 拾荒者 ================= */
   {
     id: 's_thief_alt_wild_1', title: '荒野的夜哨', tag: '支线', weight: 1, regions: ['wilderness'], classes: ['thief'], storyOnly: true,
-    desc: '一支商队在荒野扎营，少一个守夜的人。领队认出了你脸上的通缉令，却还是把哨子递了过来。\n“今晚你守，”他说，“明天路我们替你藏。”',
+    desc: '一支商队在荒野扎营，少一个守夜的人。领队认出了告示上画的那张脸，却还是把哨子递了过来。\n“今晚你守，”他说，“明天路我们替你藏。”',
     choices: [
       { label: '接过哨子，坐到天亮', hint: '体力 -1 · 精神 +2 · 荒野声望 +3', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你坐到天亮，把风里的每一点动静都听了一遍。商队睡得很沉。天亮时，领队在你旁边放了一碗热汤，什么也没问。', fx: fx({ mind: 2 }, {}, { here: 3 }, []) } },
       { label: '先问他为什么敢用你', hint: '精神 +1', risk: 'safe',
-        success: { text: '领队说：“通缉令上画的是一双眼睛，可我只看见一个人肯坐下来听我说话。”你把哨子挂上脖子，觉得它比任何一件赃物都沉。', fx: fx({ mind: 1 }, {}, {}, []) } },
+        success: { text: '领队说：“告示上画的是一双眼睛，可我只看见一个人肯坐下来听我说话。”你把哨子挂上脖子，觉得它比任何一件捡回来的东西都沉。', fx: fx({ mind: 1 }, {}, {}, []) } },
       { label: '不收哨子，远远跟着走一段', hint: '精神 -1 · 荒野声望 -2', risk: 'safe',
         success: { text: '你没接哨子，远远跟着商队走了半宿，又在岔路口分开。天亮时，你忽然很想念那口没人递给你的热汤。', fx: fx({ mind: -1 }, {}, { here: -2 }, []) } }
     ]
@@ -11866,7 +11866,7 @@ const FATE_EVENTS = [
       { label: '吹哨把全队叫醒，自己留下断后', hint: '健康 -1 · 精神 +3 · 荒野声望 +4', risk: 'cost',
         success: { text: '哨声一响，睡的人全醒了，刀也抄起来了。你挡在最前面，被刀背扫中肩膀。劫匪退了。天亮时，商队的人围着你，谁也不知道该叫你什么。', fx: fx({ health: -1, mind: 3 }, {}, { here: 4 }, []) } },
       { label: '悄悄跑，命要紧', hint: '钱 +20 · 精神 -1', risk: 'safe',
-        success: { text: '你钻进草里，跑了很远。第二天在路边捡到商队散落的一点钱。你把钱数了，又把通缉令从脸上揭下来，盖在了钱上。', fx: fx({ mind: -1 }, {}, {}, [], 20) } },
+        success: { text: '你钻进草里，跑了很远。第二天在路边捡到商队散落的一点钱。你把钱数了，又把告示从脸上揭下来，盖在了钱上。', fx: fx({ mind: -1 }, {}, {}, [], 20) } },
       { label: '把劫匪引去空营，再回来报信', hint: '看隐蔽 · 精神 +2 · 荒野声望 +5', risk: 'cost', check: { stat: 'stealth', dc: 6 },
         success: { text: '你故意弄响马棚，把劫匪引向空营，又绕回来叫醒商队。等劫匪发现上当，商队已经拔营。领队拍着你的背，说这活儿比守夜难。', fx: fx({ mind: 2 }, {}, { here: 5 }, []) },
         fail: { text: '你引错了方向，和劫匪撞了个满怀。你拼命跑回营地，商队才醒。混乱中，你的胳膊挨了一下。', fx: fx({ health: -1 }, {}, { here: -1 }, []) } }
@@ -11910,11 +11910,11 @@ const FATE_EVENTS = [
   },
   {
     id: 's_thief_alt_island_2', title: '潮水会还', tag: '支线', weight: 1, regions: ['island'], classes: ['thief'], storyOnly: true,
-    desc: '祭司说，海里的东西，人捡了要还；不还，下一个被还的就是人。\n他伸出手，等你的圣物。你摸了摸怀里的东西，那是你一路偷来、又舍不得还的那件。',
+    desc: '祭司说，海里的东西，人捡了要还；不还，下一个被还的就是人。\n他伸出手，等你的圣物。你摸了摸怀里的东西，那是你一路带走、又舍不得还的那件。',
     choices: [
       { label: '还回去', hint: '精神 +2 · 孤岛声望 +5', risk: 'safe',
         success: { text: '你把圣物放回他手里。祭司没有念咒，只是把它举起来，对着海。潮声忽然大了一下，像有人在很远的地方应了一声。你两手空空，心里却满了。', fx: fx({ mind: 2 }, {}, { here: 5 }, []) } },
-      { label: '偷偷留下，连夜出岛', hint: '钱 +80 · 精神 -2 · 孤岛声望 -4', risk: 'safe',
+      { label: '悄悄留下，连夜出岛', hint: '钱 +80 · 精神 -2 · 孤岛声望 -4', risk: 'safe',
         success: { text: '你揣着圣物连夜上了船。回头时，岛上的鼓声停了。你等了很久，那声音再没响起来。', fx: fx({ mind: -2 }, {}, { here: -4 }, [], 80) } },
       { label: '带着它走进海里，放回原处', hint: '体力 -1 · 精神 +3 · 孤岛声望 +3', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你顺着潮水走到石梁尽头，把圣物放进水里，看它沉下去。回头时，岛上的灯一盏盏亮了。你湿透地走回滩上，觉得从没这样干净过。', fx: fx({ mind: 3 }, {}, { here: 3 }, []) } }
@@ -12044,8 +12044,8 @@ Object.assign(ENDINGS.boss, {
   shadowledger: { title: '谁的名字上了账', text: '账烧完了。你站在灰里，谁欠你、你欠谁，都成了烟。你没有钱，也没有债。\n海上的风把灰吹起来，落在你肩上。你拍了拍，像拍掉一件穿了很多年的旧西装。' }
 });
 Object.assign(ENDINGS.thief, {
-  nightwatch: { title: '商队的哨子', text: '商队走的时候，在路口给你留了一匹马和一袋干粮。通缉令还在，可这路上没人抓你。\n你守过的每一个夜，都在天亮时还了你一点。你第一次觉得，被人欠着，也可以是一种安稳。' },
-  tombkeeper: { title: '不能拿走的东西',   text: '你空手从陵里出来，把钥匙还给了那个守陵的后人。他说，从今往后，这道门归你守。\n你没有金子，没有圣物，可你有一把全世界最沉的钥匙，和一个谁也不来偷的夜晚。' },
+  nightwatch: { title: '商队的哨子', text: '商队走的时候，在路口给你留了一匹马和一袋干粮。告示还在，可这路上没人拦你。\n你守过的每一个夜，都在天亮时还了你一点。你第一次觉得，被人欠着，也可以是一种安稳。' },
+  tombkeeper: { title: '不能拿走的东西',   text: '你空手从陵里出来，把钥匙还给了那个守陵的后人。他说，从今往后，这道门归你守。\n你没有金子，没有圣物，可你有一把全世界最沉的钥匙，和一个谁也不来敲门的夜晚。' },
   backtosea:  { title: '浪里的圣物',   text: '你把圣物放回退潮的石缝里，看着下一次潮水把它带走。海岛的人没有跪你，也没有报案。\n他们只是在你走的时候，往你怀里塞了两条鱼。你走了很远，还闻得到海味，手上干干净净。' }
 });
 Object.assign(ENDINGS.cook, {
@@ -12563,7 +12563,7 @@ const STORY_BEAT_EVENTS = [
   },
   {
     id: 'bmd10', title: '泥滩上的孩子', tag: '命线', weight: 1, regions: ['wilderness'], classes: ['model'], storyOnly: true, beat: true,
-    desc: '一个逃难的孩子跟在你后面，学你一瘸一拐地走，学得很认真。他被他娘喝止，低下头，却偷偷抬眼看你。\n“你走得比我娘还快，”他说，“你不疼吗？”',
+    desc: '一个逃难的孩子跟在你后面，学你一瘸一拐地走，学得很认真。他被他娘喝止，低下头，却悄悄抬眼看你。\n“你走得比我娘还快，”他说，“你不疼吗？”',
     choices: [
       { label: '教他怎么用一条腿走得更稳', hint: '精神 +2 · 荒野声望 +3', risk: 'safe',
         success: { text: '你放慢步子，教他把重心往前压，拐杖点地要轻。他学得很快，走到最后居然能跟上他娘了，一路回头冲你笑。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bmd10a']) } },
@@ -13131,7 +13131,7 @@ const STORY_BEAT_EVENTS = [
   },
 
   /* ============================================================
-   *  小偷 · 一双手的归处
+   *  拾荒者 · 一双手的归处
    * ============================================================ */
   /* 第 1 章 · 洞穴 · 另一双手（第 1～3 天） */
   {
@@ -13141,7 +13141,7 @@ const STORY_BEAT_EVENTS = [
       { label: '先不撬，看看锁上是谁的记号', hint: '精神 +1 · 洞穴声望 +2', risk: 'safe',
         success: { text: '你凑近了看，锁上一道极浅的刻痕，是个只有道上人才认得的记号——同行留的。你忽然明白，这箱子不是给你开，是留给你看的。', fx: fx({ mind: 1 }, {}, { here: 2 }, ['bt_bth1a']) } },
       { label: '直接撬开，管他谁的东西', hint: '食物 +2 · 钱 +20', risk: 'safe',
-        success: { text: '你三两下撬开，里面是些干粮和几枚零钱。你塞进怀里，心里有点空：这么容易，反而不像给贼准备的。', fx: fx({}, { food: 2 }, {}, [], 20) } }
+        success: { text: '你三两下撬开，里面是些干粮和几枚零钱。你塞进怀里，心里有点空：这么容易，反而不像给翻找的人准备的。', fx: fx({}, { food: 2 }, {}, [], 20) } }
     ]
   },
   {
@@ -13179,20 +13179,20 @@ const STORY_BEAT_EVENTS = [
     id: 'bth5', title: '小巷里的孩子', tag: '命线', weight: 1, regions: ['city'], classes: ['thief'], storyOnly: true, beat: true,
     desc: '一群孩子堵在小巷里，手法生疏，却足够机灵。领头的认出了你手上的老茧，说想跟你学两招。\n“学会了，”他说，“我们就饿不死了。”',
     choices: [
-      { label: '教他们怎么不偷也能活', hint: '精神 +2 · 城市声望 +3', risk: 'safe',
-        success: { text: '你不教他们开锁，带他们去捡能卖钱的东西，教他们怎么跟人开口换吃的。第三天，领头的孩子跑来跟你说，他今天没偷，也吃饱了。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bth5a']) } },
+      { label: '教他们怎么不伸手也能活', hint: '精神 +2 · 城市声望 +3', risk: 'safe',
+        success: { text: '你不教他们开锁，带他们去捡能卖钱的东西，教他们怎么跟人开口换吃的。第三天，领头的孩子跑来跟你说，他今天没伸手，也吃饱了。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bth5a']) } },
       { label: '收他们当帮手，分一笔钱', hint: '钱 +40 · 食物 +2 · 城市声望 -1', risk: 'safe',
-        success: { text: '你把活分下去，孩子们干得又快又好。晚上分钱时他们笑得灿烂，你却想起自己当年也是这么笑着，把第一次偷的东西交出去。', fx: fx({}, { food: 2 }, { here: -1 }, [], 40) } }
+        success: { text: '你把活分下去，孩子们干得又快又好。晚上分钱时他们笑得灿烂，你却想起自己当年也是这么笑着，把第一次捡回来的东西交出去。', fx: fx({}, { food: 2 }, { here: -1 }, [], 40) } }
     ]
   },
   {
-    id: 'bth6', title: '通缉令', tag: '命线', weight: 1, regions: ['city'], classes: ['thief'], storyOnly: true, beat: true,
-    desc: '城墙上贴着一张画着你脸的通缉令，画得不太像，只有那双眼睛有几分神似。\n围着看的人议论，说这人专偷富户。你站在人群后面，手插在口袋里，摸到了那把开锁器。',
+    id: 'bth6', title: '那张告示', tag: '命线', weight: 1, regions: ['city'], classes: ['thief'], storyOnly: true, beat: true,
+    desc: '城墙上贴着一张画着你脸的旧告示，画得不太像，只有那双眼睛有几分神似。\n围着看的人议论，说那几栋没人敢进的楼，只有你进去过又走出来。你站在人群后面，手插在口袋里，摸到了那把撬棍。',
     choices: [
       { label: '把它揭下来，撕个粉碎', hint: '精神 +2', risk: 'safe',
-        success: { text: '你趁没人注意，一把揭下通缉令，撕成碎片扔进了风里。碎片打着旋儿飘远，像一群终于自由了的白鸟。', fx: fx({ mind: 2 }, {}, {}, ['bt_bth6a']) } },
+        success: { text: '你趁没人注意，一把揭下告示，撕成碎片扔进了风里。碎片打着旋儿飘远，像一群终于自由了的白鸟。', fx: fx({ mind: 2 }, {}, {}, ['bt_bth6a']) } },
       { label: '留着它，提醒自己别忘', hint: '精神 +1 · 隐蔽 +1', risk: 'safe',
-        success: { text: '你等人都散了，把通缉令悄悄揭下来，折好塞进怀里。它不重，却像一块小石头，硌着你的胸口。', fx: fx({ mind: 1 }, { stealth: 1 }, {}, []) } }
+        success: { text: '你等人都散了，把告示悄悄揭下来，折好塞进怀里。它不重，却像一块小石头，硌着你的胸口。', fx: fx({ mind: 1 }, { stealth: 1 }, {}, []) } }
     ]
   },
   /* 第 3 章 · 大海 · 漂来的锁（第 7～8 天） */
@@ -13250,10 +13250,10 @@ const STORY_BEAT_EVENTS = [
   /* 第 5 章 · 山川 · 老锁匠（第 12～13 天） */
   {
     id: 'bth12', title: '老锁匠', tag: '命线', weight: 1, regions: ['mountain'], classes: ['thief'], storyOnly: true, beat: true,
-    desc: '山腰的破屋里住着教你这双手的老人。他如今手抖得做不了活，屋里挂满做了一半的锁。\n他看见你，先笑了，然后看见你的手，笑意淡下去：“你偷东西了。”',
+    desc: '山腰的破屋里住着教你这双手的老人。他如今手抖得做不了活，屋里挂满做了一半的锁。\n他看见你，先笑了，然后看见你的手，笑意淡下去：“你伸手了。”',
     choices: [
-      { label: '跪下认错，把偷的第一把锁还给他', hint: '精神 +2 · 山川声望 +4', risk: 'safe',
-        success: { text: '你跪下，把一直带在身上的那把锁——你偷的第一样东西——放回他手里。老人摸着锁看了很久，叹了口气：“锁是锁门的，不是锁心的。你总算还记得回来。”', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bth12a']) } },
+      { label: '跪下认错，把拿走的第一把锁还给他', hint: '精神 +2 · 山川声望 +4', risk: 'safe',
+        success: { text: '你跪下，把一直带在身上的那把锁——你拿的第一样东西——放回他手里。老人摸着锁看了很久，叹了口气：“锁是锁门的，不是锁心的。你总算还记得回来。”', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bth12a']) } },
       { label: '装作不认识，转身就走', hint: '精神 -1 · 开锁器 +1', risk: 'safe',
         success: { text: '你没认他，快步出了门。走到山路转弯处，听见身后有锤子一下一下敲，敲得很慢，像是敲给你听的。', fx: fx({ mind: -1 }, { lockpick: 1 }, {}, []) } }
     ]
@@ -13271,7 +13271,7 @@ const STORY_BEAT_EVENTS = [
   /* 第 6 章 · 孤岛 · 还给海（第 14～16 天） */
   {
     id: 'bth14', title: '骨龛', tag: '命线', weight: 1, regions: ['island'], classes: ['thief'], storyOnly: true, beat: true,
-    desc: '岛上的部落有一座骨龛，供着他们认为最重要的东西。龛上留着一个小小的空位——那是被人偷走的东西，空缺了很多年。\n你兜里的圣物，贴在腿上，忽然有点发烫。',
+    desc: '岛上的部落有一座骨龛，供着他们认为最重要的东西。龛上留着一个小小的空位——那是被人拿走的东西，空缺了很多年。\n你兜里的圣物，贴在腿上，忽然有点发烫。',
     choices: [
       { label: '把圣物放回骨龛的空位里', hint: '圣物 -1 · 精神 +2 · 孤岛声望 +4', risk: 'cost', req: { items: { relic: 1 } }, cost: { items: { relic: 1 } },
         success: { text: '你走过去，把圣物安回那个空位。部落的人齐齐安静下来。首领盯着你看了很久，说了一句你听不懂的话，但你明白，那是在说你被原谅了。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bth14a']) } },
@@ -13283,8 +13283,8 @@ const STORY_BEAT_EVENTS = [
     id: 'bth15', title: '潮前的祭', tag: '命线', weight: 1, regions: ['island'], classes: ['thief'], storyOnly: true, beat: true,
     desc: '退潮只剩半刻钟，部落要在礁石缝里开祭龛。锁的老了，钥匙早丢，眼看潮水就要涨回来。\n首领听说你会开锁，把一把细铁丝递到你手里。',
     choices: [
-      { label: '用偷来的手艺帮他们开祭龛', hint: '精神 +2 · 孤岛声望 +3 · 食物 +2', risk: 'safe',
-        success: { text: '你蹲在礁石缝里，三下两下开了锁。潮水刚要漫上来，祭龛里的东西稳稳抬了出来。首领拍着你的肩，第一次没问你会不会偷。', fx: fx({ mind: 2 }, { food: 2 }, { here: 3 }, ['bt_bth15a']) } },
+      { label: '用练出来的手艺帮他们开祭龛', hint: '精神 +2 · 孤岛声望 +3 · 食物 +2', risk: 'safe',
+        success: { text: '你蹲在礁石缝里，三下两下开了锁。潮水刚要漫上来，祭龛里的东西稳稳抬了出来。首领拍着你的肩，第一次没问你会不会开锁。', fx: fx({ mind: 2 }, { food: 2 }, { here: 3 }, ['bt_bth15a']) } },
       { label: '袖手旁观，这不是你的活', hint: '体力 +1', risk: 'safe',
         success: { text: '你站在一边看他们手忙脚乱，最后潮水涌来，祭龛只救出了一半。首领拍了拍身上的水，看你的眼神，客气里有了点别的。', fx: fx({ stamina: 1 }, {}, {}, []) } }
     ]
@@ -13307,12 +13307,12 @@ const STORY_BEAT_EVENTS = [
       { label: '抓住他，却放他走', hint: '精神 +2 · 荒野声望 +4', risk: 'safe',
         success: { text: '你按住他的手腕，他吓得不敢出声。你看清他兜里那半块面包，松了手，塞给他一把干粮：“手脚干净点，日子才能长。”他愣了愣，点点头，跑了。', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bth17a']) } },
       { label: '把东西拿回来，不声张', hint: '食物 +2 · 钱 +20', risk: 'safe',
-        success: { text: '你等那人走了，把被偷的东西悄悄放回原主包袱里。第二天整个营地都在传“有贼”，你低头喝粥，没说话。', fx: fx({}, { food: 2 }, {}, [], 20) } }
+        success: { text: '你等那人走了，把被拿走的东西悄悄放回原主包袱里。第二天整个营地都在传“有人翻包”，你低头喝粥，没说话。', fx: fx({}, { food: 2 }, {}, [], 20) } }
     ]
   },
   {
     id: 'bth18', title: '守到天亮', tag: '命线', weight: 1, regions: ['wilderness'], classes: ['thief'], storyOnly: true, beat: true,
-    desc: '营地缺一个守夜的人，可没人愿意信一个来历不明的外人。最后他们还是把这份活交给你了——反正丢了东西，认你是贼。\n这一夜很长，火快灭了。',
+    desc: '营地缺一个守夜的人，可没人愿意信一个来历不明的外人。最后他们还是把这份活交给你了——反正丢了东西，认你是那种人。\n这一夜很长，火快灭了。',
     choices: [
       { label: '守完一整夜，谁也没丢东西', hint: '健康 -1 · 精神 +2 · 荒野声望 +3', risk: 'cost', cost: { stats: { health: 1 } },
         success: { text: '你抱着膝盖坐了一夜，给火堆添了三次柴。天亮时，营地里一件东西没少。有人递给你一碗热汤，第一次叫你“兄弟”。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bth18a']) } },
@@ -13328,7 +13328,7 @@ const STORY_BEAT_EVENTS = [
       { label: '帮他修庙门，把门板扶正', hint: '体力 -1 · 精神 +1 · 丛林声望 +3', risk: 'cost', cost: { stats: { stamina: 1 } },
         success: { text: '你扶着门板，他单手递给你木楔，两个人凑合着把门修好了。关上时严丝合缝，他笑起来，眼角的褶子比庙龄还深。', fx: fx({ mind: 1 }, {}, { here: 3 }, ['bt_bth19a']) } },
       { label: '问他那只手怎么没的', hint: '精神 +1 · 草药 +1', risk: 'safe',
-        success: { text: '他说年轻时也偷过东西，被逮住剁了一只手。他说完笑了笑，从怀里摸出把草药递给你：“手没了，话还在。多听一句，少走一步。”', fx: fx({ mind: 1 }, { herb: 1 }, {}, []) } }
+        success: { text: '他说年轻时也拿过别人的东西，被逮住剁了一只手。他说完笑了笑，从怀里摸出把草药递给你：“手没了，话还在。多听一句，少走一步。”', fx: fx({ mind: 1 }, { herb: 1 }, {}, []) } }
     ]
   },
   {
@@ -13338,7 +13338,7 @@ const STORY_BEAT_EVENTS = [
       { label: '在庙里坐一整夜，什么也不拿', hint: '精神 +2 · 丛林声望 +4', risk: 'safe',
         success: { text: '你坐着，看烛火一寸寸烧短。手好几次摸向那些东西，又收回来。天亮时，守庙人推门进来，看了看原封不动的供台，说：“这庙认你了。”', fx: fx({ mind: 2 }, {}, { here: 4 }, ['bt_bth20a']) } },
       { label: '顺手带走一个供果路上吃', hint: '食物 +2 · 精神 -1', risk: 'safe',
-        success: { text: '你偷了个供果，咬了一口，甜得很。天亮时守庙人照常开门，没看少了什么，只是再没提“认庙”的话。', fx: fx({ mind: -1 }, { food: 2 }, {}, []) } }
+        success: { text: '你拿了个供果，咬了一口，甜得很。天亮时守庙人照常开门，没看少了什么，只是再没提“认庙”的话。', fx: fx({ mind: -1 }, { food: 2 }, {}, []) } }
     ]
   },
   {
@@ -13398,8 +13398,8 @@ const STORY_BEAT_EVENTS = [
     ]
   },
   {
-    id: 'bck5', title: '偷食的孩子', tag: '命线', weight: 1, regions: ['city'], classes: ['cook'], storyOnly: true, beat: true,
-    desc: '粥棚快收摊时，你看见一个孩子从灶边摸走了一块饼。他瘦得只剩一双眼睛，跑起来两条腿直打颤。\n你手里的勺子还举着，粥还剩小半锅。',
+    id: 'bck5', title: '分食的孩子', tag: '命线', weight: 1, regions: ['city'], classes: ['cook'], storyOnly: true, beat: true,
+    desc: '粥棚快收摊时，你看见一个孩子从灶边拿走了一块饼。他瘦得只剩一双眼睛，跑起来两条腿直打颤。\n你手里的勺子还举着，粥还剩小半锅。',
     choices: [
       { label: '装作没看见，多给他盛一勺', hint: '食物 -1 · 精神 +2 · 城市声望 +3', risk: 'cost', req: { items: { food: 1 } }, cost: { items: { food: 1 } },
         success: { text: '你背过身去，假装擦锅，等他跑远了，才把那小半锅粥盛进碗里，放在他常蹲的墙角。第二天早上，碗是空的。', fx: fx({ mind: 2 }, {}, { here: 3 }, ['bt_bck5a']) } },
@@ -13696,7 +13696,7 @@ EVENTS.push(...STORY_BEAT_EVENTS);
  * ------------------------------------------------------------------ */
 const M_RING = ['model', 'teacher', 'boss', 'thief', 'cook'];
 const M_RING_PREV = { model: 'cook', teacher: 'model', boss: 'teacher', thief: 'boss', cook: 'thief' };
-const M_CLS_LABEL = { model: '模特', teacher: '教师', boss: '老板', thief: '小偷', cook: '炊事兵' };
+const M_CLS_LABEL = { model: '模特', teacher: '教师', boss: '老板', thief: '拾荒者', cook: '炊事兵' };
 
 /* 每个职业留 4 个结局：3 个真实世界结局 + 1 个幻境结局。
    三个真实结局按终局的三个选择一一对应：最好的那条、另一条有代价的路、和活着的那条。 */
@@ -13744,7 +13744,7 @@ const M_LEDGERS = {
     ]
   },
   thief: {
-    name: '还物', title: '小偷 · 还物',
+    name: '还物', title: '拾荒者 · 还物',
     segs: [
       { unlock: 'main', text: '圣物是堵异潮的塞子。借它堵过退路的人，最后都得还一件东西回去。' },
       { unlock: 'alt', text: '影子把最后一件圣物塞回了石缝。异潮没有退，可也没再涨上一寸。' },
@@ -13771,8 +13771,8 @@ const M_ANNOTATIONS = [
   { fromCls: 'teacher', fromKey: 'cavename', toCls: 'boss', toKey: 'lord', text: '城主货单背面的字，和洞壁上的名字一模一样。同一个人，替异潮在这两头记名。' },
   { fromCls: 'boss', fromKey: 'bonecoin', toCls: 'thief', toKey: 'righteous', text: '石台上那道缺口早已有主——很多年前有人用一块骨币换走同样的东西，又用命还了回来。' },
   { fromCls: 'boss', fromKey: 'junglebuyer', toCls: 'thief', toKey: 'shadow', text: '影子身上最后一件圣物，正是林子里那个买主没买到的那件。它堵住的不只是洞口的异潮。' },
-  { fromCls: 'boss', fromKey: 'shadowledger', toCls: 'thief', toKey: 'righteous', text: '义贼烧掉的那本账里夹着一张来路单：圣物每一任主人，最后都回到同一座洞穴。' },
-  { fromCls: 'thief', fromKey: 'nightwatch', toCls: 'cook', toKey: 'lastmeal', text: '守着粮堆的贼夜里数过每一袋米，袋底的名字，和最后一锅分出去的碗底，一个不差。' },
+  { fromCls: 'boss', fromKey: 'shadowledger', toCls: 'thief', toKey: 'righteous', text: '那个烧掉账本的人，账里夹着一张来路单：圣物每一任主人，最后都回到同一座洞穴。' },
+  { fromCls: 'thief', fromKey: 'nightwatch', toCls: 'cook', toKey: 'lastmeal', text: '守着粮堆的拾荒人夜里数过每一袋米，袋底的名字，和最后一锅分出去的碗底，一个不差。' },
   { fromCls: 'thief', fromKey: 'tombkeeper', toCls: 'cook', toKey: 'alone', text: '守陵人守的上游粮仓，正是活着的人后来找到的那一座；仓门上的锁，是他亲手配的。' },
   { fromCls: 'thief', fromKey: 'backtosea', toCls: 'cook', toKey: 'lastmeal', text: '还回海里的圣物被浪推到上游，分饭的人捞起它时，它身上还缠着一截退潮的绳。' },
   { fromCls: 'cook', fromKey: 'desertpot', toCls: 'model', toKey: 'queen', text: '骨椅最旧的那条腿，木纹里嵌着一粒沙。独腿女王坐上它时，听见有人在她耳边说：这锅粥，分完了。' },
@@ -13800,7 +13800,7 @@ const M_HOOKS = {
   thief: {
     righteous: '石台旁立着一块没刻完的碑：「借异潮之物，逐年计息。」上面已经有四个名字，第五个还空着。',
     shadow: '最后那件圣物今夜没让水涨上来。你忽然想起，是谁把第一件圣物借给了你。',
-    wanted: '通缉令上你的脸，越描越不像。到最后连画它的人也认不出。洞里的那座石台，仍旧空着。'
+    wanted: '告示上你的脸，越描越不像。到最后连画它的人也认不出。洞里的那座石台，仍旧空着。'
   },
   cook: {
     lastmeal: '锅底结着一层锅巴，抠开来看，下面刻着一行字：「上一轮，只少了四个。」',
@@ -13868,7 +13868,7 @@ const M_EPI_BASE = {
   model: ['你后来再也没有数过自己少了几条命。', '鼓声停在一个不会再被敲响的早晨。'],
   teacher: ['粉笔灰落在袖口上，很久都没有拍掉。', '有些课，讲完就再没有人记得几点下课。'],
   boss: ['海上的账终于清了一次，算盘被你锁进了箱子。', '你开始画一些不值钱、也不打算卖的东西。'],
-  thief: ['你的手很干净，干净得有点不习惯。', '洞口的通缉令褪了色，你从没回头。'],
+  thief: ['你的手很干净，干净得有点不习惯。', '洞口的告示褪了色，你从没回头。'],
   cook: ['那口锅被你擦得很亮，亮到能照见人影。', '你不再数还剩几袋粮，只数今晚够几个人吃。']
 };
 function m_epilogueLines(cls, key) {
@@ -14182,7 +14182,7 @@ const M_DREAM_ENDINGS = {
   model: { title: '回到舞台', text: '你在很亮的后台醒来，腿还在。镜子里的你完整、干净，妆师的刷子停在半空。\n外面有人在喊你的名字，一场大秀正等着开场。你走出去，灯光像海水一样漫过来，落在身上，一点重量都没有。' },
   teacher: { title: '下课', text: '铃声在走廊尽头响了。孩子们站起来，齐声说老师再见，窗外的玻璃幕墙完好无损。\n粉笔是新的，黑板擦得干干净净。你把最后一课讲完，没有人缺席，也没有人需要被救。\n回家路上，天很蓝。' },
   boss: { title: '靠岸', text: '船平稳地靠了岸，账一笔一笔结清，没有一个数字对不上。\n你在海边买了栋房子，画室朝南，画架上是那幅干净的山。有人敲门，是来谈生意的老朋友，笑得像从前。\n你终于可以睡一个不用数钱的觉。' },
-  thief: { title: '物归原主', text: '你把最后一件东西放回了原处。收东西的人冲你点了点头，顺手请你在火边坐下。\n外面的阳光很好，洞口没有通缉令。走过小镇时，有人跟你打招呼，叫你师傅。\n二十年了，你第一次觉得自己的手是干净的。' },
+  thief: { title: '物归原主', text: '你把最后一件东西放回了原处。收东西的人冲你点了点头，顺手请你在火边坐下。\n外面的阳光很好，洞口没有告示。走过小镇时，有人跟你打招呼，叫你师傅。\n二十年了，你第一次觉得自己的手是干净的。' },
   cook: { title: '开饭', text: '锅开了，热气顶开锅盖。几十个人排着队，每个人手里都有碗，每个人的名字你都叫得上来。\n你把最后一勺分完，锅底刮得干干净净。有人喊你班长，你笑着应了。\n没有人饿着，一个人都没有。' }
 };
 Object.keys(M_DREAM_ENDINGS).forEach(cls => {
@@ -14230,7 +14230,7 @@ const M_REVEAL_LINES = {
   },
   thief: {
     righteous: '石台上的缺口合上了。收圣物的人说：借走的东西还回来，名字就能从名册上划掉。',
-    wanted: '你把圣物换成一袋钱，连夜出洞。通缉令上的脸越描越不像——异潮认不出你，你也快认不出自己。',
+    wanted: '你把圣物换成一袋钱，连夜出洞。告示上的脸越描越不像——异潮认不出你，你也快认不出自己。',
     shadow: '你谁也没信，谁也没信你。你活下来了，像一道影子——影子没有名字，异潮带不走。',
     nightwatch: '你守了一夜没合眼。天亮时水面退到最低——原来守夜的人，是替所有人按住那一页名册、不让它落笔的人。',
     tombkeeper: '陵墓里的名册记着每一任守陵人。你翻到最后一页，发现自己的名字早就被写好了。',
@@ -14280,7 +14280,7 @@ const M_CHAPTER_REVEALS = {
     '你摸过的每一只箱子里，都压着一张写着别人名字的纸。',
     '洞里的石台空着，形状像一件放了很多年的东西。有人一直在等它回来。',
     '你听见洞深处有人在数东西。数到五，停了。',
-    '老贼临死前交给你一把钥匙，说：这锁不是锁门的，是锁名字的。',
+    '一个老拾荒人临死前交给你一把钥匙，说：这锁不是锁门的，是锁名字的。',
     '你终于看清石壁上的字：借异潮之物，逐年计息。下面四个名字，都划掉了。'
   ],
   cook: [
@@ -14338,8 +14338,8 @@ EVENTS.push({
   choices: [
     { label: '把他从缝里拽出来', hint: '体力 -2 · 健康 -1 · 他会记住你', risk: 'cost', cost: { stats: { stamina: 2, health: 1 } },
       success: { text: '你把他拽出来时，肩膀被碎石划开一道口子。小满蹲在地上，认真地说：“我记住你了。我说话算话。”', fx: fx({ mind: 2 }, {}, { here: 4 }, ['met_xiaoman', 'saved_xiaoman']) } },
-    { label: '先摸走他身上的钱', hint: '钱 +20 · 精神 -2', risk: 'deadly',
-      success: { text: '你从他怀里摸出一小袋钱。他没挣扎，只是慢慢把头低了下去。你走远时，背后一直没有声音。', fx: fx({ mind: -2 }, {}, {}, ['met_xiaoman', 'abandoned_xiaoman'], 20) } },
+    { label: '不管他，先翻墙根那只包', hint: '钱 +20 · 精神 -2', risk: 'deadly',
+      success: { text: '墙缝边滚着一只破包，你拉开拉链，里面有一小袋钱。孩子在后面看着你，一句话没说。你走远时，背后一直没有声音。', fx: fx({ mind: -2 }, {}, {}, ['met_xiaoman', 'abandoned_xiaoman'], 20) } },
     { label: '去叫大人来', hint: '精神 +1', risk: 'safe',
       success: { text: '你跑回营地喊人，回来时小满还卡在原地，冲你笑了一下。有人去撬墙，他盯着你看，像在记住一张脸。', fx: fx({ mind: 1 }, {}, { here: 1 }, ['met_xiaoman', 'called_help']) } }
   ]
@@ -14411,7 +14411,7 @@ M_NPC_EVENTS['npc_xiaoman_grudge'] = {
 };
 function m_findExtraEvent(id) { return M_NPC_EVENTS[id] || null; }
 
-/* 选择结算后的钩子：读 flags 决定调度 / 授予特质 / 结算偷窃 */
+/* 选择结算后的钩子：读 flags 决定调度 / 授予特质 / 结算拿取 */
 function m_postResolve(c, br) {
   if (!S) return;
   if (!Array.isArray(S.traits)) S.traits = [];
@@ -14425,7 +14425,7 @@ function m_postResolve(c, br) {
   // 负面特质事件
   if (fl.includes('gain_trait_fear_water') && !m_hasTrait('fear_water')) { S.traits.push('fear_water'); addLog('你落下了怕水的毛病：怕水。'); toast('获得负面特质：怕水'); }
   if (fl.includes('gain_trait_weak_knee') && !m_hasTrait('weak_knee')) { S.traits.push('weak_knee'); addLog('旧伤没有好利索：旧伤。'); toast('获得负面特质：旧伤'); }
-  // 小满的债：偷走一件药或粮（只结算一次）
+  // 小满的债：拿走一件药或粮（只结算一次）
   if (S.scene && S.scene.id === 'npc_xiaoman_grudge' && !hasFlag('xiaoman_stole')) {
     addFlag('xiaoman_stole');
     if (itemCount('medicine') > 0) { removeItem('medicine', 1); toast('小满拿走了 1 份药品'); addLog('小满拿走了你 1 份药品。'); }
@@ -15099,7 +15099,7 @@ const M_DAY22 = [
     title: '劫匪',
     desc: '城墙上，一个劫匪拦住你。他不抢钱，只翻你的口袋，找你的名字。“把名字交出来，”他说，“你就能过去。”他身后，堆着一整墙没有名字的人。',
     dive: { label: '给他一个名字——反正在这梦里，你没有名字', hint: '击溃劫匪', cost: -7,
-      text: '你随口说了一个。他低头去抄，笔尖却落不下去。梦里的名字，抄不上名册。他一急，像一张被自己撕碎的通缉令，散了满地。' },
+      text: '你随口说了一个。他低头去抄，笔尖却落不下去。梦里的名字，抄不上名册。他一急，像一张被自己撕碎的告示，散了满地。' },
     stay: { label: '把口袋里的东西都给他', hint: '他要的不是东西', cost: -5,
       text: '他收了东西，却没有让路。他要的从来不是东西，是你的名字。墙上的那些人也都没有名字。' }
   },
@@ -15142,7 +15142,7 @@ const M_DAY22 = [
   {
     id: 'd22_12', kicker: '第 11 层 · 长队', foe: '记仇的人',
     title: '记仇的人',
-    desc: '一列长长的队伍从你面前走过。领头的说：“这些人，你都欠着。”你一个一个看过去：给你垫过饭的、替你挨过打的、你偷过又忘了的。队伍最后，站着二十年前的你自己。',
+    desc: '一列长长的队伍从你面前走过。领头的说：“这些人，你都欠着。”你一个一个看过去：给你垫过饭的、替你挨过打的、你拿过又忘了的。队伍最后，站着二十年前的你自己。',
     dive: { label: '一件一件还；还不清的，就拿一句“对不起”抵', hint: '击溃记仇的人', cost: -8,
       text: '队伍不散，也不动。你就站在原地，一直还到天亮。还到最后一个人——你对他鞠了一躬。他点点头，第一个转身走了，后面的队伍跟着，一列一列地散去。' },
     stay: { label: '低下头，假装没看见', hint: '队伍越排越长', cost: -5,
@@ -15726,7 +15726,7 @@ const PLAYERS = {
     c.beginPath(); c.arc(0, -85, 5.9, -1.5, -.3); c.stroke();
   },
 
-  /* 小偷：兜帽、围巾、反手短匕 */
+  /* 拾荒者：兜帽、围巾、反手短匕 */
   thief(c, t) {
     const s = Math.sin(t * 2.3);
     c.translate(0, s * 0.5);
@@ -17683,7 +17683,7 @@ const VOICE_OWN = {
   teacher: ['桥洞里写字的孩子', '还不会写自己名字的女孩', '卡车上的老头'],
   boss:    ['卖水的走私船夫', '断了三指的老船夫', '收旧货的画商'],
   thief:   ['留下记号的同行', '洞里的独眼女人', '巷子里领头的孩子'],
-  cook:    ['帐篷里等你开口的人', '锅边等粥的矿工', '偷食的那个孩子']
+  cook:    ['帐篷里等你开口的人', '锅边等粥的矿工', '分食的那个孩子']
 };
 // 从本次存档拼出至多 3 个“你遇见过、又在潮声里喊你”的人：先在世的熟面孔，再补职业命线里的人。
 function tideVoiceNames() {
@@ -18025,10 +18025,10 @@ function explainStat(key) {
     },
     stealth: {
       name: '隐蔽',
-      meaning: '躲避与潜行的本事：偷偷摸摸的事每 2 点 +1，带开锁工具再 +1。',
+      meaning: '躲避与潜行的本事：潜行类的行动每 2 点 +1，带旧钥匙串再 +1。',
       bad: v <= 0
-        ? '毫无隐蔽——几乎所有偷偷摸摸的事都难成，尽量别选暗路。'
-        : (v <= 2 ? '隐蔽太差——偷偷摸摸的事很难成，慎选暗路。' : '')
+        ? '毫无隐蔽——几乎所有潜行类的行动都难成，尽量别选暗路。'
+        : (v <= 2 ? '隐蔽太差——潜行类的行动很难成，慎选暗路。' : '')
     },
     money: {
       name: '钱',
@@ -18814,7 +18814,7 @@ function resolveBranch(br, ctx, c, ok) {
   // 命线推进：事件结算后记住这一站 / 推进支线
   storyAfterEvent(ctx);
   checkNodeUnlocks();
-  // 因果钩子：调度 NPC 回访、结算偷窃、授予负面特质等
+  // 因果钩子：调度 NPC 回访、结算拿取、授予负面特质等
   m_postResolve(c, br);
 
   // 职业系被动 / 装备 / 声望加成
@@ -19247,20 +19247,20 @@ const CLASS_BIZ = {
     }
   },
   thief: {
-    kicker: '踩点', quick: '踩点', title: '门和锁', unit: 'money', unitName: '钱',
-    intro: '你没有本钱，只有一双手和二十年练出来的轻。白天看门，夜里进门。门道摸得越熟，落进你手里的东西越多。',
-    incomeDesc: '每天清晨，收赃的人把昨夜的份子钱塞进门缝。',
+    kicker: '翻找', quick: '翻找', title: '箱子与锁', unit: 'money', unitName: '钱',
+    intro: '你没有本钱，只有一双看东西的眼睛和两条跑过太多废墟的腿。白天看坡，夜里翻找。地方摸得越熟，能捡回来的东西越多。',
+    incomeDesc: '每天清晨，收旧货的人把昨夜的份子钱塞进门缝。',
     tiers: [
-      { flag: null,         name: '一双空手', income: 0,  cost: 0,   verb: '',               desc: '还没有能藏东西的地方。' },
-      { flag: 'thief_stash',name: '墙缝里的藏货', income: 2,  cost: 12,  verb: '在墙缝里做个夹层', desc: '顺来的东西塞进去，等风声过去。' },
-      { flag: 'thief_fence',name: '一条销赃的路子', income: 5,  cost: 36,  verb: '搭上收赃的人',   desc: '城南有人收你的货，不问来路。' },
+      { flag: null,         name: '一双空手', income: 0,  cost: 0,   verb: '',               desc: '还没有能存东西的地方。' },
+      { flag: 'thief_stash',name: '墙缝里的存货', income: 2,  cost: 12,  verb: '在墙缝里做个夹层', desc: '捡回来的东西塞进去，等用得上的时候。' },
+      { flag: 'thief_fence',name: '一条换货的路子', income: 5,  cost: 36,  verb: '搭上收旧货的人',   desc: '城南有人收你捡回来的东西，只问成色。' },
       { flag: 'thief_gang', name: '一伙肯听你的人', income: 9,  cost: 80,  verb: '收几个肯跟着你的', desc: '他们管你叫哥，你只求他们别出事。开成之后，必得一张图纸。', bp: true },
-      { flag: 'thief_web',  name: '半座城的地下图', income: 14, cost: 160, verb: '把地下的路连成网', desc: '哪扇门的锁松了，你先知道。' }
+      { flag: 'thief_web',  name: '半座城的旧图纸', income: 14, cost: 160, verb: '把旧路连成网', desc: '哪栋楼里还留着东西，你先知道。' }
     ],
     daily: {
-      label: '踩点', stat: 'stealth', dc: 6, hint: '看隐蔽 · 成功得钱与物资',
-      desc: '先摸清一户人家的门、锁，和什么时候没人。',
-      ok: '你贴着墙根走了一圈，把门锁的声响记在心里。夜里进出自如，顺手带出来几样。',
+      label: '翻找', stat: 'stealth', dc: 6, hint: '看隐蔽 · 成功得钱与物资',
+      desc: '先摸清一片废墟里哪几处还没被人翻过。',
+      ok: '你沿着墙根走了一圈，记住了哪块地板是空的，哪道门后面还有东西。夜里回去，捡回来几样。',
       fail: '巷口有人多看了你两眼。你装作找路，可背后已经有人跟上来了。',
       reward: t => fx({}, {}, { here: 2 }, [], 8 + t * 5),
       penalty: fx({ health: -1 }, {}, { here: -2 }),
@@ -19372,13 +19372,13 @@ const BIZ_EVENTS = {
       ] }
   ],
   thief: [
-    { id: 'be_h_sleeper', title: '睡在门口的老人', sub: '门面小事 · 门口',
-      desc: '一个老人靠着门睡着了，兜里露出半截钱袋。街上没有别人。',
+    { id: 'be_h_sleeper', title: '塌了半边的货栈', sub: '门面小事 · 巷底',
+      desc: '一间塌了半边的货栈，门框歪着，里头堆着被雨水泡过的箱子。街上没有别人。',
       choices: [
-        { label: '把口袋掏空', hint: '钱 +20 · 精神 -1', fx: fx({ mind: -1 }, {}, {}, [], 20),
-          text: '钱袋比看上去轻。你走出两条街，才听见身后有人在很慢地喊“谢谢”。' },
-        { label: '给他塞一块布', hint: '布料 -1 · 精神 +2 · 声望 +1', req: { items: { cloth: 1 } }, cost: { items: { cloth: 1 } }, fx: fx({ mind: 1 }, {}, { here: 1 }),
-          text: '你把怀里的布塞进他领口，压住漏风的缝。他没有醒，只是往暖和的那边挪了挪。' }
+        { label: '翻一翻箱子', hint: '钱 +20 · 精神 -1', fx: fx({ mind: -1 }, {}, {}, [], 20),
+          text: '箱子底下压着几枚硬币和一卷还能用的线。你抖掉上面的灰，装进袋子——这种没人要的东西，本来就是留给肯弯腰的人的。' },
+        { label: '把门板扶正，留给下一个人', hint: '精神 +2 · 声望 +1', fx: fx({ mind: 2 }, {}, { here: 1 }),
+          text: '你把歪掉的门板重新靠上去，用石头垫住下角。风灌进去的时候，不再整夜拍打。' }
       ] },
     { id: 'be_h_cat', title: '缺耳朵的猫', sub: '门面小事 · 巷口',
       desc: '一只缺了耳朵的猫跟了你一路，不出声，也不靠近。',
@@ -19539,7 +19539,7 @@ function classBizInvest(i) {
     }
   }
   addLog(`你花 ${row.cost} 钱，${row.verb}——${row.name}立起来了（每日 +${row.income} ${cfg.unitName}）。`);
-  if (cls !== 'thief') addHistory(cfg.kicker, row.name, `${row.verb}。${row.desc}`, 'milestone'); // 踩点不写进历程
+  if (cls !== 'thief') addHistory(cfg.kicker, row.name, `${row.verb}。${row.desc}`, 'milestone'); // 翻找不写进历程
   queueRitual({ tone: 'biz', kicker: `${cfg.kicker} · 门面`, title: row.name, text: `${row.verb}。${row.desc}\n花掉 ${row.cost} 钱，从今天起每天进账 +${row.income} ${cfg.unitName}。` });
   checkNodeUnlocks();
   renderPanels();
@@ -19568,7 +19568,7 @@ function classBizDaily() {
     deltas.push({ cls: 'gold', label: `+1 ${ITEMS[id] ? ITEMS[id].name : id}` });
   }
   addLog(`${cfg.daily.label}：${text.split('\n')[0].slice(0, 40)}`);
-  if (cls !== 'thief') addHistory(cfg.kicker, cfg.daily.label, text, 'story'); // 踩点不写进历程
+  if (cls !== 'thief') addHistory(cfg.kicker, cfg.daily.label, text, 'story'); // 翻找不写进历程
   checkNodeUnlocks();
   renderPanels();
   syncDailyQuest(true);
@@ -20348,20 +20348,20 @@ const FLAG_LABELS = {
   bs_fleet: '吞下了码头行会', bs_dominion: '买下了大半条海',
   bankrolled: '替街区补过缺口', taught_ledger: '教人记账', relic_conscience: '想把圣物还回去',
   resisted: '把手收了回来', fed_people: '分过热饭', fed_weak: '照顾过老小', decoded_text: '破译了异界文字',
-  mercy: '放过了偷东西的孩子', hardened: '抢回来过一次', gull_friend: '救过一只海鸥',
+  mercy: '放过了拿东西的孩子', hardened: '抢回来过一次', gull_friend: '救过一只海鸥',
   buried_sailor: '埋过一个海上的人', cave_voice: '听见过洞里答话', mushroom_memory: '在蘑菇圈想起一个人',
   sea_rumor: '听懂了海上的警告', north_sail: '记住了北去的帆', contract: '签过一张泡花的合同',
   gave_credit: '先信人，再谈账', sold_painting: '卖过一幅画', kept_painting: '留下一幅画',
   traded_painting: '用画换过药', hoarded: '把账收进了怀里', opened_shared: '开箱分给了大家',
-  stole_again: '又偷了一次', hid_relic: '藏起过一件圣物', delivered_letter: '送出过一封没寄的信',
+  stole_again: '又拿了一次', hid_relic: '藏起过一件圣物', delivered_letter: '送出过一封没寄的信',
   burned_letter: '替死人烧掉一封信', kept_letter: '私藏过一封信', guarded_altar: '替人守过一夜',
   found_dream_herb: '采到过三色菌', cook_whistle: '收过一个炊事兵的哨子',
-  mirror_teacher: '遇见过另一个老师', mirror_boss: '遇见过烧钱的人', mirror_thief: '遇见过偷面包的人',
+  mirror_teacher: '遇见过另一个老师', mirror_boss: '遇见过烧钱的人', mirror_thief: '遇见过讨面包的人',
   mirror_cook: '遇见过炊事班的人', mirror_model: '遇见过独腿女人',
   denied_god: '认下的是人，不是神', md_stayed: '转身走回了部落', md_walked_sea: '在海里站过一会儿',
   md_escaped_sea: '差点走进海里', md_claimed_leg: '认下了那条腿的神迹', tc_school_rebuilt: '重新盖起了学校',
   tc_last_words: '念完了整本花名册', bs_harbor_built: '出钱修了码头', bs_gave_gallery: '给每个人画过像',
-  th_gatekeeper: '接下钥匙替人守门', th_copied_key: '偷配过一把钥匙', th_gave_bag: '把偷来的东西还了回去',
+  th_gatekeeper: '接下钥匙替人守门', th_copied_key: '另配过一把钥匙', th_gave_bag: '把拿走的东西还了回去',
   ck_open_kitchen: '支起了公用的锅', ck_trained: '把勺子交给了下一个人',
   locked_away: '锁上了那柜标准答案', kept_answers: '留了一袋标准答案', blank_cards: '把空白答题卡分给孩子',
   taught_lambs: '教断腿的人走路', on_litter: '被抬着受仰望', admitted_pain: '对人说“我也疼”',
@@ -20396,7 +20396,7 @@ const FLAG_LABELS = {
   bsb_taught_kids: '把半面墙让给孩子', bsb_pupil: '收了个学画的孩子', bsb_fire_ledger: '把剩下的账也烧了',
   bsb_rebuilt_ledger: '陪人补回了账本', bsb_dawn: '天亮前把旧画挂回墙上', bsb_returned_painting: '把画还给了老人',
   th_stay_cave: '留在洞里替人开门', th_left_cave: '出洞进城换个名字', thb_free_lock: '第一把锁分文不收',
-  thb_refused: '把老同行的钱推了回去', thb_returned_wallet: '把怀表的钱还了回去', thb_taught_kid: '教偷锁的孩子走门',
+  thb_refused: '把老同行的钱推了回去', thb_returned_wallet: '把怀表的钱还了回去', thb_taught_kid: '教开锁的孩子走门',
   thb_let_go: '放过了撬锁的孩子', thb_heist: '又干了一次老本行', thb_pickpocket: '又摸了对门的铺子',
   ck_stay_camp: '留下把营地守成家', ck_left_camp: '抬锅进城', ckb_gate_bowl: '在城门边给人做过饭',
   ckb_shared_pass: '在关卡前给排队的人喝粥', ckb_one_pot: '把碗让给了最小的', ckb_kept_pot: '挡在锅前没让收走',
@@ -21313,9 +21313,9 @@ function finaleDataBase() {
   if (cls === 'thief') {
     return {
       tag: '终局 · 归还', title: '归还', sub: sub(),
-      desc: '收圣物的人把你带进洞穴最深处。火把照亮石台上的一个空位，形状正好。\n“你是唯一一个偷了，还肯自己走回来的人。”他说，“现在，把它放回去。”你自己的手，也有点抖。',
+      desc: '收圣物的人把你带进洞穴最深处。火把照亮石台上的一个空位，形状正好。\n“你是唯一一个拿了，还肯自己走回来的人。”他说，“现在，把它放回去。”你自己的手，也有点抖。',
       choices: [
-        { label: '把圣物放回去', hint: '赎 · 需圣物 ×1、干过干净事、没再偷过、走完命线',
+        { label: '把圣物放回去', hint: '赎 · 需圣物 ×1、干过干净事、没再拿过、走完命线',
           risk: 'cost', ends: ['righteous'],
           req: { items: { relic: 1 }, flags: mainFlags,
             flagsAny: ['resisted', 'relic_conscience', 'guarded_altar', 'opened_shared', 'mercy', 'delivered_letter', 'th_gatekeeper', 'th_gave_bag', 'stood_watch', 'tallied_good', 'remembered_marks', 'thb_free_lock', 'thb_refused', 'thb_returned_wallet', 'thb_taught_kid', 'thb_let_go'],
@@ -21788,7 +21788,7 @@ function openMenu() {
     <p>遇到有风险的选择时，会掷一个六面骰，再加上你对应的本事。总点数够高就能成，不够就吃亏——掷骰结果会当场告诉你差多少。职业专属行动在每个探索/遭遇里都能看到。</p>
     <p>声望是“一个地方对你的熟悉程度”，分 5 档：陌生 / 初识 / 熟悉 / 熟络 / 自己人。达到 40 解锁该区域的交易，60 之后在该区域探索会额外获得物资。今日主线的声望目标，跟着你“当前所在的区域”走。</p>
     <p>「异潮」一天比一天高。潮位越高，越饿、越睡不安稳、精神越容易崩；有些遭遇只在潮位够高时才会找上你。打开【地图】，能看到它眼下的潮位。</p>
-    <p>每个职业都有一摊自己的事：模特的神坛、教师的学堂、小偷的踩点、炊事兵的伙房、老板的经营。用【经营】那一格打开，投钱把它撑起来，每天自动进账；还有一件每天一次的亲手活儿。</p>
+    <p>每个职业都有一摊自己的事：模特的神坛、教师的学堂、拾荒者的翻找、炊事兵的伙房、老板的经营。用【经营】那一格打开，投钱把它撑起来，每天自动进账；还有一件每天一次的亲手活儿。</p>
     <p>第 ${TOTAL_DAYS} 天结束时会进入各自职业的终局。活下来，然后选择你要成为的人。</p>
     <h3>操作</h3>
     <div class="modal-actions">
